@@ -1,0 +1,25 @@
+{
+  "name": "luwicheats",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cheatsheets open-source de programação em MDX, Markdown e CSS puro.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.0.0",
+    "astro": "^5.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.0",
+    "pagefind": "^1.0.0",
+    "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
