@@ -19,7 +19,7 @@ MDX mistura Markdown com componentes JSX, permitindo alerta, aba e playground de
 - **Frontmatter**: YAML no topo com título e data, lido por remark-frontmatter ou pela content collection do Astro.
 - **Import e export**: MDX é módulo ESM: importa componente e exporta metadado que a página consome.
 - **Expressões**: Chaves avaliam JavaScript no texto, como variável e cálculo; chave literal precisa escapar.
-- **Mapeamento de componentes**: components={{ h2: Titulo, a: Link }} troca a renderização de elemento Markdown sem tocar no conteúdo.
+- **Mapeamento de componentes**: `components={{ h2: Titulo, a: Link }}` troca a renderização de elemento Markdown sem tocar no conteúdo.
 - **remark e rehype**: remark processa a árvore Markdown (GFM, frontmatter); rehype processa HTML (slug, destaque de código).
 - **Content collections**: Astro valida frontmatter com schema Zod e gera tipo; erro de campo quebra o build, não a página.
 - **Índice automático**: Plugin de slug e toc gera âncoras e sumário a partir dos títulos.
