@@ -1,0 +1,86 @@
+---
+title: "Flask"
+slug: "flask"
+category: "Python e IA/ML"
+level: "Iniciante"
+description: "Microframework WSGI com blueprints e extensions para APIs e apps web enxutos."
+tags: [flask, wsgi, api, blueprints]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+Flask é microframework WSGI: roteamento, request/response e Jinja, o resto você escolhe via extensions. Use para API pequena, serviço interno e MVP com controle total. Não use quando precisa de admin, ORM, auth e migrations integrados de fábrica; Django entrega mais pronto, e para async/OpenAPI nativo FastAPI é melhor.
+
+## Conceitos que o mercado pede
+- **App factory**: `create_app(config)` permite testar com config diferente e evita import circular.
+- **Blueprints**: agrupam rotas por domínio (`auth`, `api`) com `url_prefix`; registre na factory, não em import solto.
+- **Application e request context**: `current_app`, `request`, `g` e `session` são proxies locais ao contexto, não variáveis globais comuns.
+- **Extensions**: Flask-SQLAlchemy, Flask-Migrate/Alembic, Flask-Login, Marshmallow; inicialize com `init_app(app)`.
+- **Jinja2**: herança de template, autoescape contra XSS e filtros; não monte HTML com f-string de entrada do usuário.
+- **Erros**: `@app.errorhandler(404)`, `abort(403)` e JSON de erro consistente para API.
+- **Sessão e cookies**: cookie assinado com `SECRET_KEY`; dado sensível não vai na sessão do cliente.
+- **WSGI e Gunicorn**: servidor de dev não é produção; workers síncronos, timeout e proxy reverso importam.
+- **Validação**: Flask não valida payload sozinho; use Marshmallow/Pydantic e retorno 422 claro.
+- **Test client**: `app.test_client()` sem subir porta, com banco de teste isolado.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `flask --app app run --debug` | Dev server com reload |
+| `@bp.get("/itens/<int:id>")` | Rota GET com conversor tipado |
+| `request.get_json(silent=True)` | JSON sem exceção se inválido |
+| `jsonify({"ok": True}), 201` | Resposta JSON com status |
+| `url_for("auth.login")` | URL pelo endpoint do blueprint |
+| `flask db upgrade` | Aplica migrations Alembic |
+| `gunicorn -w 4 -b 0.0.0.0:8000 "app:create_app()"` | Produção WSGI |
+
+## Exemplos
+```python
+from flask import Flask, Blueprint, jsonify, request, abort
+
+bp = Blueprint("itens", __name__, url_prefix="/itens")
+ITENS = {}
+
+@bp.post("/")
+def criar():
+    dados = request.get_json(silent=True) or {}
+    nome = dados.get("nome")
+    if not nome:
+        abort(422, description="nome é obrigatório")
+    item = {"id": len(ITENS) + 1, "nome": nome}
+    ITENS[item["id"]] = item
+    return jsonify(item), 201
+
+def create_app():
+    app = Flask(__name__)
+    app.register_blueprint(bp)
+    return app
+```
+
+```python
+from flask_sqlalchemy import SQLAlchemy
+db = SQLAlchemy()
+
+class Usuario(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(255), unique=True, nullable=False)
+
+def init_extensions(app):
+    db.init_app(app)
+```
+
+## Armadilhas comuns
+- Criar `app = Flask(__name__)` global e importar model que importa app, gerando circular.
+- Usar `request.form` em API JSON ou esquecer `Content-Type: application/json` no cliente.
+- Guardar estado mutável global entre workers do Gunicorn; cada processo tem sua memória.
+- Retornar 200 com `{"erro": ...}` em vez de status HTTP correto.
+- Deixar `debug=True` em produção expondo debugger do Werkzeug.
+
+## Checklist de produção e entrevista
+- [ ] Sei explicar blueprint, app factory e os dois contextos
+- [ ] Config por ambiente e `SECRET_KEY` forte fora do código
+- [ ] Validação, auth e rate limit nas rotas públicas
+- [ ] Gunicorn, logs, healthcheck e migrations no deploy
+- [ ] Testes com test_client cobrindo 201, 404 e 422
+- [ ] CORS restrito à origem real, não `*` com credenciais

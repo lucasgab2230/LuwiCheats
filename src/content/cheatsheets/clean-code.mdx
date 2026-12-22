@@ -1,0 +1,106 @@
+---
+title: "Clean Code"
+slug: "clean-code"
+category: "Arquitetura e qualidade"
+level: "Iniciante"
+description: "Nomes, funções pequenas, guard clauses e refatoração antes/depois para código que outro dev consegue manter."
+tags: [clean-code, refatoracao, legibilidade, boas-praticas]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+
+Clean Code é escrever para o próximo leitor: nomes que revelam intenção, funções pequenas com um nível de abstração e erro tratado de forma explícita. Use sempre que o código vai viver mais que uma semana, ou seja, quase sempre, porque leitura custa muito mais tempo que escrita. Não use como desculpa para refatorar sem teste ou para discutir estilo que um formatador como Prettier e um linter já resolvem sozinhos.
+
+## Conceitos que o mercado pede
+
+- **Nomes que revelam intenção**: diasDesdeUltimoLogin em vez de d; nome de função é verbo, nome de variável é substantivo, booleano começa com is/has/pode.
+- **Funções pequenas e uma responsabilidade**: se precisa de comentário separando blocos dentro da função, provavelmente são duas funções.
+- **Um nível de abstração por função**: misturar regra de negócio com detalhe de SQL na mesma função obriga o leitor a trocar de contexto a cada linha.
+- **Guard clauses**: validar e retornar cedo no topo evita pirâmide de if/else aninhado e deixa o caminho feliz reto.
+- **DRY, KISS e YAGNI**: não repetir conhecimento, manter simples e não construir para um futuro imaginário; abstração errada custa mais que duplicação.
+- **Comentário explica o porquê, não o quê**: código diz o que faz; comentário bom registra decisão, limitação externa ou link para a regra.
+- **Tratamento de erro explícito**: exceção com contexto ou resultado tipado, nunca catch vazio engolindo falha em produção.
+- **Número mágico nomeado**: 86400 vira SEGUNDOS_POR_DIA; o nome carrega a unidade e evita erro de interpretação.
+- **Regra do escoteiro**: deixar o arquivo um pouco melhor do que encontrou, em mudanças pequenas e seguras.
+- **Code smell**: função longa, lista enorme de parâmetros, classe Deus e inveja de dados são sinais que entrevista pede para identificar e refatorar.
+
+## Sintaxe e comandos essenciais
+
+| Item | O que faz |
+| --- | --- |
+| Guard clause (return cedo) | Trata caso inválido no topo e achata o restante da função |
+| Extrair função | Dá nome a um bloco e isola um nível de abstração |
+| Renomear variável/função | Refatoração mais barata e de maior impacto na leitura |
+| Objeto de parâmetros | Troca 6 parâmetros soltos por um objeto nomeado e tipado |
+| Constante nomeada | Substitui número/string mágica por nome com unidade |
+| Prettier / ESLint | Automatiza formatação e pega smell simples no editor e no CI |
+| Early return em loop | continue/break explícito em vez de flag de controle confusa |
+| Teste de caracterização | Trava o comportamento atual antes de refatorar código sem teste |
+
+## Exemplos
+
+Antes: aninhado, nomes vagos e número mágico.
+
+```javascript
+function calc(u, v) {
+  if (u) {
+    if (u.ativo) {
+      if (v > 100) {
+        return v * 0.9;
+      } else {
+        return v;
+      }
+    } else {
+      return v;
+    }
+  } else {
+    return v;
+  }
+}
+```
+
+Depois: guard clauses, nomes claros e regra nomeada.
+
+```javascript
+const VALOR_MINIMO_DESCONTO_CENTAVOS = 10000;
+const DESCONTO_CLIENTE_ATIVO = 0.1;
+
+function aplicarDesconto(usuario, valorCentavos) {
+  if (!usuario?.ativo) return valorCentavos;
+  if (valorCentavos <= VALOR_MINIMO_DESCONTO_CENTAVOS) return valorCentavos;
+  return Math.round(valorCentavos * (1 - DESCONTO_CLIENTE_ATIVO));
+}
+```
+
+Extraindo função e nomeando a intenção em vez de comentar:
+
+```javascript
+// ruim: comentário explicando código confuso
+// verifica se pode
+if (u.idade >= 18 && u.documento && !u.bloqueado) { /* ... */ }
+
+// bom: o nome carrega a regra
+function podeContratar(usuario) {
+  return usuario.idade >= 18 && Boolean(usuario.documento) && !usuario.bloqueado;
+}
+if (podeContratar(usuario)) { /* ... */ }
+```
+
+## Armadilhas comuns
+
+- Refatorar código sem teste e mudar o comportamento junto, sem perceber.
+- Abstrair na primeira duplicação e criar uma função genérica que serve mal aos dois casos.
+- Comentário desatualizado mentindo sobre o código, pior que nenhum comentário.
+- Função que faz validação, busca no banco, calcula e envia e-mail, impossível de testar isolada.
+- Discutir tab vs espaços em review enquanto o nome da função continua sendo processaDados2.
+
+## Checklist de produção e entrevista
+
+- [ ] Nomes revelam intenção e unidade (centavos, ms, kg) quando importa
+- [ ] Funções pequenas, um nível de abstração, guard clauses no topo
+- [ ] Sem catch vazio e sem número mágico solto
+- [ ] Formatação e lint automatizados, fora da discussão de review
+- [ ] Refatoração feita com teste cobrindo o comportamento
+- [ ] Sei apontar code smells e a refatoração correspondente

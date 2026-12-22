@@ -1,0 +1,86 @@
+---
+title: "ASP.NET Core"
+slug: "aspnet-core"
+category: ".NET"
+level: "Intermediário"
+description: "APIs web modernas com Minimal APIs, injeção de dependência, middleware, EF Core, autenticação e OpenAPI."
+tags: [aspnet-core, api, ef-core]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+ASP.NET Core é o framework web do .NET para APIs REST, gRPC, SignalR e aplicações MVC/Razor/Blazor sobre o Kestrel. Use Minimal APIs para serviços enxutos e controllers quando o time prefere convenções, filtros e organização por recurso. Não use Minimal API como desculpa para jogar regra de negócio no handler: serviço e domínio continuam separados. Em entrevista cobram pipeline de middleware, tempos de vida do DI e EF Core sem N+1.
+
+## Conceitos que o mercado pede
+- **WebApplication builder**: `CreateBuilder` configura DI, `IConfiguration`, logging e ambiente antes do `Build()`.
+- **Injeção de dependência**: transient cria sempre, scoped uma vez por requisição, singleton uma vez no processo.
+- **Middleware e ordem**: exceção, HTTPS, roteamento, CORS, autenticação e autorização têm ordem que importa.
+- **Minimal APIs**: `MapGet`/`MapPost` com binding de rota, query, header e corpo, retornando `TypedResults`.
+- **Model binding e validação**: `[FromBody]`, DataAnnotations ou FluentValidation, e `ProblemDetails` para erros.
+- **EF Core**: `DbContext` scoped, migrations, `AsNoTracking` em leitura, `Include` consciente contra N+1.
+- **Autenticação e autorização**: JWT Bearer ou cookies, policies e claims, `UseAuthentication` antes de `UseAuthorization`.
+- **Options pattern**: `IOptions<T>` tipado e validado em vez de ler string solta de configuração.
+- **OpenAPI e health checks**: Swagger/Scalar para contrato e `/health` para orquestrador e load balancer.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `builder.Services.AddScoped<IServico, Servico>()` | Registra serviço por requisição |
+| `app.MapGet("/produtos/{id:int}", handler)` | Rota GET com constraint de tipo |
+| `app.UseAuthentication(); app.UseAuthorization();` | Autentica e depois autoriza, nesta ordem |
+| `Results.NotFound()` / `TypedResults.Ok(dto)` | Respostas HTTP tipadas em Minimal API |
+| `dotnet user-secrets set "Jwt:Key" "..."` | Segredo local fora do repositório |
+| `dotnet ef migrations add Inicial` | Gera migration do EF Core |
+| `dotnet ef database update` | Aplica migrations no banco |
+| `[Authorize(Policy = "Admin")]` | Exige policy de autorização no endpoint |
+
+## Exemplos
+```csharp
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddDbContext<AppDbContext>(o =>
+    o.UseNpgsql(builder.Configuration.GetConnectionString("Db")));
+builder.Services.AddScoped<ProdutoService>();
+var app = builder.Build();
+
+app.MapGet("/produtos/{id:int}", async (
+    int id, AppDbContext db, CancellationToken ct) =>
+{
+    var p = await db.Produtos.AsNoTracking()
+        .FirstOrDefaultAsync(x => x.Id == id, ct);
+    return p is null ? Results.NotFound() : Results.Ok(p);
+});
+app.Run();
+```
+
+```csharp
+// Middleware próprio: mede tempo e sempre chama o próximo
+public class TempoMiddleware(RequestDelegate next, ILogger<TempoMiddleware> log)
+{
+    public async Task InvokeAsync(HttpContext ctx)
+    {
+        var inicio = Stopwatch.GetTimestamp();
+        await next(ctx);
+        log.LogInformation("{Metodo} {Path} {Ms}ms",
+            ctx.Request.Method, ctx.Request.Path,
+            Stopwatch.GetElapsedTime(inicio).TotalMilliseconds);
+    }
+}
+// Registro: app.UseMiddleware<TempoMiddleware>();
+```
+
+## Armadilhas comuns
+- Injetar serviço scoped dentro de singleton: captive dependency com DbContext reutilizado entre requisições.
+- Trocar a ordem de CORS, autenticação e autorização e gerar 401 ou preflight quebrado.
+- Retornar entidade EF direto na API, vazando campos e criando ciclo de serialização.
+- Fazer query dentro de loop ou sem `Include`/projeção, gerando N+1 silencioso.
+- Guardar segredo em `appsettings.json` commitado em vez de user-secrets, variável ou cofre.
+- Esquecer `CancellationToken` e manter query rodando após cliente desconectar.
+
+## Checklist de produção e entrevista
+- [ ] Desenhar o pipeline de middleware na ordem e justificar cada etapa
+- [ ] Escolher tempo de vida de DI sem captive dependency
+- [ ] Validar entrada e padronizar erro com ProblemDetails
+- [ ] Proteger endpoints com autenticação, policies e CORS restrito
+- [ ] Aplicar migrations de forma controlada e revisar SQL gerado pelo EF Core
+- [ ] Expor health checks, logs estruturados e OpenAPI atualizado

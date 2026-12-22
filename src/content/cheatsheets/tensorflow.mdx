@@ -1,0 +1,81 @@
+---
+title: "TensorFlow"
+slug: "tensorflow"
+category: "Python e IA/ML"
+level: "Avançado"
+description: "Keras, tf.data, GradientTape e SavedModel para treino e serving."
+tags: [tensorflow, keras, deep-learning, serving]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+TensorFlow com Keras cobre treino, `tf.data`, serving SavedModel e TFLite para mobile/edge. Use quando o alvo é TF Serving, Android ou pipeline já em TF. Não escolha por padrão para pesquisa nova se o time e modelos pré-treinados estão em PyTorch/Hugging Face.
+
+## Conceitos que o mercado pede
+- **Keras Sequential/Functional/Subclassing**: Functional para múltiplas entradas/saídas, subclassing para loop customizado.
+- **tf.data**: `from_tensor_slices`, `shuffle`, `batch`, `prefetch(AUTOTUNE)`, `cache` e map com `num_parallel_calls`.
+- **Eager e tf.function**: eager depura fácil; `@tf.function` compila grafo e exige cuidado com Python side-effect.
+- **GradientTape**: treino customizado, GAN e loss própria; variáveis observadas automaticamente.
+- **Callbacks**: EarlyStopping, ModelCheckpoint, ReduceLROnPlateau e TensorBoard.
+- **Pré-processamento em camada**: `Rescaling`, `Normalization.adapt`, augmentação dentro do modelo evita divergência treino/serving.
+- **Mixed precision**: `mixed_float16` em GPU compatível, loss scaling automático no Keras.
+- **SavedModel e signatures**: `model.export`/`tf.saved_model.save`, assinatura `serving_default` com nomes e shapes.
+- **TFLite**: conversão, quantização float16/int8 com dataset representativo e teste de latência no aparelho.
+- **DistributionStrategy**: MirroredStrategy multi-GPU e ajuste global de batch/LR.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `tf.keras.Sequential([...])` | Pilha linear de camadas |
+| `model.compile(optimizer="adam", loss=..., metrics=[...])` | Configura treino |
+| `model.fit(ds, validation_data=val, epochs=20, callbacks=[...])` | Treina com validação |
+| `ds.shuffle(1000).batch(32).prefetch(tf.data.AUTOTUNE)` | Pipeline eficiente |
+| `model.evaluate(test_ds)` | Métrica final sem treino |
+| `tf.config.list_physical_devices("GPU")` | Lista GPUs visíveis |
+| `converter = tf.lite.TFLiteConverter.from_saved_model(dir)` | Prepara TFLite |
+
+## Exemplos
+```python
+import tensorflow as tf
+
+model = tf.keras.Sequential([
+    tf.keras.layers.Input(shape=(28, 28, 1)),
+    tf.keras.layers.Rescaling(1.0 / 255),
+    tf.keras.layers.Conv2D(32, 3, activation="relu"),
+    tf.keras.layers.MaxPooling2D(),
+    tf.keras.layers.Flatten(),
+    tf.keras.layers.Dense(10),
+])
+model.compile(optimizer=tf.keras.optimizers.Adam(1e-3),
+              loss=tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True),
+              metrics=["accuracy"])
+# model.fit(train_ds, validation_data=val_ds, epochs=10)
+```
+
+```python
+@tf.function
+def passo(x, y):
+    with tf.GradientTape() as tape:
+        logits = model(x, training=True)
+        loss = tf.keras.losses.sparse_categorical_crossentropy(y, logits, from_logits=True)
+        loss = tf.reduce_mean(loss)
+    grads = tape.gradient(loss, model.trainable_variables)
+    optimizer.apply_gradients(zip(grads, model.trainable_variables))
+    return loss
+```
+
+## Armadilhas comuns
+- `from_logits` incoerente: Dense com softmax + loss esperando logits, ou o contrário.
+- Normalizar imagens duas vezes, no dataset e na camada Rescaling.
+- `shuffle` depois do `batch` ou buffer menor que o dataset, gerando épocas enviesadas.
+- Converter para TFLite int8 sem dataset representativo e perder acurácia sem medir.
+- Usar operação Python dentro de `tf.function` esperando executar a cada chamada.
+
+## Checklist de produção e entrevista
+- [ ] Sei comparar Sequential, Functional e GradientTape
+- [ ] Pipeline tf.data sem gargalo de CPU medido no profiler
+- [ ] Checkpoint do melhor val, não só da última época
+- [ ] SavedModel testado com a mesma assinatura do serving
+- [ ] TFLite validado em acurácia, tamanho e latência no device
+- [ ] Versões TF/CUDA/cuDNN compatíveis e fixadas

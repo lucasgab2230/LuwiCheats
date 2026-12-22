@@ -1,0 +1,104 @@
+---
+title: "MVC"
+slug: "mvc"
+category: "Arquitetura e qualidade"
+level: "Iniciante"
+description: "Model, View e Controller na prática: responsabilidades, fluxo de uma requisição e como não transformar o controller em um Deus."
+tags: [mvc, backend, frameworks, rotas, templates]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+
+MVC separa a aplicação em Model (dados e regras), View (o que é exibido) e Controller (quem recebe a requisição e coordena a resposta), e é a base de frameworks como Rails, Django, Laravel e ASP.NET. Use quando há interface renderizada no servidor ou API organizada por recursos, pois a convenção acelera o time. Não force MVC puro em SPA complexa ou domínio muito rico sem uma camada de serviço, porque o controller vira um depósito de regra de negócio.
+
+## Conceitos que o mercado pede
+
+- **Model**: representa dados e regras do domínio, ex. um Pedido que sabe calcular o total e não pode ser cancelado após o envio; não é só uma tabela com getters.
+- **View**: apenas apresenta; template com loop e condicional simples é ok, consulta ao banco dentro da view é sinal de problema.
+- **Controller**: recebe a requisição, valida entrada, chama o caso de uso e escolhe a resposta (HTML, JSON, redirect); deve ser fino.
+- **Roteamento RESTful**: rotas por recurso e verbo HTTP, como GET /produtos, POST /produtos e DELETE /produtos/:id, em vez de /deletarProduto?id=1.
+- **Camada de serviço**: onde mora a regra que envolve vários models, ex. finalizar compra mexendo em estoque, pagamento e e-mail.
+- **DTO e validação de entrada**: objeto que define exatamente o que a API aceita; nunca passe o body inteiro direto para o model (mass assignment).
+- **Post/Redirect/Get (PRG)**: após um POST bem-sucedido, redirecionar para um GET evita reenvio do formulário ao atualizar a página.
+- **MVC vs MVVM vs MVP**: no MVVM (front moderno) a View se liga a um ViewModel observável; no MVC clássico web, o ciclo é requisição e resposta.
+- **Fat model, skinny controller**: heurística clássica de entrevista; regra no domínio/serviço, controller só orquestra.
+
+## Sintaxe e comandos essenciais
+
+| Item | O que faz |
+| --- | --- |
+| GET /produtos | Lista recursos, sem efeito colateral e podendo ser cacheado |
+| POST /produtos | Cria recurso; responder 201 com o recurso criado |
+| PUT/PATCH /produtos/:id | PUT substitui o recurso, PATCH altera parte dele |
+| DELETE /produtos/:id | Remove recurso; responder 204 sem corpo |
+| 400 / 401 / 403 / 404 / 422 | Erro de sintaxe, não autenticado, sem permissão, não encontrado, validação |
+| res.render(view, dados) | Controller entrega dados prontos para a View renderizar |
+| res.redirect(url) | Implementa o PRG após POST com sucesso |
+| Middleware | Código que roda antes do controller: autenticação, log, parse do body |
+
+## Exemplos
+
+Controller fino em Express chamando um serviço, com validação e status corretos:
+
+```javascript
+// controllers/produtosController.js
+import { criarProduto } from "../services/produtosService.js";
+
+export async function store(req, res) {
+  const { nome, precoCentavos } = req.body;
+
+  if (!nome || !Number.isInteger(precoCentavos) || precoCentavos <= 0) {
+    return res.status(422).json({ erro: "nome e precoCentavos válidos são obrigatórios" });
+  }
+
+  const produto = await criarProduto({ nome, precoCentavos, donoId: req.usuario.id });
+  return res.status(201).json(produto);
+}
+```
+
+Model com regra de domínio e View que só apresenta:
+
+```javascript
+// models/Pedido.js
+export class Pedido {
+  constructor(itens, status = "aberto") {
+    this.itens = itens;
+    this.status = status;
+  }
+  get totalCentavos() {
+    return this.itens.reduce((soma, item) => soma + item.precoCentavos * item.quantidade, 0);
+  }
+  cancelar() {
+    if (this.status === "enviado") throw new Error("Pedido enviado não pode ser cancelado");
+    this.status = "cancelado";
+  }
+}
+```
+
+```html
+<!-- views/produtos.ejs : só apresentação, nenhuma consulta aqui -->
+<ul>
+  <% produtos.forEach((produto) => { %>
+    <li><%= produto.nome %> - R$ <%= (produto.precoCentavos / 100).toFixed(2) %></li>
+  <% }) %>
+</ul>
+```
+
+## Armadilhas comuns
+
+- Controller com 300 linhas fazendo SQL, regra de preço e envio de e-mail; qualquer teste vira teste de integração lento.
+- View executando query ou calculando regra, gerando N+1 escondido no template.
+- Aceitar req.body inteiro no model e permitir que o cliente envie campo como isAdmin: true.
+- Retornar 200 para tudo, inclusive erro de validação, quebrando clientes e monitoramento.
+- Model anêmico: só campos públicos e toda a regra espalhada pelos controllers, perdendo o benefício do padrão.
+
+## Checklist de produção e entrevista
+
+- [ ] Controller fino: valida entrada, chama serviço, monta resposta
+- [ ] Regra de negócio testável sem subir servidor HTTP
+- [ ] Rotas RESTful com verbos e status codes corretos
+- [ ] Entrada validada com DTO/schema, sem mass assignment
+- [ ] View sem consulta ao banco e sem regra de negócio
+- [ ] Sei explicar a diferença entre MVC, MVVM e arquitetura em camadas

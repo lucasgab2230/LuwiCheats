@@ -1,0 +1,87 @@
+---
+title: "OpenCV"
+slug: "opencv"
+category: "Python e IA/ML"
+level: "Intermediário"
+description: "Imagem, vídeo, filtros, contornos e detecção com arrays NumPy em BGR."
+tags: [opencv, visão-computacional, imagem, numpy]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+OpenCV é a biblioteca clássica de visão: leitura, filtros, geometria, contornos e vídeo em tempo real, integrada a NumPy. Use para pré-processamento, inspeção, OCR/detecção clássica e pipeline antes de rede neural. Não substitui modelo aprendido para reconhecimento semântico complexo; combine com PyTorch/ONNX.
+
+## Conceitos que o mercado pede
+- **Imagem como ndarray**: shape `(altura, largura, canais)`, dtype `uint8` 0-255 e ordem **BGR**, não RGB.
+- **Espaços de cor**: `cvtColor` para GRAY, HSV para segmentar cor, LAB; threshold em HSV tolera luz melhor que RGB.
+- **Resize e geometria**: `resize` com interpolação, crop por slicing, `warpAffine/warpPerspective` para corrigir documento.
+- **Filtros**: GaussianBlur, medianBlur para sal-e-pimenta, bilateral preserva borda e Canny para arestas.
+- **Threshold e morfologia**: Otsu, adaptiveThreshold, erode/dilate/open/close com kernel para limpar máscara.
+- **Contornos**: `findContours`, `contourArea`, `boundingRect`, `approxPolyDP` para forma e contagem.
+- **Vídeo**: `VideoCapture`, FPS, `VideoWriter`, liberar com `release()` e tratar frame vazio.
+- **Detecção clássica**: Haar cascade, HOG, template matching e feature ORB/SIFT para matching.
+- **DNN module**: `cv2.dnn.readNetFromONNX`, blobFromImage com scale/mean/swapRB corretos.
+- **Calibração**: chessboard, `calibrateCamera`, distorção e homografia para medição no mundo real.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `img = cv2.imread("foto.jpg")` | Lê em BGR ou `None` se falhar |
+| `cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)` | Converte para cinza |
+| `cv2.resize(img, (640, 480))` | Redimensiona para largura x altura |
+| `cv2.GaussianBlur(gray, (5,5), 0)` | Suaviza ruído |
+| `cv2.Canny(gray, 50, 150)` | Mapa de bordas |
+| `cv2.threshold(gray, 0, 255, cv2.THRESH_OTSU)` | Binarização automática |
+| `cv2.imwrite("saida.png", img)` | Salva imagem |
+| `cap = cv2.VideoCapture(0)` | Abre webcam ou arquivo |
+
+## Exemplos
+```python
+import cv2
+
+img = cv2.imread("documento.jpg")
+if img is None:
+    raise FileNotFoundError("documento.jpg")
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+gray = cv2.GaussianBlur(gray, (5, 5), 0)
+_, binaria = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+contornos, _ = cv2.findContours(binaria, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+maior = max(contornos, key=cv2.contourArea)
+x, y, w, h = cv2.boundingRect(maior)
+cv2.rectangle(img, (x, y), (x + w, y + h), (0, 255, 0), 2)
+cv2.imwrite("resultado.png", img)
+```
+
+```python
+import cv2
+cap = cv2.VideoCapture("video.mp4")
+try:
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+        mascara = cv2.inRange(hsv, (35, 80, 80), (85, 255, 255))  # verde aproximado
+        cv2.imshow("mascara", mascara)
+        if cv2.waitKey(1) & 0xFF == ord("q"):
+            break
+finally:
+    cap.release()
+    cv2.destroyAllWindows()
+```
+
+## Armadilhas comuns
+- Esquecer BGR e alimentar modelo esperando RGB, derrubando acurácia sem erro.
+- `resize` recebe `(largura, altura)`, mas `shape` é `(altura, largura)`; trocar inverte a imagem.
+- Não checar `imread is None` e `cap.read()` falso, gerando erro longe da causa.
+- Kernel par ou threshold fixo que quebra com mudança de iluminação; prefira Otsu/adaptativo/HSV.
+- Usar `imshow` em servidor headless; salve arquivo ou use `opencv-python-headless`.
+
+## Checklist de produção e entrevista
+- [ ] Sei explicar BGR, shape, dtype e slicing de ROI
+- [ ] Pipeline testado com luz, ângulo e resolução diferentes do laboratório
+- [ ] Câmera/arquivo liberados e FPS medido ponta a ponta
+- [ ] Parâmetros de filtro versionados, não número mágico solto
+- [ ] Entrada inválida e frame vazio tratados sem derrubar serviço
+- [ ] Quando clássico não basta, blob e normalização batem com o modelo ONNX

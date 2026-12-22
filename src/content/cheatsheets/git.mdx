@@ -1,0 +1,84 @@
+---
+title: "Git"
+slug: "git"
+category: "DevOps e cloud"
+level: "Intermediário"
+description: "Controle de versão distribuído para criar branches, reescrever histórico local e recuperar trabalho perdido."
+tags: [git, versionamento, branches]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+Use Git em praticamente todo projeto de código: ele guarda snapshots (commits), permite branches baratas para feature e hotfix e funciona offline. Não use como backup de binários grandes nem para guardar segredos: para arquivos grandes use Git LFS ou storage de objetos, e segredo commitado deve ser rotacionado, não só apagado.
+
+## Conceitos que o mercado pede
+- **Staging area (index)**: área entre working tree e commit; `git add -p` permite commitar só parte de um arquivo.
+- **HEAD**: ponteiro para o commit atual; detached HEAD é estar num commit sem branch, commits ali somem se você trocar sem criar branch.
+- **Branch**: ponteiro móvel para um commit, não cópia de pasta; criar branch é quase instantâneo.
+- **Merge vs rebase**: merge preserva histórico e cria merge commit; rebase reaplica seus commits sobre outra base, gerando histórico linear mas reescrevendo hashes.
+- **Fast-forward**: quando a base não avançou, o ponteiro só anda; `--no-ff` força merge commit para registrar a feature.
+- **Remote tracking branch**: `origin/main` é sua cópia local do que você viu do remoto no último fetch, não o estado ao vivo.
+- **Reflog**: registro local de onde HEAD e branches já apontaram; é a rede de segurança para recuperar commit após reset ou rebase errado.
+- **Stash**: pilha de mudanças não commitadas guardadas para trocar de contexto sem commitar pela metade.
+- **Cherry-pick**: aplica o diff de um commit específico em outra branch, útil para levar hotfix da main para release.
+- **Bisect**: busca binária automatizada pelo commit que introduziu um bug, usando um comando de teste.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `git status -sb` | Resumo do estado: branch, ahead/behind e arquivos |
+| `git add -p` | Stage por pedaços (hunks), revisando cada mudança |
+| `git diff --staged` | Mostra exatamente o que vai no próximo commit |
+| `git log --oneline --graph --all -20` | Histórico visual curto de todas as branches |
+| `git switch -c feat/login` | Cria e entra numa branch nova (substitui checkout) |
+| `git rebase -i HEAD~3` | Reordena, funde (squash/fixup) e edita os últimos 3 commits |
+| `git cherry-pick abc1234` | Aplica um commit isolado na branch atual |
+| `git stash push -u -m "wip"` | Guarda mudanças incluindo arquivos novos (untracked) |
+| `git reflog` | Lista posições anteriores de HEAD para recuperação |
+| `git push --force-with-lease` | Force push que aborta se alguém pushou algo que você não viu |
+
+## Exemplos
+Fluxo de feature com rebase antes do PR:
+
+```bash
+git switch main
+git pull --ff-only
+git switch -c feat/recuperar-senha
+# ... trabalha e commita ...
+git add -p
+git commit -m "feat(auth): adiciona fluxo de recuperar senha"
+git fetch origin
+git rebase origin/main
+git push -u origin feat/recuperar-senha
+```
+
+Achar o commit que quebrou o teste com bisect e recuperar trabalho com reflog:
+
+```bash
+git bisect start
+git bisect bad HEAD
+git bisect good v1.4.0
+git bisect run npm test -- auth.spec.ts
+git bisect reset
+
+# Recuperei um commit perdido apos reset --hard:
+git reflog
+git switch -c recuperado HEAD@{2}
+```
+
+## Armadilhas comuns
+- Rebase em branch pública/compartilhada: reescreve hashes e quebra o clone de todo mundo; rebase só no seu histórico local.
+- `git push --force` puro em vez de `--force-with-lease`: sobrescreve trabalho de outra pessoa sem aviso.
+- `git reset --hard` para "limpar" sem stash: mudança não commitada não vai para o reflog e se perde.
+- Adicionar ao `.gitignore` arquivo já commitado: ele continua versionado até `git rm --cached arquivo`.
+- Commitar `.env` e só apagar depois: o segredo continua no histórico; rotacione a credencial e limpe com filter-repo se necessário.
+- Resolver conflito aceitando tudo de um lado (`--ours`/`--theirs`) sem ler: no rebase, ours/theirs inverte em relação ao merge.
+
+## Checklist de produção e entrevista
+- [ ] Explicar diferença entre `reset --soft`, `--mixed` e `--hard` e o que cada um faz com index e working tree
+- [ ] Saber recuperar commit perdido com `reflog` e desfazer merge já pushado com `revert` (não reset)
+- [ ] Usar `--force-with-lease` e nunca rebasear branch compartilhada
+- [ ] Revisar `git diff --staged` antes de commitar e manter commits pequenos e atômicos
+- [ ] Configurar `pull.rebase` ou `--ff-only` conscientemente para evitar merge commits acidentais
+- [ ] Saber usar bisect, cherry-pick e stash com `-u` em cenário real de hotfix

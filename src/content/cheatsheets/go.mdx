@@ -1,0 +1,120 @@
+---
+title: "Go"
+slug: "go"
+category: "Linguagens e sistemas"
+level: "Intermediário"
+description: "Go para APIs e serviços concorrentes com goroutines, channels, context e binário único."
+tags: [go, golang, back-end]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+Go é uma linguagem compilada, tipada e com garbage collector, feita para serviços de rede simples de operar: binário único, cross-compile fácil e concorrência barata com goroutines. É padrão em APIs, CLIs, ferramentas de infraestrutura e microsserviços que precisam de performance previsível. Não é a melhor escolha para interfaces gráficas, ecossistemas de data science ou quando a equipe precisa de abstrações muito expressivas e metaprogramação.
+
+## Conceitos que o mercado pede
+- **Goroutines**: funções executando concorrentemente com `go f()`, escalonadas pelo runtime; baratas, mas vazam se nunca terminarem.
+- **Channels**: comunicação entre goroutines com `chan`, buffer opcional, fechamento pelo emissor e `select` para multiplexar canais e timeouts.
+- **Context**: `context.Context` propaga cancelamento, deadline e valores de request; toda chamada de rede e banco deve recebê-lo como primeiro parâmetro.
+- **Interfaces implícitas**: um tipo satisfaz a interface só por ter os métodos, sem declarar; interfaces pequenas no lado do consumidor, como `io.Reader`.
+- **Generics**: parâmetros de tipo com constraints desde o Go 1.18, úteis em coleções e helpers sem cair em `any` para tudo.
+- **Tratamento de erro**: erro como valor retornado, `errors.Is` e `errors.As` para inspecionar e `fmt.Errorf` com `%w` para embrulhar contexto.
+- **Slices e maps**: slice é visão sobre array com len e cap; append pode realocar. Map não é seguro para escrita concorrente sem mutex ou `sync.Map`.
+- **Módulos**: `go.mod` e `go.sum` versionam dependências; `go mod tidy` limpa o que não é usado.
+- **Testes e race detector**: `go test` com table-driven tests, benchmarks, fuzzing e `-race` para detectar data race.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `go run .` | Compila e executa o pacote atual |
+| `go build -o app .` | Gera o binário executável |
+| `go test ./... -race` | Roda testes de todos os pacotes detectando data race |
+| `go vet ./...` | Análise estática de erros comuns |
+| `gofmt -w .` | Formata o código no padrão oficial |
+| `defer arquivo.Close()` | Agenda execução ao sair da função, em ordem LIFO |
+| `valor, ok := m[chave]` | Leitura de map distinguindo ausente de zero value |
+| `ctx, cancel := context.WithTimeout(ctx, 2*time.Second)` | Cria contexto com prazo e função de cancelamento |
+
+## Exemplos
+Worker concorrente com context e channel de resultados:
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"time"
+)
+
+func buscar(ctx context.Context, id int, out chan<- string) {
+	select {
+	case <-time.After(100 * time.Millisecond):
+		out <- fmt.Sprintf("item %d pronto", id)
+	case <-ctx.Done():
+		out <- fmt.Sprintf("item %d cancelado: %v", id, ctx.Err())
+	}
+}
+
+func main() {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+
+	resultados := make(chan string, 3)
+	for i := 1; i <= 3; i++ {
+		go buscar(ctx, i, resultados)
+	}
+	for i := 1; i <= 3; i++ {
+		fmt.Println(<-resultados)
+	}
+}
+```
+
+Generics com constraint e erro embrulhado:
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+type Numero interface {
+	~int | ~float64
+}
+
+func Somar[T Numero](valores []T) T {
+	var total T
+	for _, v := range valores {
+		total += v
+	}
+	return total
+}
+
+var ErrNaoEncontrado = errors.New("não encontrado")
+
+func buscarUsuario(id int) error {
+	return fmt.Errorf("buscar usuário %d: %w", id, ErrNaoEncontrado)
+}
+
+func main() {
+	fmt.Println(Somar([]int{1, 2, 3}))
+	fmt.Println(errors.Is(buscarUsuario(7), ErrNaoEncontrado))
+}
+```
+
+## Armadilhas comuns
+- Capturar a variável do loop em goroutine sem passar como parâmetro em versões antigas; no Go 1.22+ a semântica mudou, mas código legado ainda morde.
+- Goroutine vazada bloqueada enviando em channel sem leitor, ou esquecer de fechar channel e travar um `range`.
+- Ignorar o `cancel` de `WithTimeout` e `WithCancel`, vazando recursos até o prazo expirar.
+- Escrever em map a partir de várias goroutines sem `sync.Mutex`, gerando panic de escrita concorrente.
+- Retornar interface nil disfarçada: um ponteiro nil dentro de interface não é igual a nil na comparação.
+- Usar `panic` para erro esperado de negócio em vez de retornar `error` e tratar na borda.
+
+## Checklist de produção e entrevista
+- [ ] Todo handler e chamada externa recebe `context.Context` com timeout
+- [ ] `go test ./... -race` e `go vet` rodando no CI
+- [ ] Erros embrulhados com `%w` e tratados com `errors.Is` e `errors.As`
+- [ ] Shutdown gracioso do servidor HTTP com `Server.Shutdown` e sinal do sistema
+- [ ] Binário compilado com `CGO_ENABLED=0` quando a imagem final é mínima
+- [ ] Interfaces pequenas definidas onde são consumidas, não onde são implementadas
+- [ ] Sei explicar diferença entre concorrência e paralelismo e quando usar channel versus mutex

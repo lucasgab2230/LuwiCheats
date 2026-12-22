@@ -1,0 +1,112 @@
+---
+title: "Beego"
+slug: "beego"
+category: "Frameworks Go"
+level: "Intermediário"
+description: "Framework Go full-stack estilo MVC com ORM, roteamento por controller e ferramenta bee."
+tags: [beego, go, mvc]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+Beego é um framework Go full-stack no estilo MVC, com controllers, ORM próprio, sessões, cache, templates e a ferramenta de linha de comando `bee` para gerar e rodar o projeto. Faz sentido em sistemas corporativos que querem convenção e bateria inclusa, comum em empresas com legado Beego. Não é a escolha natural para APIs enxutas novas, onde Gin, Echo ou Chi dão menos acoplamento, nem para quem quer ficar perto do `net/http` padrão.
+
+## Conceitos que o mercado pede
+- **Controllers**: structs que embutem `web.Controller` e implementam métodos `Get`, `Post`, `Put` e `Delete` conforme o verbo HTTP.
+- **Roteamento**: `web.Router("/usuarios/:id", &controllers.UsuarioController{})` em `routers/router.go`, além de anotações e namespaces.
+- **Namespaces**: `web.NewNamespace("/api/v1", ...)` agrupa rotas e filtros por versão ou área do sistema.
+- **Filtros**: `web.InsertFilter` registra middleware em pontos como `BeforeRouter`, `BeforeExec` e `AfterExec`, para auth e log.
+- **ORM do Beego**: models registrados com `orm.RegisterModel`, queries com `QueryTable`, filtros e relacionamentos, parecido com Django ORM.
+- **Configuração**: `conf/app.conf` com `appname`, `httpport`, `runmode` e leitura via `web.AppConfig`.
+- **Respostas**: `c.Data["json"] = resp` seguido de `c.ServeJSON()`, ou `c.Ctx.Output.JSON` direto no contexto.
+- **Validação**: pacote `validation` com struct tags e checagem de erros acumulados.
+- **Ferramenta bee**: `bee new`, `bee run` com hot reload e `bee generate` para scaffolding de models e controllers.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `go get github.com/beego/beego/v2` | Instala o Beego v2 |
+| `go install github.com/beego/bee/v2@latest` | Instala a CLI bee |
+| `bee new minhaapi` | Gera a estrutura do projeto |
+| `bee run` | Roda com recompilação automática em dev |
+| `web.Router("/usuarios", &UsuarioController{})` | Liga rota ao controller |
+| `c.GetString(":id")` | Lê parâmetro de rota no controller |
+| `c.ServeJSON()` | Serializa `c.Data["json"]` como resposta |
+| `web.Run()` | Sobe o servidor com a config do app.conf |
+
+## Exemplos
+Controller de API com leitura de parâmetro e JSON:
+```go
+package controllers
+
+import (
+	"github.com/beego/beego/v2/server/web"
+)
+
+type UsuarioController struct {
+	web.Controller
+}
+
+func (c *UsuarioController) Get() {
+	id := c.GetString(":id")
+	c.Data["json"] = map[string]string{"id": id}
+	c.ServeJSON()
+}
+
+func (c *UsuarioController) Post() {
+	var entrada struct {
+		Nome  string `json:"nome"`
+		Email string `json:"email"`
+	}
+	if err := c.ParseForm(&entrada); err != nil {
+		c.CustomAbort(400, "dados inválidos")
+	}
+	c.Ctx.Output.SetStatus(201)
+	c.Data["json"] = entrada
+	c.ServeJSON()
+}
+```
+
+Registro de rotas com namespace e filtro de autenticação:
+```go
+package routers
+
+import (
+	"minhaapi/controllers"
+
+	"github.com/beego/beego/v2/server/web"
+	"github.com/beego/beego/v2/server/web/context"
+)
+
+func init() {
+	web.InsertFilter("/api/*", web.BeforeRouter, func(ctx *context.Context) {
+		if ctx.Input.Header("Authorization") == "" {
+			ctx.Output.SetStatus(401)
+			ctx.Output.Body([]byte("token ausente"))
+		}
+	})
+
+	ns := web.NewNamespace("/api/v1",
+		web.NSRouter("/usuarios/:id", &controllers.UsuarioController{}),
+	)
+	web.AddNamespace(ns)
+}
+```
+
+## Armadilhas comuns
+- Misturar import do Beego v1 `github.com/astaxie/beego` com o v2 `github.com/beego/beego/v2` no mesmo projeto.
+- Esquecer de registrar o model no ORM com `orm.RegisterModel` e receber erro só em tempo de execução.
+- Usar `ParseForm` esperando JSON: corpo JSON pede leitura de `c.Ctx.Input.RequestBody` com `json.Unmarshal`.
+- Deixar `runmode = dev` em produção, expondo página de erro detalhada e recompilação desnecessária.
+- Colocar regra de negócio dentro do controller em vez de camada de serviço testável.
+- Não configurar `copyrequestbody = true` no app.conf e ler o corpo da requisição vazio.
+
+## Checklist de produção e entrevista
+- [ ] `runmode = prod` e `copyrequestbody` configurados no app.conf
+- [ ] Filtros de autenticação e log registrados nos pontos certos do ciclo
+- [ ] Models do ORM registrados e migrations controladas fora do sync automático
+- [ ] Controllers finos delegando para serviços
+- [ ] Erros respondidos em JSON padronizado, sem página HTML em API
+- [ ] Build do binário testado sem a CLI bee, como no deploy real
+- [ ] Sei explicar o MVC do Beego e quando preferir um framework enxuto

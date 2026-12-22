@@ -1,0 +1,84 @@
+---
+title: "FastAPI"
+slug: "fastapi"
+category: "Python e IA/ML"
+level: "Intermediário"
+description: "API async tipada com Pydantic, Depends e OpenAPI automático."
+tags: [fastapi, pydantic, async, api]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+FastAPI cria APIs tipadas com validação Pydantic, injeção de dependências e documentação OpenAPI automática. Use para API moderna, microsserviço e backend de IA. Não é framework full-stack: sem admin/ORM/auth prontos; para produto CRUD completo Django pode acelerar mais.
+
+## Conceitos que o mercado pede
+- **Pydantic v2**: `BaseModel`, `Field`, `field_validator`, `model_config = ConfigDict(from_attributes=True)` e schemas separados de entrada/saída.
+- **Path/query/body**: tipo na assinatura decide origem; `Path(ge=1)`, `Query(max_length=...)` geram 422 automático.
+- **Depends**: injeta sessão de DB, usuário atual e paginação; dependência pode ter `yield` para fechar recurso.
+- **async def vs def**: `async` para I/O assíncrono; `def` comum roda em threadpool, bom para lib bloqueante.
+- **Status e response_model**: `status_code=201`, `response_model` filtra campo sensível como senha hash.
+- **HTTPException e handlers**: erro de domínio vira status correto, sem vazar stack trace.
+- **Lifespan**: substitui `on_event` para abrir pool/modelo ML na subida e fechar na descida.
+- **Segurança**: `OAuth2PasswordBearer`, JWT validado em dependência e escopos quando necessário.
+- **BackgroundTasks vs fila**: tarefa curta pós-resposta; trabalho longo/retry pede Celery/RQ/Arq.
+- **TestClient/httpx**: teste com `dependency_overrides` para trocar DB e auth.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `uvicorn app.main:app --reload` | Dev server ASGI |
+| `@router.post("/itens", status_code=201)` | Rota em router modular |
+| `async def get_db(): yield session` | Dependência com cleanup |
+| `Depends(get_current_user)` | Auth reutilizável |
+| `BaseModel` + `Field(min_length=1)` | Validação declarativa |
+| `GET /docs` e `/openapi.json` | Swagger e contrato gerados |
+| `BackgroundTasks.add_task(fn, arg)` | Executa após resposta |
+
+## Exemplos
+```python
+from fastapi import FastAPI, Depends, HTTPException
+from pydantic import BaseModel, Field
+
+app = FastAPI(title="Itens")
+
+class ItemIn(BaseModel):
+    nome: str = Field(min_length=1, max_length=80)
+    preco: float = Field(gt=0)
+
+class ItemOut(ItemIn):
+    id: int
+
+def paginacao(limit: int = 20, offset: int = 0):
+    return {"limit": min(limit, 100), "offset": offset}
+
+@app.post("/itens", response_model=ItemOut, status_code=201)
+async def criar(item: ItemIn):
+    return {"id": 1, **item.model_dump()}
+```
+
+```python
+from fastapi import APIRouter
+router = APIRouter(prefix="/pedidos", tags=["pedidos"])
+
+@router.get("/{pedido_id}")
+async def detalhe(pedido_id: int, page=Depends(paginacao)):
+    if pedido_id == 0:
+        raise HTTPException(404, "pedido não encontrado")
+    return {"id": pedido_id, "page": page}
+```
+
+## Armadilhas comuns
+- Chamar driver síncrono de banco ou `requests` dentro de `async def`, travando o event loop.
+- Reusar mesmo schema de entrada e saída e vazar `senha_hash` ou aceitar `is_admin` do cliente.
+- Esquecer `await` e retornar coroutine serializada como erro estranho.
+- Colocar regra de negócio na rota; extraia service testável sem HTTP.
+- Confiar em JWT sem validar expiração, assinatura e emissor.
+
+## Checklist de produção e entrevista
+- [ ] Sei explicar Depends, Pydantic v2 e async vs threadpool
+- [ ] Uvicorn/Gunicorn workers dimensionados e timeout no proxy
+- [ ] Migrations Alembic, pool de DB e transação por request
+- [ ] OpenAPI revisado, versionamento e erros padronizados
+- [ ] Auth testada com token expirado e usuário de outro dono
+- [ ] Métricas, log com request-id e healthcheck sem depender de tudo

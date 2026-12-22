@@ -1,0 +1,94 @@
+---
+title: "Mermaid"
+slug: "mermaid"
+category: "Documentação e diagramas"
+level: "Iniciante"
+description: "Diagramas como código no Markdown: fluxo, sequência, classe e ER versionados."
+tags: [mermaid, diagramas, arquitetura]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+
+Mermaid descreve diagrama em texto dentro de bloco de código e o GitHub/GitLab renderiza na hora, então o desenho entra no diff e na revisão. Serve para fluxo, sequência entre serviços, modelo de dados e máquina de estados. Não é ferramenta de desenho livre: layout é automático e diagrama gigante vira ilegível, divida em visões menores.
+
+## Conceitos que o mercado pede
+
+- **Flowchart**: flowchart TD ou LR com nós, decisão em losango e seta rotulada; subgraph agrupa por camada.
+- **Sequence diagram**: participant, seta de chamada, retorno tracejado, alt/opt/loop para condição e repetição.
+- **Class diagram**: Classes com atributos, métodos e relação de herança, composição e associação.
+- **ER diagram**: Entidade, atributos com PK/FK e cardinalidade como ||--o{ para um-para-muitos.
+- **State diagram**: stateDiagram-v2 modela status e transição, ótimo para pedido e pagamento.
+- **Gantt e gitGraph**: Cronograma de tarefas e histórico de branches para planejamento e apresentação.
+- **Tema e diretiva**: Comentário com init configura tema e fonte por diagrama.
+- **Acessibilidade**: accTitle e accDescr dão título e descrição ao SVG para leitor de tela.
+- **Onde renderiza**: GitHub, GitLab, Notion e docs com plugin; fora disso, exporte SVG no build com mermaid-cli.
+
+## Sintaxe e comandos essenciais
+
+| Item | O que faz |
+| --- | --- |
+| `flowchart TD` | Fluxo de cima para baixo; LR vai da esquerda para direita |
+| `A[Inicio] --> B{Valido?}` | Nó retangular, decisão em losango |
+| `B -- sim --> C[Salvar]` | Seta com rótulo de condição |
+| `sequenceDiagram e participant API` | Declara participantes da sequência |
+| `Cliente->>API: POST /login` | Chamada síncrona com mensagem |
+| `API-->>Cliente: 200 + token` | Retorno em seta tracejada |
+| `erDiagram e USUARIO \|\|--o{ PEDIDO : faz` | Um usuário, muitos pedidos |
+| `%% comentario` | Comentário ignorado na renderização |
+
+## Exemplos
+
+```mermaid
+flowchart TD
+    A[Usuário envia login] --> B{Credenciais válidas?}
+    B -- não --> C[Mostrar erro genérico]
+    C --> A
+    B -- sim --> D[MFA ativado?]
+    D -- sim --> E[Pedir código do app]
+    E --> F{ Código correto? }
+    F -- não --> C
+    F -- sim --> G[Criar sessão]
+    D -- não --> G
+    G --> H[Redirecionar ao painel]
+```
+
+```mermaid
+sequenceDiagram
+    accTitle: Fluxo de checkout
+    participant C as Cliente
+    participant API
+    participant PG as Gateway de pagamento
+    participant DB as Banco
+
+    C->>API: POST /pedidos
+    API->>DB: Inserir pedido (pendente)
+    API->>PG: Cobrar cartão
+    alt Pagamento aprovado
+        PG-->>API: aprovado
+        API->>DB: Atualizar pedido (pago)
+        API-->>C: 201 Pedido criado
+    else Recusado
+        PG-->>API: recusado
+        API-->>C: 402 Pagamento recusado
+    end
+```
+
+## Armadilhas comuns
+
+- Usar palavra reservada como id de nó, como end, e o diagrama não renderizar.
+- Parênteses e acento em rótulo sem aspas quebrando o parser; use A["Texto (detalhe)"].
+- Id com espaço em vez de id curto e rótulo entre colchetes.
+- Diagrama único com 80 nós ilegível; quebre por contexto e ligue as visões.
+- Assumir que toda plataforma renderiza; confira versão suportada pelo GitHub.
+- Desenhar sequência sem retorno de erro, escondendo o caminho que mais importa.
+
+## Checklist de produção e entrevista
+
+- [ ] Diagrama junto do código ou doc que ele explica, no mesmo PR
+- [ ] Rótulos em português claro e ids curtos sem espaço
+- [ ] Caminho de erro e condição representados, não só o feliz
+- [ ] accTitle/accDescr nos diagramas importantes
+- [ ] Renderização conferida no GitHub antes do merge
+- [ ] Um diagrama por pergunta: fluxo, sequência ou dados

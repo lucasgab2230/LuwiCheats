@@ -1,0 +1,90 @@
+---
+title: "Cargo"
+slug: "cargo"
+category: "Linguagens e sistemas"
+level: "Intermediário"
+description: "Gerenciador de pacotes e build do Rust: dependências, features, workspaces e perfis."
+tags: [cargo, rust, build]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+Cargo é a ferramenta oficial do Rust para criar projetos, resolver dependências, compilar, testar, documentar e publicar crates. Todo projeto Rust profissional vive em torno do `Cargo.toml` e do `Cargo.lock`, então dominá-lo é pré-requisito de vaga. Não substitui orquestração de monorepo poliglota nem gerencia dependência de sistema operacional, que continua a cargo do apt, brew ou imagem Docker.
+
+## Conceitos que o mercado pede
+- **Cargo.toml**: manifesto com pacote, edição do Rust, dependências, features e perfis de compilação.
+- **Cargo.lock**: versões exatas resolvidas; em aplicação ele entra no Git, em biblioteca costuma ficar fora.
+- **Semver nas dependências**: `serde = "1.0"` aceita atualizações compatíveis; `=` trava exato e `~` limita ao patch.
+- **Features**: flags opcionais da crate que ligam código e dependências, ativadas com `features = ["derive"]` ou `--features`.
+- **Dependências por tipo**: `dependencies`, `dev-dependencies` para testes e `build-dependencies` usadas pelo `build.rs`.
+- **Workspaces**: vários crates num repositório com lock e `target` compartilhados, padrão em projetos Rust grandes.
+- **Perfis**: `dev` rápido de compilar e `release` otimizado; ajustes como `lto`, `codegen-units` e `panic = "abort"` no perfil.
+- **Crates.io e publicação**: `cargo publish` com nome único, licença, descrição e versão seguindo semver.
+- **Ferramentas do ecossistema**: `cargo fmt`, `cargo clippy`, `cargo doc`, `cargo audit` e `cargo tree` para inspecionar a árvore.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `cargo new api --bin` | Cria crate executável |
+| `cargo add serde --features derive` | Adiciona dependência editando o toml |
+| `cargo check` | Verifica tipos sem gerar binário, bem mais rápido |
+| `cargo build --release` | Compila otimizado em target/release |
+| `cargo test -- --nocapture` | Roda testes mostrando a saída impressa |
+| `cargo update -p serde` | Atualiza só uma dependência no lock |
+| `cargo tree -d` | Mostra dependências duplicadas em versões distintas |
+| `cargo doc --open` | Gera e abre a documentação das dependências e do projeto |
+
+## Exemplos
+Cargo.toml de aplicação com features e perfil de release:
+```toml
+[package]
+name = "api"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1", features = ["full"] }
+
+[dev-dependencies]
+assert_cmd = "2"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+```
+
+Workspace com dois crates e dependência interna:
+```toml
+[workspace]
+members = ["crates/dominio", "crates/api"]
+resolver = "2"
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+```
+```bash
+cargo build --workspace
+cargo test -p dominio
+cargo run -p api --release
+```
+
+## Armadilhas comuns
+- Apagar o `Cargo.lock` de aplicação e deixar o CI resolver versões diferentes das testadas localmente.
+- Ativar `features = ["full"]` em tudo e compilar o mundo, aumentando tempo de build e superfície de risco.
+- Confundir `cargo update` com atualizar o compilador; quem atualiza o Rust é o `rustup update`.
+- Publicar crate e tentar republicar a mesma versão: crates.io não permite, é preciso subir a versão ou yank.
+- Commitar a pasta `target` gigante em vez de deixá-la no `.gitignore`.
+- Usar dependência via git sem fixar rev e quebrar o build quando o repositório externo muda.
+
+## Checklist de produção e entrevista
+- [ ] `Cargo.lock` versionado para aplicação e build com `--locked` no CI
+- [ ] Features mínimas ativadas, sem `full` por preguiça
+- [ ] `cargo fmt --check`, `cargo clippy` e `cargo test` no pipeline
+- [ ] Perfil release ajustado e tamanho do binário conferido
+- [ ] `cargo audit` rodando para vulnerabilidades conhecidas
+- [ ] Workspace organizado quando há mais de um crate
+- [ ] Sei explicar diferença entre toml e lock e como o semver resolve versões

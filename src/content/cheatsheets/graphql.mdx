@@ -1,0 +1,99 @@
+---
+title: "GraphQL"
+slug: "graphql"
+category: "APIs e ferramentas"
+level: "Intermediário"
+description: "Schema, resolvers, N+1 com DataLoader e controle de custo da consulta."
+tags: [graphql, api, dataloader, schema]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+GraphQL expõe um schema tipado em um endpoint e o cliente pede exatamente os campos necessários, ótimo para telas variadas e vários clientes. Não use para upload/streaming simples ou API pública aberta sem limite de profundidade/custo, nem quando REST cacheável e simples resolve com menos operação.
+
+## Conceitos que o mercado pede
+- **Schema SDL**: type, Query, Mutation, input, enum e escalar definem contrato; ! é não nulo e lista usa colchetes.
+- **Resolver**: Função por campo recebe parent, args, context e info; campo simples pode vir direto do objeto pai.
+- **Query x Mutation**: Query lê e pode paralelizar; Mutation altera, roda campos raiz em série e deve retornar objeto alterado.
+- **N+1**: Lista de pedidos chamando autor um a um; DataLoader agrupa chaves no mesmo tick e cacheia por requisição.
+- **Context**: Usuário autenticado, loaders e serviços por requisição; nunca loader global compartilhando cache entre usuários.
+- **Fragment e variável**: Fragment reutiliza seleção; variável tipada evita interpolar texto e permite cache de documento.
+- **Erro parcial**: Campo pode falhar com data parcial e errors com path; não nulo propaga null para cima.
+- **Paginação**: Conexão com edges, node, cursor e pageInfo no padrão Relay escala melhor que offset em lista viva.
+- **Introspection**: Cliente descobre schema; útil em dev e geralmente desligada/limitada em produção pública.
+- **Custo e profundidade**: Consulta aninhada pode virar DoS; limite profundidade, complexidade, timeout e use persisted queries.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `type Query { pedido(id: ID!): Pedido }` | Consulta tipada com argumento obrigatório |
+| `type Mutation { criarPedido(input: ...): Pedido! }` | Escrita tipada |
+| `[Pedido!]!` | Lista não nula de itens não nulos |
+| `resolver(parent, args, ctx)` | Resolve um campo com contexto |
+| `new DataLoader(chaves => buscarEmLote(chaves))` | Agrupa e cacheia por requisição |
+| `fragment PedidoResumo on Pedido { id total }` | Seleção reutilizável |
+| `...PedidoResumo` | Espalha fragment na consulta |
+| `errors[].path` | Localiza campo que falhou |
+
+## Exemplos
+Schema com relação Pedido para Cliente e mutation com input.
+
+```graphql
+type Cliente { id: ID!, nome: String! }
+type Pedido {
+  id: ID!
+  total: Float!
+  status: String!
+  cliente: Cliente!
+}
+input CriarPedidoInput { clienteId: ID!, total: Float! }
+
+type Query {
+  pedidos(status: String, first: Int = 20): [Pedido!]!
+  pedido(id: ID!): Pedido
+}
+type Mutation {
+  criarPedido(input: CriarPedidoInput!): Pedido!
+}
+```
+
+Resolver usando DataLoader para não disparar uma query por pedido.
+
+```javascript
+import DataLoader from "dataloader";
+
+function criarContexto(usuario) {
+  const clienteLoader = new DataLoader(async (ids) => {
+    const clientes = await db.clientes.whereIn("id", ids);
+    const porId = new Map(clientes.map(c => [String(c.id), c]));
+    return ids.map(id => porId.get(String(id)) ?? null); // mesma ordem
+  });
+  return { usuario, clienteLoader };
+}
+
+const resolvers = {
+  Query: {
+    pedidos: (_, { status, first }) => db.pedidos.listar({ status, limite: first }),
+  },
+  Pedido: {
+    cliente: (pedido, _, ctx) => ctx.clienteLoader.load(pedido.clienteId),
+  },
+};
+```
+
+## Armadilhas comuns
+- Resolver de lista buscando relação item a item e criando N+1 invisível no teste pequeno.
+- DataLoader global reaproveitando cache e vazando dado entre usuários/requisições.
+- Marcar tudo como não nulo e um campo falho anular a resposta inteira.
+- Autorizar só na Query raiz e deixar campo sensível acessível por outro caminho do grafo.
+- Aceitar consulta profunda/cara sem limite em endpoint público.
+- Retornar entidade do ORM inteira e expor campo interno que entrou no schema por descuido.
+
+## Checklist de produção e entrevista
+- [ ] Schema revisado como contrato e mudança quebrável detectada em CI
+- [ ] DataLoader por requisição nos relacionamentos em lista
+- [ ] Autorização em campo sensível, não só na entrada
+- [ ] Limite de profundidade, custo, timeout e tamanho de página
+- [ ] Introspection e playground avaliados para produção
+- [ ] Logs por operação nomeada sem variável sensível

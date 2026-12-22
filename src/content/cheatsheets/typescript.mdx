@@ -1,0 +1,103 @@
+---
+title: "TypeScript"
+slug: "typescript"
+category: "Frontend"
+level: "Intermediário"
+description: "Generics, narrowing, utility types e strict mode para tipar sem any vazando pela codebase."
+tags: [typescript, tipos, generics]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+
+TypeScript adiciona tipos estáticos que somem em runtime: ele previne erro em compilação, mas não valida dado que vem da API. Use strict desde o início e modele estados impossíveis como união discriminada. Não use TypeScript como Java com classe para tudo, nem espalhe any e cast para calar o compilador.
+
+## Conceitos que o mercado pede
+
+- **strict mode**: Liga strictNullChecks, noImplicitAny e afins; sem ele, null e undefined passam despercebidos.
+- **unknown vs any**: unknown exige narrowing antes do uso; any desliga a checagem e contamina o que tocar.
+- **Narrowing**: typeof, instanceof, in e discriminant literal refinam o tipo dentro do bloco.
+- **União discriminada**: type Estado = { status: 'ok', dados } | { status: 'erro', mensagem } elimina estado impossível.
+- **Generics com constraint**: <T extends { id: string }> preserva o tipo concreto exigindo o mínimo necessário.
+- **Utility types**: Partial, Required, Pick, Omit, Record, ReturnType e Awaited derivam tipos sem repetir.
+- **keyof e typeof**: keyof T lista as chaves; typeof valor extrai tipo de constante, base de enum de objeto com as const.
+- **satisfies e as const**: satisfies valida sem alargar o tipo; as const congela literais e torna readonly.
+- **type vs interface**: interface estende e faz declaration merging; type faz união, tupla e tipos condicionais.
+- **Validação em runtime**: Resposta de API é unknown até validar com Zod ou guard próprio; cast não valida nada.
+
+## Sintaxe e comandos essenciais
+
+| Item | O que faz |
+| --- | --- |
+| `"strict": true no tsconfig` | Base de qualquer projeto sério; some noUncheckedIndexedAccess |
+| `type Id = string & { readonly __brand: 'Id' }` | Branded type impede trocar id de usuário por id de produto |
+| `Record<string, number>` | Objeto dicionário tipado |
+| `Pick<Usuario, 'id' \| 'nome'>` | Subconjunto de campos sem duplicar definição |
+| `const rotas = {...} as const; type Rota = typeof rotas[keyof typeof rotas]` | União de valores literais derivada do objeto |
+| `valor satisfies Config` | Checa conformidade mantendo inferência precisa |
+| `funcao<T extends object>(x: T): T` | Generic que devolve o mesmo tipo recebido |
+| `Exclude<Status, 'arquivado'>` | Remove membros de uma união |
+
+## Exemplos
+
+```typescript
+type Resultado<T> =
+  | { status: "ok"; dados: T }
+  | { status: "erro"; mensagem: string };
+
+function renderizar<T>(r: Resultado<T>, mostrar: (d: T) => string): string {
+  switch (r.status) {
+    case "ok":   return mostrar(r.dados);   // narrowing: dados existe aqui
+    case "erro": return `Erro: ${r.mensagem}`;
+  }
+}
+
+// Generic com constraint: aceita qualquer coisa que tenha id
+function indexarPorId<T extends { id: string }>(itens: T[]): Record<string, T> {
+  return Object.fromEntries(itens.map(item => [item.id, item]));
+}
+```
+
+```typescript
+interface Usuario {
+  id: string;
+  nome: string;
+  email: string;
+  papel: "admin" | "membro";
+}
+
+type UsuarioPublico = Omit<Usuario, "email">;
+type Atualizacao = Partial<Pick<Usuario, "nome" | "papel">>;
+
+// Dado externo entra como unknown e só vira Usuario após validar
+function ehUsuario(valor: unknown): valor is Usuario {
+  return typeof valor === "object" && valor !== null
+    && "id" in valor && "nome" in valor;
+}
+
+async function buscarUsuario(id: string): Promise<Usuario> {
+  const resp = await fetch(`/api/usuarios/${id}`);
+  const json: unknown = await resp.json();
+  if (!ehUsuario(json)) throw new Error("Resposta inesperada da API");
+  return json;
+}
+```
+
+## Armadilhas comuns
+
+- Cast com as para forçar tipo que o dado não tem; o erro só aparece em runtime.
+- any em retorno de função pública contaminando todos os chamadores.
+- Campo opcional confundido com anulável: nome?: string difere de nome: string | null.
+- Acessar arr[i] achando que nunca é undefined; ative noUncheckedIndexedAccess.
+- Enum numérico sem necessidade; união de literais serializa melhor e dispensa import.
+- Tipar props de componente com index signature genérica perdendo autocompletar.
+
+## Checklist de produção e entrevista
+
+- [ ] tsconfig com strict e noUncheckedIndexedAccess ligados
+- [ ] Zero any explícito fora de fronteira justificada e comentada
+- [ ] Estados de UI como união discriminada, sem booleanos combináveis
+- [ ] Resposta de API validada em runtime (Zod/guard), nunca só cast
+- [ ] Tipos derivados com utility types em vez de interfaces copiadas
+- [ ] tsc --noEmit rodando no CI junto do lint
