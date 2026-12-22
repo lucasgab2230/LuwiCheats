@@ -1,0 +1,94 @@
+---
+title: "Arquitetura de Software"
+slug: "arquitetura-de-software"
+category: "Arquitetura e qualidade"
+level: "Avançado"
+description: "Como escolher estilos arquiteturais, documentar decisões com ADR e C4 e equilibrar atributos de qualidade sem overengineering."
+tags: [arquitetura, adr, c4, escalabilidade, trade-offs]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+
+Arquitetura é o conjunto de decisões difíceis de mudar depois: fronteiras entre módulos, forma de comunicação, onde ficam os dados e como o sistema falha. Use pensamento arquitetural explícito quando há requisitos de escala, disponibilidade, integração ou time grande, registrando o porquê da decisão. Não use microsserviços, filas e cache distribuído só por moda em um CRUD pequeno, pois cada peça nova cobra custo de deploy, observabilidade e consistência.
+
+## Conceitos que o mercado pede
+
+- **Atributos de qualidade**: requisitos não funcionais mensuráveis, como latência p95 abaixo de 300 ms, disponibilidade de 99,9% e RPO/RTO de recuperação; sem número, é só opinião.
+- **Estilos arquiteturais**: monolito modular, arquitetura em camadas, cliente-servidor, orientada a eventos, microsserviços e serverless; cada um troca simplicidade por escala e autonomia de times.
+- **Monolito modular**: um único deploy com módulos e fronteiras internas bem definidas; costuma ser o melhor ponto de partida e facilita extrair serviços depois.
+- **Trade-offs e CAP**: em sistema distribuído com partição de rede, escolhe-se entre consistência forte e disponibilidade; entrevista cobra explicar o que o usuário percebe em cada escolha.
+- **ADR (Architecture Decision Record)**: documento curto com contexto, decisão, alternativas e consequências; evita rediscutir a mesma decisão a cada troca de time.
+- **Modelo C4**: diagramas em 4 níveis — Contexto, Contêineres, Componentes e Código — para comunicar com público técnico e não técnico sem um diagrama gigante ilegível.
+- **Lei de Conway**: a arquitetura tende a espelhar a comunicação dos times; fronteira de serviço que corta um time ao meio gera atrito permanente.
+- **Fitness functions**: testes automatizados que protegem uma característica arquitetural, por exemplo impedir que o módulo de pagamento importe o módulo de relatórios.
+- **Strangler Fig**: migrar um legado colocando uma fachada na frente e substituindo pedaços aos poucos, em vez de reescrever tudo de uma vez.
+- **Fronteiras e acoplamento**: dependência deve apontar para abstrações estáveis; acoplamento temporal (precisar que o outro esteja no ar) é diferente de acoplamento de dados (compartilhar tabela).
+
+## Sintaxe e comandos essenciais
+
+| Item | O que faz |
+| --- | --- |
+| ADR: Contexto / Decisão / Consequências | Formato mínimo para registrar por que uma escolha foi feita e o que ela custa |
+| C4 Nível 1 - Contexto | Mostra o sistema, usuários e sistemas externos, sem detalhe de tecnologia |
+| C4 Nível 2 - Contêineres | Mostra aplicações e bancos deployáveis, ex. API, worker, PostgreSQL, fila |
+| C4 Nível 3 - Componentes | Detalha os componentes internos de um contêiner e suas responsabilidades |
+| p50 / p95 / p99 de latência | Percentis que revelam a experiência da cauda, escondida pela média |
+| RTO e RPO | Tempo máximo para voltar e perda máxima de dados aceitável em desastre |
+| Fitness function em CI | Falha o build se uma regra arquitetural for quebrada |
+| Diagrama de sequência | Mostra a ordem das chamadas em um fluxo crítico, como checkout |
+
+## Exemplos
+
+ADR real, curto e revisável em pull request:
+
+```markdown
+# ADR-007: Fila para envio de e-mails
+
+## Contexto
+O cadastro responde em 900 ms no p95 porque espera o provedor
+de e-mail. Em pico de campanha, timeouts geram cadastros duplicados.
+
+## Decisão
+Publicar o evento UsuarioCadastrado em fila e enviar o e-mail
+em um worker, com retry exponencial e dead-letter queue.
+
+## Alternativas consideradas
+- Aumentar timeout: mantém o usuário esperando.
+- Enviar em thread no mesmo processo: perde o job se o processo cair.
+
+## Consequências
++ Cadastro volta a responder em menos de 200 ms.
+- E-mail pode atrasar alguns segundos; exige monitorar a DLQ.
+```
+
+C4 nível de contêineres em Mermaid, versionável junto do código:
+
+```mermaid
+flowchart LR
+    usuario[Usuário] --> web[Web App - Next.js]
+    web --> api[API - Node.js]
+    api --> db[(PostgreSQL)]
+    api --> fila[Fila - SQS]
+    fila --> worker[Worker de e-mails]
+    worker --> provedor[Provedor de e-mail externo]
+```
+
+## Armadilhas comuns
+
+- Desenhar para milhões de usuários antes de ter os primeiros mil, pagando complexidade sem validar o produto.
+- Confundir diagrama bonito com arquitetura: se não há decisão sobre falha, dados e deploy, é só desenho.
+- Compartilhar o mesmo banco entre serviços e chamar de microsserviços; vira monolito distribuído, o pior dos dois mundos.
+- Registrar decisão sem alternativas e consequências, transformando o ADR em ata que ninguém consegue contestar depois.
+- Ignorar custo operacional: cada tecnologia nova exige backup, monitoramento, atualização e alguém que saiba depurá-la às 3h da manhã.
+
+## Checklist de produção e entrevista
+
+- [ ] Sei explicar o trade-off da minha escolha, não só a vantagem dela
+- [ ] Atributos de qualidade têm número: latência, disponibilidade, volume esperado
+- [ ] Decisões relevantes estão em ADRs versionados com o código
+- [ ] Existe diagrama C4 de contexto e de contêineres atualizado
+- [ ] Sei o que acontece quando cada dependência externa cai
+- [ ] Consigo defender por que não usar microsserviços neste caso
+- [ ] Fitness functions ou lint de dependências protegem as fronteiras dos módulos

@@ -1,0 +1,102 @@
+---
+title: "MDX"
+slug: "mdx"
+category: "Documentação e diagramas"
+level: "Intermediário"
+description: "Markdown com JSX para documentação interativa em Next.js e Astro."
+tags: [mdx, react, documentacao]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+
+MDX mistura Markdown com componentes JSX, permitindo alerta, aba e playground dentro do texto sem sair do arquivo de conteúdo. É o formato de docs de produto e blog técnico em Next.js e Astro. Não execute MDX vindo de usuário sem isolamento: arquivo MDX é código, importa e roda JavaScript no build ou no servidor.
+
+## Conceitos que o mercado pede
+
+- **Markdown + JSX**: Texto comum continua Markdown; componente entra como tag com props, inclusive com filho em Markdown.
+- **Frontmatter**: YAML no topo com título e data, lido por remark-frontmatter ou pela content collection do Astro.
+- **Import e export**: MDX é módulo ESM: importa componente e exporta metadado que a página consome.
+- **Expressões**: Chaves avaliam JavaScript no texto, como variável e cálculo; chave literal precisa escapar.
+- **Mapeamento de componentes**: components={{ h2: Titulo, a: Link }} troca a renderização de elemento Markdown sem tocar no conteúdo.
+- **remark e rehype**: remark processa a árvore Markdown (GFM, frontmatter); rehype processa HTML (slug, destaque de código).
+- **Content collections**: Astro valida frontmatter com schema Zod e gera tipo; erro de campo quebra o build, não a página.
+- **Índice automático**: Plugin de slug e toc gera âncoras e sumário a partir dos títulos.
+- **Segurança**: MDX remoto ou de usuário exige sandbox; para conteúdo não confiável, prefira Markdown puro sanitizado.
+
+## Sintaxe e comandos essenciais
+
+| Item | O que faz |
+| --- | --- |
+| `import Callout from '../components/Callout.astro'` | Importa componente para usar no texto |
+| `<Callout tipo="aviso">Texto **em markdown**</Callout>` | Componente com filho formatado |
+| `export const autor = 'Equipe'` | Metadado exportado do arquivo |
+| `{new Date().getFullYear()}` | Expressão JavaScript avaliada na renderização |
+| `--- titulo: "Guia" ---` | Frontmatter YAML no topo do arquivo |
+| `components={{ a: LinkExterno }}` | Substitui como link Markdown é renderizado |
+| `remarkPlugins: [remarkGfm]` | Liga tabela e task list do GitHub |
+| `rehypePlugins: [rehypeSlug]` | Gera id nos títulos para âncora |
+
+## Exemplos
+
+````mdx
+---
+titulo: "Guia de autenticação"
+descricao: "Como emitir e renovar token de acesso."
+publicadoEm: 2026-12-22
+---
+
+import Callout from "../components/Callout.astro";
+
+# Autenticação
+
+Envie o token no cabeçalho `Authorization`.
+
+<Callout tipo="aviso">
+  Token expirado retorna **401**. Renove antes de repetir a chamada.
+</Callout>
+
+## Exemplo
+
+```bash
+curl -H "Authorization: Bearer SEU_TOKEN" https://api.exemplo.com/perfil
+```
+````
+
+```tsx
+// Next.js: mapeia elementos do Markdown para componentes próprios
+import type { MDXComponents } from "mdx/types";
+import Link from "next/link";
+
+export function useMDXComponents(components: MDXComponents): MDXComponents {
+  return {
+    ...components,
+    a: ({ href = "", children }) =>
+      href.startsWith("http") ? (
+        <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
+      ) : (
+        <Link href={href}>{children}</Link>
+      ),
+    h2: ({ children }) => <h2 className="mt-10 text-2xl font-semibold">{children}</h2>,
+  };
+}
+```
+
+## Armadilhas comuns
+
+- Sinal de menor solto no texto (a < b) sendo lido como abertura de tag e quebrando o parse.
+- Chave de objeto ou CSS no texto sem escapar, virando expressão JavaScript inválida.
+- Componente usado sem import ou sem registro no mapeamento, erro só no build da página.
+- Frontmatter com dois-pontos no título sem aspas, quebrando o YAML.
+- Importar componente pesado de cliente em toda página de doc, inflando o bundle.
+- Renderizar MDX de fonte externa sem sandbox, executando código arbitrário.
+
+## Checklist de produção e entrevista
+
+- [ ] Frontmatter validado por schema com título, descrição e data
+- [ ] Componentes de doc reutilizáveis (alerta, abas, código) mapeados num lugar só
+- [ ] Plugins GFM, slug e destaque de código configurados
+- [ ] Link externo com rel noopener pelo mapeamento de a
+- [ ] Build falha se faltar campo obrigatório do frontmatter
+- [ ] Nenhum MDX de usuário executado sem isolamento

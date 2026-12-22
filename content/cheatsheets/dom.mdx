@@ -1,0 +1,111 @@
+---
+title: "DOM"
+slug: "dom"
+category: "Frontend"
+level: "Intermediário"
+description: "Eventos, delegação, observers e performance de renderização direto no navegador."
+tags: [dom, eventos, browser]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+
+O DOM é a árvore viva que o navegador monta do HTML e que JavaScript lê e altera; framework nenhum dispensa entender evento, foco e custo de layout. Use delegação e observers em vez de polling e centenas de listeners. Não monte HTML com entrada do usuário via innerHTML nem leia medida de layout dentro de laço de escrita.
+
+## Conceitos que o mercado pede
+
+- **Árvore e nós**: Elemento, texto e comentário são nós; children traz só elementos, childNodes traz todos.
+- **Seleção**: querySelector aceita seletor CSS e devolve o primeiro; getElementById é o mais direto para id.
+- **Propagação de evento**: Captura desce, alvo, bolha sobe; stopPropagation interrompe, preventDefault cancela o comportamento padrão.
+- **Delegação**: Um listener no pai usando event.target.closest() atende itens atuais e futuros da lista.
+- **Reflow e repaint**: Ler offsetHeight força layout; intercalar leitura e escrita em laço causa layout thrashing.
+- **IntersectionObserver**: Avisa quando elemento entra na tela: lazy load, animação e rolagem infinita sem evento de scroll.
+- **Mutation e ResizeObserver**: Observam mudança de DOM e de tamanho do elemento, base de widget embutível.
+- **classList e dataset**: Alternar classe mantém estilo no CSS; data-* carrega id e estado simples para o JS.
+- **Segurança e XSS**: textContent trata como texto; innerHTML interpreta marcação e executa o que vier do usuário.
+- **requestAnimationFrame**: Sincroniza animação com o refresco da tela, pausando em aba oculta.
+
+## Sintaxe e comandos essenciais
+
+| Item | O que faz |
+| --- | --- |
+| `document.querySelectorAll('.item')` | NodeList estática, iterável com forEach |
+| `el.addEventListener('click', fn, { once: true })` | Listener que se remove após o primeiro disparo |
+| `event.target.closest('[data-acao]')` | Sobe até o ancestral acionável na delegação |
+| `el.classList.toggle('aberto', forcar)` | Alterna classe com condição opcional |
+| `el.dataset.id` | Lê data-id como string; converta número explicitamente |
+| `document.createElement('li') e append` | Cria nó sem interpretar HTML |
+| `new IntersectionObserver(cb, { rootMargin: '200px' })` | Pré-carrega antes de entrar na tela |
+| `el.scrollIntoView({ behavior: 'smooth' })` | Rola até o elemento respeitando o contêiner |
+
+## Exemplos
+
+```javascript
+// Delegação: um listener para a lista inteira, itens futuros inclusos
+const lista = document.querySelector("#tarefas");
+
+lista.addEventListener("click", (event) => {
+  const botao = event.target.closest("[data-acao]");
+  if (!botao) return;
+
+  const item = botao.closest("li");
+  if (botao.dataset.acao === "concluir") {
+    item.classList.toggle("feita");
+  }
+  if (botao.dataset.acao === "remover") {
+    item.remove();
+  }
+});
+
+// Criar elemento sem innerHTML (sem risco de XSS)
+function adicionarTarefa(titulo) {
+  const li = document.createElement("li");
+  const span = document.createElement("span");
+  span.textContent = titulo;
+  const botao = document.createElement("button");
+  botao.textContent = "Remover";
+  botao.dataset.acao = "remover";
+  li.append(span, botao);
+  lista.append(li);
+}
+```
+
+```javascript
+// Rolagem infinita sem listener de scroll
+const sentinela = document.querySelector("#sentinela");
+let carregando = false;
+
+const observer = new IntersectionObserver(async (entradas) => {
+  if (!entradas[0].isIntersecting || carregando) return;
+  carregando = true;
+  try {
+    const resp = await fetch("/api/itens?pagina=proxima");
+    const itens = await resp.json();
+    itens.forEach(item => adicionarTarefa(item.titulo));
+    if (itens.length === 0) observer.disconnect();
+  } finally {
+    carregando = false;
+  }
+}, { rootMargin: "200px" });
+
+observer.observe(sentinela);
+```
+
+## Armadilhas comuns
+
+- innerHTML com nome ou comentário do usuário abrindo XSS armazenado.
+- Listener em cada item de lista grande em vez de delegação no pai.
+- Ler offsetWidth e escrever style alternadamente em laço forçando reflow por item.
+- Remover listener passando função anônima nova, que não é a mesma referência registrada.
+- HTMLCollection viva mudando durante a iteração ao remover elementos.
+- Esquecer de devolver o foco ao fechar modal, perdendo quem navega por teclado.
+
+## Checklist de produção e entrevista
+
+- [ ] Nenhum innerHTML com dado externo; textContent por padrão
+- [ ] Delegação em listas e listeners removidos ou com AbortSignal
+- [ ] Animação com requestAnimationFrame e transform/opacity
+- [ ] Modal com foco preso, Esc fecha e foco retorna ao gatilho
+- [ ] Observers desconectados quando o componente sai da tela
+- [ ] Explicar captura, alvo e bolha com exemplo de delegação

@@ -1,0 +1,81 @@
+---
+title: "Django"
+slug: "django"
+category: "Python e IA/ML"
+level: "Intermediário"
+description: "Framework full-stack com ORM, admin, migrations e DRF para produtos web."
+tags: [django, orm, drf, backend]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+Django entrega ORM, autenticação, admin, migrations e segurança prontos para produtos web com CRUD e regras de negócio. Use quando velocidade e convenção importam mais que liberdade total. Não use para microserviço mínimo de alta performance ou API realtime pura; FastAPI/Go podem ser mais enxutos.
+
+## Conceitos que o mercado pede
+- **MVT e apps**: Model, View, Template; divida por domínio (`accounts`, `billing`), não por camada técnica gigante.
+- **ORM e QuerySet lazy**: consulta só executa ao iterar, `len()`, `list()` ou fatiar; encadear `filter/exclude/annotate` monta SQL.
+- **select_related vs prefetch_related**: join para FK/O2O; consultas extras + cache para M2M e reverse FK, evitando N+1.
+- **Migrations**: `makemigrations` gera, `migrate` aplica; migration de dados com `RunPython` deve ser reversível ou documentada.
+- **Admin**: `ModelAdmin`, `list_display`, `search_fields`, `readonly_fields` e actions; admin não é painel do cliente final.
+- **DRF**: Serializer valida entrada e serializa saída, ViewSet + Router gera rotas, `permission_classes` controla acesso.
+- **Auth e permissões**: `User`, grupos, `permission_required`, `IsAuthenticated` e checagem de objeto contra IDOR.
+- **Middleware e signals**: middleware para request/response transversal; signal só quando desacoplamento vale o custo de depuração.
+- **Settings por ambiente**: `DEBUG=False` em produção, `ALLOWED_HOSTS`, segredos por variável de ambiente e banco via `DATABASE_URL`.
+- **Transações**: `transaction.atomic`, `select_for_update` para saldo/estoque e `F()` para incremento atômico no banco.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `python manage.py runserver` | Servidor de desenvolvimento |
+| `python manage.py makemigrations && migrate` | Cria e aplica migrations |
+| `python manage.py createsuperuser` | Usuário do admin |
+| `Pedido.objects.filter(status="pago").annotate(total=Sum("itens__preco"))` | Agregação no SQL |
+| `get_object_or_404(Pedido, pk=pk, dono=request.user)` | 404 sem vazar objeto alheio |
+| `python manage.py shell` | Shell com settings carregados |
+| `pytest --ds=config.settings` / `manage.py test` | Testes Django |
+
+## Exemplos
+```python
+from django.db import models
+
+class Pedido(models.Model):
+    dono = models.ForeignKey("auth.User", on_delete=models.CASCADE, related_name="pedidos")
+    status = models.CharField(max_length=20, default="aberto", db_index=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-criado_em"]
+```
+
+```python
+from rest_framework import serializers, viewsets, permissions
+from .models import Pedido
+
+class PedidoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Pedido
+        fields = ["id", "status", "criado_em"]
+        read_only_fields = ["id", "criado_em"]
+
+class PedidoViewSet(viewsets.ModelViewSet):
+    serializer_class = PedidoSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    def get_queryset(self):
+        return Pedido.objects.filter(dono=self.request.user).select_related("dono")
+```
+
+## Armadilhas comuns
+- N+1: acessar `pedido.dono.nome` em loop sem `select_related`; confirme com `django-debug-toolbar` ou `assertNumQueries`.
+- Editar migration já aplicada em produção em vez de criar nova.
+- Serializer aceitando `dono` do cliente e permitindo criar pedido para outro usuário.
+- `DEBUG=True`, `SECRET_KEY` no Git ou `ALLOWED_HOSTS=["*"]` em produção.
+- Regra pesada em `save()` e signal, difícil de testar e reutilizar; prefira service function.
+
+## Checklist de produção e entrevista
+- [ ] Sei explicar QuerySet lazy, N+1 e quando usar `annotate` vs Python
+- [ ] Gunicorn/Uvicorn atrás de proxy, estáticos com WhiteNoise ou CDN e media separada
+- [ ] Migrations revisadas, backup e plano de rollback testados
+- [ ] Permissão por objeto testada, não só login
+- [ ] Cache, fila Celery e índices medidos antes de otimizar no escuro
+- [ ] Healthcheck, logs e Sentry configurados

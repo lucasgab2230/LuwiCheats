@@ -1,0 +1,82 @@
+---
+title: "Quarkus"
+slug: "quarkus"
+category: "Java e IA"
+level: "Intermediário"
+description: "Java cloud-native com dev mode, Panache, CDI e native image GraalVM para startup rápido e pouca memória."
+tags: [quarkus, java, native]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+Quarkus é um framework Java pensado para contêiner e Kubernetes, movendo trabalho para o build e reduzindo startup e memória. Use em microsserviços, funções e APIs onde cold start importa, ou quando o time quer dev mode com live reload e Dev Services. Não é ganho automático para monolito legado cheio de reflexão dinâmica sem testar native image. Em entrevista, compare com Spring Boot em modelo de execução, CDI versus Spring e custo do build nativo.
+
+## Conceitos que o mercado pede
+- **Build-time augmentation**: metadados e proxies gerados na compilação, menos reflexão em runtime.
+- **Native image GraalVM**: binário nativo com startup em milissegundos, build lento e restrições de reflexão.
+- **Dev mode**: `quarkus:dev` com live reload, Dev UI e reinício contínuo de testes.
+- **Dev Services**: banco, Kafka e outros serviços sobem via Testcontainers automaticamente em dev/teste.
+- **CDI com ArC**: `@Inject`, `@ApplicationScoped`, `@RequestScoped` como modelo de DI padrão.
+- **Quarkus REST**: Jakarta REST reativo, `@Path`, `@GET`, serialização Jackson e validação integrada.
+- **Panache**: Active Record com `PanacheEntity` ou Repository, simplificando CRUD sobre Hibernate ORM.
+- **Configuração SmallRye**: `application.properties`, perfis `%dev`/`%prod` e `@ConfigProperty`.
+- **Reativo com Mutiny**: `Uni` para um item e `Multi` para fluxo, sem bloquear event loop.
+- **Extensões**: cada capacidade é extensão otimizada, de `quarkus-hibernate-orm-panache` a `quarkus-langchain4j`.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `./mvnw quarkus:dev` | Dev mode com live reload e Dev UI |
+| `./mvnw package -Dnative` | Gera executável nativo GraalVM |
+| `@Path("/produtos")` + `@GET` | Endpoint REST Jakarta |
+| `@Inject ProdutoService service;` | Injeção CDI |
+| `Produto.findById(id)` | Busca Active Record do Panache |
+| `@ConfigProperty(name = "app.nome")` | Lê configuração tipada |
+| `%prod.quarkus.http.port=8080` | Propriedade só no perfil prod |
+| `./mvnw quarkus:add-extension -Dextensions=rest-jackson` | Adiciona extensão ao projeto |
+
+## Exemplos
+```java
+@Entity
+public class Produto extends PanacheEntity {
+    public String nome;
+    public BigDecimal preco;
+    public static List<Produto> porNome(String termo) {
+        return list("lower(nome) like ?1",
+            "%" + termo.toLowerCase() + "%");
+    }
+}
+```
+
+```java
+@Path("/produtos")
+@Produces(MediaType.APPLICATION_JSON)
+public class ProdutoResource {
+    @GET
+    @Path("/{id}")
+    @Transactional
+    public Response buscar(@PathParam("id") Long id) {
+        Produto p = Produto.findById(id);
+        return p == null
+            ? Response.status(404).build()
+            : Response.ok(p).build();
+    }
+}
+```
+
+## Armadilhas comuns
+- Usar reflexão, proxy dinâmico ou recurso de classpath sem registrar para native image.
+- Bloquear event loop com JDBC ou `Thread.sleep` em endpoint reativo.
+- Esquecer `@Transactional` ao persistir com Panache fora de método transacional.
+- Confundir perfil `%dev` com propriedade comum e vazar config de desenvolvimento para produção.
+- Expor entidade Panache direto e acoplar contrato da API ao schema do banco.
+- Medir só startup e ignorar tempo de build nativo no pipeline de CI.
+
+## Checklist de produção e entrevista
+- [ ] Comparar modo JVM e native em startup, memória, build e depuração
+- [ ] Escolher Panache Active Record ou Repository com justificativa
+- [ ] Usar Dev Services e Testcontainers para teste de integração real
+- [ ] Registrar reflexão e recursos exigidos pelo native image
+- [ ] Configurar health, metrics e logs estruturados para Kubernetes
+- [ ] Definir limites de CPU/memória do contêiner com base em medição

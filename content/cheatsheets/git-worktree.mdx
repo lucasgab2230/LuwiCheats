@@ -1,0 +1,76 @@
+---
+title: "Git Worktree"
+slug: "git-worktree"
+category: "DevOps e cloud"
+level: "Intermediário"
+description: "Várias pastas de trabalho do mesmo repositório, cada uma numa branch, sem stash nem clone duplicado."
+tags: [git, worktree, produtividade]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+Use worktree quando precisa mexer em duas branches ao mesmo tempo: hotfix urgente no meio de uma feature, revisar PR sem perder seu estado, ou rodar testes longos numa pasta enquanto codifica em outra. Não compensa para troca rápida de branch simples, e cada worktree tem seu próprio `node_modules` e build, ocupando disco.
+
+## Conceitos que o mercado pede
+- **Worktree principal vs linked**: a pasta original é a principal; as demais são linked e compartilham o mesmo `.git` (objetos, branches, remotes).
+- **Arquivo .git**: na worktree linked, `.git` é um arquivo apontando para a pasta principal, não um diretório.
+- **Branch com checkout único**: a mesma branch não pode estar em duas worktrees ao mesmo tempo; o Git bloqueia para evitar divergência.
+- **HEAD e index próprios**: cada worktree tem seu HEAD, index e arquivos; commit numa não mexe nos arquivos da outra.
+- **Bare repository**: repo sem pasta de trabalho, só o `.git`; combinado com worktrees, vira um layout limpo de uma pasta por branch.
+- **Prune**: limpa registros de worktrees cuja pasta foi apagada na mão.
+- **Lock**: trava uma worktree para o prune não removê-la, útil em disco removível ou pasta temporária importante.
+- **Detached worktree**: `add --detach` abre um commit ou tag para inspeção sem criar branch.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `git worktree add ../hotfix -b hotfix/login origin/main` | Cria pasta vizinha com branch nova a partir da main |
+| `git worktree add ../revisao pr-123` | Abre branch existente em outra pasta |
+| `git worktree list` | Lista worktrees, branch e commit de cada uma |
+| `git worktree remove ../hotfix` | Remove a pasta e o registro (recusa se houver mudança) |
+| `git worktree remove --force ../hotfix` | Remove mesmo com mudanças não commitadas |
+| `git worktree prune` | Limpa registros de pastas apagadas manualmente |
+| `git worktree move ../hotfix ../hotfix2` | Move a pasta mantendo o registro válido |
+| `git worktree add --detach ../v1 v1.0.0` | Inspeciona uma tag sem criar branch |
+
+## Exemplos
+Hotfix sem interromper a feature em andamento:
+
+```bash
+# Na pasta da feature, com trabalho nao commitado:
+git worktree add ../app-hotfix -b hotfix/login origin/main
+cd ../app-hotfix
+npm ci
+# corrige, testa, commita e abre PR
+git commit -am "fix(auth): corrige redirect apos login"
+git push -u origin hotfix/login
+cd ../app
+git worktree remove ../app-hotfix
+```
+
+Layout bare com uma pasta por branch:
+
+```bash
+git clone --bare git@github.com:empresa/app.git app.git
+cd app.git
+git worktree add ../app-main main
+git worktree add ../app-feat -b feat/nova-tela main
+git worktree list
+```
+
+## Armadilhas comuns
+- Apagar a pasta com `rm -rf` em vez de `worktree remove`: sobra registro fantasma e a branch fica "presa" até rodar prune.
+- Tentar abrir a mesma branch em duas pastas: o Git recusa; crie branch nova ou use `--detach` para só olhar.
+- Esperar `node_modules` compartilhado: cada worktree instala o seu; em monorepo grande isso pesa em disco e tempo.
+- Ferramenta que assume `.git` como diretório quebra na worktree linked, onde ele é arquivo.
+- Submódulos têm suporte limitado em worktrees: teste antes de adotar em repo que depende deles.
+- Esquecer worktree velha com branch já mergeada: rode `worktree list` e limpe periodicamente.
+
+## Checklist de produção e entrevista
+- [ ] Saber criar worktree de hotfix a partir de `origin/main` sem stash da feature atual
+- [ ] Remover com `worktree remove` e usar prune só para limpar registro órfão
+- [ ] Explicar por que a mesma branch não abre em duas worktrees
+- [ ] Conhecer o layout bare + worktrees e quando ele vale a pena
+- [ ] Considerar custo de disco de dependências duplicadas por pasta
+- [ ] Usar worktree para revisar PR rodando o código sem trocar sua branch

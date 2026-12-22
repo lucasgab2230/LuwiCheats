@@ -1,0 +1,116 @@
+---
+title: "Gin"
+slug: "gin"
+category: "Frameworks Go"
+level: "Intermediário"
+description: "Framework web Go rápido com roteamento, middleware, binding e validação via tags."
+tags: [gin, go, api]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+Gin é o framework web Go mais popular, construído sobre `net/http` com roteador próprio muito rápido, middleware em cadeia e binding de JSON com validação por tags. É ótima escolha para APIs REST quando a equipe quer produtividade sem sair do ecossistema padrão de handlers. Não é necessário para serviços mínimos que o `net/http` com o roteador do Go 1.22 já resolve, nem quando se quer zero dependência externa.
+
+## Conceitos que o mercado pede
+- **Engine e modos**: `gin.Default()` já traz Logger e Recovery; `gin.New()` começa limpo. `gin.SetMode(gin.ReleaseMode)` em produção.
+- **Contexto `*gin.Context`**: concentra request, response, parâmetros e valores por requisição; não deve ser usado fora do handler sem `Copy()`.
+- **Rotas e grupos**: `GET`, `POST`, parâmetros `:id`, wildcard `*caminho` e `Group("/api/v1")` com middleware por grupo.
+- **Binding e validação**: `ShouldBindJSON`, `ShouldBindQuery` e `ShouldBindUri` com tags `binding:"required,email"` do go-playground/validator.
+- **Respostas JSON**: `c.JSON(status, objeto)`, `c.AbortWithStatusJSON` para interromper a cadeia já respondendo erro.
+- **Middleware**: funções `gin.HandlerFunc` que chamam `c.Next()` para seguir ou `c.Abort()` para barrar, ideais para auth, log e CORS.
+- **Erros**: coletar com `c.Error(err)` e padronizar a resposta em middleware, em vez de vazar erro interno no corpo.
+- **Trusted proxies**: `SetTrustedProxies` controla quando `c.ClientIP()` confia em `X-Forwarded-For`, relevante atrás de load balancer.
+- **Testes com httptest**: montar a engine em modo teste e disparar requests sem subir porta real.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `go get github.com/gin-gonic/gin` | Instala o framework no módulo |
+| `r := gin.Default()` | Engine com Logger e Recovery |
+| `r.GET("/usuarios/:id", handler)` | Rota com parâmetro de path |
+| `c.Param("id")` | Lê parâmetro de path como string |
+| `c.Query("pagina")` | Lê query string |
+| `c.ShouldBindJSON(&dto)` | Faz bind do corpo JSON e valida as tags |
+| `c.JSON(http.StatusOK, gin.H{"ok": true})` | Responde JSON com status |
+| `r.Run(":8080")` | Sobe o servidor HTTP na porta |
+
+## Exemplos
+API com grupo, binding validado e erro padronizado:
+```go
+package main
+
+import (
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+)
+
+type CriarUsuario struct {
+	Nome  string `json:"nome" binding:"required,min=2"`
+	Email string `json:"email" binding:"required,email"`
+	Idade int    `json:"idade" binding:"gte=0,lte=130"`
+}
+
+func main() {
+	gin.SetMode(gin.ReleaseMode)
+	r := gin.Default()
+
+	api := r.Group("/api/v1")
+	api.POST("/usuarios", func(c *gin.Context) {
+		var dto CriarUsuario
+		if err := c.ShouldBindJSON(&dto); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"erro": err.Error()})
+			return
+		}
+		c.JSON(http.StatusCreated, gin.H{"nome": dto.Nome, "email": dto.Email})
+	})
+
+	api.GET("/usuarios/:id", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"id": c.Param("id")})
+	})
+
+	_ = r.Run(":8080")
+}
+```
+
+Middleware de autenticação por token simples:
+```go
+package main
+
+import (
+	"net/http"
+	"strings"
+
+	"github.com/gin-gonic/gin"
+)
+
+func Auth() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		token := strings.TrimPrefix(c.GetHeader("Authorization"), "Bearer ")
+		if token == "" {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"erro": "token ausente"})
+			return
+		}
+		c.Set("token", token)
+		c.Next()
+	}
+}
+```
+
+## Armadilhas comuns
+- Usar `c.BindJSON` em vez de `ShouldBindJSON`: o primeiro já responde 400 e aborta, tirando seu controle do erro.
+- Guardar o `*gin.Context` e usar em goroutine depois que o handler retornou; use `c.Copy()` ou extraia os dados antes.
+- Esquecer `c.Abort()` no middleware de auth e deixar o handler executar mesmo sem token.
+- Não configurar trusted proxies e aceitar `X-Forwarded-For` forjado em rate limit e auditoria.
+- Validar só com tags e esquecer regra de negócio, como e-mail já cadastrado, que precisa de consulta e retorno 409.
+- Rodar em modo debug em produção, com logs verbosos e avisos no console.
+
+## Checklist de produção e entrevista
+- [ ] `gin.ReleaseMode` e trusted proxies configurados conforme a infraestrutura
+- [ ] DTOs de entrada separados do model de banco, com tags de validação
+- [ ] Middleware de Recovery, log estruturado e request ID instalados
+- [ ] Erros internos logados e resposta externa genérica, sem stack trace
+- [ ] Timeout no `http.Server` em vez de depender só do `r.Run` padrão
+- [ ] Testes de handler com `httptest` cobrindo sucesso, 400 e 401
+- [ ] Sei comparar Gin com `net/http` puro e explicar onde o binding valida

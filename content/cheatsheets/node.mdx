@@ -1,0 +1,116 @@
+---
+title: "Node.js"
+slug: "node"
+category: "Backend JS/TS"
+level: "Intermediário"
+description: "Runtime JavaScript no servidor com I/O assíncrono, streams e worker threads."
+tags: [nodejs, javascript, backend, event-loop]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+Node.js executa JavaScript fora do navegador com o motor V8 e APIs próprias para rede, arquivos e processos. É forte em APIs, CLIs, SSR, websockets e serviços com muita I/O e pouca computação pesada por requisição. Não rode CPU-bound longo no processo principal sem worker threads ou fila, pois isso trava todas as requisições. Também exige disciplina com Promises, erros e desligamento gracioso para não virar um processo frágil.
+
+## Conceitos que o mercado pede
+- **Event loop**: Fases como timers, poll e check processam callbacks; código síncrono longo bloqueia tudo, mesmo com async/await.
+- **libuv e thread pool**: Rede usa I/O do sistema operacional; fs, DNS e parte de crypto usam pool de threads, configurável por UV_THREADPOOL_SIZE.
+- **process.nextTick x setImmediate**: nextTick roda antes de voltar ao loop e pode gerar starvation; setImmediate agenda para a fase check.
+- **ESM x CommonJS**: Use import/export com type module ou .mjs; require/module.exports é CommonJS, e misturar os dois gera erros de interop.
+- **Streams e backpressure**: Readable, Writable, Transform e Duplex processam dados em pedaços; pipeline respeita backpressure e propaga erro.
+- **Buffer**: Representa bytes fora da heap JS; essencial para arquivos, rede, encoding e protocolos binários.
+- **Worker Threads**: Threads com memória isolada para CPU-bound, comunicando por postMessage ou SharedArrayBuffer.
+- **EventEmitter**: Base de muitos módulos; listeners esquecidos vazam memória e erro sem listener derruba o processo.
+- **AsyncLocalStorage**: Propaga contexto de requisição, como requestId, sem passar parâmetro por todas as funções.
+- **Graceful shutdown**: Ouvir SIGTERM/SIGINT, parar de aceitar conexões, drenar requisições e fechar banco com timeout.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `node --watch src/index.js` | Reinicia ao salvar arquivos, útil em desenvolvimento sem nodemon. |
+| `node --inspect src/index.js` | Abre o inspector para depurar com Chrome DevTools ou VS Code. |
+| `process.env.PORT ?? 3000` | Lê configuração do ambiente; valide na subida em vez de falhar na primeira rota. |
+| `await fs.readFile(path, 'utf8')` | Leitura assíncrona via node:fs/promises; evite a versão Sync em rota. |
+| `pipeline(readable, transform, writable)` | Liga streams de node:stream/promises com tratamento de erro e backpressure. |
+| `new Worker(new URL('./worker.js', import.meta.url))` | Cria worker thread a partir de arquivo ESM. |
+| `server.close(callback)` | Para de aceitar conexões novas durante o desligamento gracioso. |
+| `setImmediate(fn)` | Agenda callback para depois da fase poll, sem bloquear o loop. |
+
+## Exemplos
+**Servidor HTTP com desligamento gracioso**
+
+```js
+import { createServer } from "node:http";
+
+const server = createServer((req, res) => {
+  if (req.url === "/health") {
+    res.writeHead(200, { "content-type": "application/json" });
+    return res.end(JSON.stringify({ ok: true }));
+  }
+  res.writeHead(404).end();
+});
+
+server.listen(process.env.PORT ?? 3000);
+
+for (const signal of ["SIGTERM", "SIGINT"]) {
+  process.on(signal, () => {
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(1), 10_000).unref();
+  });
+}
+```
+
+**Stream com pipeline e gzip, sem carregar o arquivo na memória**
+
+```js
+import { createReadStream, createWriteStream } from "node:fs";
+import { createGzip } from "node:zlib";
+import { pipeline } from "node:stream/promises";
+
+await pipeline(
+  createReadStream("logs-grandes.txt"),
+  createGzip(),
+  createWriteStream("logs-grandes.txt.gz"),
+);
+```
+
+**Worker thread para CPU-bound**
+
+```js
+// main.js
+import { Worker } from "node:worker_threads";
+
+const resultado = await new Promise((resolve, reject) => {
+  const worker = new Worker(new URL("./fib.js", import.meta.url), {
+    workerData: { n: 42 },
+  });
+  worker.once("message", resolve);
+  worker.once("error", reject);
+});
+console.log(resultado);
+```
+
+```js
+// fib.js
+import { parentPort, workerData } from "node:worker_threads";
+
+function fib(n) { return n < 2 ? n : fib(n - 1) + fib(n - 2); }
+parentPort.postMessage(fib(workerData.n));
+```
+
+## Armadilhas comuns
+- Bloquear o event loop com JSON gigante, regex catastrófica, bcrypt síncrono ou loop pesado em rota.
+- Usar readFileSync e afins dentro de handler HTTP achando que async/await resolve bloqueio síncrono.
+- Não tratar Promise rejeitada: unhandledRejection pode encerrar o processo em versões atuais.
+- Adicionar listener em EventEmitter a cada requisição e nunca remover, vazando memória.
+- Carregar arquivo inteiro com readFile quando stream resolveria com memória constante.
+- Esquecer timeout em chamada externa e acumular sockets pendurados até esgotar conexões.
+
+## Checklist de produção e entrevista
+- [ ] Separar código CPU-bound para worker, fila ou outro serviço
+- [ ] Validar variáveis de ambiente na inicialização e falhar cedo
+- [ ] Implementar graceful shutdown com SIGTERM e timeout
+- [ ] Usar streams com pipeline para arquivos e respostas grandes
+- [ ] Definir timeouts em HTTP, banco e chamadas externas
+- [ ] Logar com requestId e não vazar segredo em process.env no log
+- [ ] Testar com node --test ou framework do time e rodar em CI na versão LTS

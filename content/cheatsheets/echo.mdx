@@ -1,0 +1,120 @@
+---
+title: "Echo"
+slug: "echo"
+category: "Frameworks Go"
+level: "Intermediário"
+description: "Framework web Go minimalista com contexto próprio, binding, validação e middleware oficiais."
+tags: [echo, go, api]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+Echo é um framework web Go enxuto e rápido, com roteador radix, contexto próprio e um conjunto oficial de middleware para log, recuperação, CORS, JWT e rate limit. Agrada quem quer API mais limpa que a do Gin, com handlers que retornam `error` e tratamento centralizado. Não compensa quando o projeto pode ficar só no `net/http` padrão ou quando a equipe já padronizou outro framework e trocaria só por preferência.
+
+## Conceitos que o mercado pede
+- **Instância e rotas**: `echo.New()`, métodos `GET`, `POST`, `PUT`, `DELETE`, parâmetros `:id` e wildcard `*`.
+- **Contexto `echo.Context`**: interface com `Param`, `QueryParam`, `Bind`, `JSON`, `String` e acesso a `Request()` e `Response()`.
+- **Handler que retorna erro**: assinatura `func(c echo.Context) error`; retornar erro delega ao `HTTPErrorHandler` central.
+- **Binding**: `c.Bind(&dto)` preenche a partir de path, query, header e corpo conforme as tags `param`, `query`, `json` e `form`.
+- **Validação**: Echo não valida sozinho; registra-se um `Validator` usando go-playground/validator e chama `c.Validate(dto)`.
+- **Middleware oficial**: `middleware.Logger`, `Recover`, `CORS`, `Gzip`, `RequestID`, `Timeout` e `RateLimiter`.
+- **Grupos**: `e.Group("/api", middleware...)` aplica prefixo e middleware a um conjunto de rotas.
+- **Erros HTTP**: `echo.NewHTTPError(status, mensagem)` para respostas previsíveis sem vazar detalhe interno.
+- **Servidor embutido**: `e.Start(":8080")` e `e.Shutdown(ctx)` para encerramento gracioso com `context`.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `go get github.com/labstack/echo/v4` | Instala o Echo v4 |
+| `e := echo.New()` | Cria a instância do framework |
+| `e.GET("/usuarios/:id", handler)` | Registra rota com parâmetro |
+| `c.Param("id")` | Lê parâmetro de path |
+| `c.Bind(&dto)` | Preenche struct a partir da requisição |
+| `c.Validate(dto)` | Roda o validador registrado |
+| `c.JSON(http.StatusOK, resp)` | Serializa resposta JSON |
+| `e.Use(middleware.Recover())` | Instala middleware global de recuperação |
+
+## Exemplos
+API com validador registrado e erro central:
+```go
+package main
+
+import (
+	"net/http"
+
+	"github.com/go-playground/validator/v10"
+	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v4/middleware"
+)
+
+type Validador struct{ v *validator.Validate }
+
+func (cv *Validador) Validate(i interface{}) error {
+	return cv.v.Struct(i)
+}
+
+type CriarUsuario struct {
+	Nome  string `json:"nome" validate:"required,min=2"`
+	Email string `json:"email" validate:"required,email"`
+}
+
+func main() {
+	e := echo.New()
+	e.Validator = &Validador{v: validator.New()}
+	e.Use(middleware.Logger(), middleware.Recover())
+
+	e.POST("/usuarios", func(c echo.Context) error {
+		var dto CriarUsuario
+		if err := c.Bind(&dto); err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, "corpo inválido")
+		}
+		if err := c.Validate(dto); err != nil {
+			return echo.NewHTTPError(http.StatusUnprocessableEntity, err.Error())
+		}
+		return c.JSON(http.StatusCreated, dto)
+	})
+
+	e.Logger.Fatal(e.Start(":8080"))
+}
+```
+
+Grupo protegido e leitura de parâmetro:
+```go
+package main
+
+import (
+	"net/http"
+
+	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v4/middleware"
+)
+
+func registrar(e *echo.Echo) {
+	api := e.Group("/api/v1", middleware.RequestID())
+	api.GET("/usuarios/:id", func(c echo.Context) error {
+		id := c.Param("id")
+		if id == "" {
+			return echo.NewHTTPError(http.StatusBadRequest, "id obrigatório")
+		}
+		return c.JSON(http.StatusOK, map[string]string{"id": id})
+	})
+}
+```
+
+## Armadilhas comuns
+- Achar que `c.Bind` valida: sem registrar `e.Validator` e chamar `c.Validate`, campo obrigatório vazio passa.
+- Misturar tags `binding` do Gin com Echo; aqui a validação usa tags `validate` do go-playground.
+- Retornar erro genérico e ver o Echo responder 500 com mensagem vazia; use `NewHTTPError` para status esperado.
+- Esquecer `middleware.Recover()` e derrubar o processo com panic em um handler.
+- Configurar CORS com `AllowOrigins` curinga junto de credenciais, combinação rejeitada pelos navegadores.
+- Não chamar `e.Shutdown` no sinal de término e cortar requisições em andamento no deploy.
+
+## Checklist de produção e entrevista
+- [ ] Validador registrado e chamado em todo DTO de entrada
+- [ ] `HTTPErrorHandler` customizado com formato de erro único da API
+- [ ] Middleware de log, recover, request ID e timeout instalados
+- [ ] CORS restrito às origens reais do front-end
+- [ ] Shutdown gracioso ligado a SIGTERM com contexto e prazo
+- [ ] Testes com `httptest` e `echo.NewContext` ou servidor de teste
+- [ ] Sei diferenciar Echo de Gin: handler retornando erro e validação externa

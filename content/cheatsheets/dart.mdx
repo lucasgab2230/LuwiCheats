@@ -1,0 +1,103 @@
+---
+title: "Dart"
+slug: "dart"
+category: "Linguagens e sistemas"
+level: "Intermediário"
+description: "Dart com null safety, async, streams e records, base do Flutter e de CLIs multiplataforma."
+tags: [dart, flutter, mobile]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+Dart é a linguagem do Flutter, tipada, com null safety obrigatório, compilação AOT para mobile e JIT para desenvolvimento com hot reload. Também serve para CLIs, scripts e back-end leve com shelf, compartilhando código entre app e servidor. Fora do ecossistema Flutter a adoção é menor, então para back-end puro ou data science outras linguagens têm mais biblioteca e mercado.
+
+## Conceitos que o mercado pede
+- **Null safety**: tipos não aceitam null por padrão; `String?` pode ser null, `!` força a conversão e `late` promete inicialização antes do uso.
+- **Async e Future**: `async` e `await` sobre `Future<T>`, com `Future.wait` para paralelizar e tratamento de erro com try/catch.
+- **Streams**: sequência assíncrona de eventos com `listen`, `await for`, `map` e `where`; broadcast stream aceita vários ouvintes.
+- **Classes e mixins**: herança simples, `mixin` para reuso de comportamento e `extension` para adicionar método a tipo existente.
+- **Coleções**: `List`, `Map` e `Set` com literais, spread `...`, collection if e collection for dentro do literal.
+- **Records e patterns**: Dart 3 trouxe records como tuplas tipadas e pattern matching com `switch` exaustivo sobre classes seladas.
+- **Generics**: `List<int>`, funções genéricas e bounds com `extends`, sem erasure em tempo de execução.
+- **Isolates**: unidades de concorrência com memória isolada e troca de mensagens, já que Dart não compartilha memória entre threads.
+- **Pub e pacotes**: `pubspec.yaml` declara dependências, `dart pub get` resolve e o pub.dev hospeda os pacotes.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `dart create meu_app` | Cria projeto Dart com estrutura padrão |
+| `dart run bin/main.dart` | Executa o programa |
+| `dart pub add http` | Adiciona dependência ao pubspec |
+| `dart analyze` | Análise estática com os lints configurados |
+| `dart format .` | Formata o código no padrão oficial |
+| `dart test` | Roda a suíte de testes |
+| `nome ?? 'sem nome'` | Usa o padrão quando o valor é null |
+| `usuario?.endereco?.cidade` | Acesso seguro encadeado sem exceção de null |
+
+## Exemplos
+Null safety com classe, required e valor padrão:
+```dart
+class Usuario {
+  final int id;
+  final String nome;
+  final String? apelido;
+
+  const Usuario({required this.id, required this.nome, this.apelido});
+
+  String get exibicao => apelido ?? nome;
+}
+
+void main() {
+  const usuario = Usuario(id: 1, nome: 'Ana');
+  print(usuario.exibicao);
+  print(usuario.apelido?.length ?? 0);
+}
+```
+
+Future, Stream e record com pattern matching:
+```dart
+Future<String> buscarNome(int id) async {
+  await Future<void>.delayed(const Duration(milliseconds: 100));
+  return 'usuário $id';
+}
+
+Stream<int> contagem(int ate) async* {
+  for (var i = 1; i <= ate; i++) {
+    yield i;
+  }
+}
+
+Future<void> main() async {
+  final nome = await buscarNome(7);
+  print(nome);
+
+  await for (final numero in contagem(3)) {
+    print(numero);
+  }
+
+  final (sucesso, mensagem) = (true, 'ok');
+  final texto = switch ((sucesso, mensagem)) {
+    (true, final m) => 'deu certo: $m',
+    (false, final m) => 'falhou: $m',
+  };
+  print(texto);
+}
+```
+
+## Armadilhas comuns
+- Abusar do operador `!` para calar o compilador e recriar o crash de null que o null safety queria evitar.
+- Esquecer `await` e tratar um `Future` como se fosse o valor pronto, imprimindo Instance of Future.
+- Ouvir stream de assinatura única duas vezes e receber erro; para vários ouvintes, use broadcast.
+- Não cancelar `StreamSubscription` em tela do Flutter e vazar listener chamando `setState` após dispose.
+- Usar `late` sem garantir inicialização e tomar `LateInitializationError` em tempo de execução.
+- Bloquear a isolate principal com cálculo pesado e travar a interface; trabalho duro pede `compute` ou isolate.
+
+## Checklist de produção e entrevista
+- [ ] `dart analyze` sem avisos e lints do pacote oficial ativados
+- [ ] Nenhum `!` sem justificativa clara no código
+- [ ] Assinaturas de stream canceladas no dispose e futures com erro tratado
+- [ ] Dependências travadas no `pubspec.lock` para aplicação
+- [ ] Testes com `dart test` ou `flutter test` cobrindo regra de negócio
+- [ ] Cálculo pesado fora da isolate principal
+- [ ] Sei explicar null safety, diferença entre Future e Stream e o papel de isolates

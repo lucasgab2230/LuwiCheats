@@ -1,0 +1,92 @@
+---
+title: "Docker Swarm"
+slug: "docker-swarm"
+category: "DevOps e cloud"
+level: "Avançado"
+description: "Orquestração nativa do Docker com services, stacks, overlay network e rolling update entre vários nós."
+tags: [docker-swarm, orquestração, cluster]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+Use Swarm quando precisa de réplicas e deploy sem downtime em poucos servidores, reaproveitando o formato do Compose, sem a complexidade do Kubernetes. Não use se precisa de ecossistema rico de operadores, autoscaling avançado ou multi-cloud complexa: aí Kubernetes compensa. Para um servidor só, Compose puro é mais simples.
+
+## Conceitos que o mercado pede
+- **Manager vs worker**: manager guarda o estado do cluster e agenda tarefas; worker só executa. Manager também pode rodar tarefa.
+- **Quórum Raft**: managers decidem por maioria; use número ímpar, 3 ou 5, para tolerar falha sem split-brain.
+- **Service, task, contêiner**: service é o desejado (imagem e réplicas), task é a unidade agendada num nó e vira um contêiner.
+- **Stack**: conjunto de services de um arquivo Compose implantado junto com `docker stack deploy`.
+- **Overlay network**: rede virtual entre nós; services se acham pelo nome mesmo em máquinas diferentes.
+- **Routing mesh**: porta publicada responde em qualquer nó do cluster e encaminha para uma réplica saudável.
+- **Secrets e configs**: segredo é montado como arquivo em `/run/secrets`, fora da imagem e do YAML em texto claro.
+- **Rolling update e rollback**: atualização troca réplicas aos poucos com `update_config`; falhou, `service rollback` volta.
+- **Placement constraints**: regras de onde a task pode rodar, ex. só em nó com label `disco=ssd` ou só em manager.
+- **Replicated vs global**: replicated mantém N réplicas; global roda uma task por nó, típico de agente de monitoramento.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `docker swarm init --advertise-addr IP` | Cria o cluster neste nó como manager |
+| `docker swarm join-token worker` | Mostra o comando para um nó entrar como worker |
+| `docker node ls` | Lista nós, papel e disponibilidade |
+| `docker stack deploy -c compose.yaml app` | Implanta ou atualiza a stack inteira |
+| `docker stack ps app` | Tasks da stack e em qual nó estão |
+| `docker service scale app_web=3` | Ajusta réplicas de um service |
+| `docker service update --image app:1.1 app_web` | Rolling update para imagem nova |
+| `docker service rollback app_web` | Volta para a especificação anterior |
+| `docker node update --availability drain no2` | Esvazia o nó para manutenção |
+
+## Exemplos
+Stack com réplicas, update gradual e segredo:
+
+```yaml
+services:
+  web:
+    image: registry.empresa.com/app:1.0
+    ports:
+      - "80:3000"
+    secrets:
+      - db_password
+    deploy:
+      replicas: 3
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+      placement:
+        constraints:
+          - node.role == worker
+secrets:
+  db_password:
+    external: true
+```
+
+Operação do cluster no dia a dia:
+
+```bash
+echo "senha-forte" | docker secret create db_password -
+docker stack deploy -c compose.yaml app
+docker service ls
+docker service logs -f app_web
+docker service update --image registry.empresa.com/app:1.1 app_web
+docker service ps app_web
+```
+
+## Armadilhas comuns
+- Esperar `build` e `depends_on` funcionarem na stack: Swarm ignora os dois; imagem precisa estar num registry e a app deve tolerar banco subindo depois.
+- Volume local achando que é compartilhado: cada nó tem seu disco; réplica em outro nó vê volume vazio sem storage distribuído.
+- Número par de managers ou manager único em produção: perdeu o quórum, perdeu o controle do cluster.
+- Publicar porta e achar que só aquele nó responde: routing mesh abre a porta em todos os nós, cuidado com firewall.
+- Atualizar secret no lugar: secret é imutável; crie `db_password_v2` e atualize o service.
+- Rodar banco com réplicas sem replicação de verdade: Swarm reinicia contêiner, não replica dado.
+
+## Checklist de produção e entrevista
+- [ ] 3 managers em produção, backup do estado do Swarm e token guardado com segurança
+- [ ] Imagens em registry com tag de versão, nada de build local na stack
+- [ ] `update_config` com parallelism baixo e rollback automático em falha
+- [ ] Secrets via Docker secrets, nunca senha em environment do YAML
+- [ ] Healthcheck na imagem para o Swarm saber quando a task está pronta
+- [ ] Saber explicar manager, worker, task, overlay e routing mesh

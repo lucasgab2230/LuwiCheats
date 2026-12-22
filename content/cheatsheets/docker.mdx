@@ -1,0 +1,78 @@
+---
+title: "Docker"
+slug: "docker"
+category: "DevOps e cloud"
+level: "Iniciante"
+description: "Contêineres para empacotar aplicação e dependências numa imagem que roda igual em qualquer máquina."
+tags: [docker, containers, imagens]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+Use Docker para rodar aplicação com suas dependências isoladas do sistema: banco local igual ao de produção, app que sobe com um comando, deploy previsível. Não é máquina virtual: compartilha o kernel do host, então não isola como VM nem roda outro sistema operacional. Para orquestrar muitos contêineres em vários servidores, o passo seguinte é Swarm ou Kubernetes.
+
+## Conceitos que o mercado pede
+- **Imagem vs contêiner**: imagem é o molde imutável em camadas; contêiner é a instância rodando, com camada de escrita descartável.
+- **Camadas e cache**: cada instrução do Dockerfile vira camada reaproveitável; ordem das instruções decide se o build é rápido.
+- **Registry**: repositório de imagens como Docker Hub, GHCR ou ECR; tag identifica versão, digest (`@sha256:...`) é imutável.
+- **Volume vs bind mount**: volume é gerenciado pelo Docker, ideal para dados de banco; bind mount espelha pasta do host, ideal em desenvolvimento.
+- **Rede bridge**: contêineres na mesma rede definida pelo usuário se acham pelo nome; a bridge padrão não tem esse DNS.
+- **Publicar porta**: `-p 8080:80` mapeia host para contêiner; sem isso, nada de fora acessa o serviço.
+- **Variáveis de ambiente**: configuração entra por `-e` ou `--env-file`, nunca assada na imagem com segredo.
+- **Restart policy**: `--restart unless-stopped` sobe o contêiner de novo após crash ou reboot do host.
+- **Usuário não-root**: rodar como root no contêiner aumenta o estrago de uma fuga; defina `USER` na imagem.
+- **Prune**: imagens, contêineres parados e cache de build acumulam e enchem o disco sem limpeza periódica.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `docker build -t app:1.0 .` | Constrói imagem a partir do Dockerfile da pasta |
+| `docker run -d --name app -p 8080:3000 app:1.0` | Sobe contêiner em background publicando a porta |
+| `docker ps` e `docker ps -a` | Lista contêineres rodando ou todos, incluindo parados |
+| `docker logs -f app` | Acompanha a saída padrão do contêiner |
+| `docker exec -it app sh` | Abre shell dentro do contêiner em execução |
+| `docker inspect app` | JSON completo: IP, mounts, env e estado |
+| `docker volume ls` e `docker network ls` | Lista volumes e redes existentes |
+| `docker system df` e `docker system prune` | Mostra uso de disco e limpa o que não está em uso |
+| `docker stats` | CPU e memória de cada contêiner ao vivo |
+
+## Exemplos
+Banco local com volume nomeado e healthcheck:
+
+```bash
+docker volume create pgdata
+docker run -d --name db \
+  -e POSTGRES_PASSWORD=dev123 \
+  -e POSTGRES_DB=app \
+  -v pgdata:/var/lib/postgresql/data \
+  -p 5432:5432 \
+  --restart unless-stopped \
+  postgres:16-alpine
+docker exec -it db psql -U postgres -d app -c "select 1;"
+```
+
+Depurando contêiner que não sobe:
+
+```bash
+docker ps -a
+docker logs --tail 100 app
+docker inspect app --format "{{.State.ExitCode}} {{.State.Error}}"
+docker run --rm -it --entrypoint sh app:1.0
+```
+
+## Armadilhas comuns
+- Guardar dado importante só na camada do contêiner: removeu o contêiner, perdeu o banco; use volume.
+- Usar tag `latest` em produção: deploy de hoje e rollback de amanhã podem ser imagens diferentes sem você saber.
+- Publicar porta de banco em `0.0.0.0` em servidor: `-p 127.0.0.1:5432:5432` limita ao próprio host.
+- Confundir `docker stop` com remover: contêiner parado continua ocupando disco e segurando o nome.
+- Assar segredo com `ENV` ou `ARG` no build: fica visível no histórico da imagem para quem baixar.
+- Rodar tudo como root e montar bind mount da home: processo comprometido escreve nos seus arquivos.
+
+## Checklist de produção e entrevista
+- [ ] Imagem com tag de versão ou digest fixo, nunca só `latest` em produção
+- [ ] Dados em volume com backup testado, contêiner tratado como descartável
+- [ ] Processo rodando como usuário não-root e porta exposta só onde precisa
+- [ ] Logs indo para stdout/stderr para `docker logs` e coletor funcionarem
+- [ ] Healthcheck e restart policy definidos para serviço que precisa ficar de pé
+- [ ] Saber explicar imagem, contêiner, camada, volume e rede com exemplos

@@ -1,0 +1,80 @@
+---
+title: "AWS CLI"
+slug: "aws-cli"
+category: "DevOps e cloud"
+level: "Intermediário"
+description: "Linha de comando da AWS com profiles, SSO, --query JMESPath e formatos de saída para automação."
+tags: [aws-cli, automação, jmespath]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+Use AWS CLI para automatizar e depurar a AWS pelo terminal e em scripts de CI, sem clicar no console. Não use credencial de produção solta no script: prefira SSO local e role assumida no CI, ex. OIDC do GitHub Actions. Comando destrutivo pede conferência de conta e região antes do Enter.
+
+## Conceitos que o mercado pede
+- **Profile**: conjunto nomeado de credencial e região em `~/.aws/config`; `--profile prod` evita mexer na conta errada.
+- **Cadeia de credenciais**: variável de ambiente vence profile, que vence role da instância (IMDS); entender a ordem explica "funciona aqui e não lá".
+- **SSO**: `aws configure sso` e `aws sso login` dão credencial temporária, sem chave fixa na máquina.
+- **Região**: recurso mora numa região; listar na região errada parece que o recurso sumiu.
+- **--query JMESPath**: filtra e projeta o JSON na própria CLI, ex. só nome e estado das instâncias.
+- **--output**: `json` para script, `table` para ler, `text` para pegar valor cru e usar em variável de shell.
+- **Paginação**: lista grande vem paginada; `--max-items` e `--page-size` controlam, e script precisa tratar continuação.
+- **Assume role**: `sts assume-role` ou profile com `role_arn` troca para outra conta com credencial temporária.
+- **Dry run**: alguns comandos aceitam `--dry-run`, ex. EC2, para validar permissão sem executar.
+- **Pager**: saída longa abre paginador; `AWS_PAGER=""` desliga em script e CI.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `aws sts get-caller-identity` | Mostra conta e identidade atuais: confira antes de tudo |
+| `aws configure sso` e `aws sso login --profile dev` | Configura e renova login temporário |
+| `aws s3 ls` e `aws s3 sync ./dist s3://bucket/` | Lista buckets e sincroniza pasta com o bucket |
+| `aws ec2 describe-instances --query ...` | Lista instâncias filtrando a saída |
+| `aws logs tail /aws/lambda/app --follow` | Acompanha log de função ou serviço |
+| `aws lambda invoke --function-name app out.json` | Executa a função e salva a resposta |
+| `aws eks update-kubeconfig --name cluster` | Configura kubectl para o cluster EKS |
+| `aws --profile prod --region sa-east-1 s3 ls` | Força profile e região naquele comando |
+
+## Exemplos
+Conferindo identidade e listando instâncias legível:
+
+```bash
+export AWS_PAGER=""
+aws sts get-caller-identity --profile dev
+aws ec2 describe-instances --profile dev --region sa-east-1 \
+  --query "Reservations[].Instances[].{Nome:Tags[?Key=='Name']|[0].Value,Estado:State.Name,IP:PublicIpAddress}" \
+  --output table
+```
+
+Publicando site estático e invalidando o cache:
+
+```bash
+aws s3 sync ./dist s3://meu-site --delete --profile prod
+aws cloudfront create-invalidation \
+  --distribution-id E123ABC --paths "/*" --profile prod
+```
+
+Pegando um valor para usar no script:
+
+```bash
+BUCKET=$(aws ssm get-parameter --name /app/bucket \
+  --query "Parameter.Value" --output text --profile dev)
+echo "$BUCKET"
+```
+
+## Armadilhas comuns
+- Rodar comando destrutivo no profile padrão achando que é dev: confira `sts get-caller-identity` e nomeie profiles com clareza.
+- Esquecer a região e concluir que o recurso foi apagado: ele está em outra região.
+- Script quebrando porque a saída veio paginada ou com pager esperando tecla: trate paginação e desligue o pager.
+- Colocar chave fixa em variável de CI: use OIDC com role de curta duração e menor privilégio.
+- `s3 sync --delete` na pasta errada apagando o bucket: rode antes com `--dryrun` para ver o que muda.
+- Filtrar JSON com grep em vez de `--query`: quebra quando a ordem dos campos muda.
+
+## Checklist de produção e entrevista
+- [ ] Profiles nomeados por conta e ambiente, padrão apontando para dev
+- [ ] Login via SSO local e OIDC com role no CI, sem chave fixa
+- [ ] `get-caller-identity` antes de comando que altera ou apaga recurso
+- [ ] `--query` e `--output text` em script, nada de parsear tabela
+- [ ] `--dryrun` ou `--dry-run` antes de sync com delete e mudanças em massa
+- [ ] Saber explicar cadeia de credenciais e diferença entre profile e role

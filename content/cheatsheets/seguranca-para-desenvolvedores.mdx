@@ -1,0 +1,100 @@
+---
+title: "Boas Práticas de Segurança para Desenvolvedores"
+slug: "seguranca-para-desenvolvedores"
+category: "Fundamentos"
+level: "Intermediário"
+description: "OWASP Top 10 na prática: XSS, CSRF, SQL Injection, autenticação, JWT, hash de senha, secrets, HTTPS e headers de segurança."
+tags: [seguranca, owasp, xss, csrf, jwt]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+
+Segurança para dev é defender as fronteiras da aplicação: toda entrada é não confiável, toda permissão deve ser checada no servidor e todo segredo fica fora do código. Use estas práticas em qualquer sistema com login, dado pessoal ou pagamento, seguindo o OWASP Top 10 como mapa do que mais é explorado. Não tente inventar criptografia ou autenticação própria; use biblioteca e provedor consagrados e gaste energia nas regras de autorização do seu domínio.
+
+## Conceitos que o mercado pede
+
+- **OWASP Top 10**: ranking das falhas mais críticas, liderado por Broken Access Control, falhas criptográficas e Injection; é o roteiro mínimo de entrevista de segurança.
+- **Broken Access Control / IDOR**: trocar o id na URL e ver o pedido de outro usuário; a defesa é checar dono e permissão no servidor em toda requisição.
+- **SQL Injection**: entrada do usuário virando parte do comando SQL; defesa é query parametrizada ou ORM com bind, nunca concatenar string.
+- **XSS**: script do atacante executando no navegador da vítima via campo não escapado; defesa é escapar na saída, usar textContent e Content-Security-Policy.
+- **CSRF**: site malicioso fazendo o navegador enviar requisição autenticada sem a vítima perceber; defesa é token CSRF e cookie SameSite.
+- **Autenticação x autorização**: autenticação prova quem é, autorização decide o que pode; estar logado não significa poder ver o dado de outro.
+- **Hash de senha**: guardar hash lento e com salt usando Argon2 ou bcrypt, nunca senha pura nem MD5/SHA-1 rápido.
+- **JWT**: token assinado com header, payload e assinatura; payload é legível por qualquer um, expiração curta importa e revogação é o ponto fraco.
+- **Secrets**: chave de API e senha de banco em variável de ambiente ou cofre, nunca no repositório; vazou, rotaciona na hora.
+- **HTTPS e headers**: TLS em tudo, HSTS, X-Content-Type-Options, frame-ancestors na CSP e cookie HttpOnly, Secure e SameSite.
+
+## Sintaxe e comandos essenciais
+
+| Item | O que faz |
+| --- | --- |
+| Query parametrizada ($1, ?) | Separa comando SQL dos dados e neutraliza SQL Injection |
+| textContent em vez de innerHTML | Insere texto sem interpretar HTML, prevenindo XSS |
+| Cookie HttpOnly; Secure; SameSite=Lax | JS não lê, só vai por HTTPS e reduz CSRF |
+| bcrypt.hash(senha, 12) / Argon2 | Hash lento com salt para armazenar senha |
+| Content-Security-Policy | Restringe de onde script e estilo podem carregar |
+| Strict-Transport-Security (HSTS) | Força HTTPS no navegador após a primeira visita |
+| Rate limit no login | Freia força bruta e credential stuffing |
+| Validação no servidor com schema | Cliente valida por UX, servidor valida por segurança |
+
+## Exemplos
+
+SQL parametrizado e hash de senha do jeito certo:
+
+```javascript
+import bcrypt from "bcrypt";
+
+// nunca: concatenar entrada do usuário na query
+// const sql = "SELECT * FROM usuarios WHERE email = '" + email + "'";
+
+// certo: parâmetro separado do comando
+const { rows } = await pool.query(
+  "SELECT id, senha_hash FROM usuarios WHERE email = $1",
+  [email],
+);
+
+const senhaHash = await bcrypt.hash(senhaDigitada, 12);
+const senhaConfere = await bcrypt.compare(senhaDigitada, rows[0].senha_hash);
+```
+
+Headers, cookie seguro e checagem de dono (anti-IDOR):
+
+```javascript
+import helmet from "helmet";
+app.use(helmet()); // CSP, HSTS, X-Content-Type-Options e outros headers
+
+res.cookie("sessao", tokenSessao, {
+  httpOnly: true,
+  secure: true,
+  sameSite: "lax",
+  maxAge: 1000 * 60 * 60 * 8,
+});
+
+app.get("/pedidos/:id", autenticar, async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  if (!pedido || pedido.donoId !== req.usuario.id) {
+    return res.status(404).json({ erro: "Pedido não encontrado" });
+  }
+  return res.json(pedido);
+});
+```
+
+## Armadilhas comuns
+
+- Esconder botão no front e achar que protegeu: quem chama a API direto ignora a tela.
+- Guardar JWT em localStorage e perder tudo num XSS; cookie HttpOnly reduz esse impacto.
+- Commitar .env com chave de produção e só apagar no commit seguinte, com a chave ainda no histórico.
+- Mensagem de login que revela se o e-mail existe, ajudando enumeração de contas.
+- Confiar em id vindo do cliente para decidir dono, preço ou permissão sem conferir no servidor.
+
+## Checklist de produção e entrevista
+
+- [ ] Toda query parametrizada e toda saída escapada
+- [ ] Autorização checada no servidor, recurso a recurso (anti-IDOR)
+- [ ] Senha com Argon2/bcrypt, login com rate limit
+- [ ] Cookie HttpOnly, Secure e SameSite; CSRF tratado onde há sessão
+- [ ] HTTPS em tudo, headers de segurança e CSP configurados
+- [ ] Secrets fora do código, com rotação quando vazam
+- [ ] Sei explicar XSS, CSRF e SQL Injection com a defesa de cada um

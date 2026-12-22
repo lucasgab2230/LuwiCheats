@@ -1,0 +1,126 @@
+---
+title: "React"
+slug: "react"
+category: "Frontend"
+level: "Intermediário"
+description: "Hooks, Server Components, React Query e testes do jeito que o mercado usa hoje."
+tags: [react, hooks, server-components]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+
+React renderiza UI a partir de estado: componente é função, props descem, eventos sobem. Em Next.js App Router, Server Components buscam dado no servidor e Client Components cuidam de interação. Não use useEffect para buscar dado nem para derivar estado que dá para calcular na renderização.
+
+## Conceitos que o mercado pede
+
+- **Hooks e regras**: Chame hooks no topo, sempre na mesma ordem; custom hook extrai lógica reutilizável com prefixo use.
+- **useState e batching**: Atualizações são agrupadas; forma funcional setX(prev => ...) evita valor obsoleto em sequência.
+- **useEffect de verdade**: Sincroniza com sistema externo (assinatura, timer, DOM); cleanup desfaz. Não é para derivar estado.
+- **useMemo/useCallback/memo**: Otimização pontual com custo próprio; meça antes, compilador do React reduz a necessidade manual.
+- **Server vs Client Components**: Server: async, acessa banco e segredo, zero JS no cliente. Client: use client, hooks e eventos.
+- **Suspense e streaming**: Fallback por trecho enquanto dado carrega, sem travar a página inteira.
+- **React Query**: Cache de estado de servidor com queryKey, staleTime, invalidação após mutation e retry; não é Redux.
+- **Estado: onde mora**: Local no componente, URL para filtro/página, servidor no React Query, global só para tema/sessão.
+- **Keys e reconciliação**: Key estável identifica item entre renders; índice como key quebra estado ao reordenar.
+- **Testes**: Testing Library testa comportamento visível (getByRole), MSW mocka rede; nada de testar detalhe interno.
+
+## Sintaxe e comandos essenciais
+
+| Item | O que faz |
+| --- | --- |
+| `const [valor, setValor] = useState(0)` | Estado local; set com função usa valor anterior |
+| `useEffect(() => { assinar(); return () => cancelar(); }, [id])` | Efeito com cleanup e dependência honesta |
+| `'use client' no topo do arquivo` | Marca fronteira de Client Component no App Router |
+| `useQuery({ queryKey: ['produtos'], queryFn })` | Busca com cache, loading e erro gerenciados |
+| `useMutation({ mutationFn, onSuccess })` | Escrita com invalidação de cache no sucesso |
+| `<Suspense fallback={<Skeleton />}>` | UI temporária enquanto filho suspende |
+| `startTransition(() => setFiltro(x))` | Marca atualização como não urgente, mantém input responsivo |
+| `useDeferredValue(termo)` | Adia valor pesado de busca sem travar digitação |
+
+## Exemplos
+
+```tsx
+// app/produtos/page.tsx — Server Component (sem 'use client')
+import { BotaoComprar } from "./botao-comprar";
+
+async function buscarProdutos() {
+  const resp = await fetch("https://api.exemplo.com/produtos", {
+    next: { revalidate: 60 },
+  });
+  if (!resp.ok) throw new Error("Falha ao carregar produtos");
+  return resp.json() as Promise<Array<{ id: string; nome: string }>>;
+}
+
+export default async function PaginaProdutos() {
+  const produtos = await buscarProdutos(); // roda no servidor
+  return (
+    <ul>
+      {produtos.map(p => (
+        <li key={p.id}>
+          {p.nome} <BotaoComprar produtoId={p.id} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+```tsx
+"use client";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+type Tarefa = { id: string; titulo: string; feita: boolean };
+
+export function ListaTarefas() {
+  const queryClient = useQueryClient();
+  const { data, isPending, isError } = useQuery({
+    queryKey: ["tarefas"],
+    queryFn: async (): Promise<Tarefa[]> => {
+      const resp = await fetch("/api/tarefas");
+      if (!resp.ok) throw new Error("Erro ao buscar tarefas");
+      return resp.json();
+    },
+  });
+
+  const concluir = useMutation({
+    mutationFn: (id: string) =>
+      fetch(`/api/tarefas/${id}/concluir`, { method: "POST" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["tarefas"] }),
+  });
+
+  if (isPending) return <p>Carregando…</p>;
+  if (isError) return <p>Algo deu errado. Tente de novo.</p>;
+  return (
+    <ul>
+      {data.map(t => (
+        <li key={t.id}>
+          {t.titulo}
+          <button disabled={t.feita} onClick={() => concluir.mutate(t.id)}>
+            Concluir
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+## Armadilhas comuns
+
+- useEffect buscando dado com setState em cadeia, gerando waterfall e race condition; use Server Component ou React Query.
+- Guardar em estado o que dá para derivar de props com cálculo direto ou useMemo.
+- key={index} em lista que reordena, misturando estado dos itens.
+- Mutar objeto/array do estado em vez de criar cópia; React não detecta e não re-renderiza.
+- Colocar segredo ou chave de API em Client Component; vai para o bundle público.
+- Closure obsoleta em setInterval dentro de useEffect sem dependência ou forma funcional.
+
+## Checklist de produção e entrevista
+
+- [ ] Componente servidor por padrão; use client só onde há interação
+- [ ] Dado de servidor via React Query/Server Component, nunca useEffect + fetch solto
+- [ ] Estados de loading, erro e vazio desenhados para toda tela de dados
+- [ ] Teste com Testing Library por role/texto e MSW na rede
+- [ ] Keys estáveis e listas virtualizadas quando passam de centenas de itens
+- [ ] Explicar em entrevista: re-render, reconciliação e por que efeito não busca dado

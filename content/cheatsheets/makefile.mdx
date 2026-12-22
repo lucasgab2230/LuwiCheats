@@ -1,0 +1,111 @@
+---
+title: "Makefile"
+slug: "makefile"
+category: "Linguagens e sistemas"
+level: "Intermediário"
+description: "Automação de build com targets, variáveis, regras de padrão e dependências."
+tags: [makefile, build, automacao, gnu-make]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+Makefile descreve como gerar arquivos a partir de dependências e o GNU Make só reconstrói o que mudou, comparando datas. Continua padrão em C, C++, projetos embarcados e como cola de comandos em repositório de qualquer linguagem. Não é gerenciador de dependências nem substitui CMake em projeto multiplataforma grande. Em entrevista, cobram tabulação, .PHONY, variáveis automáticas e regra de padrão sem hesitar.
+
+## Conceitos que o mercado pede
+- **Target, pré-requisito e receita**: Alvo depende de arquivos; se pré-requisito é mais novo, a receita roda para regenerar.
+- **Tabulação obrigatória**: Linha de receita começa com TAB de verdade; espaço gera o famoso missing separator.
+- **Variáveis = e :=**: = expande preguiçosamente a cada uso, := expande uma vez na definição.
+- **?= e +=**: ?= só define se ainda não existir, ótimo para CC e CFLAGS; += acrescenta à variável.
+- **Variáveis automáticas**: $@ é o alvo, $< é o primeiro pré-requisito, $^ são todos e $* é o radical da regra.
+- **.PHONY**: Declara alvo que não é arquivo, como all, clean e test, para rodar sempre.
+- **Regra de padrão**: %.o: %.c compila qualquer fonte para objeto com a mesma receita.
+- **Dependência de header**: -MMD -MP gera arquivo .d e o include dele faz recompilar quem usa o header mudado.
+- **Build paralelo**: make -j usa vários núcleos, mas exige dependências completas para não ter corrida.
+- **Funções do Make**: wildcard lista arquivos, patsubst troca extensão, foreach e if tratam listas.
+- **Cada linha é um shell**: cd numa linha não vale para a próxima; junte com && ou use .ONESHELL.
+- **.DELETE_ON_ERROR**: Apaga alvo parcial quando a receita falha, evitando arquivo quebrado ser tratado como pronto.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `make -j$(nproc)` | Compila em paralelo usando todos os núcleos. |
+| `make -n` | Mostra os comandos sem executar, para depurar a regra. |
+| `make CFLAGS='-O0 -g'` | Sobrescreve variável pela linha de comando. |
+| `SRC := $(wildcard src/*.c)` | Coleta fontes automaticamente na definição. |
+| `OBJ := $(patsubst src/%.c,build/%.o,$(SRC))` | Troca caminho e extensão de cada fonte. |
+| `%.o: %.c` | Regra de padrão ligando objeto à fonte correspondente. |
+| `.PHONY: all clean test` | Marca alvos que sempre devem executar. |
+| `$(CC) $(CFLAGS) -c $< -o $@` | Receita típica usando primeiro pré-requisito e alvo. |
+
+## Exemplos
+**Build de projeto C com objetos separados e dependências de header**
+
+```makefile
+CC      ?= gcc
+CFLAGS  ?= -O2 -Wall -Wextra -std=c17
+CPPFLAGS += -MMD -MP
+
+SRC := $(wildcard src/*.c)
+OBJ := $(patsubst src/%.c,build/%.o,$(SRC))
+DEP := $(OBJ:.o=.d)
+BIN := build/app
+
+.PHONY: all clean test
+all: $(BIN)
+
+$(BIN): $(OBJ)
+	$(CC) $(CFLAGS) $^ -o $@
+
+build/%.o: src/%.c | build
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+build:
+	mkdir -p build
+
+test: $(BIN)
+	./$(BIN) --self-test
+
+clean:
+	rm -rf build
+
+-include $(DEP)
+.DELETE_ON_ERROR:
+```
+
+**Makefile como cola de comandos do projeto**
+
+```makefile
+.PHONY: dev test lint docker
+
+dev:
+	docker compose up -d db
+	npm run dev
+
+test:
+	npm test
+
+lint:
+	npm run lint
+
+docker:
+	docker build -t minha-api:latest .
+```
+
+## Armadilhas comuns
+- Trocar o TAB da receita por espaços e receber missing separator sem entender o porquê.
+- Não declarar clean como .PHONY e ele parar de rodar quando existir arquivo chamado clean.
+- Esquecer dependência de header e o binário ficar com struct antiga após mudar o .h.
+- Fazer cd numa linha da receita e esperar que a linha seguinte continue na pasta.
+- Criar diretório de saída dentro da receita paralela sem pré-requisito order-only e ter corrida no -j.
+- Usar = com $(shell ...) pesado e pagar o custo toda vez que a variável é expandida.
+- Listar fonte manualmente e esquecer o arquivo novo que nunca entra no build.
+
+## Checklist de produção e entrevista
+- [ ] Declarar .PHONY para all, clean, test e qualquer alvo sem arquivo
+- [ ] Gerar dependências de header com -MMD -MP e incluir os .d
+- [ ] Usar ?= para compilador e flags sobrescrevíveis pelo ambiente
+- [ ] Testar build limpo e build paralelo com make -j do zero
+- [ ] Adicionar .DELETE_ON_ERROR para não guardar alvo parcial
+- [ ] Separar alvo de instalação com PREFIX e DESTDIR quando aplicável
+- [ ] Manter receita curta e empurrar lógica complexa para script versionado

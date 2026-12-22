@@ -1,0 +1,86 @@
+---
+title: "SQL"
+slug: "sql"
+category: "Banco de dados"
+level: "Iniciante"
+description: "Consultas relacionais com JOIN, agregação, índices, transações e leitura de plano."
+tags: [sql, join, banco-de-dados, consultas]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+SQL é a linguagem declarativa dos bancos relacionais: você diz o resultado e o otimizador escolhe o caminho. Serve para CRUD consistente, relatório e análise com JOIN e agregação. Não use consulta solta sem índice/parâmetro em produção, nem force SQL para documento altamente variável sem schema onde outro modelo simplifica.
+
+## Conceitos que o mercado pede
+- **SELECT e ordem lógica**: FROM, JOIN, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT; alias do SELECT não existe no WHERE.
+- **JOIN**: INNER mantém interseção, LEFT mantém esquerda com NULL, RIGHT/FULL variam; condição errada multiplica linhas.
+- **GROUP BY e HAVING**: WHERE filtra linha antes de agrupar, HAVING filtra grupo depois de COUNT/SUM.
+- **NULL**: NULL não é zero nem vazio; compare com IS NULL e lembre que NULL em NOT IN pode zerar resultado.
+- **Chave e constraint**: PK identifica, FK garante referência, UNIQUE/CHECK/NOT NULL protegem dado melhor que validação só no app.
+- **Índice**: Estrutura, geralmente B-tree, acelera busca/ordenação e cobra escrita/espaço; seletividade importa.
+- **Transação ACID**: BEGIN, COMMIT e ROLLBACK agrupam mudanças; isolamento define anomalias como leitura suja e fantasma.
+- **Subquery e CTE**: WITH nomeia etapa legível; subquery correlacionada pode repetir por linha e sair cara.
+- **Window function**: ROW_NUMBER, RANK e SUM OVER calculam por janela sem colapsar linhas como GROUP BY.
+- **Parâmetro**: Placeholder evita SQL injection e ajuda reuso de plano; concatenar entrada do usuário é falha de segurança.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `SELECT ... FROM ... WHERE ...` | Projeta colunas filtrando linhas |
+| `LEFT JOIN b ON b.a_id = a.id` | Mantém a mesmo sem correspondência em b |
+| `GROUP BY cliente_id HAVING COUNT(*) > 1` | Agrupa e filtra grupos |
+| `ORDER BY criado_em DESC LIMIT 20` | Ordena e pagina, ideal com índice |
+| `INSERT INTO t (a) VALUES (?)` | Insere com parâmetro |
+| `UPDATE t SET status = ? WHERE id = ?` | Atualiza alvo específico |
+| `BEGIN; ... COMMIT;` | Transação atômica |
+| `EXPLAIN SELECT ...` | Mostra plano estimado de execução |
+
+## Exemplos
+JOIN com agregação: total por cliente incluindo quem nunca pediu.
+
+```sql
+SELECT c.id, c.nome,
+       COUNT(p.id) AS qtd_pedidos,
+       COALESCE(SUM(p.total), 0) AS total_gasto
+FROM clientes c
+LEFT JOIN pedidos p
+  ON p.cliente_id = c.id
+ AND p.status = 'pago'
+GROUP BY c.id, c.nome
+HAVING COALESCE(SUM(p.total), 0) > 1000
+ORDER BY total_gasto DESC
+LIMIT 20;
+```
+
+CTE e window function: pedido mais recente de cada cliente.
+
+```sql
+WITH ordenados AS (
+  SELECT p.*,
+         ROW_NUMBER() OVER (
+           PARTITION BY p.cliente_id
+           ORDER BY p.criado_em DESC, p.id DESC
+         ) AS rn
+  FROM pedidos p
+)
+SELECT id, cliente_id, total, criado_em
+FROM ordenados
+WHERE rn = 1;
+```
+
+## Armadilhas comuns
+- Colocar filtro da tabela da direita no WHERE e transformar LEFT JOIN em INNER sem perceber.
+- Usar COUNT(*) após LEFT JOIN e contar 1 para cliente sem pedido em vez de COUNT(p.id).
+- SELECT * em produção trazendo coluna pesada e quebrando contrato quando schema muda.
+- UPDATE/DELETE sem WHERE ou sem transação em dado importante.
+- Função na coluna indexada, como DATE(criado_em) = hoje, impedindo uso simples do índice.
+- Concatenar texto do usuário na query e abrir SQL injection.
+
+## Checklist de produção e entrevista
+- [ ] Consultas parametrizadas e sem SELECT * em código de produção
+- [ ] Índice pensado para WHERE, JOIN e ORDER BY das consultas quentes
+- [ ] EXPLAIN conferido em volume parecido com produção
+- [ ] Constraints PK, FK, UNIQUE e CHECK refletindo regra de negócio
+- [ ] Transação curta, sem chamada externa segurando lock
+- [ ] Paginação estável com ORDER BY único, não só LIMIT solto

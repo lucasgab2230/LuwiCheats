@@ -1,0 +1,94 @@
+---
+title: "Husky e Commitlint"
+slug: "husky-commitlint"
+category: "DevOps e cloud"
+level: "Iniciante"
+description: "Hooks versionados com Husky e validação de Conventional Commits com Commitlint em projetos Node."
+tags: [husky, commitlint, conventional-commits]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+Use Husky para versionar Git hooks dentro do repo e Commitlint para garantir mensagem de commit padronizada, base para changelog e versionamento semântico automáticos. Faz sentido em projeto Node; em repo sem Node, hooks puros com `core.hooksPath` evitam arrastar dependência. Não trate como barreira: `--no-verify` pula tudo, então repita a validação no CI.
+
+## Conceitos que o mercado pede
+- **Husky**: cria a pasta `.husky/` versionada e configura `core.hooksPath` via script `prepare` no `npm install`.
+- **Script prepare**: roda após install e instala os hooks; sem ele, quem clona não ganha hook nenhum.
+- **Conventional Commits**: formato `tipo(escopo): descrição`, ex. `feat(auth): adiciona login com Google`.
+- **Tipos**: `feat` (funcionalidade), `fix` (correção), `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci` e `chore`.
+- **Breaking change**: `feat!:` ou rodapé `BREAKING CHANGE:` indica quebra de compatibilidade e sobe a versão major.
+- **Commitlint**: valida a mensagem contra regras; `@commitlint/config-conventional` é o preset padrão.
+- **Regras comuns**: `type-enum` limita tipos, `subject-case` controla caixa da descrição e `header-max-length` limita o título.
+- **lint-staged**: roda lint e formatação só nos arquivos staged, chamado pelo hook pre-commit do Husky.
+- **commit-msg vs pre-commit**: formatação e lint no pre-commit; validação da mensagem no commit-msg, que recebe o arquivo da mensagem.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `npm i -D husky @commitlint/cli @commitlint/config-conventional` | Instala as ferramentas como devDependency |
+| `npx husky init` | Cria `.husky/` e o script prepare (Husky 9+) |
+| `echo "npx --no -- commitlint --edit \$1" > .husky/commit-msg` | Hook que valida a mensagem digitada |
+| `npx commitlint --from HEAD~1 --to HEAD` | Valida o último commit, útil no CI |
+| `git commit --no-verify` | Pula os hooks; emergência, não rotina |
+| `feat(api)!: remove campo legado` | Exemplo com breaking change pelo `!` |
+
+## Exemplos
+Instalação e hooks completos:
+
+```bash
+npm i -D husky lint-staged @commitlint/cli @commitlint/config-conventional
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+echo 'npx --no -- commitlint --edit "$1"' > .husky/commit-msg
+```
+
+Configuração do Commitlint e do lint-staged:
+
+```js
+// commitlint.config.js
+export default {
+  extends: ["@commitlint/config-conventional"],
+  rules: {
+    "header-max-length": [2, "always", 100],
+    "scope-case": [2, "always", "kebab-case"],
+  },
+};
+```
+
+```json
+{
+  "scripts": { "prepare": "husky" },
+  "lint-staged": {
+    "*.{js,ts,tsx}": ["eslint --fix", "prettier --write"],
+    "*.{json,md}": ["prettier --write"]
+  }
+}
+```
+
+Mensagens válidas e inválidas:
+
+```text
+feat(carrinho): adiciona cupom de desconto
+fix: corrige total com desconto duplicado
+feat(api)!: remove endpoint v1 de pedidos
+
+adiciona cupom            <- sem tipo, reprovada
+Feat: adiciona cupom      <- tipo com maiuscula, reprovada
+```
+
+## Armadilhas comuns
+- Esquecer o script `prepare`: funciona na sua máquina e ninguém mais do time recebe os hooks.
+- Husky em CI quebrando install: use `prepare` tolerante ou variável para pular, ex. só rodar fora de CI.
+- Hook sem permissão de execução ao commitar do Windows: confira `git ls-files -s .husky` mostrando modo 100755.
+- Regra rígida demais sem combinar com o time: todo mundo passa a usar `--no-verify` e a padronização morre.
+- Validar só local: PR com commit fora do padrão entra via interface web; rode commitlint no CI também.
+- Confundir `chore` com qualquer coisa: mudança que afeta usuário é feat ou fix, senão some do changelog.
+
+## Checklist de produção e entrevista
+- [ ] `prepare` instalando Husky e hooks versionados em `.husky/`
+- [ ] pre-commit com lint-staged rápido e commit-msg com Commitlint
+- [ ] Preset conventional com tipos e escopos combinados com o time
+- [ ] CI validando mensagens dos commits do PR, não só hook local
+- [ ] Saber explicar feat, fix, breaking change e relação com SemVer
+- [ ] Changelog ou release automatizado a partir dos commits, ex. semantic-release

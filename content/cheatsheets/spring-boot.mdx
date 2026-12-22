@@ -1,0 +1,85 @@
+---
+title: "Spring Boot"
+slug: "spring-boot"
+category: "Java e IA"
+level: "Intermediário"
+description: "APIs Java produtivas com autoconfiguração, Spring Data JPA, Security, Actuator e testes em fatias."
+tags: [spring-boot, java, api]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+Spring Boot acelera aplicações Spring com starters, autoconfiguração e servidor embutido, sendo o padrão em vagas Java no Brasil. Use para APIs REST, microsserviços e sistemas corporativos que precisam de JPA, segurança e observabilidade integradas. Não use para função minúscula onde cold start e memória são críticos sem comparar Quarkus ou Micronaut. Em entrevista cobram como a autoconfiguração decide beans, transação e filtro de segurança.
+
+## Conceitos que o mercado pede
+- **Autoconfiguração**: `@SpringBootApplication` ativa condições `@ConditionalOnClass` e `@ConditionalOnMissingBean`.
+- **Starters**: `spring-boot-starter-web`, `data-jpa`, `security`, `actuator` trazem dependências coerentes.
+- **Injeção por construtor**: dependência explícita, imutável e fácil de testar, sem field injection.
+- **Profiles e propriedades**: `application.yml`, `spring.profiles.active` e variáveis de ambiente por ambiente.
+- **Spring Data JPA**: `JpaRepository`, query derivada, `@Query`, paginação com `Pageable`.
+- **Transações**: `@Transactional` via proxy, rollback em `RuntimeException`, cuidado com auto-invocação.
+- **Spring Security**: cadeia de filtros, `SecurityFilterChain`, JWT como resource server OAuth2.
+- **Validação**: Bean Validation com `@Valid`, `@NotBlank` e tratamento global com `@RestControllerAdvice`.
+- **Actuator**: `/actuator/health`, `info`, `metrics` com exposição controlada e protegida.
+- **Testes em fatias**: `@WebMvcTest`, `@DataJpaTest` e Testcontainers para integração real.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `./mvnw spring-boot:run` | Sobe a aplicação em desenvolvimento |
+| `@RestController` + `@GetMapping("/produtos")` | Endpoint REST com JSON |
+| `@Service` / `@Repository` | Camada de negócio / persistência |
+| `repository.findById(id)` | Busca por chave primária via Spring Data |
+| `@Transactional` | Delimita transação no método público |
+| `--spring.profiles.active=dev` | Ativa profile na inicialização |
+| `/actuator/health` | Saúde da aplicação e dependências |
+| `@Valid @RequestBody PedidoRequest req` | Valida corpo antes do controller |
+
+## Exemplos
+```java
+@RestController
+@RequestMapping("/produtos")
+class ProdutoController {
+    private final ProdutoService service;
+    ProdutoController(ProdutoService service) { this.service = service; }
+
+    @GetMapping("/{id}")
+    ResponseEntity<ProdutoResponse> buscar(@PathVariable Long id) {
+        return service.buscar(id)
+            .map(ResponseEntity::ok)
+            .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+}
+```
+
+```java
+@Bean
+SecurityFilterChain security(HttpSecurity http) throws Exception {
+    return http
+        .csrf(csrf -> csrf.disable())
+        .sessionManagement(s -> s.sessionCreationPolicy(
+            SessionCreationPolicy.STATELESS))
+        .authorizeHttpRequests(auth -> auth
+            .requestMatchers("/actuator/health").permitAll()
+            .anyRequest().authenticated())
+        .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))
+        .build();
+}
+```
+
+## Armadilhas comuns
+- Chamar método `@Transactional` da mesma classe: proxy não intercepta e transação não abre.
+- N+1 do JPA ao acessar coleção lazy em loop sem `join fetch` ou `@EntityGraph`.
+- Deixar `spring.jpa.open-in-view=true` mascarando query fora da transação.
+- Expor todos os endpoints do Actuator na internet, incluindo `env` e `heapdump`.
+- Usar field injection e esconder dependência demais até o construtor virar inviável.
+- Retornar entidade JPA no controller, vazando campos e quebrando serialização lazy.
+
+## Checklist de produção e entrevista
+- [ ] Explicar autoconfiguração e como sobrescrever um bean padrão
+- [ ] Separar controller, service, repository e DTO de entrada/saída
+- [ ] Configurar Security stateless com JWT e regras por rota
+- [ ] Revisar SQL gerado, índices e paginação em toda listagem
+- [ ] Proteger Actuator e expor só health/metrics necessários
+- [ ] Cobrir com testes de fatia e integração com Testcontainers

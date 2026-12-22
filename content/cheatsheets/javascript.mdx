@@ -1,0 +1,104 @@
+---
+title: "JavaScript"
+slug: "javascript"
+category: "Frontend"
+level: "Intermediário"
+description: "Closures, event loop, promises e módulos: o núcleo que entrevista de frontend mais cobra."
+tags: [javascript, es2024, assincrono]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+
+JavaScript é single-thread com event loop: código síncrono roda, microtasks (promises) executam antes da próxima macrotask (timer, evento). Domine closures, referência vs valor e módulos ESM para ler qualquer framework. Não trate JS como linguagem de classes clássica nem esconda assincronismo com callbacks aninhados tendo async/await.
+
+## Conceitos que o mercado pede
+
+- **Closures**: Função lembra variáveis do escopo onde nasceu; base de debounce, contador privado e hooks do React.
+- **Event loop**: Call stack esvazia, microtasks (then, queueMicrotask) rodam todas, depois uma macrotask (setTimeout, clique).
+- **Promises e async/await**: await pausa só a função async; erro vira rejeição capturável com try/catch, sem bloquear a thread.
+- **Módulos ESM**: import/export estáticos, tree-shaking e top-level await; diferente do require dinâmico do CommonJS.
+- **this e binding**: this depende de como a função é chamada; arrow function herda o this do escopo, bind fixa.
+- **Protótipos**: Objetos herdam via cadeia de protótipos; class é açúcar sintático sobre isso.
+- **Referência vs valor**: Objetos e arrays copiam a referência; spread copia raso, structuredClone copia fundo.
+- **Igualdade e coerção**: === não converte tipo; == converte e surpreende (0 == '' é true); NaN !== NaN, use Number.isNaN.
+- **Coleções modernas**: Map/Set com chave qualquer e iteração ordenada; WeakMap não impede garbage collection.
+- **AbortController**: Cancela fetch e listeners com signal; essencial para busca que digita rápido.
+
+## Sintaxe e comandos essenciais
+
+| Item | O que faz |
+| --- | --- |
+| `const { nome, ...resto } = usuario` | Desestruturação com rest; spread cria cópia rasa |
+| `valor ?? padrao e obj?.a?.b` | Nullish só para null/undefined; optional chaining evita erro |
+| `import { buscar } from './api.js'` | Named export em módulo ESM, extensão obrigatória no navegador |
+| `Promise.allSettled([...])` | Espera todas e reporta sucesso/erro de cada uma |
+| `arr.toSorted(), arr.with(i, x)` | Versões imutáveis de sort e atribuição por índice |
+| `structuredClone(obj)` | Cópia profunda nativa, preserva Date/Map/Set |
+| `fetch(url, { signal })` | Requisição cancelável via AbortController |
+| `Object.groupBy(itens, i => i.status)` | Agrupa array em objeto por chave |
+
+## Exemplos
+
+```javascript
+// Closure: o timer e o último argumento ficam privados
+function debounce(fn, espera = 300) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), espera);
+  };
+}
+
+// Busca cancelando a requisição anterior (evita resposta fora de ordem)
+let controller;
+async function buscar(termo) {
+  controller?.abort();
+  controller = new AbortController();
+  try {
+    const resp = await fetch(`/api/busca?q=${encodeURIComponent(termo)}`,
+                             { signal: controller.signal });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    return await resp.json();
+  } catch (erro) {
+    if (erro.name === "AbortError") return null; // cancelada de propósito
+    throw erro;
+  }
+}
+const buscarComDebounce = debounce(buscar, 250);
+```
+
+```javascript
+// Ordem de saída: A, D, C, B (microtask antes de macrotask)
+console.log("A");
+setTimeout(() => console.log("B"), 0);
+Promise.resolve().then(() => console.log("C"));
+console.log("D");
+
+// Paralelo com falha isolada, sem derrubar tudo
+async function carregarPainel(ids) {
+  const resultados = await Promise.allSettled(ids.map(id => buscar(id)));
+  return resultados
+    .filter(r => r.status === "fulfilled")
+    .map(r => r.value);
+}
+```
+
+## Armadilhas comuns
+
+- forEach com async: não espera nada; use for...of para sequencial ou Promise.all para paralelo.
+- Mutar objeto recebido e surpreender quem chamou; copie antes de alterar.
+- Promise flutuante sem await nem catch gerando unhandled rejection silenciosa.
+- Perder o this ao passar método como callback: const f = obj.metodo; f().
+- Clonar com JSON.parse(JSON.stringify()) perdendo Date, undefined e funções.
+- Comparar objetos com === esperando igualdade de conteúdo; é igualdade de referência.
+
+## Checklist de produção e entrevista
+
+- [ ] Sem var e sem ==; const por padrão, let quando reatribui
+- [ ] Toda promise com tratamento de erro e cancelamento quando aplicável
+- [ ] Busca/digitação com debounce e proteção contra resposta fora de ordem
+- [ ] Explicar event loop com exemplo de setTimeout vs Promise.then
+- [ ] Módulos ESM com exports nomeados e sem efeito colateral na importação
+- [ ] Lint (ESLint) e formatação automática no CI

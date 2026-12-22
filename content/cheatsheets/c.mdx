@@ -1,0 +1,114 @@
+---
+title: "C"
+slug: "c"
+category: "Linguagens e sistemas"
+level: "Intermediário"
+description: "Linguagem de sistemas com ponteiros, memória manual e controle total do hardware."
+tags: [c, ponteiros, memoria, sistemas]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+C é a linguagem de sistemas operacionais, embarcados, drivers e bibliotecas que outras linguagens chamam por baixo. Dá controle total de memória e layout, sem coletor de lixo nem rede de segurança. Não use para aplicação de negócio comum se uma linguagem gerenciada resolve, pois cada erro de memória vira falha de segurança. Em entrevista, esperam ponteiros, stack x heap, strings e comportamento indefinido na ponta da língua.
+
+## Conceitos que o mercado pede
+- **Ponteiros**: Variável que guarda endereço; * desreferencia, & pega endereço e aritmética anda por elementos.
+- **Stack x heap**: Variável local vive na stack e morre ao sair da função; malloc aloca na heap até o free.
+- **Arrays e decay**: Array decai para ponteiro do primeiro elemento ao passar para função, perdendo o tamanho.
+- **Strings**: Sequência de char terminada em byte zero; sem ele, printf e strlen leem além do buffer.
+- **Struct e padding**: Compilador insere espaços por alinhamento; ordem dos campos muda sizeof da struct.
+- **malloc, calloc, realloc**: Alocam memória não inicializada, zerada ou redimensionada; sempre confira NULL retornado.
+- **Comportamento indefinido**: Use-after-free, overflow de sinal e acesso fora do array podem fazer qualquer coisa.
+- **Header e linkage**: .h declara, .c define; static limita ao arquivo e extern compartilha entre unidades.
+- **const e restrict**: const promete não modificar pelo ponteiro; restrict promete não haver aliasing.
+- **Ponteiro de função**: Permite callback e tabela de operações, base de qsort e de polimorfismo manual.
+- **FILE e errno**: fopen, fread e fclose com checagem; errno explica a falha da chamada de sistema.
+- **Sanitizers**: AddressSanitizer e UndefinedBehaviorSanitizer acham erro de memória em teste.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `gcc -std=c17 -Wall -Wextra -g main.c -o app` | Compila com avisos ligados e símbolos de depuração. |
+| `int *p = &x; *p = 10;` | Pega endereço de x e escreve 10 através do ponteiro. |
+| `malloc(n * sizeof *p)` | Aloca n elementos usando o tipo do próprio ponteiro. |
+| `snprintf(buf, sizeof buf, "%s", texto)` | Formata respeitando o tamanho do buffer. |
+| `sizeof arr / sizeof arr[0]` | Quantidade de elementos, só onde arr ainda é array de verdade. |
+| `fopen(caminho, "rb")` | Abre arquivo binário; confira NULL antes de usar. |
+| `free(p); p = NULL;` | Libera e anula para não reusar ponteiro pendurado. |
+| `gcc -fsanitize=address,undefined main.c` | Compila com sanitizers para caçar erro em teste. |
+
+## Exemplos
+**Vetor dinâmico com realloc seguro**
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    size_t cap = 4, len = 0;
+    int *v = malloc(cap * sizeof *v);
+    if (!v) return 1;
+
+    for (int i = 0; i < 10; i++) {
+        if (len == cap) {
+            cap *= 2;
+            int *tmp = realloc(v, cap * sizeof *tmp);
+            if (!tmp) { free(v); return 1; }
+            v = tmp; // só sobrescreve depois de confirmar sucesso
+        }
+        v[len++] = i * i;
+    }
+
+    for (size_t i = 0; i < len; i++) printf("%d ", v[i]);
+    printf("\n");
+    free(v);
+    return 0;
+}
+```
+
+**Struct com qsort e ponteiro de função**
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct {
+    char nome[32];
+    int nota;
+} Aluno;
+
+static int por_nota(const void *a, const void *b) {
+    const Aluno *x = a, *y = b;
+    return (y->nota > x->nota) - (y->nota < x->nota);
+}
+
+int main(void) {
+    Aluno turma[] = {{"Ana", 9}, {"Bia", 10}, {"Caio", 7}};
+    size_t n = sizeof turma / sizeof turma[0];
+    qsort(turma, n, sizeof *turma, por_nota);
+    for (size_t i = 0; i < n; i++)
+        printf("%s %d\n", turma[i].nome, turma[i].nota);
+    return 0;
+}
+```
+
+## Armadilhas comuns
+- Usar strcpy, strcat ou gets sem limite e estourar o buffer de destino.
+- Atribuir realloc direto ao mesmo ponteiro e perder o bloco original se ele falhar.
+- Retornar endereço de variável local e usar ponteiro para stack já desfeita.
+- Esquecer o byte terminador ao montar string manualmente caractere a caractere.
+- Comparar int com size_t e o negativo virar número gigante na conversão.
+- Dar free duas vezes ou usar memória depois do free em caminho de erro.
+- Confiar que malloc zerou a memória; quem zera é calloc.
+
+## Checklist de produção e entrevista
+- [ ] Compilar com -Wall -Wextra -Werror e tratar todo aviso
+- [ ] Conferir retorno de malloc, fopen e toda chamada que pode falhar
+- [ ] Definir dono de cada alocação e quem chama o free correspondente
+- [ ] Preferir snprintf, strncpy com terminador e funções com tamanho
+- [ ] Rodar testes com AddressSanitizer e UndefinedBehaviorSanitizer
+- [ ] Usar valgrind para caçar vazamento em caminho de erro
+- [ ] Proteger header com include guard ou pragma once
+- [ ] Documentar no header se a função assume a posse do ponteiro recebido

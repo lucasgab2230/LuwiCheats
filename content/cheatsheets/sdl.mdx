@@ -1,0 +1,98 @@
+---
+title: "SDL"
+slug: "sdl"
+category: "APIs e ferramentas"
+level: "Intermediário"
+description: "SDL 1.2 clássico: surfaces, blit por software e por que migrar para SDL2/SDL3."
+tags: [sdl, c, jogos, multimidia]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+SDL original, a linha 1.2, é biblioteca C multiplataforma de vídeo por surface, áudio, entrada e timer, muito presente em emulador e jogo legado. Use para manter código antigo ou estudar fundamento de blit e double buffering. Não comece projeto novo nela: sem renderer acelerado moderno, janela múltipla e suporte atual, SDL2 e principalmente SDL3 são a evolução natural.
+
+## Conceitos que o mercado pede
+- **SDL 1.2 x SDL2 x SDL3**: 1.2 usa SDL_Surface e SDL_SetVideoMode; SDL2 troca para Window/Renderer/Texture; SDL3 moderniza API, propriedades e subsistemas, mantendo a ideia multiplataforma.
+- **Surface**: Bloco de pixels em memória com formato, pitch e pixels; desenhar é copiar/blitar surface sobre a tela.
+- **Blit**: SDL_BlitSurface copia retângulo com conversão de formato e colorkey/alpha; formato igual ao da tela é mais rápido.
+- **Double buffering**: SDL_DOUBLEBUF com SDL_Flip troca buffers e evita tearing/rasgo parcial em modo suportado.
+- **Evento**: SDL_PollEvent drena fila de teclado, mouse e SDL_QUIT; travar esperando evento congela animação.
+- **Formato de pixel**: Bits por pixel, máscaras RGB e SDL_MapRGB evitam assumir ordem de byte da máquina.
+- **Áudio callback**: SDL_OpenAudio com callback em outra thread; travar ou alocar pesado ali causa estalo.
+- **Timer**: SDL_GetTicks em milissegundos e SDL_Delay limitam FPS, mas delay não é relógio preciso de física.
+- **Init e quit**: SDL_Init por subsistema e SDL_Quit ao sair; erro detalhado vem de SDL_GetError.
+- **Licença e porte**: LGPL na 1.2 exige atenção ao link; SDL2/SDL3 usam zlib, mais simples para distribuir.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `SDL_Init(SDL_INIT_VIDEO)` | Inicia subsistema de vídeo |
+| `SDL_SetVideoMode(640, 480, 32, SDL_SWSURFACE)` | Cria surface da tela 1.2 |
+| `SDL_LoadBMP('sprite.bmp')` | Carrega BMP para surface |
+| `SDL_BlitSurface(origem, NULL, tela, &destino)` | Copia pixels para a tela |
+| `SDL_Flip(tela)` | Apresenta buffer, double buffering |
+| `SDL_PollEvent(&evento)` | Lê evento sem bloquear |
+| `SDL_MapRGB(formato, r, g, b)` | Converte cor para formato da surface |
+| `SDL_FreeSurface(s) / SDL_Quit()` | Libera surface / encerra SDL |
+
+## Exemplos
+Janela e loop de eventos mínimos em SDL 1.2.
+
+```c
+#include <SDL/SDL.h>
+
+int main(int argc, char **argv) {
+    if (SDL_Init(SDL_INIT_VIDEO) != 0) return 1;
+    SDL_Surface *tela = SDL_SetVideoMode(640, 480, 32,
+                                         SDL_SWSURFACE | SDL_DOUBLEBUF);
+    if (!tela) { SDL_Quit(); return 1; }
+
+    int rodando = 1;
+    while (rodando) {
+        SDL_Event e;
+        while (SDL_PollEvent(&e)) {
+            if (e.type == SDL_QUIT) rodando = 0;
+            if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE)
+                rodando = 0;
+        }
+        SDL_FillRect(tela, NULL, SDL_MapRGB(tela->format, 20, 24, 40));
+        SDL_Flip(tela);
+        SDL_Delay(16);
+    }
+    SDL_Quit();
+    return 0;
+}
+```
+
+Sprite BMP com colorkey transparente e conversão para formato da tela.
+
+```c
+SDL_Surface *tmp = SDL_LoadBMP("nave.bmp");
+SDL_Surface *nave = SDL_DisplayFormat(tmp); /* mesmo formato da tela */
+SDL_FreeSurface(tmp);
+
+Uint32 chave = SDL_MapRGB(nave->format, 255, 0, 255); /* magenta */
+SDL_SetColorKey(nave, SDL_SRCCOLORKEY, chave);
+
+SDL_Rect destino = { 100, 80, 0, 0 }; /* largura/altura vem da origem */
+SDL_BlitSurface(nave, NULL, tela, &destino);
+SDL_Flip(tela);
+/* ao encerrar: SDL_FreeSurface(nave); */
+```
+
+## Armadilhas comuns
+- Começar projeto novo em SDL 1.2 e perder aceleração, gamepad moderno e manutenção atual.
+- Blitar surface em formato diferente da tela a cada frame e pagar conversão por pixel.
+- Esquecer SDL_Flip/SDL_UpdateRect e achar que desenhou porque chamou Blit.
+- Acessar pixels ignorando pitch, que pode ser maior que largura vezes bytes por pixel.
+- Não drenar todos os eventos por frame e acumular atraso de teclado.
+- Vazar surface carregada em loop ou liberar a surface da tela manualmente.
+
+## Checklist de produção e entrevista
+- [ ] Projeto novo avaliado em SDL2/SDL3 antes de usar 1.2 legado
+- [ ] Sprite convertido uma vez para formato da tela
+- [ ] Loop drena eventos, limita FPS e trata SDL_QUIT/Escape
+- [ ] Toda surface própria liberada e SDL_Quit chamado
+- [ ] Erro de SDL_Init e SetVideoMode checado com SDL_GetError
+- [ ] Licença LGPL da 1.2 considerada na distribuição

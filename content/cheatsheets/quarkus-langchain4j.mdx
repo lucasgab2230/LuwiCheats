@@ -1,0 +1,80 @@
+---
+title: "Quarkus LangChain4j"
+slug: "quarkus-langchain4j"
+category: "Java e IA"
+level: "Avançado"
+description: "LangChain4j como extensão Quarkus: AI Services via CDI, configuração por properties, tools, RAG e observabilidade."
+tags: [quarkus, langchain4j, ia]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+Quarkus LangChain4j é a extensão que integra LangChain4j ao modelo CDI e de configuração do Quarkus, com AI Services injetáveis como beans. Use quando a aplicação já é Quarkus e quer assistente, tools ou RAG sem montar cliente de LLM na mão. Não adicione a extensão só por moda se o caso é classificação simples ou busca textual: custo de token e operação precisa se justificar. Confira a versão da extensão compatível com seu Quarkus, pois a API acompanha a evolução do LangChain4j.
+
+## Conceitos que o mercado pede
+- **@RegisterAiService**: interface vira bean CDI gerenciado, injetável em resource REST ou serviço.
+- **Configuração por properties**: provedor, modelo, chave e timeout em `application.properties` por perfil.
+- **Modelos nomeados**: mais de um modelo configurado, ex. chat rápido e embedding, selecionado por nome.
+- **Tools CDI**: bean com métodos `@Tool` pode usar repositório e serviço da aplicação com transação.
+- **Chat memory por usuário**: `@MemoryId` separa conversas e evita vazamento entre sessões.
+- **RAG integrado**: `RetrievalAugmentor` produzido como bean, ligado ao AI Service na anotação.
+- **Embedding store**: pgvector, Redis, Milvus e outros via extensões, com Dev Services em desenvolvimento.
+- **Guardrails**: validação de entrada e saída do modelo dentro do fluxo do AI Service.
+- **Observabilidade**: métricas e tracing de chamadas ao modelo para custo, latência e erro.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `quarkus-langchain4j-openai` | Extensão do provedor OpenAI, troque pelo seu provedor |
+| `quarkus.langchain4j.openai.api-key=${OPENAI_API_KEY}` | Chave vinda de variável de ambiente |
+| `quarkus.langchain4j.openai.chat-model.model-name=...` | Modelo de chat configurado |
+| `@RegisterAiService` | Registra interface como AI Service CDI |
+| `@SystemMessage` / `@UserMessage` | Prompt de sistema e do usuário |
+| `@MemoryId String usuarioId` | Isola memória por usuário |
+| `@Tool("Busca cliente por CPF")` | Método chamável pelo modelo |
+| `./mvnw quarkus:dev` | Dev mode com Dev UI da extensão |
+
+## Exemplos
+```properties
+quarkus.langchain4j.openai.api-key=${OPENAI_API_KEY}
+quarkus.langchain4j.openai.chat-model.model-name=gpt-4o-mini
+quarkus.langchain4j.openai.chat-model.temperature=0.2
+quarkus.langchain4j.openai.timeout=30s
+```
+
+```java
+@RegisterAiService(tools = PedidoTools.class)
+public interface Assistente {
+    @SystemMessage("Você atende clientes em português e usa tools para dados reais.")
+    String responder(@MemoryId String usuarioId,
+                     @UserMessage String pergunta);
+}
+
+@Path("/assistente")
+public class AssistenteResource {
+    @Inject Assistente assistente;
+
+    @POST
+    public String perguntar(Pergunta req) {
+        return assistente.responder(req.usuarioId(), req.texto());
+    }
+    public record Pergunta(String usuarioId, String texto) {}
+}
+```
+
+## Armadilhas comuns
+- Colocar chave real em `application.properties` commitado em vez de `${VARIAVEL}` do ambiente.
+- Omitir `@MemoryId` em aplicação multiusuário e misturar histórico de conversas.
+- Criar tool que altera banco sem autorização do usuário autenticado e sem auditoria.
+- Apontar embedding store com dimensão diferente da do modelo de embedding configurado.
+- Ignorar timeout e retry do provedor, travando thread de requisição indefinidamente.
+- Assumir que native image funciona sem testar reflexão e recursos da extensão no build nativo.
+
+## Checklist de produção e entrevista
+- [ ] Mostrar AI Service injetado via CDI e configurado só por properties
+- [ ] Separar memória por usuário e definir expiração da conversa
+- [ ] Ligar RAG com fonte citável e reindexação planejada
+- [ ] Proteger endpoint do assistente com autenticação e rate limit
+- [ ] Medir tokens, custo por requisição e latência do provedor
+- [ ] Testar com modelo fake/mock e com perguntas de avaliação fixas

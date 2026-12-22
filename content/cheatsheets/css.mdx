@@ -1,0 +1,108 @@
+---
+title: "CSS"
+slug: "css"
+category: "Frontend"
+level: "Intermediário"
+description: "Flex, grid, cascade layers e container queries para layout responsivo sem guerra de especificidade."
+tags: [css, layout, responsivo]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+
+CSS moderno resolve layout com flexbox (uma dimensão) e grid (duas dimensões), dispensa frameworks para responsividade e organiza a cascata com layers e variáveis. Use media query para a viewport e container query para o componente reutilizável em contextos de larguras diferentes. Não use !important nem seletores cada vez mais específicos para vencer regra antiga: isso indica cascata mal organizada.
+
+## Conceitos que o mercado pede
+
+- **Cascata e especificidade**: Origem, layer, especificidade (ID > classe > elemento) e ordem decidem o vencedor; :where() tem especificidade zero.
+- **Cascade layers**: @layer define prioridade explícita (reset, base, componentes, utilitários) independente da ordem de importação.
+- **Box model**: box-sizing: border-box faz width incluir padding e borda; margin colapsa entre irmãos verticais.
+- **Flexbox**: Eixo principal com justify-content, cruzado com align-items; flex: 1 distribui espaço, gap espaça sem margin.
+- **Grid**: grid-template-columns com fr, repeat(auto-fit, minmax(240px, 1fr)) cria grade responsiva sem media query.
+- **Container queries**: @container reage à largura do pai, ideal para card usado em sidebar e em área principal.
+- **Custom properties**: --variáveis herdam, mudam em runtime e viabilizam tema escuro sem recompilar Sass.
+- **Seletores modernos**: :has() seleciona pai pelo filho, :is() agrupa, :focus-visible mostra foco só no teclado.
+- **Stacking context**: z-index só compete dentro do mesmo contexto; transform, opacity < 1 e position+ z-index criam contexto novo.
+- **Movimento acessível**: prefers-reduced-motion desliga animação; transicione transform/opacity, não width/top.
+
+## Sintaxe e comandos essenciais
+
+| Item | O que faz |
+| --- | --- |
+| `display: flex; gap: 1rem` | Linha flexível com espaçamento consistente |
+| `grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))` | Colunas que quebram sozinhas conforme o espaço |
+| `@layer reset, base, componentes;` | Declara ordem de prioridade das layers |
+| `container-type: inline-size` | Marca o pai como contêiner consultável |
+| `@container (min-width: 480px)` | Estilo quando o contêiner, não a tela, é largo |
+| `font-size: clamp(1rem, 2.5vw, 1.5rem)` | Tipografia fluida com mínimo e máximo |
+| `:root { --cor-marca: #2563eb } e var(--cor-marca)` | Token de design reutilizável e tematizável |
+| `.card:has(img) { padding-top: 0 }` | Pai estilizado conforme o conteúdo |
+
+## Exemplos
+
+```css
+@layer reset, base, componentes;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; }
+}
+
+@layer base {
+  :root {
+    --cor-marca: #2563eb;
+    --fundo: #ffffff;
+    --texto: #111827;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fundo: #111827; --texto: #f9fafb; }
+  }
+  body { background: var(--fundo); color: var(--texto); font-family: system-ui, sans-serif; }
+}
+
+@layer componentes {
+  .grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+  .botao { background: var(--cor-marca); color: #fff; }
+  .botao:focus-visible { outline: 3px solid var(--cor-marca); outline-offset: 2px; }
+}
+```
+
+```css
+/* Card que se adapta ao espaço onde está, não à tela */
+.card-wrap { container-type: inline-size; }
+
+.card { display: flex; flex-direction: column; gap: .75rem; }
+.card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+
+@container (min-width: 480px) {
+  .card { flex-direction: row; align-items: center; }
+  .card img { width: 200px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none; transition: none; }
+}
+```
+
+## Armadilhas comuns
+
+- Item flex estourando o pai: falta min-width: 0, pois o mínimo padrão é o conteúdo.
+- height: 100vh cortando conteúdo no mobile; prefira min-height: 100dvh.
+- z-index: 9999 sem efeito porque o elemento está em outro stacking context.
+- Centralizar com margin negativa e position absolute tendo flex/grid disponível.
+- Especificidade crescente e !important para corrigir regra que devia estar em outra layer.
+- Animar width/height/top causando layout a cada frame; use transform.
+
+## Checklist de produção e entrevista
+
+- [ ] border-box global e tokens em custom properties
+- [ ] Layout testado em 320px, tablet e desktop sem scroll horizontal
+- [ ] Foco visível com :focus-visible e contraste mínimo 4.5:1
+- [ ] prefers-reduced-motion e prefers-color-scheme respeitados
+- [ ] Sem !important fora de utilitário ou exceção documentada
+- [ ] Explicar em entrevista: flex vs grid, especificidade e container query

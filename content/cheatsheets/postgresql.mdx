@@ -1,0 +1,82 @@
+---
+title: "PostgreSQL"
+slug: "postgresql"
+category: "Banco de dados"
+level: "Intermediário"
+description: "Índices avançados, JSONB, MVCC, EXPLAIN ANALYZE e recursos que vaga cobra."
+tags: [postgresql, postgres, jsonb, indices]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+PostgreSQL é relacional open source forte em integridade, concorrência MVCC, JSONB, extensões e consultas analíticas. É padrão seguro para backend transacional e também para fila simples, busca e geo com extensão. Não use como cache efêmero de altíssima escrita sem tuning, nem ignore vacuum/autovacuum achando que ele se mantém sozinho para sempre.
+
+## Conceitos que o mercado pede
+- **MVCC e vacuum**: Update cria nova versão da linha; vacuum/autovacuum reaproveita espaço morto e evita bloat e wrap de XID.
+- **Índice B-tree, GIN, GiST**: B-tree para igualdade/faixa, GIN para JSONB/array/full-text, GiST para geo e faixa; parcial e de expressão refinam.
+- **EXPLAIN ANALYZE**: Executa e mostra tempo real, linhas estimadas x reais, seq scan, index scan, sort e hash join.
+- **JSONB**: Binário indexável com operadores de contenção; bom para atributo variável, ruim para esconder modelagem relacional.
+- **UPSERT**: INSERT ON CONFLICT DO UPDATE/NOTHING exige índice único alvo e resolve corrida melhor que select depois insert.
+- **CTE e window**: WITH pode materializar conforme versão/uso; window resolve top-N por grupo e acumulado.
+- **Isolamento**: Read Committed é padrão; Repeatable Read e Serializable detectam conflitos e exigem retry na aplicação.
+- **Lock**: SELECT FOR UPDATE trava linhas; SKIP LOCKED permite fila de jobs com vários workers sem duplicar.
+- **Tipos fortes**: timestamptz, numeric para dinheiro, uuid, array, enum/domain; float para dinheiro é erro clássico.
+- **Extensões**: pg_trgm para similaridade, PostGIS para geo, pgcrypto; extensão em produção exige permissão e backup pensado.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `EXPLAIN (ANALYZE, BUFFERS) SELECT ...` | Plano real com tempo e páginas lidas |
+| `CREATE INDEX CONCURRENTLY idx ON t (col)` | Índice sem travar escrita por muito tempo |
+| `dados @> '{"plano":"pro"}'::jsonb` | Contenção JSONB, usa GIN |
+| `ON CONFLICT (email) DO UPDATE SET ...` | Upsert atômico |
+| `SELECT ... FOR UPDATE SKIP LOCKED` | Pega job livre travando a linha |
+| `RETURNING id` | Retorna linha inserida/atualizada |
+| `timestamptz / numeric(12,2)` | Instante com fuso / dinheiro exato |
+| `pg_stat_statements` | Consultas mais caras agregadas |
+
+## Exemplos
+Índice parcial e diagnóstico do plano sem travar a tabela.
+
+```sql
+CREATE INDEX CONCURRENTLY idx_pedidos_pendentes
+  ON pedidos (cliente_id, criado_em DESC)
+  WHERE status = 'pendente';
+
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, total
+FROM pedidos
+WHERE cliente_id = 42
+  AND status = 'pendente'
+ORDER BY criado_em DESC
+LIMIT 20;
+```
+
+Upsert com JSONB e retorno, sem corrida entre select e insert.
+
+```sql
+INSERT INTO usuarios (email, nome, preferencias)
+VALUES ('ana@exemplo.com', 'Ana', '{"tema":"escuro","plano":"pro"}'::jsonb)
+ON CONFLICT (email) DO UPDATE
+SET nome = EXCLUDED.nome,
+    preferencias = usuarios.preferencias || EXCLUDED.preferencias,
+    atualizado_em = now()
+RETURNING id, email, preferencias;
+```
+
+## Armadilhas comuns
+- Criar índice em toda coluna e pagar escrita, vacuum e espaço sem ganho de leitura.
+- Usar timestamp sem fuso e float para dinheiro, gerando bug silencioso.
+- Transação longa aberta por ORM segurando snapshot, impedindo vacuum e acumulando bloat.
+- Rodar CREATE INDEX comum em tabela grande em horário de pico e travar escrita.
+- Guardar tudo em JSONB e depois precisar de FK, UNIQUE e JOIN em campo interno.
+- Confundir estimativa do EXPLAIN com tempo real e não usar ANALYZE em ambiente seguro.
+
+## Checklist de produção e entrevista
+- [ ] Autovacuum, bloat, conexões e consultas lentas monitorados
+- [ ] Pool de conexões, por exemplo PgBouncer, dimensionado para a aplicação
+- [ ] Migrations com índice CONCURRENTLY fora de transação quando necessário
+- [ ] Backup com restauração testada e retenção definida
+- [ ] EXPLAIN ANALYZE das consultas críticas após mudança de schema/dado
+- [ ] Retry para serialization failure e deadlock em transação concorrente

@@ -1,0 +1,122 @@
+---
+title: "Fiber"
+slug: "fiber"
+category: "Frameworks Go"
+level: "Intermediário"
+description: "Framework Go inspirado no Express, sobre fasthttp, focado em performance e ergonomia."
+tags: [fiber, go, api]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+Fiber é um framework web Go inspirado no Express, construído sobre a biblioteca fasthttp em vez do `net/http` padrão, o que rende throughput alto e API familiar para quem vem do Node. É boa escolha para APIs de alto volume em que a equipe aceita esse ecossistema próprio. Não é a melhor opção quando você depende de handlers e middleware `net/http` da comunidade, pois eles não são diretamente compatíveis e exigem adaptador.
+
+## Conceitos que o mercado pede
+- **Base fasthttp**: Fiber não usa `net/http`; request e response são tipos do fasthttp, com reuso de objetos e buffers por pool.
+- **Contexto `*fiber.Ctx`**: concentra `Params`, `Query`, `BodyParser`, `JSON`, `Status` e `Locals` para valores por requisição.
+- **Incompatibilidade com net/http**: middleware padrão como o de autenticação de terceiros não encaixa direto; existe o pacote adaptor para converter, com custo.
+- **Rotas e grupos**: `app.Get`, `app.Post`, parâmetros `:id`, opcionais `:id?` e `app.Group("/api")`.
+- **Parsing de corpo**: `c.BodyParser(&dto)` para JSON, form e XML conforme o content-type; validação fica por conta do go-playground/validator.
+- **Middleware contrib**: pacotes oficiais em `github.com/gofiber/contrib` e middleware embutidos como logger, recover, cors e limiter.
+- **Error handler central**: `fiber.Config{ErrorHandler: ...}` padroniza `fiber.NewError(status, mensagem)`.
+- **Prefork**: opção que sobe vários processos filhos reusando a porta; complica estado em memória e logs, usar com consciência.
+- **Valores mutáveis**: strings e slices retornados podem apontar para buffers reutilizados; copie com `utils.CopyString` se for guardar além do handler.
+
+## Sintaxe e comandos essenciais
+| Item | O que faz |
+| --- | --- |
+| `go get github.com/gofiber/fiber/v2` | Instala o Fiber v2 |
+| `app := fiber.New()` | Cria a aplicação |
+| `app.Get("/usuarios/:id", handler)` | Rota GET com parâmetro |
+| `c.Params("id")` | Lê parâmetro de path |
+| `c.BodyParser(&dto)` | Faz parse do corpo para a struct |
+| `c.Status(fiber.StatusCreated).JSON(resp)` | Define status e responde JSON |
+| `app.Use(logger.New())` | Instala middleware global |
+| `app.Listen(":3000")` | Sobe o servidor na porta |
+
+## Exemplos
+API com error handler central e validação manual com validator:
+```go
+package main
+
+import (
+	"log"
+
+	"github.com/go-playground/validator/v10"
+	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/logger"
+	"github.com/gofiber/fiber/v2/middleware/recover"
+)
+
+type CriarUsuario struct {
+	Nome  string `json:"nome" validate:"required,min=2"`
+	Email string `json:"email" validate:"required,email"`
+}
+
+func main() {
+	validate := validator.New()
+	app := fiber.New(fiber.Config{
+		ErrorHandler: func(c *fiber.Ctx, err error) error {
+			code := fiber.StatusInternalServerError
+			if e, ok := err.(*fiber.Error); ok {
+				code = e.Code
+			}
+			return c.Status(code).JSON(fiber.Map{"erro": err.Error()})
+		},
+	})
+	app.Use(logger.New(), recover.New())
+
+	app.Post("/usuarios", func(c *fiber.Ctx) error {
+		var dto CriarUsuario
+		if err := c.BodyParser(&dto); err != nil {
+			return fiber.NewError(fiber.StatusBadRequest, "corpo inválido")
+		}
+		if err := validate.Struct(dto); err != nil {
+			return fiber.NewError(fiber.StatusUnprocessableEntity, err.Error())
+		}
+		return c.Status(fiber.StatusCreated).JSON(dto)
+	})
+
+	log.Fatal(app.Listen(":3000"))
+}
+```
+
+Middleware de autenticação com Locals:
+```go
+package main
+
+import (
+	"strings"
+
+	"github.com/gofiber/fiber/v2"
+)
+
+func Auth() fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		token := strings.TrimPrefix(c.Get("Authorization"), "Bearer ")
+		if token == "" {
+			return fiber.NewError(fiber.StatusUnauthorized, "token ausente")
+		}
+		c.Locals("token", token)
+		return c.Next()
+	}
+}
+```
+
+## Armadilhas comuns
+- Tentar plugar middleware `net/http` direto no Fiber e descobrir a incompatibilidade; ou usa adaptador ou reescreve.
+- Guardar `c.Params("id")` ou `c.Body()` para usar depois em goroutine: o buffer é reutilizado e o valor muda; copie antes.
+- Esquecer que `BodyParser` não valida regras; sem validator, campo obrigatório vazio é aceito.
+- Ativar `Prefork` sem perceber que cache e rate limit em memória passam a existir por processo.
+- Retornar erro qualquer e expor mensagem interna no JSON do error handler padrão.
+- Comparar benchmark de Fiber com Gin sem considerar que a base fasthttp muda o comportamento de HTTP e de testes.
+
+## Checklist de produção e entrevista
+- [ ] Error handler central com formato único e sem vazar erro interno
+- [ ] Validação com go-playground/validator em todos os DTOs
+- [ ] Middleware de recover, logger e limiter configurados
+- [ ] Valores do contexto copiados antes de uso assíncrono
+- [ ] Decisão sobre Prefork documentada, com impacto em estado local
+- [ ] Shutdown gracioso com `app.ShutdownWithContext` no SIGTERM
+- [ ] Sei explicar por que Fiber não é compatível com `net/http` e o que o fasthttp ganha e perde
