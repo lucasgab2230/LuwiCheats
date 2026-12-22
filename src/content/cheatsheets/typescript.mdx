@@ -18,7 +18,7 @@ TypeScript adiciona tipos estáticos que somem em runtime: ele previne erro em c
 - **strict mode**: Liga strictNullChecks, noImplicitAny e afins; sem ele, null e undefined passam despercebidos.
 - **unknown vs any**: unknown exige narrowing antes do uso; any desliga a checagem e contamina o que tocar.
 - **Narrowing**: typeof, instanceof, in e discriminant literal refinam o tipo dentro do bloco.
-- **União discriminada**: type Estado = { status: 'ok', dados } | { status: 'erro', mensagem } elimina estado impossível.
+- **União discriminada**: `type Estado = { status: 'ok', dados } | { status: 'erro', mensagem }` elimina estado impossível.
 - **Generics com constraint**: `<T extends { id: string }>` preserva o tipo concreto exigindo o mínimo necessário.
 - **Utility types**: Partial, Required, Pick, Omit, Record, ReturnType e Awaited derivam tipos sem repetir.
 - **keyof e typeof**: keyof T lista as chaves; typeof valor extrai tipo de constante, base de enum de objeto com as const.
