@@ -111,7 +111,7 @@ export function ListaTarefas() {
 
 - useEffect buscando dado com setState em cadeia, gerando waterfall e race condition; use Server Component ou React Query.
 - Guardar em estado o que dá para derivar de props com cálculo direto ou useMemo.
-- key={index} em lista que reordena, misturando estado dos itens.
+- `key={index}` em lista que reordena, misturando estado dos itens.
 - Mutar objeto/array do estado em vez de criar cópia; React não detecta e não re-renderiza.
 - Colocar segredo ou chave de API em Client Component; vai para o bundle público.
 - Closure obsoleta em setInterval dentro de useEffect sem dependência ou forma funcional.
