@@ -42,23 +42,27 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   <p id="empty" class="empty" hidden>Nada encontrado. Que tal contribuir com esse cheatsheet? Veja o CONTRIBUTING.md.</p>
 
   <script>
-    const search = document.getElementById('search');
-    const category = document.getElementById('category');
-    const cards = [...document.querySelectorAll('.card')];
-    const empty = document.getElementById('empty');
-    const count = document.getElementById('count');
+    const search = document.getElementById('search') as HTMLInputElement;
+    const category = document.getElementById('category') as HTMLSelectElement;
+    const cards = [...document.querySelectorAll<HTMLElement>('.card')];
+    const empty = document.getElementById('empty') as HTMLElement;
+    const count = document.getElementById('count') as HTMLElement;
+  
     function apply() {
       const term = search.value.trim().toLowerCase();
       const cat = category.value;
       let visible = 0;
       for (const card of cards) {
-        const show = (!cat || card.dataset.category === cat) && (!term || card.dataset.search.includes(term));
+        const show =
+          (!cat || card.dataset.category === cat) &&
+          (!term || (card.dataset.search ?? '').includes(term));
         card.hidden = !show;
         if (show) visible++;
       }
       empty.hidden = visible !== 0;
       count.textContent = visible + ' cheatsheet(s)';
     }
+  
     search.addEventListener('input', apply);
     category.addEventListener('change', apply);
     document.addEventListener('keydown', (e) => {
@@ -67,6 +71,5 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         search.focus();
       }
     });
-    apply();
-  </script>
-</BaseLayout>
+  apply();
+</script>
