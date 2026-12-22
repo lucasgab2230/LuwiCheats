@@ -1,0 +1,55 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/prose.css';
+import '../styles/code.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = 'Cheatsheets open-source de programação em MDX, Markdown e CSS puro.' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <title>{title}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href={base} aria-label="LuwiCheats, página inicial">
+        <svg class="brand-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+          <path d="m6 9 3 3-3 3"></path>
+          <path d="M12 15h6"></path>
+        </svg>
+        <span>LuwiCheats</span>
+      </a>
+      <nav>
+        <a href={base}>Cheatsheets</a>
+        <button id="theme-toggle" type="button" aria-label="Alternar tema">Tema</button>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>LuwiCheats, cheatsheets open-source em MDX, Markdown e CSS puro. Licença MIT.</p>
+    </footer>
+    <script>
+      const toggle = document.getElementById('theme-toggle');
+      const saved = localStorage.getItem('luwicheats-theme');
+      if (saved) document.documentElement.dataset.theme = saved;
+      toggle?.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem('luwicheats-theme', next);
+      });
+    </script>
+  </body>
+</html>

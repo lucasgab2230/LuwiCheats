@@ -1,0 +1,17 @@
+@layer prose {
+  .prose { max-width: 780px; }
+  .prose h2 { margin-top: 2.2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.35rem; }
+  .prose h3 { margin-top: 1.6rem; }
+  .prose table { border-collapse: collapse; width: 100%; margin: 1rem 0; display: block; overflow-x: auto; }
+  .prose th, .prose td { border: 1px solid var(--border); padding: 0.5rem 0.7rem; text-align: left; vertical-align: top; }
+  .prose th { background: var(--surface); }
+  .prose blockquote { border-left: 3px solid var(--accent); margin-left: 0; padding-left: 1rem; color: var(--muted); }
+  .callout {
+    border: 1px solid var(--border); border-left: 4px solid var(--accent);
+    background: var(--surface); border-radius: 8px; padding: 0.9rem 1rem; margin: 1rem 0;
+  }
+  .callout[data-type="warning"] { border-left-color: #d97706; }
+  .callout[data-type="danger"] { border-left-color: #dc2626; }
+  .checklist { list-style: none; padding-left: 0; }
+  .prose li:has(> input[type="checkbox"]) { list-style: none; margin-left: -1.2rem; }
+}

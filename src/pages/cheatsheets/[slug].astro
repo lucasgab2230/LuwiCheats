@@ -1,0 +1,21 @@
+---
+import { getCollection, render } from 'astro:content';
+import CheatLayout from '../../layouts/CheatLayout.astro';
+import Callout from '../../components/mdx/Callout.astro';
+import CheatTable from '../../components/mdx/CheatTable.astro';
+import Checklist from '../../components/mdx/Checklist.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('cheatsheets');
+  return entries.map((entry) => ({
+    params: { slug: entry.data.slug },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+<CheatLayout {...entry.data}>
+  <Content components={{ Callout, CheatTable, Checklist }} />
+</CheatLayout>

@@ -1,0 +1,13 @@
+---
+interface Props {
+  rows: [string, string][];
+  headers?: [string, string];
+}
+const { rows, headers = ['Item', 'O que faz'] } = Astro.props;
+---
+<table>
+  <thead><tr><th>{headers[0]}</th><th>{headers[1]}</th></tr></thead>
+  <tbody>
+    {rows.map(([item, what]) => <tr><td><code>{item}</code></td><td>{what}</td></tr>)}
+  </tbody>
+</table>

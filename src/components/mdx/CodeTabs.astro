@@ -1,0 +1,12 @@
+---
+interface Props {
+  labels?: string[];
+}
+const { labels = [] } = Astro.props;
+---
+<div class="code-tabs">
+  {labels.length > 0 && (
+    <div class="code-tabs-labels">{labels.map((label) => <span>{label}</span>)}</div>
+  )}
+  <slot />
+</div>

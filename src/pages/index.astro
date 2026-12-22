@@ -1,0 +1,72 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const entries = (await getCollection('cheatsheets')).sort((a, b) =>
+  a.data.title.localeCompare(b.data.title, 'pt-BR')
+);
+const categories = [...new Set(entries.map((e) => e.data.category))].sort((a, b) =>
+  a.localeCompare(b, 'pt-BR')
+);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<BaseLayout title="LuwiCheats | Cheatsheets de programação">
+  <section class="hero">
+    <h1>Cheatsheets de programação, direto ao ponto.</h1>
+    <p>{entries.length} referências rápidas em MDX, do HTML ao Kubernetes. Busque um conceito, ache o comando, copie e siga.</p>
+    <div class="filters">
+      <input id="search" type="search" placeholder="Buscar: hooks, container, JOIN, goroutine..." aria-label="Buscar cheatsheets" />
+      <select id="category" aria-label="Filtrar por categoria">
+        <option value="">Todas as categorias</option>
+        {categories.map((c) => <option value={c}>{c}</option>)}
+      </select>
+    </div>
+    <p id="count" class="count"></p>
+  </section>
+
+  <section class="grid" id="grid">
+    {entries.map((entry) => (
+      <a
+        class="card"
+        href={`${base}cheatsheets/${entry.data.slug}/`}
+        data-category={entry.data.category}
+        data-search={`${entry.data.title} ${entry.data.category} ${entry.data.tags.join(' ')} ${entry.data.description}`.toLowerCase()}
+      >
+        <span class="card-category">{entry.data.category}</span>
+        <strong>{entry.data.title}</strong>
+        <span class="card-desc">{entry.data.description}</span>
+        <span class="card-meta">{entry.data.level} · {entry.data.tags.join(', ')}</span>
+      </a>
+    ))}
+  </section>
+  <p id="empty" class="empty" hidden>Nada encontrado. Que tal contribuir com esse cheatsheet? Veja o CONTRIBUTING.md.</p>
+
+  <script>
+    const search = document.getElementById('search');
+    const category = document.getElementById('category');
+    const cards = [...document.querySelectorAll('.card')];
+    const empty = document.getElementById('empty');
+    const count = document.getElementById('count');
+    function apply() {
+      const term = search.value.trim().toLowerCase();
+      const cat = category.value;
+      let visible = 0;
+      for (const card of cards) {
+        const show = (!cat || card.dataset.category === cat) && (!term || card.dataset.search.includes(term));
+        card.hidden = !show;
+        if (show) visible++;
+      }
+      empty.hidden = visible !== 0;
+      count.textContent = visible + ' cheatsheet(s)';
+    }
+    search.addEventListener('input', apply);
+    category.addEventListener('change', apply);
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        search.focus();
+      }
+    });
+    apply();
+  </script>
+</BaseLayout>

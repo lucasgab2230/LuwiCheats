@@ -1,0 +1,36 @@
+@layer tokens, base, prose, code;
+
+@layer tokens {
+  :root {
+    --bg: #ffffff;
+    --surface: #f6f7f9;
+    --text: #16181d;
+    --muted: #5b6270;
+    --border: #e2e5ea;
+    --accent: #0b6e4f;
+    --code-bg: #f0f2f5;
+    --radius: 12px;
+    --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #101216;
+      --surface: #171a20;
+      --text: #eceef2;
+      --muted: #9aa3b2;
+      --border: #262b34;
+      --accent: #3ecf8e;
+      --code-bg: #171a20;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #101216;
+    --surface: #171a20;
+    --text: #eceef2;
+    --muted: #9aa3b2;
+    --border: #262b34;
+    --accent: #3ecf8e;
+    --code-bg: #171a20;
+  }
+}
