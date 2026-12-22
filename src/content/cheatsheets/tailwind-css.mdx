@@ -75,7 +75,7 @@ Tailwind compõe estilo com classes utilitárias de responsabilidade única, ger
 
 ## Armadilhas comuns
 
-- Montar classe com template string (bg-${cor}-500): a varredura não enxerga e o CSS não é gerado; mapeie objeto completo.
+- Montar classe com template string (`bg-${cor}-500`): a varredura não enxerga e o CSS não é gerado; mapeie objeto completo.
 - Usar @apply em tudo e voltar ao CSS semântico, perdendo a vantagem do utilitário.
 - Conflito p-4 p-2 achando que a última no HTML vence; vence a ordem na folha gerada.
 - Esquecer focus-visible e deixar navegação por teclado invisível.
