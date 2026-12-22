@@ -92,6 +92,70 @@ SDL_RenderPresent(renderer);
 - Destruir renderer antes das texturas ou esquecer SDL_Quit, vazando recurso de GPU/janela.
 - Assumir que recompilar em SDL3 basta, sem revisar nomes e comportamento alterados no port.
 
+## Do básico ao avançado
+
+### Básico
+- SDL2 é a versão estável clássica da SDL: janela, renderer 2D, eventos, áudio e gamepad em C
+- Headers em `SDL2/SDL.h`; no Windows o `main` precisa da assinatura padrão esperada pela lib
+- `SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)` e checagem de erro com `SDL_GetError`
+- Superfície (`SDL_Surface`, CPU) vs textura (`SDL_Texture`, GPU): prefira textura no renderer
+- Destrua na ordem inversa da criação: textura, renderer, janela, `SDL_Quit`
+
+```c
+#include <SDL2/SDL.h>
+#include <stdio.h>
+
+int main(int argc, char *argv[]) {
+    if (SDL_Init(SDL_INIT_VIDEO) != 0) {
+        printf("Erro: %s\n", SDL_GetError());
+        return 1;
+    }
+    SDL_Window *win = SDL_CreateWindow("SDL2",
+        SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 800, 600, SDL_WINDOW_SHOWN);
+    SDL_Renderer *ren = SDL_CreateRenderer(win, -1,
+        SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    SDL_SetRenderDrawColor(ren, 0, 128, 255, 255);
+    SDL_RenderClear(ren);
+    SDL_RenderPresent(ren);
+    SDL_Delay(2000);
+    SDL_DestroyRenderer(ren);
+    SDL_DestroyWindow(win);
+    SDL_Quit();
+    return 0;
+}
+```
+
+### Intermediário
+- Sprites com SDL2_image: `IMG_Init(IMG_INIT_PNG)` e `IMG_LoadTexture`
+- Animação por frames: recorte de origem (`src rect`) avançando com o tempo
+- SDL2_ttf para texto (`TTF_OpenFont`, `TTF_RenderText_Blended`) e SDL2_mixer para som
+- Eventos de janela (`SDL_WINDOWEVENT_RESIZED`), texto digitado (`SDL_TEXTINPUT`) e gamepad
+- Tilemaps: grade de IDs desenhada a partir de um atlas, com culling do que está fora da tela
+
+```c
+// animação: 4 frames de 64x64 lado a lado no atlas
+int frame = (SDL_GetTicks() / 150) % 4;
+SDL_Rect src = {frame * 64, 0, 64, 64};
+SDL_Rect dst = {(int)x, (int)y, 128, 128};
+SDL_RenderCopyEx(ren, atlas, &src, &dst, 0, NULL,
+                 virado ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+```
+
+### Avançado
+- Física simples própria ou Box2D: passo fixo de simulação separado da renderização
+- Partículas, parallax e iluminação 2D com render targets e blend aditivo
+- Empacotamento multiplataforma: CMake com `find_package(SDL2)`, vcpkg ou Conan
+- Otimização: evitar criar/destruir texturas por frame, agrupar draw calls por textura
+- Migração para SDL3 quando fizer sentido, isolando a camada de plataforma do jogo
+
+```cmake
+cmake_minimum_required(VERSION 3.16)
+project(jogo C)
+find_package(SDL2 REQUIRED)
+add_executable(jogo main.c)
+target_link_libraries(jogo PRIVATE SDL2::SDL2 SDL2::SDL2main)
+```
+
 ## Checklist de produção e entrevista
 - [ ] Delta time ou timestep fixo definido para lógica e física
 - [ ] Textura carregada uma vez, atlas avaliado e vsync testado

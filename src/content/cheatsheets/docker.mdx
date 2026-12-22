@@ -69,6 +69,72 @@ docker run --rm -it --entrypoint sh app:1.0
 - Assar segredo com `ENV` ou `ARG` no build: fica visível no histórico da imagem para quem baixar.
 - Rodar tudo como root e montar bind mount da home: processo comprometido escreve nos seus arquivos.
 
+## Do básico ao avançado
+
+### Básico
+- Imagem é o molde imutável; container é a instância rodando dela
+- `docker run -d -p 8080:80 nginx` sobe em background mapeando porta
+- `docker ps` lista containers ativos e `ps -a` inclui os parados
+- `docker logs -f` acompanha saída e `exec -it` abre shell no container
+- Volumes persistem dados além da vida do container
+- Tag fixa a versão da imagem; `latest` muda sem aviso
+
+```bash
+docker pull postgres:16
+
+docker run -d \
+  --name meu-banco \
+  -e POSTGRES_PASSWORD=senha \
+  -p 5432:5432 \
+  -v dados:/var/lib/postgresql/data \
+  postgres:16
+
+docker logs -f meu-banco
+docker exec -it meu-banco psql -U postgres
+```
+
+### Intermediário
+- Rede bridge padrão não resolve nome; rede customizada resolve por nome do container
+- `--restart unless-stopped` religa o container após reboot
+- Limites com `--memory` e `--cpus` evitam consumo descontrolado
+- `docker inspect` mostra IP, mounts e variáveis de um container
+- Limpeza com `docker system prune` remove imagens e containers órfãos
+- Registry privado guarda imagens internas da empresa
+
+```bash
+docker network create app-net
+
+docker run -d --name db --network app-net \
+  -e POSTGRES_PASSWORD=senha postgres:16
+
+docker run -d --name api --network app-net \
+  --restart unless-stopped \
+  --memory 512m --cpus 0.5 \
+  -e DATABASE_URL=postgres://postgres:senha@db:5432/postgres \
+  minha/api:1.0
+```
+
+### Avançado
+- Rootless e usuário não-root reduzem impacto de escape de container
+- `--read-only` com `tmpfs` impede escrita inesperada no filesystem
+- Capabilities devem ser removidas com `--cap-drop ALL` e só repor o necessário
+- BuildKit com cache mount acelera build e cache de registry acelera CI
+- Scan de vulnerabilidades com Trivy ou Scout entra no pipeline
+- Logs estruturados e driver de log evitam disco cheio em produção
+
+```bash
+docker run -d --name api-segura \
+  --read-only \
+  --tmpfs /tmp \
+  --cap-drop ALL \
+  --security-opt no-new-privileges \
+  --user 10001:10001 \
+  -p 8080:8080 \
+  minha/api:1.4.0
+
+docker scout cves minha/api:1.4.0
+```
+
 ## Checklist de produção e entrevista
 - [ ] Imagem com tag de versão ou digest fixo, nunca só `latest` em produção
 - [ ] Dados em volume com backup testado, contêiner tratado como descartável

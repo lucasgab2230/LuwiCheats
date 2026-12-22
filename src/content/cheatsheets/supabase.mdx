@@ -87,6 +87,75 @@ create policy "dono apaga" on public.tarefas
 - Alterar schema no painel sem migration, divergindo local, staging e produção.
 - Bucket público para documento privado porque URL assinada deu trabalho.
 
+## Do básico ao avançado
+
+### Básico
+- **Postgres gerenciado**: tabelas, relacionamentos e SQL continuam sendo a base; o painel apenas facilita.
+- **Cliente JavaScript**: `createClient(url, chave)` cria o cliente; a chave publicável é segura apenas com RLS ativo.
+- **Consultas**: `from('tabela').select(...)`, `eq`, `order` e `limit` montam consultas tipadas.
+- **Inserção e atualização**: `insert`, `update`, `upsert` e `delete` retornam `data` e `error` para tratar.
+- **Autenticação**: `supabase.auth.signUp` e `signInWithPassword` gerenciam usuários e sessão.
+
+```ts
+import { createClient } from '@supabase/supabase-js'
+
+const supabase = createClient(
+  import.meta.env.VITE_SUPABASE_URL,
+  import.meta.env.VITE_SUPABASE_ANON_KEY
+)
+
+const { data, error } = await supabase
+  .from('produtos')
+  .select('id, nome, preco')
+  .eq('ativo', true)
+  .order('preco')
+  .limit(20)
+
+if (error) throw error
+console.log(data)
+```
+
+### Intermediário
+- **Row Level Security**: políticas RLS decidem quem lê/escreve cada linha; sem RLS a chave pública expõe dados.
+- **Relacionamentos**: `select('*, categoria(nome)')` usa foreign keys para trazer dados relacionados.
+- **Storage**: buckets públicos/privados, upload com políticas e URLs assinadas para arquivos privados.
+- **Realtime**: assinaturas de mudanças em tabelas para chats, dashboards e presença.
+- **Funções no banco**: RPC com `supabase.rpc('nome', parametros)` para lógica transacional no Postgres.
+
+```sql
+alter table public.pedidos enable row level security;
+
+create policy "usuario ve os proprios pedidos"
+on public.pedidos
+for select
+to authenticated
+using (auth.uid() = usuario_id);
+
+create policy "usuario cria pedido proprio"
+on public.pedidos
+for insert
+to authenticated
+with check (auth.uid() = usuario_id);
+```
+
+### Avançado
+- **Edge Functions**: código Deno para webhooks, integrações e segredos que nunca vão ao navegador.
+- **Service role**: chave administrativa ignora RLS; usar somente em servidor, nunca no front-end.
+- **Migrações e CLI**: versionar schema, políticas e seeds com Supabase CLI para ambientes reproduzíveis.
+- **Performance**: índices, `explain` via SQL, evitar consultas N+1 e paginação por cursor em listas grandes.
+- **Segurança avançada**: políticas testadas por papel, claims JWT customizadas e auditoria de acesso.
+
+```ts
+// Edge Function (Deno): valida segredo e usa service role no servidor
+Deno.serve(async (req) => {
+  if (req.headers.get('x-webhook-secret') !== Deno.env.get('WEBHOOK_SECRET')) {
+    return new Response('nao autorizado', { status: 401 })
+  }
+  const payload = await req.json()
+  return Response.json({ recebido: true, evento: payload.evento })
+})
+```
+
 ## Checklist de produção e entrevista
 - [ ] RLS ligada em toda tabela pública e policies testadas com dois usuários
 - [ ] service_role apenas em servidor/Edge Function com segredo fora do Git

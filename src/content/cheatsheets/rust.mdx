@@ -97,6 +97,70 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 - Criar ciclo de `Rc` ou `Arc` sem `Weak` e vazar memória que nunca é liberada.
 - Bloquear thread async com trabalho pesado de CPU em runtime como Tokio, travando as demais tarefas.
 
+## Do básico ao avançado
+
+### Básico
+- Ownership: cada valor tem um dono; mover transfere, `clone` copia explicitamente
+- Borrowing: `&T` leitura compartilhada ou `&mut T` exclusiva, nunca os dois ao mesmo tempo
+- Tipos fortes e inferência: `let x: u32`, `mut` para mutabilidade, shadowing permitido
+- `Option<T>` e `Result<T, E>` substituem null e exceções; trate com `match` ou `?`
+- Cargo gerencia build, dependências e testes: `cargo new`, `cargo run`, `cargo test`
+
+```rust
+fn main() {
+    let nomes = vec!["Ana", "Beto"];
+    for nome in &nomes {           // empresta, não move
+        println!("Olá, {nome}");
+    }
+    println!("total: {}", nomes.len());
+}
+```
+
+### Intermediário
+- Structs, enums com dados e `match` exaustivo modelam domínio sem estados inválidos
+- Traits definem comportamento (`impl Display`), generics com bounds e `impl Trait`
+- Iteradores preguiçosos: `map`, `filter`, `collect`, `fold` sem custo de abstração
+- Tratamento de erro idiomático: `thiserror` em libs, `anyhow` em aplicações, operador `?`
+- Coleções: `Vec`, `HashMap`, `String` vs `&str`, e lifetimes explícitos quando necessário
+- Testes unitários e de integração, doctests e `cargo clippy` no fluxo diário
+
+```rust
+use std::collections::HashMap;
+
+fn contar(palavras: &[&str]) -> HashMap<String, usize> {
+    let mut mapa = HashMap::new();
+    for p in palavras {
+        *mapa.entry(p.to_lowercase()).or_insert(0) += 1;
+    }
+    mapa
+}
+```
+
+### Avançado
+- Concorrência segura: `Send`/`Sync`, `Arc<Mutex<T>>`, canais `mpsc` e scoped threads
+- Async com Tokio: `async fn`, `.await`, tasks, `select!` e cancelamento cooperativo
+- Unsafe controlado: ponteiros crus, FFI com C, invariantes documentadas em blocos mínimos
+- Macros declarativas `macro_rules!` e procedurais (derive) para reduzir boilerplate
+- Performance: zero-copy, `Cow`, alocação consciente, profiling e `#[inline]` medido
+- Ecossistema web/CLI: Axum/Actix, Serde, SQLx com queries checadas em compilação
+
+```rust
+use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn main() {
+    let contador = Arc::new(Mutex::new(0));
+    let handles: Vec<_> = (0..4).map(|_| {
+        let c = Arc::clone(&contador);
+        thread::spawn(move || {
+            for _ in 0..1000 { *c.lock().unwrap() += 1; }
+        })
+    }).collect();
+    handles.into_iter().for_each(|h| h.join().unwrap());
+    println!("{}", *contador.lock().unwrap()); // 4000
+}
+```
+
 ## Checklist de produção e entrevista
 - [ ] Build `--release` com perfil revisado e binário testado fora da máquina de dev
 - [ ] Erros tratados com `Result` e tipos próprios ou `thiserror`, sem `unwrap` em caminho crítico

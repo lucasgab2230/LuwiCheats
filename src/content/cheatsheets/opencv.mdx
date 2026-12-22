@@ -78,6 +78,71 @@ finally:
 - Kernel par ou threshold fixo que quebra com mudança de iluminação; prefira Otsu/adaptativo/HSV.
 - Usar `imshow` em servidor headless; salve arquivo ou use `opencv-python-headless`.
 
+## Do básico ao avançado
+
+### Básico
+- Imagem como array NumPy: altura, largura e canais em `img.shape`, valores de `0` a `255`
+- Ordem de canais BGR no OpenCV, diferente de RGB; converter com `cv2.cvtColor`
+- Leitura, exibição e salvamento com `cv2.imread`, `cv2.imshow` e `cv2.imwrite`
+- Escala de cinza, limiarização com `cv2.threshold` e desfoque com `cv2.GaussianBlur`
+- Desenhar formas e texto com `cv2.rectangle`, `cv2.circle` e `cv2.putText`
+- Coordenadas começam no canto superior esquerdo: eixo `x` para direita, `y` para baixo
+
+```python
+import cv2
+
+img = cv2.imread("foto.jpg")
+cinza = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+suave = cv2.GaussianBlur(cinza, (5, 5), 0)
+_, binaria = cv2.threshold(suave, 127, 255, cv2.THRESH_BINARY)
+cv2.imwrite("saida.png", binaria)
+print(img.shape, binaria.mean())
+```
+
+### Intermediário
+- Detecção de bordas com `cv2.Canny` e contornos com `cv2.findContours`
+- Morfologia: erosão, dilatação e abertura com `cv2.morphologyEx` para limpar ruído
+- Espaço HSV para segmentar cor, mais estável que BGR sob variação de luz
+- Transformações geométricas: `cv2.resize`, `cv2.warpAffine` e `cv2.warpPerspective`
+- Vídeo com `cv2.VideoCapture`, leitura frame a frame e liberação com `release`
+- Template matching com `cv2.matchTemplate` para localizar um padrão conhecido
+
+```python
+import cv2
+import numpy as np
+
+img = cv2.imread("pecas.jpg")
+hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+mascara = cv2.inRange(hsv, np.array([35, 80, 80]), np.array([85, 255, 255]))
+contornos, _ = cv2.findContours(mascara, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+for c in contornos:
+    if cv2.contourArea(c) > 500:
+        x, y, w, h = cv2.boundingRect(c)
+        cv2.rectangle(img, (x, y), (x + w, y + h), (0, 255, 0), 2)
+cv2.imwrite("detectado.jpg", img)
+```
+
+### Avançado
+- Calibração de câmera com tabuleiro de xadrez e `cv2.calibrateCamera` para corrigir distorção
+- Features SIFT e ORB, matching com `BFMatcher` e estimativa de homografia com RANSAC
+- Fluxo óptico de Lucas-Kanade com `cv2.calcOpticalFlowPyrLK` para rastrear pontos
+- Inferência de modelos ONNX e redes profundas com `cv2.dnn.readNetFromONNX`
+- Estimativa de pose com `cv2.solvePnP` a partir de pontos 3D e 2D correspondentes
+- Otimização: operações vetorizadas, `cv2.UMat` e redução de resolução antes do processamento
+
+```python
+import cv2
+
+orb = cv2.ORB_create(1000)
+a = cv2.imread("a.jpg", cv2.IMREAD_GRAYSCALE)
+b = cv2.imread("b.jpg", cv2.IMREAD_GRAYSCALE)
+kp_a, des_a = orb.detectAndCompute(a, None)
+kp_b, des_b = orb.detectAndCompute(b, None)
+matcher = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
+matches = sorted(matcher.match(des_a, des_b), key=lambda m: m.distance)[:30]
+print("matches bons:", len(matches), "distancia media:", sum(m.distance for m in matches) / len(matches))
+```
+
 ## Checklist de produção e entrevista
 - [ ] Sei explicar BGR, shape, dtype e slicing de ROI
 - [ ] Pipeline testado com luz, ângulo e resolução diferentes do laboratório

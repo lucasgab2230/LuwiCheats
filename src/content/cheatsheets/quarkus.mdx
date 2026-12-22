@@ -73,6 +73,74 @@ public class ProdutoResource {
 - Expor entidade Panache direto e acoplar contrato da API ao schema do banco.
 - Medir só startup e ignorar tempo de build nativo no pipeline de CI.
 
+## Do básico ao avançado
+
+### Básico
+- Framework Java para Kubernetes: startup rápido, baixo consumo e native image com GraalVM
+- JAX-RS/RESTEasy Reactive: `@Path`, `@GET`, `@Produces` para endpoints REST
+- CDI/ArC: `@Inject`, `@ApplicationScoped`, `@RequestScoped` para injeção de dependência
+- Config com MicroProfile Config: `application.properties` e `@ConfigProperty`
+- Dev mode com live reload: `./mvnw quarkus:dev` e Dev UI em `/q/dev`
+
+```java
+@Path("/ola")
+public class OlaResource {
+    @GET
+    @Produces(MediaType.TEXT_PLAIN)
+    public String ola(@QueryParam("nome") @DefaultValue("mundo") String nome) {
+        return "Olá, " + nome;
+    }
+}
+```
+
+### Intermediário
+- Panache ORM: entidades ativas (`PanacheEntity`) ou repository, com HQL e paginação
+- Validação com Hibernate Validator (`@Valid`, `@NotBlank`) e tratamento com `ExceptionMapper`
+- Segurança OIDC/JWT (`quarkus-oidc`), `@RolesAllowed` e SmallRye JWT
+- Mensageria reativa com SmallRye Reactive Messaging (Kafka, AMQP) via `@Incoming`/`@Outgoing`
+- Testes com `@QuarkusTest`, RestAssured e Testcontainers/Dev Services
+- Health, métricas e OpenAPI: SmallRye Health, Micrometer e `/q/openapi`
+
+```java
+@Entity
+public class Produto extends PanacheEntity {
+    @NotBlank public String nome;
+    public BigDecimal preco;
+}
+
+@Path("/produtos")
+@Produces(MediaType.APPLICATION_JSON)
+public class ProdutoResource {
+    @GET public List<Produto> listar() { return Produto.listAll(Sort.by("nome")); }
+
+    @POST @Transactional
+    public Response criar(@Valid Produto p) {
+        p.persist();
+        return Response.created(URI.create("/produtos/" + p.id)).entity(p).build();
+    }
+}
+```
+
+### Avançado
+- Programação reativa com Mutiny (`Uni`/`Multi`), Vert.x e Hibernate Reactive sem bloquear event loop
+- Native image: reflection config, `@RegisterForReflection`, build com `-Dnative` e testes `@QuarkusIntegrationTest`
+- Extensões Quarkus próprias: deployment + runtime, build steps e bytecode recording
+- Resiliência: Fault Tolerance (`@Retry`, `@CircuitBreaker`, `@Bulkhead`) e gRPC
+- Tuning: connection pool Agroal, cache com Caffeine/Redis, virtual threads com `@RunOnVirtualThread`
+- Deploy Kubernetes/OpenShift com `quarkus-kubernetes`, probes, config maps e secrets
+
+```java
+@Path("/precos")
+public class PrecoResource {
+    @GET @Path("/{id}")
+    @Retry(maxRetries = 3, delay = 200)
+    @CircuitBreaker(requestVolumeThreshold = 10, failureRatio = 0.5)
+    public Uni<Produto> buscar(@PathParam("id") long id) {
+        return Produto.findById(id); // variante reativa com Hibernate Reactive
+    }
+}
+```
+
 ## Checklist de produção e entrevista
 - [ ] Comparar modo JVM e native em startup, memória, build e depuração
 - [ ] Escolher Panache Active Record ou Repository com justificativa

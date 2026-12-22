@@ -78,6 +78,81 @@ var retriever = EmbeddingStoreContentRetriever.builder()
 - Compartilhar chat memory entre usuários e vazar conversa de um para outro.
 - Não controlar custo e latência: prompt gigante, sem timeout, sem cache e sem limite de tokens.
 
+## Do básico ao avançado
+
+### Básico
+- Biblioteca Java para integrar LLMs: modelos de chat, mensagens de sistema/usuário e respostas
+- Dependências Maven/Gradle do provedor escolhido e chave de API via variável de ambiente
+- `ChatLanguageModel` (versões recentes podem usar nomes de interface atualizados; confira a versão) e chamada síncrona simples
+- Prompt claro: instrução, contexto, formato de saída e exemplos (few-shot)
+- Temperatura baixa para respostas previsíveis, alta para criatividade
+- Nunca exponha a chave no código nem no repositório
+
+```java
+import dev.langchain4j.model.openai.OpenAiChatModel;
+
+public class Ola {
+    public static void main(String[] args) {
+        var model = OpenAiChatModel.builder()
+            .apiKey(System.getenv("OPENAI_API_KEY"))
+            .modelName("gpt-4o-mini")
+            .temperature(0.2)
+            .build();
+        String resposta = model.chat("Explique JVM em uma frase, em português.");
+        System.out.println(resposta);
+    }
+}
+```
+
+### Intermediário
+- AI Services: interface anotada com `@SystemMessage` e `@UserMessage`, implementação gerada pela lib
+- Memória de conversa com janela de mensagens para manter contexto sem estourar tokens
+- Saída estruturada: mapear resposta para record/POJO e validar antes de usar
+- RAG básico: embeddings, busca vetorial e injeção de trechos relevantes no prompt
+- Ferramentas (tools/function calling) para o modelo pedir ações do seu código
+- Testes com modelo fake/mock e avaliação de prompts com casos fixos
+
+```java
+import dev.langchain4j.service.*;
+
+interface Assistente {
+    @SystemMessage("Você é um tutor de Java. Responda curto, em português, com um exemplo.")
+    String explicar(@UserMessage String tema);
+}
+
+// Uso (ilustrando a montagem com o modelo já criado):
+// Assistente assistente = AiServices.create(Assistente.class, model);
+// System.out.println(assistente.explicar("streams"));
+```
+
+### Avançado
+- RAG em produção: chunking, re-ranking, filtros por metadado, citações e avaliação de recuperação
+- Agentes com ferramentas, limites de passos, timeout, retry e fallback de provedor/modelo
+- Observabilidade: tokens, custo, latência, tracing de prompts com dados sensíveis mascarados
+- Segurança: prompt injection, validação de saída, permissões por ferramenta e human-in-the-loop
+- Integração Spring Boot/Quarkus, streaming de tokens e cache de respostas/embedding
+- Guardrails: moderação, limites por usuário e testes de regressão de qualidade
+
+```java
+import dev.langchain4j.service.*;
+import dev.langchain4j.agent.tool.Tool;
+
+class Calculadora {
+    @Tool("Soma dois números")
+    double somar(double a, double b) { return a + b; }
+}
+
+interface Agente {
+    @SystemMessage("Use ferramentas quando precisar calcular. Responda em português.")
+    String responder(@UserMessage String pergunta);
+}
+
+// Montagem típica:
+// Agente agente = AiServices.builder(Agente.class)
+//     .chatLanguageModel(model).tools(new Calculadora()).build();
+// System.out.println(agente.responder("Quanto é 19,9 + 5?"));
+```
+
 ## Checklist de produção e entrevista
 - [ ] Explicar fluxo RAG completo: ingestão, embedding, recuperação e geração
 - [ ] Versionar prompt e modelo, registrando qual versão respondeu

@@ -84,6 +84,62 @@ sequenceDiagram
 - Assumir que toda plataforma renderiza; confira versão suportada pelo GitHub.
 - Desenhar sequência sem retorno de erro, escondendo o caminho que mais importa.
 
+## Do básico ao avançado
+
+### Básico
+- Diagrama como código: você escreve texto e o Mermaid renderiza SVG no navegador, GitHub, GitLab e Obsidian.
+- `flowchart TD` cria fluxograma de cima para baixo; `LR` vai da esquerda para a direita.
+- Nós com `A[Texto]` são retângulos, `B(Texto)` arredondados, `C{Decisão}` losango e `D((Círculo))` círculo.
+- Setas: `-->` com ponta, `---` sem ponta, `-.->` tracejada e `==>` grossa.
+- Rótulo na seta com `A -->|sim| B` e subgráficos com `subgraph`.
+
+```mermaid
+flowchart TD
+    A[Início] --> B{Logado?}
+    B -->|sim| C[Dashboard]
+    B -->|não| D[Login]
+    D --> B
+    C --> E[Fim]
+```
+
+### Intermediário
+- `sequenceDiagram` modela chamadas entre serviços: `participant`, `->>` síncrono, `-->>` resposta e `activate`/`deactivate`.
+- `classDiagram` mostra classes, atributos, métodos e relações como herança `--|>` e composição `*--`.
+- `erDiagram` documenta tabelas e cardinalidade, por exemplo `CLIENTE ||--o{ PEDIDO : faz`.
+- `stateDiagram-v2` descreve máquinas de estado com transições rotuladas por eventos.
+- Temas e estilo: diretiva `%%{init: ...}%%`, `classDef` e `class` para colorir nós por tipo.
+
+```mermaid
+sequenceDiagram
+    participant U as Usuário
+    participant API
+    participant DB as Banco
+    U->>API: POST /login
+    activate API
+    API->>DB: buscar usuário
+    DB-->>API: registro
+    API-->>U: token JWT
+    deactivate API
+```
+
+### Avançado
+- `gitGraph` documenta estratégia de branches, `gantt` cronograma e `journey` jornada do usuário.
+- `C4Context` e diagramas de arquitetura comunicam sistema, containers e componentes para stakeholders.
+- Integração em docs-as-code: Mermaid CLI `mmdc` gera SVG/PNG no CI e falha se a sintaxe quebrar.
+- Acessibilidade e manutenção: títulos com `accTitle`, ids estáveis e diagramas pequenos por contexto, não um monolito.
+- Interatividade: `click A href "url"` em renderizações que permitem, e `linkStyle` para destacar caminhos críticos.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pendente
+    Pendente --> Pago: pagamento confirmado
+    Pendente --> Cancelado: timeout
+    Pago --> Enviado: separar estoque
+    Enviado --> Entregue: confirmação
+    Entregue --> [*]
+    Cancelado --> [*]
+```
+
 ## Checklist de produção e entrevista
 
 - [ ] Diagrama junto do código ou doc que ele explica, no mesmo PR

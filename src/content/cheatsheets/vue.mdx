@@ -100,6 +100,90 @@ defineProps<{ rotulo: string; erro?: string }>();
 - Esquecer :key ou usar índice em lista que reordena.
 - Acessar window no setup de app Nuxt e quebrar a renderização no servidor.
 
+## Do básico ao avançado
+
+### Básico
+- **Single File Components**: arquivos `.vue` juntam `template`, `script` e `style` do componente.
+- **Reatividade**: `ref` para valores e `reactive` para objetos; o template atualiza sozinho ao mudar.
+- **Diretivas**: `v-if`, `v-for` com `:key`, `v-model` e atalhos `:` para bind e `@` para eventos.
+- **Props e emits**: dados descem por props tipadas e eventos sobem com `defineEmits`.
+- **Computed**: valores derivados com cache, preferíveis a métodos chamados no template.
+
+```vue
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+
+const contador = ref(0)
+const dobro = computed(() => contador.value * 2)
+</script>
+
+<template>
+  <button @click="contador++">
+    Cliques: {{ contador }} (dobro: {{ dobro }})
+  </button>
+</template>
+```
+
+### Intermediário
+- **Composables**: extrair lógica reutilizável `useFetch`, `useLocalStorage` usando Composition API.
+- **Ciclo de vida**: `onMounted` para efeitos no cliente e limpeza em `onUnmounted`.
+- **Vue Router**: rotas aninhadas, parâmetros, guards de navegação e lazy loading de páginas.
+- **Formulários**: `v-model` em componentes customizados e validação antes do envio.
+- **Slots**: conteúdo projetado pelo pai, incluindo scoped slots para listas customizáveis.
+
+```vue
+<script setup lang="ts">
+import { ref, onMounted } from 'vue'
+
+interface Produto { id: number; nome: string }
+const produtos = ref<Produto[]>([])
+const carregando = ref(true)
+
+onMounted(async () => {
+  try {
+    const r = await fetch('/api/produtos')
+    produtos.value = await r.json()
+  } finally {
+    carregando.value = false
+  }
+})
+</script>
+
+<template>
+  <p v-if="carregando">Carregando...</p>
+  <ul v-else>
+    <li v-for="p in produtos" :key="p.id">{{ p.nome }}</li>
+  </ul>
+</template>
+```
+
+### Avançado
+- **Pinia**: stores tipadas para estado global, com actions assíncronas e devtools.
+- **SSR/Nuxt**: renderização no servidor, hidratação e cuidado com APIs só de navegador.
+- **Performance**: `v-memo`, virtualização de listas longas e code splitting por rota.
+- **TypeScript avançado**: generics em componentes e props com `defineProps<T>()` e defaults.
+- **Testes**: Vitest + Vue Test Utils para componente e Playwright para fluxo ponta a ponta.
+
+```ts
+import { defineStore } from 'pinia'
+import { ref, computed } from 'vue'
+
+interface Item { id: number; preco: number; qtd: number }
+
+export const useCarrinho = defineStore('carrinho', () => {
+  const itens = ref<Item[]>([])
+  const total = computed(() =>
+    itens.value.reduce((soma, i) => soma + i.preco * i.qtd, 0)
+  )
+  function adicionar(item: Item) {
+    const existente = itens.value.find((i) => i.id === item.id)
+    if (existente) existente.qtd += item.qtd
+    else itens.value.push(item)
+  }
+  return { itens, total, adicionar }
+})
+```
+
 ## Checklist de produção e entrevista
 
 - [ ] script setup com TypeScript e props/emits tipados

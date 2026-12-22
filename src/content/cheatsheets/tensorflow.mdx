@@ -72,6 +72,78 @@ def passo(x, y):
 - Converter para TFLite int8 sem dataset representativo e perder acurácia sem medir.
 - Usar operação Python dentro de `tf.function` esperando executar a cada chamada.
 
+## Do básico ao avançado
+
+### Básico
+- **Tensores**: arrays multidimensionais com `shape` e `dtype`; operações seguem broadcasting como no NumPy.
+- **Keras Sequential**: empilhar camadas `Dense`, `Flatten` e ativações para modelos simples.
+- **Compilação**: escolher `optimizer`, `loss` e `metrics` conforme classificação ou regressão.
+- **Treino**: `model.fit` com épocas, `batch_size` e conjunto de validação para acompanhar generalização.
+- **Avaliação**: `model.evaluate` e `model.predict` em dados nunca vistos no treino.
+
+```python
+import tensorflow as tf
+
+(x_train, y_train), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
+x_train, x_test = x_train / 255.0, x_test / 255.0
+
+model = tf.keras.Sequential([
+    tf.keras.layers.Flatten(input_shape=(28, 28)),
+    tf.keras.layers.Dense(128, activation="relu"),
+    tf.keras.layers.Dense(10),
+])
+model.compile(
+    optimizer="adam",
+    loss=tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True),
+    metrics=["accuracy"],
+)
+model.fit(x_train, y_train, epochs=5, validation_split=0.1)
+print(model.evaluate(x_test, y_test))
+```
+
+### Intermediário
+- **CNNs**: `Conv2D`, `MaxPooling2D` e aumento de dados para imagem sem decorar o treino.
+- **Regularização**: `Dropout`, `BatchNormalization`, early stopping e checkpoints salvando o melhor modelo.
+- **Pipelines de dados**: `tf.data.Dataset` com `shuffle`, `batch`, `prefetch` e cache para não travar a GPU.
+- **Transfer learning**: reaproveitar rede pré-treinada congelando base e treinando só a cabeça.
+- **Callbacks**: `EarlyStopping`, `ModelCheckpoint` e `ReduceLROnPlateau` automatizam decisões de treino.
+
+```python
+model = tf.keras.Sequential([
+    tf.keras.layers.RandomFlip("horizontal", input_shape=(224, 224, 3)),
+    tf.keras.layers.Conv2D(32, 3, activation="relu"),
+    tf.keras.layers.MaxPooling2D(),
+    tf.keras.layers.Conv2D(64, 3, activation="relu"),
+    tf.keras.layers.GlobalAveragePooling2D(),
+    tf.keras.layers.Dropout(0.3),
+    tf.keras.layers.Dense(5, activation="softmax"),
+])
+model.compile(optimizer="adam", loss="sparse_categorical_crossentropy", metrics=["accuracy"])
+callbacks = [tf.keras.callbacks.EarlyStopping(patience=3, restore_best_weights=True)]
+# model.fit(train_ds, validation_data=val_ds, epochs=30, callbacks=callbacks)
+```
+
+### Avançado
+- **API funcional e subclassing**: modelos com múltiplas entradas/saídas e camadas customizadas.
+- **Treino customizado**: `GradientTape` para perdas próprias, GANs e controle fino do passo de otimização.
+- **Distribuição**: `tf.distribute.MirroredStrategy` e mixed precision para usar hardware com eficiência.
+- **Serving**: exportar SavedModel, TensorFlow Serving ou converter para TFLite/ONNX conforme o destino.
+- **Monitoramento**: TensorBoard, detecção de drift e versionamento de dados/modelos em produção.
+
+```python
+model = tf.keras.Sequential([tf.keras.layers.Dense(1, input_shape=(3,))])
+optimizer = tf.keras.optimizers.Adam(0.01)
+
+@tf.function
+def train_step(x, y):
+    with tf.GradientTape() as tape:
+        pred = model(x, training=True)
+        loss = tf.reduce_mean(tf.square(y - pred))
+    grads = tape.gradient(loss, model.trainable_variables)
+    optimizer.apply_gradients(zip(grads, model.trainable_variables))
+    return loss
+```
+
 ## Checklist de produção e entrevista
 - [ ] Sei comparar Sequential, Functional e GradientTape
 - [ ] Pipeline tf.data sem gargalo de CPU medido no profiler

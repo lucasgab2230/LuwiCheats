@@ -79,6 +79,62 @@ app.post("/v1/pedidos", auth, async (req, res) => {
 - Expor id sequencial e confiar nele como autorização sem checar dono, o clássico IDOR.
 - Quebrar contrato removendo/renomeando campo sem versão nem período de depreciação.
 
+## Do básico ao avançado
+
+### Básico
+- Recursos são substantivos no plural, por exemplo `/usuarios` e `/usuarios/42`, nunca verbos como `/pegarUsuario`
+- Métodos HTTP com semântica: `GET` lê, `POST` cria, `PUT` substitui, `PATCH` atualiza parcial e `DELETE` remove
+- Status codes corretos: `200`, `201` com header `Location`, `204`, `400`, `401`, `403`, `404`, `409` e `422`
+- JSON como formato padrão, com `Content-Type: application/json` e datas em ISO 8601 UTC
+- Stateless: cada requisição carrega autenticação e contexto, sem sessão guardada no servidor
+
+```http
+POST /api/v1/pedidos HTTP/1.1
+Host: exemplo.com.br
+Content-Type: application/json
+Authorization: Bearer <token>
+
+{ "clienteId": 7, "itens": [{ "produtoId": 3, "quantidade": 2 }] }
+```
+
+### Intermediário
+- Paginação com `?pagina=1&tamanho=20` ou cursor, filtros, ordenação com `?ordenar=-criadoEm` e busca
+- Versionamento por URI `/v1/` ou header, mantendo compatibilidade e depreciação comunicada
+- Erros padronizados no formato Problem Details RFC 9457, com `type`, `title`, `status` e `detail`
+- Autenticação com JWT ou OAuth 2.0, escopos por endpoint e autorização por recurso, não só por rota
+- Validação de entrada, idempotência com header `Idempotency-Key` em `POST` de pagamento e ETag para cache
+
+```json
+{
+  "type": "https://exemplo.com.br/erros/validacao",
+  "title": "Dados inválidos",
+  "status": 422,
+  "detail": "O campo email é obrigatório",
+  "erros": { "email": ["obrigatório"] }
+}
+```
+
+### Avançado
+- HATEOAS e links de navegação, quando o cliente precisa descobrir ações sem acoplar URLs
+- Rate limiting com headers `RateLimit-Limit` e `Retry-After`, além de quotas por chave de API
+- Contratos com OpenAPI 3.1, geração de clientes, testes de contrato e mock server a partir da especificação
+- Concorrência otimista com `If-Match` e ETag, retornando `412` quando a versão mudou
+- Observabilidade: `X-Request-Id`, logs estruturados, métricas por rota e tracing distribuído
+
+```yaml
+openapi: 3.1.0
+info: { title: Pedidos, version: 1.0.0 }
+paths:
+  /pedidos/{id}:
+    get:
+      operationId: obterPedido
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: OK }
+        '404': { description: Não encontrado }
+```
+
 ## Checklist de produção e entrevista
 - [ ] Contrato OpenAPI publicado e exemplos conferidos com a implementação
 - [ ] Status, erro e paginação consistentes em todos os endpoints

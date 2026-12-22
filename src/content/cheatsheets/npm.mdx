@@ -80,6 +80,58 @@ npm publish --access public
 - Colocar token de registry privado direto no .npmrc versionado.
 - Script com sintaxe de shell Unix que quebra para quem desenvolve no Windows.
 
+## Do básico ao avançado
+
+### Básico
+- Gerenciador de pacotes do Node: instala dependências do registro npm e roda scripts.
+- `npm init -y` cria o `package.json`, que lista dependências, scripts e metadados do projeto.
+- `npm install pacote` salva em `dependencies`; com `-D` vai para `devDependencies` (só desenvolvimento).
+- `npm install` sem argumentos instala tudo do `package.json` e gera `package-lock.json`.
+- Scripts com `npm run dev`, `npm test` e `npm start`; `npx pacote` executa sem instalar global.
+
+```bash
+npm init -y
+npm install express
+npm install -D nodemon vitest
+npm run dev
+npx eslint .
+```
+
+### Intermediário
+- Semver: `^1.2.3` aceita minor e patch, `~1.2.3` só patch, número exato fixa a versão.
+- `package-lock.json` trava a árvore exata; commite sempre e use `npm ci` no CI para instalação limpa.
+- Auditoria com `npm audit` e correção com `npm audit fix`, avaliando quebras de major.
+- Atualizar com `npm outdated` e `npm update`; major exige ler changelog e testar.
+- Workspaces para monorepo: vários pacotes num repositório com um único lockfile.
+
+```json
+{
+  "name": "minha-api",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "test": "vitest run",
+    "start": "node src/index.js"
+  },
+  "dependencies": { "express": "^4.19.2" }
+}
+```
+
+### Avançado
+- Publicar pacote: nome com escopo `@usuario/pacote`, campo `files`, `exports` para ESM/CJS e `prepublishOnly`.
+- Registro privado e `.npmrc` com token por variável de ambiente, nunca token commitado.
+- Proveniência e 2FA na publicação, pacotes assinados e verificação de integridade do lockfile.
+- Scripts de ciclo de vida `prepare`, `preinstall` e riscos de segurança de `postinstall` de terceiros.
+- Alternativas e compatibilidade: pnpm e Yarn leem o mesmo `package.json`, mas lockfiles diferem.
+
+```bash
+npm version minor
+npm publish --access public
+npm view express version
+npm ls express
+npm cache verify
+```
+
 ## Checklist de produção e entrevista
 - [ ] Versionar package-lock.json e usar npm ci em CI e Docker
 - [ ] Separar dependencies de devDependencies corretamente

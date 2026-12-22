@@ -109,6 +109,79 @@ int main() {
 - Misturar new com delete de array ou usar delete em memória de malloc.
 - Passar string e vector grandes por valor sem necessidade em função quente.
 
+## Do básico ao avançado
+
+### Básico
+- Compilação com `g++ -std=c++20 main.cpp -o app`, incluindo `<iostream>` para entrada e saída
+- `std::cout` e `std::cin` com os operadores de inserção e extração
+- Tipos como `int`, `double`, `bool`, `char` e dedução com `auto`
+- `std::string` e `std::vector` substituem vetores e strings no estilo C
+- Referências com `&` passaram parâmetros sem copiar e sem ponteiro explícito
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> notas{7, 8, 9, 10};
+    int soma = 0;
+    for (int nota : notas) soma += nota;
+    std::cout << "Média: " << soma / 4.0 << "\n";
+    return 0;
+}
+```
+
+### Intermediário
+- Classes com construtor, destrutor, encapsulamento e lista de inicialização
+- RAII: recurso adquirido no construtor e liberado no destrutor automaticamente
+- Ponteiros inteligentes `std::unique_ptr` e `std::shared_ptr` evitam vazamento de memória
+- STL: `std::map`, `std::unordered_map`, `std::sort`, `std::find_if` e lambdas
+- Sobrecarga de operadores e funções, além de `const` correto em métodos e parâmetros
+
+```cpp
+#include <iostream>
+#include <memory>
+#include <string>
+
+class Conta {
+public:
+    explicit Conta(std::string dono) : dono_(std::move(dono)), saldo_(0) {}
+    void depositar(double valor) { saldo_ += valor; }
+    double saldo() const { return saldo_; }
+private:
+    std::string dono_;
+    double saldo_;
+};
+
+int main() {
+    auto conta = std::make_unique<Conta>("Ana");
+    conta->depositar(150.0);
+    std::cout << conta->saldo() << "\n";
+}
+```
+
+### Avançado
+- Templates e conceitos do C++20 restringem tipos genéricos com mensagens claras
+- Semântica de movimento com `std::move`, rvalue references e regra dos cinco
+- Concorrência com `std::thread`, `std::mutex`, `std::async` e `std::atomic`
+- Ranges e views do C++20 compõem pipelines preguiçosos sobre coleções
+- CMake organiza build, testes com Catch2 ou GoogleTest e sanitizers em CI
+
+```cpp
+#include <iostream>
+#include <ranges>
+#include <vector>
+
+int main() {
+    std::vector<int> numeros{1, 2, 3, 4, 5, 6};
+    auto paresDobro = numeros
+        | std::views::filter([](int n) { return n % 2 == 0; })
+        | std::views::transform([](int n) { return n * 2; });
+    for (int n : paresDobro) std::cout << n << " ";
+    std::cout << "\n"; // 4 8 12
+}
+```
+
 ## Checklist de produção e entrevista
 - [ ] Preferir unique_ptr e só subir para shared_ptr com posse realmente compartilhada
 - [ ] Aplicar regra do zero e deixar membros gerenciarem os recursos

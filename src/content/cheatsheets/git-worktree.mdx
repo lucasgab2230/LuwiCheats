@@ -67,6 +67,52 @@ git worktree list
 - Submódulos têm suporte limitado em worktrees: teste antes de adotar em repo que depende deles.
 - Esquecer worktree velha com branch já mergeada: rode `worktree list` e limpe periodicamente.
 
+## Do básico ao avançado
+
+### Básico
+- Worktree é uma pasta de trabalho extra ligada ao mesmo repositório e ao mesmo `.git`.
+- `git worktree add ../projeto-feature feature/login` cria pasta já na branch indicada.
+- Cada worktree tem seu próprio índice e arquivos, mas compartilha objetos e refs.
+- Uma branch só pode estar checkout em um worktree por vez.
+- `git worktree list` mostra todas as pastas e branches associadas.
+
+```bash
+git worktree add ../projeto-hotfix -b hotfix/login origin/main
+cd ../projeto-hotfix
+git status
+git worktree list
+```
+
+### Intermediário
+- Uso clássico: corrigir hotfix urgente sem stash nem trocar de branch no trabalho atual.
+- `git worktree add --detach ../revisao v1.2.0` abre tag ou commit solto para inspeção.
+- Remover com `git worktree remove ../projeto-hotfix` após commitar ou descartar mudanças.
+- Pasta apagada na mão pede `git worktree prune` para limpar registros obsoletos.
+- Arquivos ignorados como `.env` e `node_modules` não são copiados; instale por worktree.
+
+```bash
+# revisar PR sem sair da branch atual
+git fetch origin pull/42/head:pr-42
+git worktree add ../projeto-pr42 pr-42
+cd ../projeto-pr42 && npm test
+cd ../projeto && git worktree remove ../projeto-pr42
+```
+
+### Avançado
+- Rodar agentes, testes longos ou builds em paralelo, um worktree por tarefa, sem conflito de arquivos.
+- `git worktree lock` protege worktree em disco removível contra `prune` acidental.
+- Scripts de setup pós-criação copiam `.env.example`, instalam dependências e geram código.
+- Monorepo grande: combine com sparse-checkout por worktree para reduzir arquivos em disco.
+- Cuidado com portas, bancos e caches locais compartilhados ao rodar vários worktrees ao mesmo tempo.
+
+```bash
+git worktree add ../projeto-exp -b experimento/cache
+cp .env ../projeto-exp/.env
+git -C ../projeto-exp status --short
+git worktree lock ../projeto-exp --reason 'build longo em andamento'
+git worktree unlock ../projeto-exp
+```
+
 ## Checklist de produção e entrevista
 - [ ] Saber criar worktree de hotfix a partir de `origin/main` sem stash da feature atual
 - [ ] Remover com `worktree remove` e usar prune só para limpar registro órfão

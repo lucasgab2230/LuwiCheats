@@ -96,6 +96,99 @@ function criarNotificador(canal: "email" | "sms" | "push") {
 - Observer sem tratar erro de ouvinte, onde um assinante quebrado derruba quem publicou o evento.
 - Decorar o nome do padrão na entrevista sem saber o problema que ele resolve e o custo que ele cobra.
 
+## Do básico ao avançado
+
+### Básico
+- Padrões GoF se dividem em criacionais, estruturais e comportamentais
+- Singleton garante uma única instância, mas dificulta testes e deve ser evitado como estado global
+- Factory Method delega a criação do objeto para subclasses ou métodos fábrica
+- Observer desacopla quem emite eventos de quem reage a eles
+- Strategy troca algoritmos em tempo de execução sem cadeias de `if`
+- Prefira composição a herança para reutilizar comportamento
+
+```python
+from typing import Protocol
+
+class Frete(Protocol):
+    def calcular(self, peso: float) -> float: ...
+
+class Sedex:
+    def calcular(self, peso: float) -> float:
+        return 20 + peso * 5
+
+class Pac:
+    def calcular(self, peso: float) -> float:
+        return 12 + peso * 3
+
+def total(frete: Frete, peso: float) -> float:
+    return frete.calcular(peso)
+
+print(total(Sedex(), 2))  # 30
+print(total(Pac(), 2))    # 18
+```
+
+### Intermediário
+- Adapter traduz uma interface incompatível, comum ao integrar APIs externas
+- Decorator adiciona comportamento envolvendo o objeto, como cache e retry
+- Facade simplifica subsistemas complexos atrás de uma API única
+- Repository isola persistência e facilita trocar banco por fake em testes
+- Dependency Injection entrega dependências prontas em vez de criá-las dentro da classe
+- Command encapsula uma ação como objeto, permitindo fila, undo e log
+
+```python
+import functools, time
+
+def com_cache(fn):
+    cache = {}
+    @functools.wraps(fn)
+    def wrapper(chave):
+        if chave not in cache:
+            cache[chave] = fn(chave)
+        return cache[chave]
+    return wrapper
+
+@com_cache
+def buscar_usuario(id_):
+    time.sleep(0.1)
+    return {"id": id_, "nome": "Ana"}
+
+print(buscar_usuario(1))
+print(buscar_usuario(1))  # vem do cache
+```
+
+### Avançado
+- Circuit Breaker evita chamar serviço quebrado repetidamente e libera após timeout
+- Saga coordena transações distribuídas com ações compensatórias
+- CQRS separa escrita e leitura quando os modelos têm necessidades muito diferentes
+- Event Sourcing guarda eventos em vez de só o estado final, permitindo auditoria e replay
+- Anti-corruption Layer protege o domínio de modelos legados ou de terceiros
+- Avalie custo: padrão sem problema real vira complexidade desnecessária
+
+```python
+import time
+
+class CircuitBreaker:
+    def __init__(self, limite=3, espera=30):
+        self.falhas = 0
+        self.limite = limite
+        self.espera = espera
+        self.abriu_em = None
+
+    def chamar(self, fn):
+        if self.abriu_em and time.time() - self.abriu_em < self.espera:
+            raise RuntimeError("circuito aberto")
+        try:
+            resultado = fn()
+            self.falhas = 0
+            self.abriu_em = None
+            return resultado
+        except Exception:
+            self.falhas += 1
+            if self.falhas >= self.limite:
+                self.abriu_em = time.time()
+            raise
+```
+
 ## Checklist de produção e entrevista
 
 - [ ] Sei classificar o padrão em criacional, estrutural ou comportamental

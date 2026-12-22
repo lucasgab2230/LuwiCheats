@@ -71,6 +71,67 @@ for x, y in train_loader:
 - Vazamento treino/teste ao normalizar com média de todo dataset ou augmentar validação.
 - Salvar modelo inteiro com pickle e não carregar em outra versão; prefira `state_dict`.
 
+## Do básico ao avançado
+
+### Básico
+- Tensor é o array central, com `shape`, `dtype` e dispositivo em `device`
+- Operações são vetorizadas e rodam em CPU ou GPU com `.to("cuda")`
+- `requires_grad=True` liga o rastreio para calcular gradientes
+- Autograd registra operações e `backward` preenche o atributo `.grad`
+- `nn.Module` organiza camadas; `forward` define o caminho dos dados
+- Otimizador como `SGD` ou `Adam` atualiza pesos a partir dos gradientes
+
+```python
+import torch
+
+x = torch.tensor([2.0], requires_grad=True)
+y = x ** 2 + 3 * x
+y.backward()
+print(y.item(), x.grad.item())
+```
+
+### Intermediário
+- `Dataset` e `DataLoader` entregam lotes embaralhados e em paralelo
+- Loop de treino: zerar gradiente, forward, loss, `backward` e `step`
+- `model.train()` e `model.eval()` alternam dropout e batch norm
+- Salvar e carregar pesos com `state_dict` e `torch.save`
+- Funções de perda prontas como `CrossEntropyLoss` e `MSELoss`
+- Aumento de dados com transforms melhora generalização em imagens
+
+```python
+import torch
+from torch import nn
+
+modelo = nn.Sequential(nn.Linear(10, 32), nn.ReLU(), nn.Linear(32, 3))
+otim = torch.optim.Adam(modelo.parameters(), lr=1e-3)
+perda_fn = nn.CrossEntropyLoss()
+x, alvo = torch.randn(16, 10), torch.randint(0, 3, (16,))
+otim.zero_grad()
+perda = perda_fn(modelo(x), alvo)
+perda.backward()
+otim.step()
+print(perda.item())
+```
+
+### Avançado
+- Precisão mista com `autocast` acelera treino em GPU sem perder estabilidade
+- Treino distribuído com `DistributedDataParallel` em várias GPUs e nós
+- `torch.compile` funde operações e reduz overhead do Python
+- Quantização e exportação para ONNX ou TorchScript para servir o modelo
+- Gradient checkpointing troca computação por memória em modelos grandes
+- Profiling com `torch.profiler` encontra gargalo de CPU, GPU e dados
+
+```python
+import torch
+from torch import nn
+
+modelo = torch.compile(nn.Linear(128, 10).cuda())
+x = torch.randn(64, 128, device="cuda")
+with torch.autocast(device_type="cuda", dtype=torch.float16):
+    saida = modelo(x)
+print(saida.shape, saida.dtype)
+```
+
 ## Checklist de produção e entrevista
 - [ ] Sei desenhar loop de treino e explicar backward, zero_grad e eval
 - [ ] Seed, versões, dataset e hiperparâmetros registrados por experimento

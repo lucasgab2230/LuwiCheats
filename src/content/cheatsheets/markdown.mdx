@@ -86,6 +86,78 @@ Consulte o [guia] antes de abrir issue.
 - Quebra de linha simples que não quebra: precisa linha em branco ou dois espaços no fim.
 - Colar HTML cru esperando estilo; o GitHub sanitiza e remove script e style.
 
+## Do básico ao avançado
+
+### Básico
+- Títulos com `#` até `######`, parágrafos separados por linha em branco e ênfase com `**negrito**` e `*itálico*`
+- Listas com `-` ou `1.`, subitens indentados e checklist com `- [ ]`
+- Links no formato `[texto](url)` e imagens `![alt](url)` com texto alternativo descritivo
+- Código inline entre crases e blocos cercados com a linguagem para destaque de sintaxe
+- Citação com `>` e linha horizontal com `---`
+- Escape de caracteres especiais com barra invertida quando necessário
+
+```markdown
+# Título do projeto
+
+Um parágrafo com **negrito**, *itálico* e `código inline`.
+
+- Item um
+- Item dois
+  - Subitem
+
+1. Primeiro
+2. Segundo
+
+[Documentação](https://example.com)
+
+> Nota importante para quem lê.
+```
+
+### Intermediário
+- Tabelas com alinhamento, cuidado com o caractere pipe dentro de células
+- Links de referência e âncoras para seções do próprio documento
+- Notas de rodapé em renderizadores que suportam, ex.: GitHub
+- HTML embutido pontual para detalhes recolhíveis, sabendo que nem todo lugar aceita
+- Diagramas Mermaid em bloco `mermaid` onde há suporte
+- README eficaz: instalação, uso, exemplo mínimo, contribuição e licença
+
+```markdown
+| Recurso | Grátis | Pago |
+| :--- | :---: | ---: |
+| Projetos | 3 | Ilimitado |
+| Suporte | Comunidade | Prioritário |
+
+<details>
+<summary>Ver detalhes</summary>
+
+Conteúdo escondido até clicar.
+
+</details>
+```
+
+### Avançado
+- CommonMark x GitHub Flavored Markdown: saiba qual sabor o destino usa antes de escrever
+- Frontmatter YAML em geradores de site, tabelas de conteúdo automáticas e includes
+- Acessibilidade: hierarquia de títulos sem pular níveis, alt text e link com texto significativo
+- Lint e formatação com markdownlint/Prettier e verificação de links no CI
+- Documentação como código: versionar, revisar em PR e testar exemplos executáveis
+- MDX e componentes quando Markdown puro não basta, com cuidado com chaves e tags
+
+```markdown
+---
+title: Guia de início
+description: Como começar em cinco minutos
+---
+
+## Instalação
+
+Veja [uso](#uso) depois de instalar.
+
+## Uso
+
+Texto da seção de uso.
+```
+
 ## Checklist de produção e entrevista
 
 - [ ] README com o que é, como rodar, como testar e licença

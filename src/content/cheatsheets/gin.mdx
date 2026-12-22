@@ -106,6 +106,69 @@ func Auth() gin.HandlerFunc {
 - Validar só com tags e esquecer regra de negócio, como e-mail já cadastrado, que precisa de consulta e retorno 409.
 - Rodar em modo debug em produção, com logs verbosos e avisos no console.
 
+## Do básico ao avançado
+
+### Básico
+- Gin é framework web em Go, rápido e com roteador baseado em árvore radix.
+- `gin.Default()` já inclui logger e recovery; `gin.New()` cria sem middleware.
+- Handler recebe `*gin.Context`; `c.JSON(200, ...)` responde JSON.
+- `c.Param('id')` lê parâmetro, `c.Query('q')` lê query e `c.ShouldBindJSON` lê o corpo.
+- `gin.H` é atalho para mapa de resposta.
+
+```go
+package main
+import "github.com/gin-gonic/gin"
+func main() {
+    r := gin.Default()
+    r.GET("/usuarios/:id", func(c *gin.Context) {
+        c.JSON(200, gin.H{"id": c.Param("id"), "q": c.DefaultQuery("q", "resumo")})
+    })
+    r.Run(":8080")
+}
+```
+
+### Intermediário
+- `r.Group('/api')` agrupa rotas; middleware do grupo roda antes dos handlers.
+- Structs com tags `json` e `binding` validam entrada, exemplo `binding:"required,email"`.
+- `c.Set` e `c.Get` compartilham valores entre middleware e handler.
+- `c.AbortWithStatusJSON(401, ...)` interrompe a cadeia em falha de autenticação.
+- Servir estáticos com `r.Static`, templates com `LoadHTMLGlob` e upload com `c.FormFile`.
+
+```go
+type Criar struct {
+    Nome  string `json:"nome" binding:"required,min=2"`
+    Email string `json:"email" binding:"required,email"`
+}
+func criar(c *gin.Context) {
+    var in Criar
+    if err := c.ShouldBindJSON(&in); err != nil {
+        c.JSON(400, gin.H{"erro": err.Error()})
+        return
+    }
+    c.JSON(201, in)
+}
+```
+
+### Avançado
+- Middleware JWT próprio ou `gin-jwt`, com claims em `c.Set('userID', ...)` e checagem de papel.
+- Contexto com timeout para banco e HTTP externo usando `c.Request.Context()`.
+- Testes com `httptest.NewRecorder` e `gin.CreateTestContext`, sem subir porta.
+- `gin.SetMode(gin.ReleaseMode)` em produção e servidor `http.Server` para shutdown gracioso.
+- Observabilidade: middleware de request-id, logs estruturados e métricas Prometheus.
+
+```go
+import ("net/http"; "net/http/httptest"; "testing")
+func TestHealth(t *testing.T) {
+    gin.SetMode(gin.TestMode)
+    r := gin.New()
+    r.GET("/health", func(c *gin.Context) { c.JSON(200, gin.H{"ok": true}) })
+    w := httptest.NewRecorder()
+    req, _ := http.NewRequest("GET", "/health", nil)
+    r.ServeHTTP(w, req)
+    if w.Code != 200 { t.Fatalf("esperado 200, veio %d", w.Code) }
+}
+```
+
 ## Checklist de produção e entrevista
 - [ ] `gin.ReleaseMode` e trusted proxies configurados conforme a infraestrutura
 - [ ] DTOs de entrada separados do model de banco, com tags de validação

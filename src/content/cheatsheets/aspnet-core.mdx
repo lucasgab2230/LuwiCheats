@@ -77,6 +77,64 @@ public class TempoMiddleware(RequestDelegate next, ILogger<TempoMiddleware> log)
 - Guardar segredo em `appsettings.json` commitado em vez de user-secrets, variável ou cofre.
 - Esquecer `CancellationToken` e manter query rodando após cliente desconectar.
 
+## Do básico ao avançado
+
+### Básico
+- Minimal APIs com `WebApplication.CreateBuilder(args)` e `app.MapGet(...)` para serviços pequenos
+- Controllers com `[ApiController]`, `[Route("api/[controller]")]` e verbos `[HttpGet]`, `[HttpPost]`
+- Injeção de dependência nativa com `AddScoped`, `AddSingleton` e `AddTransient`, entendendo o ciclo de vida
+- Configuração com `appsettings.json`, variáveis de ambiente e `IOptions<T>` tipado
+- Model binding e validação automática retornando `400` com detalhes quando o modelo é inválido
+
+```csharp
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddScoped<IProdutoService, ProdutoService>();
+var app = builder.Build();
+
+app.MapGet("/produtos/{id:int}", async (int id, IProdutoService svc) =>
+    await svc.Buscar(id) is { } p ? Results.Ok(p) : Results.NotFound());
+
+app.Run();
+```
+
+### Intermediário
+- Entity Framework Core com `DbContext`, migrations, `AsNoTracking()` em leitura e consultas projetadas
+- Autenticação JWT com `AddAuthentication().AddJwtBearer(...)` e autorização por policy e claims
+- Middleware customizado para log, correlação e tratamento global de exceção com `IExceptionHandler`
+- Swagger e OpenAPI com `AddOpenApi()` ou Swashbuckle, versionamento de API e health checks
+- Background services com `IHostedService` e filas internas com `Channel<T>`
+
+```csharp
+builder.Services.AddDbContext<LojaDb>(o =>
+    o.UseNpgsql(builder.Configuration.GetConnectionString("Loja")));
+
+app.MapPost("/produtos", async (ProdutoInput input, LojaDb db) =>
+{
+    var produto = new Produto { Nome = input.Nome, Preco = input.Preco };
+    db.Produtos.Add(produto);
+    await db.SaveChangesAsync();
+    return Results.Created($"/produtos/{produto.Id}", produto);
+});
+```
+
+### Avançado
+- Performance: Native AOT, `Span<T>`, pooling, cache de saída e `HybridCache` distribuído
+- Testes de integração com `WebApplicationFactory<T>` e Testcontainers para banco real
+- Observabilidade com OpenTelemetry, métricas, traces e logs estruturados com Serilog
+- SignalR para tempo real, gRPC para comunicação interna e filas com MassTransit ou Azure Service Bus
+- Deploy em contêiner enxuto, readiness e liveness probes, graceful shutdown e rate limiting nativo
+
+```csharp
+builder.Services.AddRateLimiter(o =>
+    o.AddFixedWindowLimiter("api", opt =>
+    {
+        opt.PermitLimit = 100;
+        opt.Window = TimeSpan.FromMinutes(1);
+    }));
+app.UseRateLimiter();
+app.MapGet("/relatorio", () => Results.Ok()).RequireRateLimiting("api");
+```
+
 ## Checklist de produção e entrevista
 - [ ] Desenhar o pipeline de middleware na ordem e justificar cada etapa
 - [ ] Escolher tempo de vida de DI sem captive dependency

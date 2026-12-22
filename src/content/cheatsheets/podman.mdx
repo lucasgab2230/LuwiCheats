@@ -93,6 +93,69 @@ loginctl enable-linger $USER
 - Nome de imagem curto sem registry em configuração estrita: use nome completo, ex. `docker.io/library/nginx`.
 - Arquivo criado pelo contêiner rootless com dono mapeado: mexer nele fora do contêiner pede `podman unshare`.
 
+## Do básico ao avançado
+
+### Básico
+- Compatível com comandos Docker: `podman run`, `podman ps` e `podman images`
+- Sem daemon central; cada comando é um processo comum do usuário
+- Modo rootless roda contêineres sem privilégio de root no host
+- Imagens vêm de registros como Docker Hub, Quay e GHCR com `podman pull`
+- Portas com `-p`, volumes com `-v` e variáveis com `-e` ao subir o contêiner
+- `podman logs`, `podman exec` e `podman stop` para inspecionar e encerrar
+
+```bash
+podman pull docker.io/library/nginx:alpine
+podman run -d --name site -p 8080:80 -v ./html:/usr/share/nginx/html:ro nginx:alpine
+podman ps
+curl http://localhost:8080
+podman logs site
+```
+
+### Intermediário
+- `Containerfile` descreve a imagem em camadas, igual ao Dockerfile
+- Build multi-stage separa compilação da imagem final enxuta
+- Pods agrupam contêineres que compartilham rede, como no Kubernetes
+- Redes próprias com `podman network create` isolam serviços por nome DNS
+- `podman generate kube` exporta YAML e `podman play kube` sobe a partir dele
+- Segredos com `podman secret create` em vez de variável em texto puro
+
+```dockerfile
+FROM docker.io/library/node:22-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM docker.io/library/node:22-alpine
+WORKDIR /app
+COPY --from=build /app/dist ./dist
+USER node
+CMD ["node", "dist/index.js"]
+```
+
+### Avançado
+- Quadlets integram contêineres ao systemd com arquivos `.container` declarativos
+- Auto-update com label `io.containers.autoupdate` e timer do systemd
+- Assinatura e verificação de imagens com sigstore e políticas de confiança
+- SELinux e mapeamento de UID com `--userns=keep-id` em volumes rootless
+- `podman machine` roda VM Linux leve no macOS e Windows
+- Buildah e Skopeo complementam: construir sem daemon e copiar imagens entre registros
+
+```ini
+# ~/.config/containers/systemd/site.container
+[Unit]
+Description=Site estatico
+
+[Container]
+Image=docker.io/library/nginx:alpine
+PublishPort=8080:80
+Volume=/srv/site:/usr/share/nginx/html:ro
+
+[Install]
+WantedBy=default.target
+```
+
 ## Checklist de produção e entrevista
 - [ ] Rootless sempre que possível e porta publicada só onde precisa
 - [ ] Quadlet com systemd para serviço que sobe no boot e reinicia sozinho

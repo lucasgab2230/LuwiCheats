@@ -72,6 +72,87 @@ class PedidoViewSet(viewsets.ModelViewSet):
 - `DEBUG=True`, `SECRET_KEY` no Git ou `ALLOWED_HOSTS=["*"]` em produção.
 - Regra pesada em `save()` e signal, difícil de testar e reutilizar; prefira service function.
 
+## Do básico ao avançado
+
+### Básico
+- Projeto contém apps; cada app concentra models, views, urls e templates de um domínio
+- `makemigrations` gera migrações a partir dos models e `migrate` aplica no banco
+- ORM usa QuerySets preguiçosos, avaliados só quando iterados ou convertidos em lista
+- `path()` liga URL a view; nomeie rotas com `name` para usar `reverse()`
+- Admin é gerado a partir dos models registrados
+- `DEBUG=True` só em desenvolvimento, nunca em produção
+
+```python
+# models.py
+from django.db import models
+
+class Produto(models.Model):
+    nome = models.CharField(max_length=120)
+    preco = models.DecimalField(max_digits=10, decimal_places=2)
+    ativo = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.nome
+
+# views.py
+from django.http import JsonResponse
+from .models import Produto
+
+def lista(request):
+    qs = Produto.objects.filter(ativo=True).order_by("nome")
+    return JsonResponse(list(qs.values("id", "nome", "preco")), safe=False)
+```
+
+### Intermediário
+- Class-based views e generic views reduzem repetição em CRUDs
+- Forms e ModelForms validam entrada e salvam com `is_valid()` e `save()`
+- `select_related` evita N+1 em FK e `prefetch_related` em relações reversas e M2M
+- Autenticação usa `login_required`, permissões e grupos
+- Settings por ambiente com variáveis de ambiente, sem segredo no código
+- Testes com `TestCase` e client simulam requisições sem subir servidor
+
+```python
+from django.db.models import Count
+from .models import Pedido
+
+# Uma query com join e agregação, sem N+1
+clientes = (
+    Pedido.objects
+    .select_related("cliente")
+    .values("cliente__nome")
+    .annotate(total=Count("id"))
+    .order_by("-total")
+)
+for c in clientes:
+    print(c["cliente__nome"], c["total"])
+```
+
+### Avançado
+- Django REST Framework adiciona serializers, viewsets, autenticação JWT e throttling
+- Celery com Redis processa tarefas assíncronas e agendadas fora do request
+- Cache com Redis em view, template fragment ou QuerySet reduz carga no banco
+- Transações com `transaction.atomic` e `select_for_update` evitam condição de corrida
+- Deploy com Gunicorn ou Uvicorn atrás de Nginx, `collectstatic` e HTTPS
+- Índices compostos e `EXPLAIN` resolvem queries lentas antes de escalar hardware
+
+```python
+from django.db import transaction
+from .models import Conta
+
+@transaction.atomic
+def transferir(origem_id, destino_id, valor):
+    contas = Conta.objects.select_for_update().filter(
+        id__in=[origem_id, destino_id]
+    ).order_by("id")
+    origem, destino = contas[0], contas[1]
+    if origem.saldo < valor:
+        raise ValueError("saldo insuficiente")
+    origem.saldo -= valor
+    destino.saldo += valor
+    origem.save(update_fields=["saldo"])
+    destino.save(update_fields=["saldo"])
+```
+
 ## Checklist de produção e entrevista
 - [ ] Sei explicar QuerySet lazy, N+1 e quando usar `annotate` vs Python
 - [ ] Gunicorn/Uvicorn atrás de proxy, estáticos com WhiteNoise ou CDN e media separada

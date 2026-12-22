@@ -85,6 +85,73 @@ Feat: adiciona cupom      <- tipo com maiuscula, reprovada
 - Validar só local: PR com commit fora do padrão entra via interface web; rode commitlint no CI também.
 - Confundir `chore` com qualquer coisa: mudança que afeta usuário é feat ou fix, senão some do changelog.
 
+## Do básico ao avançado
+
+### Básico
+- Husky gerencia Git hooks do projeto, como `pre-commit` e `commit-msg`, de forma versionada no repositório.
+- Hook é um script que o Git executa em momentos do fluxo; se ele sair com erro, a ação é bloqueada.
+- Commitlint valida a mensagem do commit contra um padrão, geralmente Conventional Commits.
+- Conventional Commits usa formato `tipo(escopo): descrição`, com tipos como `feat`, `fix`, `docs` e `chore`.
+- Instalação típica: `npm install -D husky @commitlint/cli @commitlint/config-conventional`.
+- `npx husky init` cria a pasta `.husky/` e o script de preparação no `package.json`.
+
+```bash
+npm install -D husky @commitlint/cli @commitlint/config-conventional
+npx husky init
+echo "npx --no -- commitlint --edit \$1" > .husky/commit-msg
+git commit -m "feat(login): adiciona tela de entrada"
+```
+
+### Intermediário
+- Arquivo `commitlint.config.js` estende `@commitlint/config-conventional` e ajusta regras do time.
+- Regras comuns: `type-enum` limita tipos, `subject-case` padroniza caixa e `header-max-length` limita o título.
+- Hook `pre-commit` roda lint e testes rápidos, idealmente só nos arquivos alterados com lint-staged.
+- lint-staged mapeia padrões de arquivo para comandos, como ESLint e Prettier em arquivos staged.
+- Mensagem com `!` ou rodapé `BREAKING CHANGE:` indica mudança incompatível e sobe a versão maior.
+- Rodapé `Closes #123` liga o commit à issue e fecha automaticamente ao mesclar.
+
+```javascript
+// commitlint.config.js
+export default {
+  extends: ["@commitlint/config-conventional"],
+  rules: {
+    "type-enum": [
+      2,
+      "always",
+      ["feat", "fix", "docs", "refactor", "test", "chore", "ci"],
+    ],
+    "header-max-length": [2, "always", 72],
+    "subject-case": [2, "never", ["upper-case", "pascal-case"]],
+  },
+};
+```
+
+### Avançado
+- Hooks são contornáveis com `--no-verify`, então a mesma validação deve rodar no CI para valer de verdade.
+- Em monorepo, escopos por pacote e `scope-enum` mantêm histórico filtrável por área.
+- Commitlint pode validar um intervalo no CI com `--from` e `--to` para checar todos os commits do PR.
+- Release automatizada com semantic-release ou release-please lê os tipos e gera versão e changelog.
+- Prompt interativo com Commitizen guia quem está começando a montar a mensagem no formato certo.
+- Hooks lentos afastam o time: mantenha `pre-commit` em segundos e deixe a suíte completa para o CI.
+
+```yaml
+# .github/workflows/commitlint.yml
+name: commitlint
+on: [pull_request]
+jobs:
+  commitlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
+```
+
 ## Checklist de produção e entrevista
 - [ ] `prepare` instalando Husky e hooks versionados em `.husky/`
 - [ ] pre-commit com lint-staged rápido e commit-msg com Commitlint

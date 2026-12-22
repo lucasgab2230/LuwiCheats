@@ -110,6 +110,79 @@ export class BuscaComponent {
 - @for sem track adequado ou track pelo índice em lista mutável.
 - Lógica de negócio dentro do componente em vez de serviço injetável testável.
 
+## Do básico ao avançado
+
+### Básico
+- Componente standalone com `@Component`, `selector`, `template` e `imports`, sem precisar de `NgModule` em projetos novos
+- Data binding: interpolação com `{{ titulo }}`, property binding com `[src]`, event binding com `(click)` e two-way com `[(ngModel)]`
+- Diretivas estruturais modernas `@if`, `@for` com `track` e `@switch`, que substituem `*ngIf` e `*ngFor`
+- Serviços com `@Injectable({ providedIn: 'root' })` e injeção via `inject()` em vez de construtor
+- Signals com `signal()`, `computed()` e `effect()` para estado reativo local sem RxJS
+
+```typescript
+import { Component, signal, computed } from '@angular/core';
+
+@Component({
+  selector: 'app-contador',
+  standalone: true,
+  template: `
+    <button (click)="incrementar()">+1</button>
+    <p>Total: {{ total() }} - dobro: {{ dobro() }}</p>
+  `
+})
+export class ContadorComponent {
+  total = signal(0);
+  dobro = computed(() => this.total() * 2);
+  incrementar() { this.total.update(v => v + 1); }
+}
+```
+
+### Intermediário
+- Roteamento com `provideRouter(routes)`, rotas filhas, `loadComponent` para lazy loading e guards funcionais `CanActivateFn`
+- `HttpClient` com `provideHttpClient(withInterceptors([...]))` para token, retry e tratamento de erro centralizado
+- Reactive Forms com `FormBuilder`, `Validators`, validadores customizados e `valueChanges` com debounce
+- Comunicação entre componentes com `@Input()`, `@Output()` ou as novas funções `input()` e `output()`
+- RxJS no trabalho real: `switchMap` para busca, `combineLatest`, `takeUntilDestroyed()` para evitar vazamento
+
+```typescript
+import { Component, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { toSignal } from '@angular/core/rxjs-interop';
+
+@Component({ selector: 'app-usuarios', standalone: true,
+  template: `@for (u of usuarios(); track u.id) { <p>{{ u.nome }}</p> }` })
+export class UsuariosComponent {
+  private http = inject(HttpClient);
+  usuarios = toSignal(this.http.get<any[]>('/api/usuarios'), { initialValue: [] });
+}
+```
+
+### Avançado
+- Change detection `OnPush` e zoneless com `provideExperimentalZonelessChangeDetection()` para performance
+- SSR e hidratação com `@angular/ssr`, `TransferState` e rotas renderizadas no servidor ou prerenderizadas
+- Testes com Jest ou Vitest, `TestBed`, harnesses do Angular Material e testes de integração de rotas
+- Arquitetura por features, smart e dumb components, facade pattern e estado global com NgRx SignalStore
+- Acessibilidade, i18n com `$localize`, budgets no `angular.json` e análise de bundle com source-map-explorer
+
+```typescript
+import { signalStore, withState, withMethods, patchState } from '@ngrx/signals';
+import { inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+
+export const UsuariosStore = signalStore(
+  { providedIn: 'root' },
+  withState({ itens: [] as any[], carregando: false }),
+  withMethods((store, http = inject(HttpClient)) => ({
+    async carregar() {
+      patchState(store, { carregando: true });
+      const itens = await firstValueFrom(http.get<any[]>('/api/usuarios'));
+      patchState(store, { itens, carregando: false });
+    }
+  }))
+);
+```
+
 ## Checklist de produção e entrevista
 
 - [ ] Standalone components e rotas preguiçosas por funcionalidade

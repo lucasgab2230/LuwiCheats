@@ -110,6 +110,120 @@ func registrar(e *echo.Echo) {
 - Configurar CORS com `AllowOrigins` curinga junto de credenciais, combinação rejeitada pelos navegadores.
 - Não chamar `e.Shutdown` no sinal de término e cortar requisições em andamento no deploy.
 
+## Do básico ao avançado
+
+### Básico
+- Echo é um framework web leve e rápido para Go, focado em APIs
+- `echo.New()` cria a instância e `e.Start(":8080")` sobe o servidor
+- Handler recebe `echo.Context` e retorna `error`
+- `c.Param("id")` lê parâmetro de rota e `c.QueryParam` lê query string
+- `c.JSON` responde JSON já com status e content-type corretos
+- `e.Use(middleware.Logger())` adiciona log em todas as rotas
+
+```go
+package main
+
+import (
+	"net/http"
+
+	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v4/middleware"
+)
+
+func main() {
+	e := echo.New()
+	e.Use(middleware.Logger())
+	e.Use(middleware.Recover())
+
+	e.GET("/", func(c echo.Context) error {
+		return c.String(http.StatusOK, "Olá, mundo!")
+	})
+	e.GET("/produtos/:id", func(c echo.Context) error {
+		return c.JSON(http.StatusOK, map[string]string{
+			"id": c.Param("id"),
+		})
+	})
+
+	e.Logger.Fatal(e.Start(":8080"))
+}
+```
+
+### Intermediário
+- Grupos com `e.Group("/api")` compartilham prefixo e middleware
+- `c.Bind` preenche struct a partir de JSON, form ou query
+- Validação entra com `c.Validate` e uma implementação de `echo.Validator`
+- Middleware JWT protege rotas e libera o token no contexto
+- CORS se configura com `middleware.CORSWithConfig` por origem permitida
+- Erros padronizados com `echo.NewHTTPError` e handler central
+
+```go
+type CriarProduto struct {
+	Nome  string  `json:"nome" validate:"required"`
+	Preco float64 `json:"preco" validate:"gt=0"`
+}
+
+api := e.Group("/api")
+api.Use(middleware.JWTWithConfig(middleware.JWTConfig{
+	SigningKey: []byte("segredo"),
+}))
+
+api.POST("/produtos", func(c echo.Context) error {
+	var entrada CriarProduto
+	if err := c.Bind(&entrada); err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, "JSON inválido")
+	}
+	if err := c.Validate(entrada); err != nil {
+		return echo.NewHTTPError(http.StatusUnprocessableEntity, err.Error())
+	}
+	return c.JSON(http.StatusCreated, entrada)
+})
+```
+
+### Avançado
+- Graceful shutdown com `e.Shutdown` espera requisições terminarem ao receber sinal
+- Rate limiter em memória ou Redis protege contra abuso
+- Binder e renderer customizados adaptam formatos da empresa
+- Testes usam `httptest` e chamam o handler sem abrir porta
+- Timeout de servidor e de contexto evita goroutine presa em chamada lenta
+- Métricas Prometheus e tracing entram como middleware
+
+```go
+package main
+
+import (
+	"context"
+	"net/http"
+	"os"
+	"os/signal"
+	"time"
+
+	"github.com/labstack/echo/v4"
+)
+
+func main() {
+	e := echo.New()
+	e.GET("/", func(c echo.Context) error {
+		return c.String(http.StatusOK, "ok")
+	})
+
+	go func() {
+		if err := e.Start(":8080"); err != nil && err != http.ErrServerClosed {
+			e.Logger.Fatal(err)
+		}
+	}()
+
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, os.Interrupt)
+	<-quit
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := e.Shutdown(ctx); err != nil {
+		e.Logger.Fatal(err)
+	}
+}
+```
+
 ## Checklist de produção e entrevista
 - [ ] Validador registrado e chamado em todo DTO de entrada
 - [ ] `HTTPErrorHandler` customizado com formato de erro único da API

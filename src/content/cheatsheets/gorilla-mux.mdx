@@ -95,6 +95,122 @@ func Logar(next http.Handler) http.Handler {
 - Adotar em projeto novo sem checar manutenção e alternativas atuais como Chi e o roteador padrão do Go 1.22.
 - Não customizar `NotFoundHandler` e devolver HTML padrão numa API que promete JSON.
 
+## Do básico ao avançado
+
+### Básico
+- Gorilla Mux é um roteador HTTP para Go que amplia o `net/http` com variáveis de rota e matchers.
+- `mux.NewRouter()` cria o roteador e `HandleFunc` registra handler para um caminho.
+- Variáveis na URL usam a sintaxe `{id}` e são lidas com `mux.Vars(r)`.
+- `Methods("GET")` restringe a rota a verbos HTTP específicos.
+- `http.ListenAndServe(":8080", r)` sobe o servidor usando o roteador como handler.
+- A resposta é escrita em `http.ResponseWriter`, com `w.Header().Set` para cabeçalhos e status.
+
+```go
+package main
+
+import (
+	"encoding/json"
+	"net/http"
+
+	"github.com/gorilla/mux"
+)
+
+func main() {
+	r := mux.NewRouter()
+	r.HandleFunc("/usuarios/{id}", func(w http.ResponseWriter, req *http.Request) {
+		id := mux.Vars(req)["id"]
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]string{"id": id})
+	}).Methods("GET")
+	http.ListenAndServe(":8080", r)
+}
+```
+
+### Intermediário
+- Restrições por regex na variável, como `{id:[0-9]+}`, validam o formato já no roteamento.
+- Subroteadores com `PathPrefix("/api").Subrouter()` agrupam rotas com prefixo e middlewares comuns.
+- Middleware é função que recebe `http.Handler` e retorna outro, registrada com `r.Use(...)` para log, CORS e autenticação.
+- `Queries("busca", "{termo}")` e `Headers(...)` fazem match por query string e cabeçalhos.
+- Rotas nomeadas com `Name("usuario")` geram URLs com `r.Get("usuario").URL(...)` sem montar string na mão.
+- `StrictSlash(true)` redireciona entre caminho com e sem barra final de forma consistente.
+
+```go
+package main
+
+import (
+	"fmt"
+	"log"
+	"net/http"
+	"time"
+
+	"github.com/gorilla/mux"
+)
+
+func logger(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		inicio := time.Now()
+		next.ServeHTTP(w, r)
+		log.Printf("%s %s %s", r.Method, r.URL.Path, time.Since(inicio))
+	})
+}
+
+func main() {
+	r := mux.NewRouter()
+	api := r.PathPrefix("/api/v1").Subrouter()
+	api.Use(logger)
+	api.HandleFunc("/produtos/{id:[0-9]+}", func(w http.ResponseWriter, req *http.Request) {
+		fmt.Fprintf(w, "produto %s", mux.Vars(req)["id"])
+	}).Methods("GET").Name("produto")
+	http.ListenAndServe(":8080", r)
+}
+```
+
+### Avançado
+- Ordem de registro importa: rotas são testadas na sequência em que foram adicionadas, então o específico vem antes do genérico.
+- Matchers customizados com `MatcherFunc` permitem regras por host, esquema ou qualquer dado da requisição.
+- `NotFoundHandler` e `MethodNotAllowedHandler` personalizam respostas 404 e 405 em JSON para APIs.
+- Servidor de produção usa `http.Server` com timeouts de leitura, escrita e idle para evitar conexões penduradas.
+- Graceful shutdown com `signal.NotifyContext` e `srv.Shutdown(ctx)` encerra sem cortar requisições em andamento.
+- Testes com `httptest.NewRecorder` e `httptest.NewRequest` exercitam rotas sem abrir porta de rede.
+
+```go
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/gorilla/mux"
+)
+
+func main() {
+	r := mux.NewRouter()
+	r.HandleFunc("/health", func(w http.ResponseWriter, req *http.Request) {
+		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+	}).Methods("GET")
+	r.NotFoundHandler = http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusNotFound)
+		json.NewEncoder(w).Encode(map[string]string{"erro": "não encontrado"})
+	})
+	srv := &http.Server{
+		Addr:         ":8080",
+		Handler:      r,
+		ReadTimeout:  5 * time.Second,
+		WriteTimeout: 10 * time.Second,
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+	go srv.ListenAndServe()
+	<-ctx.Done()
+	srv.Shutdown(context.Background())
+}
+```
+
 ## Checklist de produção e entrevista
 - [ ] Ordem das rotas revisada, específicas antes das genéricas
 - [ ] Métodos HTTP restritos em todas as rotas de escrita

@@ -77,6 +77,71 @@ def init_extensions(app):
 - Retornar 200 com `{"erro": ...}` em vez de status HTTP correto.
 - Deixar `debug=True` em produção expondo debugger do Werkzeug.
 
+## Do básico ao avançado
+
+### Básico
+- `Flask(__name__)` cria a aplicação; `@app.route('/')` ou `@app.get('/')` registra rota.
+- Retornar string vira HTML, retornar dict vira JSON automaticamente nas versões atuais.
+- Conversores na URL como `/usuario/<int:id>` já convertem e validam o tipo.
+- `request.args` lê query, `request.form` lê formulário e `request.get_json()` lê JSON.
+- Rode com `flask --app main run --debug` apenas em desenvolvimento.
+
+```python
+from flask import Flask, request
+app = Flask(__name__)
+@app.get('/')
+def inicio():
+    return {'ok': True}
+@app.get('/usuarios/<int:uid>')
+def usuario(uid):
+    return {'id': uid, 'detalhe': request.args.get('detalhe', 'resumo')}
+@app.post('/usuarios')
+def criar():
+    dados = request.get_json(force=True)
+    return dados, 201
+```
+
+### Intermediário
+- `Blueprint` separa rotas por módulo e é registrado com `app.register_blueprint(bp, url_prefix='/api')`.
+- `render_template` usa Jinja2; escape automático protege contra XSS em templates HTML.
+- `session` guarda dados assinados em cookie; exige `app.secret_key` forte via ambiente.
+- `@app.errorhandler(404)` padroniza páginas e respostas de erro.
+- Flask-SQLAlchemy adiciona ORM; Flask-Migrate gerencia migrações com Alembic.
+
+```python
+from flask import Blueprint, abort, jsonify
+bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
+USUARIOS = {1: {'id': 1, 'nome': 'Ana'}}
+@bp.get('/<int:uid>')
+def detalhe(uid):
+    usuario = USUARIOS.get(uid)
+    if usuario is None:
+        abort(404, description='usuário não encontrado')
+    return jsonify(usuario)
+```
+
+### Avançado
+- Application factory `create_app(config)` facilita testes e múltiplas configurações.
+- Extensões seguem padrão `init_app(app)`: SQLAlchemy, Login, Limiter, CORS.
+- Autenticação com Flask-Login para sessão ou JWT com Flask-JWT-Extended para API.
+- Produção nunca usa servidor embutido: Gunicorn ou uWSGI atrás de proxy reverso.
+- Testes com `app.test_client()` e config de teste separada, banco temporário por teste.
+
+```python
+from flask import Flask
+def create_app(config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(SECRET_KEY='dev', TESTING=False)
+    if config:
+        app.config.update(config)
+    @app.get('/health')
+    def health():
+        return {'status': 'ok'}
+    return app
+if __name__ == '__main__':
+    create_app().run(debug=True)
+```
+
 ## Checklist de produção e entrevista
 - [ ] Sei explicar blueprint, app factory e os dois contextos
 - [ ] Config por ambiente e `SECRET_KEY` forte fora do código

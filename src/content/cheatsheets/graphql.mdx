@@ -90,6 +90,100 @@ const resolvers = {
 - Aceitar consulta profunda/cara sem limite em endpoint público.
 - Retornar entidade do ORM inteira e expor campo interno que entrou no schema por descuido.
 
+## Do básico ao avançado
+
+### Básico
+- GraphQL é uma linguagem de consulta para APIs em que o cliente pede exatamente os campos que precisa.
+- Schema define tipos como `User`, campos e relacionamentos; tipos escalares incluem `String`, `Int`, `Boolean` e `ID`.
+- Query lê dados, mutation altera dados e subscription recebe eventos em tempo real.
+- Campo obrigatório usa `!`, como `String!`; lista usa colchetes, como `[Post!]!`.
+- Argumentos filtram e paginam, por exemplo `user(id: "1")` ou `posts(limit: 10)`.
+- Introspecção permite ferramentas como GraphiQL explorarem o schema e autocompletarem consultas.
+
+```graphql
+type User {
+  id: ID!
+  nome: String!
+  email: String!
+  posts: [Post!]!
+}
+
+type Post {
+  id: ID!
+  titulo: String!
+  autor: User!
+}
+
+type Query {
+  user(id: ID!): User
+  posts(limit: Int = 10): [Post!]!
+}
+```
+
+### Intermediário
+- Resolver é a função que busca o valor de cada campo, recebendo pai, argumentos, contexto e info.
+- Variáveis com `$id: ID!` separam dados da consulta e evitam montar string manualmente.
+- Fragments reutilizam conjuntos de campos e aliases renomeiam campos na resposta.
+- Input types agrupam dados de mutation, como `CreatePostInput`, separando entrada de tipos de saída.
+- Erros vão no campo `errors` da resposta junto de dados parciais; trate campo anulável como possível `null`.
+- Contexto carrega usuário autenticado, loaders e conexões para todos os resolvers da requisição.
+
+```graphql
+query BuscarUsuario($id: ID!) {
+  user(id: $id) {
+    ...DadosBasicos
+    posts {
+      id
+      titulo
+    }
+  }
+  destaque: posts(limit: 1) {
+    titulo
+  }
+}
+
+fragment DadosBasicos on User {
+  id
+  nome
+  email
+}
+
+mutation CriarPost($input: CreatePostInput!) {
+  createPost(input: $input) {
+    id
+    titulo
+  }
+}
+```
+
+### Avançado
+- Problema N+1 acontece quando cada item dispara uma consulta; DataLoader agrupa e faz cache por requisição.
+- Paginação por cursor no padrão Relay usa `edges`, `node` e `pageInfo` com `hasNextPage` e `endCursor`.
+- Diretivas customizadas e `@defer` e `@stream` entregam partes da resposta de forma incremental.
+- Persisted queries e limite de profundidade e complexidade protegem contra consultas abusivas e caras.
+- Federation compõe vários serviços GraphQL em um supergraph com entidades compartilhadas por chave.
+- Autorização deve ser verificada no resolver ou camada de domínio, nunca apenas escondendo campo no cliente.
+
+```javascript
+import DataLoader from "dataloader";
+
+const userLoader = new DataLoader(async (ids) => {
+  const users = await db.users.findByIds(ids);
+  const byId = new Map(users.map((u) => [u.id, u]));
+  return ids.map((id) => byId.get(id) ?? null);
+});
+
+export const resolvers = {
+  Post: {
+    autor: (post, _args, ctx) => ctx.loaders.user.load(post.autorId),
+  },
+  Query: {
+    posts: (_p, { first, after }) =>
+      paginarPorCursor({ first, after }),
+  },
+};
+```
+
 ## Checklist de produção e entrevista
 - [ ] Schema revisado como contrato e mudança quebrável detectada em CI
 - [ ] DataLoader por requisição nos relacionamentos em lista

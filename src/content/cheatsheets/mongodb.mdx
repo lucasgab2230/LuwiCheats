@@ -73,6 +73,59 @@ if (!produto) throw new Error("sem estoque");
 - Ler documento, alterar no app e salvar inteiro, perdendo atualização concorrente.
 - Duplicar dado sem plano de atualização e mostrar preço/nome divergente entre coleções.
 
+## Do básico ao avançado
+
+### Básico
+- Banco NoSQL orientado a documentos: registros são documentos BSON, parecidos com JSON.
+- Hierarquia: banco contém coleções, coleções contêm documentos, sem schema fixo obrigatório.
+- Todo documento tem `_id` único; por padrão é um `ObjectId` gerado pelo servidor.
+- CRUD com `insertOne`, `find`, `updateOne` com operadores como `$set` e `deleteOne`.
+- Filtros com operadores de comparação `$gt`, `$lt`, `$in`, `$ne` e lógicos `$or`, `$and`.
+
+```javascript
+db.usuarios.insertOne({ nome: "Ana", idade: 28, tags: ["dev", "node"] });
+db.usuarios.find({ idade: { $gte: 18 }, tags: "dev" }).sort({ nome: 1 }).limit(10);
+db.usuarios.updateOne({ nome: "Ana" }, { $set: { idade: 29 }, $inc: { acessos: 1 } });
+db.usuarios.deleteOne({ nome: "Ana" });
+```
+
+### Intermediário
+- Índices aceleram `find` e `sort`; crie com `createIndex` e confira com `explain("executionStats")`.
+- Aggregation pipeline: estágios `$match`, `$group`, `$sort`, `$project`, `$lookup` e `$unwind`.
+- Modelagem: embutir dados lidos juntos, referenciar dados grandes ou compartilhados (regra: dados acessados juntos, ficam juntos).
+- Projeção para retornar só campos necessários e paginação eficiente com cursor por `_id`, não `skip` grande.
+- Validação de schema com `$jsonSchema` na coleção mesmo sendo NoSQL.
+
+```javascript
+db.pedidos.aggregate([
+  { $match: { status: "pago", criadoEm: { $gte: new Date("2026-01-01") } } },
+  { $group: { _id: "$clienteId", total: { $sum: "$valor" }, qtd: { $count: {} } } },
+  { $sort: { total: -1 } },
+  { $limit: 5 }
+]);
+```
+
+### Avançado
+- Transações multi-documento com sessões, exigem replica set; use só quando atomicidade real for necessária.
+- Replica set para alta disponibilidade e sharding com shard key bem escolhida para escala horizontal.
+- Change Streams para reagir a inserções e atualizações em tempo real.
+- Índices compostos, parciais, TTL, texto e geoespaciais `2dsphere`; regra ESR para ordem dos campos.
+- Atlas Search, Vector Search para embeddings e busca semântica, e otimização de working set em RAM.
+
+```javascript
+const session = db.getMongo().startSession();
+session.startTransaction();
+try {
+  const contas = session.getDatabase("banco").contas;
+  contas.updateOne({ _id: "A" }, { $inc: { saldo: -100 } });
+  contas.updateOne({ _id: "B" }, { $inc: { saldo: 100 } });
+  session.commitTransaction();
+} catch (e) {
+  session.abortTransaction();
+  throw e;
+} finally { session.endSession(); }
+```
+
 ## Checklist de produção e entrevista
 - [ ] Índices criados para filtro, ordenação e unicidade reais
 - [ ] explain com totalDocsExamined próximo do retornado

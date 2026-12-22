@@ -74,6 +74,61 @@ ON DUPLICATE KEY UPDATE nome = VALUES(nome);
 - Assumir que DDL faz rollback como no Postgres e deixar migration pela metade.
 - Comparar collation case-insensitive sem saber e aceitar e-mail duplicado ou não conforme regra.
 
+## Do básico ao avançado
+
+### Básico
+- Banco relacional: dados em tabelas com linhas e colunas, tipos definidos e chave primária.
+- CRUD em SQL: `INSERT`, `SELECT`, `UPDATE` e `DELETE`, sempre com `WHERE` consciente.
+- Filtros com `WHERE`, ordenação com `ORDER BY`, limite com `LIMIT` e apelidos com `AS`.
+- Tipos essenciais: `INT`, `VARCHAR`, `TEXT`, `DECIMAL(10,2)` para dinheiro, `DATE`, `DATETIME` e `BOOLEAN`.
+- `NULL` significa ausência de valor; compare com `IS NULL`, nunca com igual.
+
+```sql
+CREATE TABLE produtos (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(120) NOT NULL,
+  preco DECIMAL(10,2) NOT NULL,
+  estoque INT NOT NULL DEFAULT 0,
+  criado_em DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+INSERT INTO produtos (nome, preco, estoque) VALUES ('Teclado', 199.90, 10);
+SELECT id, nome, preco FROM produtos WHERE estoque > 0 ORDER BY preco ASC LIMIT 10;
+```
+
+### Intermediário
+- `JOIN` combina tabelas: `INNER JOIN` só correspondências, `LEFT JOIN` mantém o lado esquerdo.
+- Agregação com `GROUP BY`, `COUNT`, `SUM`, `AVG` e filtro de grupo com `HAVING`.
+- Chaves estrangeiras com `FOREIGN KEY` e ações `ON DELETE CASCADE` ou `RESTRICT`.
+- Índices com `CREATE INDEX` aceleram busca mas custam escrita; confira com `EXPLAIN`.
+- Transações com `START TRANSACTION`, `COMMIT` e `ROLLBACK` para operações atômicas.
+
+```sql
+SELECT c.nome, COUNT(p.id) AS pedidos, SUM(p.total) AS faturamento
+FROM clientes c
+LEFT JOIN pedidos p ON p.cliente_id = c.id AND p.status = 'pago'
+GROUP BY c.id, c.nome
+HAVING faturamento > 1000
+ORDER BY faturamento DESC;
+```
+
+### Avançado
+- Otimização: índice composto na ordem certa, evitar função na coluna do `WHERE`, cobrir consulta com índice.
+- Níveis de isolamento InnoDB, locks de linha, deadlocks e leitura consistente com MVCC.
+- Window functions `ROW_NUMBER`, `RANK` e `LAG` com `OVER (PARTITION BY ... ORDER BY ...)`.
+- CTEs com `WITH`, subconsultas correlacionadas, `JSON` nativo e colunas geradas.
+- Replicação, backup com `mysqldump` ou binlog, particionamento e monitoramento de slow query log.
+
+```sql
+WITH ranking AS (
+  SELECT cliente_id, total,
+         ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY criado_em DESC) AS rn
+  FROM pedidos
+)
+SELECT cliente_id, total AS ultimo_pedido
+FROM ranking
+WHERE rn = 1;
+```
+
 ## Checklist de produção e entrevista
 - [ ] InnoDB, utf8mb4 e sql_mode estrito confirmados no servidor
 - [ ] EXPLAIN sem type ALL nas consultas quentes em volume realista

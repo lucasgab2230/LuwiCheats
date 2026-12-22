@@ -83,6 +83,60 @@ pnpm -r --if-present lint
 - Usar workspace:* em pacote que será publicado sem conferir a substituição de versão.
 - Ignorar aviso de peer dependency e ter duas cópias de React ou de biblioteca com estado global.
 
+## Do básico ao avançado
+
+### Básico
+- Instalação global ou via Corepack, que fixa a versão pelo campo `packageManager`
+- `pnpm install` lê o `package.json` e gera o `pnpm-lock.yaml` determinístico
+- `pnpm add` adiciona dependência, `pnpm add -D` adiciona de desenvolvimento
+- `pnpm run` executa scripts; `pnpm dlx` roda um pacote sem instalar no projeto
+- Store global com hard links: pacotes repetidos não ocupam disco de novo
+- Estrutura `node_modules` não plana impede importar dependência não declarada
+
+```bash
+corepack enable
+pnpm init
+pnpm add react
+pnpm add -D vite typescript
+pnpm run dev
+pnpm dlx create-vite meu-app
+```
+
+### Intermediário
+- Workspaces com `pnpm-workspace.yaml` para monorepos com vários pacotes
+- Protocolo `workspace:*` liga pacotes locais sem publicar no registro
+- `pnpm --filter` roda comando só em um pacote do monorepo
+- `pnpm outdated` e `pnpm update` controlam atualização com semver
+- Overrides em `pnpm.overrides` forçam versão de dependência transitiva
+- `pnpm store prune` limpa pacotes não referenciados da store global
+
+```bash
+pnpm --filter @loja/web add @loja/ui@workspace:*
+pnpm --filter @loja/web run build
+pnpm -r run test
+pnpm outdated
+```
+
+### Avançado
+- `pnpm deploy` gera pasta autossuficiente de um pacote para imagem Docker enxuta
+- Catálogos com `catalog:` centralizam versões compartilhadas no workspace
+- Patches com `pnpm patch` corrigem dependência de terceiros de forma versionada
+- CI com `pnpm install --frozen-lockfile` falha se o lockfile divergir
+- Cache da store no CI acelera instalação sem baixar tudo de novo
+- `onlyBuiltDependencies` controla quais pacotes podem rodar scripts de build
+
+```yaml
+# pnpm-workspace.yaml
+packages:
+  - "apps/*"
+  - "packages/*"
+catalog:
+  react: ^19.0.0
+  typescript: ^5.7.0
+onlyBuiltDependencies:
+  - esbuild
+```
+
 ## Checklist de produção e entrevista
 - [ ] Versionar pnpm-lock.yaml e usar --frozen-lockfile em CI
 - [ ] Declarar toda dependência importada, sem depender de hoisting

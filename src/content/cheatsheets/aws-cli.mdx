@@ -71,6 +71,46 @@ echo "$BUCKET"
 - `s3 sync --delete` na pasta errada apagando o bucket: rode antes com `--dryrun` para ver o que muda.
 - Filtrar JSON com grep em vez de `--query`: quebra quando a ordem dos campos muda.
 
+## Do básico ao avançado
+
+### Básico
+- Configuração com `aws configure`, perfis nomeados em `~/.aws/credentials` e região padrão
+- Estrutura do comando: `aws <servico> <operacao> --opcao valor`, ajuda com `--help` em qualquer nível
+- Saída em JSON por padrão, trocável com `--output table` ou `--output text`
+- Identidade atual com `aws sts get-caller-identity`, primeiro passo para depurar permissão
+- S3 no dia a dia: `aws s3 ls`, `aws s3 cp` e `aws s3 sync` para pastas inteiras
+
+```bash
+aws configure --profile dev
+aws sts get-caller-identity --profile dev
+aws s3 ls s3://meu-bucket --profile dev
+aws s3 sync ./dist s3://meu-bucket/site --delete
+```
+
+### Intermediário
+- Filtros JMESPath com `--query` para extrair campos sem depender de ferramenta externa
+- Paginação automática e manual com `--page-size`, `--max-items` e token de continuação
+- EC2 e SSM: listar instâncias, conectar sem SSH com `aws ssm start-session`
+- Variáveis e arquivos de entrada com `--cli-input-json file://entrada.json` para comandos longos
+- Dry run onde suportado e `--debug` para ver a chamada HTTP assinada por baixo
+
+```bash
+aws ec2 describe-instances   --filters "Name=instance-state-name,Values=running"   --query "Reservations[].Instances[].{Id:InstanceId,IP:PublicIpAddress}"   --output table
+```
+
+### Avançado
+- Assumir role com `aws sts assume-role` e perfis encadeados com `source_profile` e `role_arn`
+- SSO com `aws configure sso` e `aws sso login`, sem chave de acesso de longa duração
+- Automação em scripts com `set -euo pipefail`, espera com `aws <servico> wait` e tratamento de erro
+- CloudFormation e SAM pela CLI: `aws cloudformation deploy` com parâmetros e changeset
+- Auditoria de custo e uso com `aws ce get-cost-and-usage` e inventário com AWS Config
+
+```bash
+aws sso login --profile producao
+aws cloudformation deploy   --template-file infra.yaml   --stack-name app-prod   --parameter-overrides Ambiente=prod   --capabilities CAPABILITY_IAM   --profile producao
+aws cloudformation wait stack-create-complete --stack-name app-prod --profile producao
+```
+
 ## Checklist de produção e entrevista
 - [ ] Profiles nomeados por conta e ambiente, padrão apontando para dev
 - [ ] Login via SSO local e OIDC com role no CI, sem chave fixa

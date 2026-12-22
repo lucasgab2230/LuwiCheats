@@ -96,6 +96,62 @@ if (podeContratar(usuario)) { /* ... */ }
 - Função que faz validação, busca no banco, calcula e envia e-mail, impossível de testar isolada.
 - Discutir tab vs espaços em review enquanto o nome da função continua sendo processaDados2.
 
+## Do básico ao avançado
+
+### Básico
+- Nomes revelam intenção: `diasDesdeUltimoAcesso` em vez de `d` ou `temp`
+- Funções pequenas fazem uma coisa só e cabem numa tela sem rolar
+- Evite comentários que repetem o código; o código deve se explicar
+- Constantes nomeadas substituem números mágicos soltos pelo código
+- Formatação consistente e automática com formatador da linguagem
+
+```python
+# Ruim
+def calc(x):
+    return x * 0.9 if x > 100 else x
+
+# Bom
+LIMITE_DESCONTO = 100
+TAXA_DESCONTO = 0.10
+
+def preco_com_desconto(preco):
+    if preco > LIMITE_DESCONTO:
+        return preco * (1 - TAXA_DESCONTO)
+    return preco
+```
+
+### Intermediário
+- DRY sem exagero: duplicação de conhecimento é problema, semelhança acidental não
+- Funções com poucos parâmetros; muitos parâmetros pedem um objeto de configuração
+- Trate erros com exceções ou resultados explícitos, nunca retornando `null` escondido
+- Testes legíveis seguem Arrange, Act, Assert e um conceito por teste
+- Regra do escoteiro: deixe o arquivo um pouco melhor do que encontrou
+
+```text
+Arrange -> prepara dados e dependências
+Act     -> executa a ação testada (uma só)
+Assert  -> verifica o resultado esperado
+
+Teste bom: nome diz o cenário e o esperado
+ex.: desconto_aplicado_quando_preco_acima_do_limite
+```
+
+### Avançado
+- SOLID na prática: responsabilidade única, aberto/fechado, substituição, segregação e inversão de dependência
+- Code smells guiam refatoração: função longa, classe Deus, lista longa de parâmetros, inveja de recurso
+- Arquitetura limpa separa domínio de infraestrutura com dependências apontando para dentro
+- Refatorar com segurança exige testes cobrindo comportamento antes de mexer na estrutura
+- Revisão de código foca em legibilidade e risco, não em gosto pessoal, apoiada por linters
+
+```text
+Apresentação -> Aplicação -> Domínio
+Infraestrutura -> Aplicação -> Domínio
+
+Regra: camadas externas conhecem as internas,
+o domínio não conhece banco, HTTP nem framework.
+Trocar o banco não deve tocar regra de negócio.
+```
+
 ## Checklist de produção e entrevista
 
 - [ ] Nomes revelam intenção e unidade (centavos, ms, kg) quando importa

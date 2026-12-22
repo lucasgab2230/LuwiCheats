@@ -101,6 +101,84 @@ docker:
 - Usar = com $(shell ...) pesado e pagar o custo toda vez que a variável é expandida.
 - Listar fonte manualmente e esquecer o arquivo novo que nunca entra no build.
 
+## Do básico ao avançado
+
+### Básico
+- Regra = alvo, pré-requisitos e receita; receitas começam obrigatoriamente com TAB
+- Variáveis com `=` (expansão tardia) e `:=` (imediata); uso com `$(VAR)`
+- Alvo padrão é o primeiro; `.PHONY` marca alvos que não são arquivos
+- Make só recompila se pré-requisito for mais novo que o alvo
+- Comentários com `#` e continuação de linha com barra invertida
+- Rode com `make`, `make alvo` e simule com `make -n`
+
+```makefile
+CC := gcc
+CFLAGS := -Wall -O2
+
+app: main.o util.o
+	$(CC) $(CFLAGS) -o app main.o util.o
+
+main.o: main.c util.h
+	$(CC) $(CFLAGS) -c main.c
+
+util.o: util.c util.h
+	$(CC) $(CFLAGS) -c util.c
+
+.PHONY: clean
+clean:
+	rm -f app *.o
+```
+
+### Intermediário
+- Variáveis automáticas: `$@` alvo, `$<` primeiro pré-requisito, `$^` todos os pré-requisitos
+- Regras de padrão com `%`, ex.: `%.o: %.c`
+- Funções: `$(wildcard *.c)`, `$(patsubst %.c,%.o,...)`, `$(shell ...)`
+- Condicionais `ifeq`, includes de outros arquivos e variáveis de ambiente
+- Builds paralelos com `make -j` e dependências geradas com `-MMD -MP`
+- Alvos de projeto: `test`, `lint`, `run`, `install` com `DESTDIR`/`PREFIX`
+
+```makefile
+SRC := $(wildcard src/*.c)
+OBJ := $(patsubst src/%.c,build/%.o,$(SRC))
+DEP := $(OBJ:.o=.d)
+
+app: $(OBJ)
+	$(CC) $(OBJ) -o $@
+
+build/%.o: src/%.c
+	@mkdir -p $(dir $@)
+	$(CC) -MMD -MP -c $< -o $@
+
+-include $(DEP)
+
+.PHONY: test
+test: app
+	./app --test
+```
+
+### Avançado
+- Make recursivo x make único: problemas de dependências entre submódulos
+- Receitas silenciosas com `@`, ignorar erro com `-` e `.ONESHELL` para script único
+- Variáveis específicas de alvo e de padrão, ex.: `debug: CFLAGS += -g`
+- Geração de código, arquivos intermediários `.SECONDARY` e regras de duplo dois-pontos
+- Portabilidade GNU Make x BSD, e quando migrar para CMake/Ninja/Bazel
+- Depuração com `make -d`, `--trace` e banco de dados com `make -p`
+
+```makefile
+.PHONY: all debug release
+all: release
+
+debug: CFLAGS += -g -O0 -DDEBUG
+debug: app
+
+release: CFLAGS += -O2
+release: app
+
+app: main.c
+	$(CC) $(CFLAGS) $< -o $@
+	@echo "build pronto: $@"
+```
+
 ## Checklist de produção e entrevista
 - [ ] Declarar .PHONY para all, clean, test e qualquer alvo sem arquivo
 - [ ] Gerar dependências de header com -MMD -MP e incluir os .d

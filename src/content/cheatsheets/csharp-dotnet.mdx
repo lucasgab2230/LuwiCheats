@@ -75,6 +75,78 @@ public record Usuario(string Nome, bool Ativo);
 - Esquecer `Equals`/`GetHashCode` coerentes ao usar objeto como chave de `Dictionary` ou em `HashSet`.
 - Capturar exceção genérica e engolir o erro, perdendo stack trace e dificultando observabilidade.
 
+## Do básico ao avançado
+
+### Básico
+- Programas .NET são criados com `dotnet new console` e rodados com `dotnet run`
+- Tipos fortes: `int`, `string`, `bool`, `decimal` para dinheiro e `var` com inferência
+- `Console.WriteLine` com interpolação usando `$"Olá, {nome}"`
+- Coleções usuais: `List<T>`, `Dictionary<TKey, TValue>` e arrays
+- Classes, propriedades automáticas com `{ get; set; }` e métodos
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+var notas = new List<int> { 7, 8, 9, 10 };
+int soma = 0;
+foreach (var nota in notas) soma += nota;
+Console.WriteLine($"Média: {soma / (double)notas.Count}");
+```
+
+### Intermediário
+- LINQ consulta coleções com `Where`, `Select`, `OrderBy` e `GroupBy`
+- `async`/`await` com `Task` para chamadas HTTP e banco sem travar a thread
+- Interfaces e injeção de dependência com `IServiceCollection` no ASP.NET Core
+- Records imutáveis com `record Pessoa(string Nome, int Idade);`
+- Nullable reference types com `string?` evitam `NullReferenceException`
+
+```csharp
+using System.Linq;
+
+record Produto(string Nome, decimal Preco);
+
+var produtos = new[]
+{
+    new Produto("Teclado", 199m),
+    new Produto("Mouse", 89m),
+    new Produto("Monitor", 899m),
+};
+
+var baratos = produtos
+    .Where(p => p.Preco < 200m)
+    .OrderBy(p => p.Preco)
+    .Select(p => p.Nome);
+
+Console.WriteLine(string.Join(", ", baratos));
+```
+
+### Avançado
+- Minimal APIs e controllers no ASP.NET Core com middleware pipeline
+- Entity Framework Core mapeia classes para tabelas com migrations
+- Generics, delegates, eventos e expressões para código reutilizável e testável
+- `Span<T>`, `Memory<T>` e `ArrayPool` para performance sem alocações
+- Testes com xUnit, mock com Moq e publicação AOT ou em contêiner
+
+```csharp
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddDbContext<AppDb>(o =>
+    o.UseSqlServer(builder.Configuration.GetConnectionString("Padrao")));
+var app = builder.Build();
+
+app.MapGet("/produtos", async (AppDb db) =>
+    await db.Produtos.AsNoTracking().ToListAsync());
+
+app.MapPost("/produtos", async (Produto p, AppDb db) =>
+{
+    db.Produtos.Add(p);
+    await db.SaveChangesAsync();
+    return Results.Created($"/produtos/{p.Id}", p);
+});
+
+app.Run();
+```
+
 ## Checklist de produção e entrevista
 - [ ] Explicar tipos de valor, referência, boxing e quando usar `record struct`
 - [ ] Propagar `CancellationToken` e evitar `async void` e `.Result`

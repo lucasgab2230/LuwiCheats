@@ -82,6 +82,55 @@ Tailwind compõe estilo com classes utilitárias de responsabilidade única, ger
 - Valor arbitrário para tudo em vez de estender o tema com token reutilizável.
 - dark: sem configurar estratégia de classe quando o produto tem alternância manual de tema.
 
+## Do básico ao avançado
+
+### Básico
+- **Utility-first**: classes pequenas como `flex`, `p-4`, `text-sm` e `rounded-lg` compõem o layout no HTML.
+- **Espaçamento e cor**: escala consistente de `m-`, `p-`, `gap-` e paleta como `bg-slate-900`/`text-white`.
+- **Flex e grid**: `flex items-center justify-between` e `grid grid-cols-3 gap-4` resolvem a maioria dos layouts.
+- **Estados**: prefixos `hover:`, `focus:` e `disabled:` aplicam estilos por interação.
+- **Responsivo**: prefixos `sm:`, `md:` e `lg:` são mobile-first, valendo daquele tamanho para cima.
+
+```html
+<article class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+  <h2 class="text-lg font-semibold text-slate-900">Plano Pro</h2>
+  <p class="mt-2 text-sm text-slate-600">Para equipes em crescimento.</p>
+  <button class="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+    Assinar
+  </button>
+</article>
+```
+
+### Intermediário
+- **Componentização**: extrair componentes no framework em vez de repetir longas listas de classes.
+- **Dark mode**: variante `dark:` combinada com estratégia de classe, dependendo da configuração da versão.
+- **Customização de tema**: cores, fontes e breakpoints próprios via CSS/configuração do projeto.
+- **Group e peer**: `group-hover:` e `peer-checked:` estilizam elementos conforme estado de outro elemento.
+- **Acessibilidade**: `sr-only`, foco visível e contraste suficiente não são opcionais.
+
+```html
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="group rounded-xl border p-4 transition hover:-translate-y-1 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+    <p class="text-sm text-slate-500">Receita</p>
+    <p class="mt-1 text-2xl font-bold group-hover:text-blue-600">R$ 12,4 mil</p>
+  </div>
+</div>
+```
+
+### Avançado
+- **Design tokens**: mapear cores/espaçamentos semânticos para manter consistência entre produtos.
+- **Valores arbitrários com critério**: `w-[37rem]` resolve exceção pontual, mas excesso indica falta de token.
+- **Performance**: garantir purge/content correto para CSS final pequeno e evitar classes montadas dinamicamente.
+- **Animações**: `transition`, `animate-` customizado e respeito a `motion-reduce:`.
+- **Plugins e variantes**: criar variantes utilitárias próprias quando o padrão se repete no sistema de design.
+
+```html
+<button class="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 font-medium text-white transition motion-reduce:transition-none hover:bg-emerald-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50">
+  <span class="size-2 animate-pulse rounded-full bg-white"></span>
+  Salvar alterações
+</button>
+```
+
 ## Checklist de produção e entrevista
 
 - [ ] Tokens de cor, fonte e raio definidos no tema, sem hex solto no markup

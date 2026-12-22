@@ -89,6 +89,71 @@ SDL_Flip(tela);
 - Não drenar todos os eventos por frame e acumular atraso de teclado.
 - Vazar surface carregada em loop ou liberar a surface da tela manualmente.
 
+## Do básico ao avançado
+
+### Básico
+- SDL (Simple DirectMedia Layer) é biblioteca C multiplataforma para janela, entrada, áudio e gráficos 2D
+- Inicialize subsistemas com `SDL_Init` e sempre finalize com `SDL_Quit`
+- Janela com `SDL_CreateWindow` e renderizador com `SDL_CreateRenderer`
+- Loop principal: processar eventos (`SDL_PollEvent`), atualizar, desenhar, apresentar (`SDL_RenderPresent`)
+- Compile linkando a lib: `gcc main.c -lSDL2` (ou SDL3 conforme a versão instalada)
+
+```c
+#include <SDL2/SDL.h>
+
+int main(void) {
+    SDL_Init(SDL_INIT_VIDEO);
+    SDL_Window *win = SDL_CreateWindow("Ola", 100, 100, 640, 480, 0);
+    SDL_Renderer *ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED);
+    int rodando = 1;
+    while (rodando) {
+        SDL_Event e;
+        while (SDL_PollEvent(&e))
+            if (e.type == SDL_QUIT) rodando = 0;
+        SDL_SetRenderDrawColor(ren, 30, 30, 60, 255);
+        SDL_RenderClear(ren);
+        SDL_RenderPresent(ren);
+    }
+    SDL_DestroyRenderer(ren);
+    SDL_DestroyWindow(win);
+    SDL_Quit();
+    return 0;
+}
+```
+
+### Intermediário
+- Texturas: `SDL_LoadBMP` ou SDL_image (`IMG_LoadTexture`), destino com `SDL_Rect`
+- Teclado/mouse/gamepad: `SDL_GetKeyboardState`, eventos de botão e `SDL_GameController`
+- Tempo e FPS: `SDL_GetTicks`, delta time e vsync com `SDL_RENDERER_PRESENTVSYNC`
+- Áudio com SDL_mixer (`Mix_OpenAudio`, `Mix_PlayMusic`) e texto com SDL_ttf
+- Colisão AABB com `SDL_HasIntersection` e câmera deslocando coordenadas do mundo
+
+```c
+// movimento com delta time (trecho do loop)
+Uint32 agora = SDL_GetTicks();
+float dt = (agora - anterior) / 1000.0f;
+anterior = agora;
+const Uint8 *teclas = SDL_GetKeyboardState(NULL);
+if (teclas[SDL_SCANCODE_RIGHT]) x += 200.0f * dt;
+if (teclas[SDL_SCANCODE_LEFT])  x -= 200.0f * dt;
+SDL_Rect destino = {(int)x, (int)y, 64, 64};
+SDL_RenderCopy(ren, textura, NULL, &destino);
+```
+
+### Avançado
+- SDL3: API revisada (propriedades, `SDL_CreateWindow` simplificado, GPU API) — confira a versão do projeto
+- Renderização acelerada em lote, atlas de sprites e render targets (`SDL_SetRenderTarget`)
+- Integração com OpenGL/Vulkan: contexto via SDL e swap de buffers
+- Portabilidade: escalas DPI (`SDL_RenderSetLogicalSize`), fullscreen e múltiplos monitores
+- Arquitetura de jogo: entidades/componentes, máquina de estados de cena e assets assíncronos
+
+```c
+// resolução lógica fixa: escala automática em qualquer janela
+SDL_RenderSetLogicalSize(ren, 1280, 720);
+SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
+// desenha em coordenadas 1280x720; SDL cuida das barras/escala
+```
+
 ## Checklist de produção e entrevista
 - [ ] Projeto novo avaliado em SDL2/SDL3 antes de usar 1.2 legado
 - [ ] Sprite convertido uma vez para formato da tela

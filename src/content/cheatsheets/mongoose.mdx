@@ -96,6 +96,66 @@ const resumo = await Pedido.aggregate([
 - Comparar ObjectId com string usando === e concluir que o dono não é o dono.
 - Deixar buffering ligado e a API pendurar em vez de falhar rápido com banco fora.
 
+## Do básico ao avançado
+
+### Básico
+- ODM para MongoDB no Node: define schema, modelo e validação sobre documentos.
+- `Schema` descreve campos e tipos; `model` cria a classe usada nas consultas.
+- Tipos comuns: `String`, `Number`, `Boolean`, `Date`, `ObjectId` e arrays de subdocumentos.
+- Opções de campo: `required`, `default`, `enum`, `unique`, `trim`, `lowercase`, `min` e `max`.
+- Conexão com `mongoose.connect(uri)` e operações `create`, `find`, `findById`, `findByIdAndUpdate`.
+
+```javascript
+import mongoose from 'mongoose';
+await mongoose.connect('mongodb://localhost:27017/loja');
+
+const produtoSchema = new mongoose.Schema({
+  nome: { type: String, required: true, trim: true },
+  preco: { type: Number, required: true, min: 0 },
+  estoque: { type: Number, default: 0 }
+}, { timestamps: true });
+
+const Produto = mongoose.model('Produto', produtoSchema);
+const p = await Produto.create({ nome: 'Teclado', preco: 199.9 });
+const lista = await Produto.find({ preco: { $lt: 300 } }).sort({ preco: 1 });
+```
+
+### Intermediário
+- Referências com `ref` e `populate` para trazer documentos relacionados, similar a um join.
+- Virtuals calculam campos sem gravar, e métodos de instância e statics encapsulam regras no modelo.
+- Middleware `pre` e `post` para hash de senha, logs e limpeza, cuidando de não usar arrow function perdendo o `this`.
+- Validadores customizados e mensagens em português com a opção `message`.
+- `lean()` retorna objetos puros mais rápidos para leitura; `select()` controla campos retornados.
+
+```javascript
+const pedidoSchema = new mongoose.Schema({
+  cliente: { type: mongoose.Schema.Types.ObjectId, ref: 'Cliente', required: true },
+  itens: [{ produto: { type: mongoose.Schema.Types.ObjectId, ref: 'Produto' }, qtd: Number }]
+});
+const Pedido = mongoose.model('Pedido', pedidoSchema);
+
+const pedidos = await Pedido.find()
+  .populate('cliente', 'nome email')
+  .populate('itens.produto', 'nome preco')
+  .lean();
+```
+
+### Avançado
+- Discriminators para herança de modelos numa mesma coleção, por exemplo tipos de usuário.
+- Plugins reutilizáveis, como paginação e soft delete, aplicados a vários schemas.
+- Transações com `session` passada em cada operação e índices definidos no schema com `schema.index`.
+- Performance: evitar N+1 de `populate`, usar aggregation quando o ODM vira gargalo e monitorar queries lentas.
+- Tipagem com TypeScript usando interfaces e `HydratedDocument` para documentos completos.
+
+```javascript
+const session = await mongoose.startSession();
+await session.withTransaction(async () => {
+  await Conta.updateOne({ _id: idA }, { $inc: { saldo: -100 } }, { session });
+  await Conta.updateOne({ _id: idB }, { $inc: { saldo: 100 } }, { session });
+});
+await session.endSession();
+```
+
 ## Checklist de produção e entrevista
 - [ ] Modelar pelo padrão de acesso: embutir o que lê junto, referenciar o resto
 - [ ] Criar índice para filtro, ordenação e unicidade reais da aplicação

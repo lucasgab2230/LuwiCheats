@@ -69,6 +69,82 @@ try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
 - Engolir `InterruptedException` sem restaurar flag com `Thread.currentThread().interrupt()`.
 - Criar thread de plataforma por requisição em serviço de alto I/O sem avaliar virtual threads.
 
+## Do básico ao avançado
+
+### Básico
+- Tipos primitivos (`int`, `double`, `boolean`, `char`) x objetos e `String` imutável; conversão com cast e autoboxing para `Integer`
+- Classes, objetos, construtores, encapsulamento com `private` e getters/setters, e palavra-chave `static`
+- Controle de fluxo: `if/else`, `switch` expression, `for`, `while` e `for-each`
+- Arrays e coleções iniciais: `ArrayList<String>`, `HashMap<String, Integer>` e iteração segura
+- Tratamento básico de exceções com `try/catch/finally` e diferença entre checked e unchecked
+- Entrada/saída no console e formatação com `System.out.printf`
+
+```java
+import java.util.*;
+
+public class Main {
+    record Produto(String nome, double preco) {}
+    public static void main(String[] args) {
+        List<Produto> produtos = List.of(new Produto("Teclado", 199.9), new Produto("Mouse", 89.9));
+        double total = 0;
+        for (Produto p : produtos) {
+            System.out.printf("%s: R$ %.2f%n", p.nome(), p.preco());
+            total += p.preco();
+        }
+        System.out.printf("Total: R$ %.2f%n", total);
+    }
+}
+```
+
+### Intermediário
+- Orientação a objetos real: herança, polimorfismo, interfaces, classes abstratas e composição preferível à herança
+- Generics com limites (`<T extends Number>`), wildcards (`? super T`) e type erasure
+- Streams e lambdas: `filter`, `map`, `collect`, `Optional<T>` para evitar `null`
+- Igualdade e ordenação: `equals`/`hashCode`, `Comparable` e `Comparator`
+- Arquivos com NIO.2 (`Path`, `Files.readString`, `Files.writeString`) e try-with-resources
+- Testes com JUnit 5, mocks com Mockito e build com Maven/Gradle
+
+```java
+import java.util.*;
+import java.util.stream.Collectors;
+
+record Pedido(String cliente, double valor, boolean pago) {}
+
+public class Relatorio {
+    public static void main(String[] args) {
+        List<Pedido> pedidos = List.of(
+            new Pedido("Ana", 120, true), new Pedido("Ana", 80, false), new Pedido("Bruno", 200, true));
+        Map<String, Double> pagosPorCliente = pedidos.stream()
+            .filter(Pedido::pago)
+            .collect(Collectors.groupingBy(Pedido::cliente, Collectors.summingDouble(Pedido::valor)));
+        System.out.println(pagosPorCliente); // {Ana=120.0, Bruno=200.0}
+    }
+}
+```
+
+### Avançado
+- Concorrência moderna: `ExecutorService`, `CompletableFuture`, virtual threads (Java 21) e `synchronized`/`Lock`
+- Memória e JVM: heap, stack, GC (G1/ZGC), flags `-Xmx` e análise com JFR/VisualVM
+- Reflection, annotations customizadas e processamento em tempo de compilação
+- Padrões em produção: injeção de dependência, SOLID, arquitetura hexagonal e mensageria idempotente
+- Performance: evitar boxing em loops quentes, `StringBuilder`, profiling antes de otimizar
+- Segurança: validação de entrada, `PreparedStatement`, secrets fora do código e atualização do JDK
+
+```java
+import java.util.concurrent.*;
+
+public class VirtualThreads {
+    public static void main(String[] args) throws Exception {
+        try (ExecutorService exec = Executors.newVirtualThreadPerTaskExecutor()) {
+            var futures = java.util.stream.IntStream.range(0, 5)
+                .mapToObj(i -> exec.submit(() -> { Thread.sleep(100); return "tarefa " + i; }))
+                .toList();
+            for (Future<String> f : futures) System.out.println(f.get());
+        }
+    }
+}
+```
+
 ## Checklist de produção e entrevista
 - [ ] Explicar JVM, JIT, heap, stack e escolha de GC
 - [ ] Usar Java LTS atual, 17 ou 21, e conhecer recursos de cada versão

@@ -92,6 +92,76 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
 - Importar componente pesado de cliente em toda página de doc, inflando o bundle.
 - Renderizar MDX de fonte externa sem sandbox, executando código arbitrário.
 
+## Do básico ao avançado
+
+### Básico
+- MDX = Markdown + JSX: escreva texto normal e importe componentes React no mesmo arquivo
+- Componente com inicial maiúscula, ex.: `<Alerta />` dentro de crases no texto e como tag real no uso
+- Expressões entre chaves executam JavaScript; em texto comum, proteja chaves com código inline
+- Props passam dados ao componente, ex.: título, tipo e filhos (children)
+- Frontmatter pode vir de plugin/gerador, não é parte garantida do MDX puro
+- Blocos de código continuam Markdown e não executam JSX dentro deles
+
+```mdx
+import Alerta from "./Alerta.jsx";
+
+# Guia
+
+Texto em **Markdown** normalmente.
+
+<Alerta tipo="info">
+  Isto é conteúdo filho do componente.
+</Alerta>
+
+O ano atual é {new Date().getFullYear()}.
+```
+
+### Intermediário
+- Mapear elementos Markdown para componentes próprios com `components` no provedor/renderizador
+- Exportar metadados do arquivo e importar dados/trechos de outros MDX
+- Layouts: envolver o conteúdo com componente de página, sumário e navegação
+- Plugins remark/rehype para âncoras, tabelas, destaque de código e tempo de leitura
+- Evitar erro clássico: sinal de menor e chaves soltos em prosa quebram a compilação
+- Tipagem com TypeScript e checagem de props dos componentes usados no conteúdo
+
+```mdx
+export const meta = { titulo: "Guia", autor: "Equipe" };
+
+import { Grafico } from "./Grafico.jsx";
+
+# {meta.titulo}
+
+<Grafico dados={[10, 25, 18]} legenda="Vendas por mês" />
+```
+
+### Avançado
+- Compilação sob demanda x build estático: cache, invalidação e segurança de conteúdo remoto
+- Nunca compile MDX de usuário sem sandbox/validação, pois ele executa JavaScript
+- Performance: lazy load de componentes pesados, imagens otimizadas e hidratação parcial
+- Design system de documentação: callouts, abas, código copiável e playground controlado
+- Testes: snapshot do HTML gerado, links quebrados e acessibilidade dos componentes
+- Integração com Next.js/Astro/Docusaurus conforme o ecossistema do projeto
+
+```jsx
+import { MDXProvider } from "@mdx-js/react";
+import Conteudo from "./guia.mdx";
+
+const components = {
+  h2: (props) => <h2 className="titulo-secao" {...props} />,
+  Alerta: ({ tipo = "info", children }) => (
+    <aside data-tipo={tipo}>{children}</aside>
+  ),
+};
+
+export default function Pagina() {
+  return (
+    <MDXProvider components={components}>
+      <Conteudo />
+    </MDXProvider>
+  );
+}
+```
+
 ## Checklist de produção e entrevista
 
 - [ ] Frontmatter validado por schema com título, descrição e data

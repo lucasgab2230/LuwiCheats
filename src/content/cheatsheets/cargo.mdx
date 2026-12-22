@@ -80,6 +80,61 @@ cargo run -p api --release
 - Commitar a pasta `target` gigante em vez de deixá-la no `.gitignore`.
 - Usar dependência via git sem fixar rev e quebrar o build quando o repositório externo muda.
 
+## Do básico ao avançado
+
+### Básico
+- Cargo é o gerenciador de pacotes e sistema de build oficial do Rust
+- `cargo new projeto` cria a estrutura com `Cargo.toml` e `src/main.rs`
+- `cargo run` compila e executa, `cargo build` só compila e `cargo check` só verifica tipos
+- Dependências são declaradas na seção `[dependencies]` do `Cargo.toml`
+- `cargo add serde` adiciona dependência editando o `Cargo.toml` automaticamente
+
+```toml
+[package]
+name = "meu-app"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+```
+
+### Intermediário
+- Perfis `[profile.dev]` e `[profile.release]` ajustam otimização e símbolos de debug
+- Features opcionais ligam e desligam partes de crates com `--features`
+- `cargo test` roda testes unitários, de integração em `tests/` e doctests
+- Workspaces reúnem vários crates num só repositório com um `Cargo.lock` compartilhado
+- `cargo clippy` aponta lints e `cargo fmt` formata o código no padrão oficial
+
+```toml
+[workspace]
+members = ["api", "core"]
+
+[workspace.dependencies]
+tokio = { version = "1", features = ["full"] }
+
+# No crate membro: tokio = { workspace = true }
+# Comandos: cargo test --workspace
+#           cargo clippy -- -D warnings
+```
+
+### Avançado
+- Build scripts em `build.rs` geram código ou linkam bibliotecas nativas em tempo de compilação
+- `cargo publish` publica crate no crates.io, exigindo metadados completos no `Cargo.toml`
+- Cross-compilation com `--target` e `rust-toolchain.toml` fixa a versão do compilador
+- `cargo audit` e `cargo deny` verificam vulnerabilidades e licenças das dependências
+- Cache e builds incrementais, além de `sccache` para acelerar CI
+
+```rust
+// build.rs - executado antes de compilar o crate
+fn main() {
+    println!("cargo:rerun-if-changed=build.rs");
+    let versao = std::env::var("CARGO_PKG_VERSION").unwrap();
+    println!("cargo:rustc-env=MINHA_VERSAO={versao}");
+}
+// No código: env!("MINHA_VERSAO")
+```
+
 ## Checklist de produção e entrevista
 - [ ] `Cargo.lock` versionado para aplicação e build com `--locked` no CI
 - [ ] Features mínimas ativadas, sem `full` por preguiça

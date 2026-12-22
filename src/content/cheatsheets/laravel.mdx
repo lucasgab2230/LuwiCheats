@@ -105,6 +105,86 @@ class StorePedidoRequest extends FormRequest
 - Esquecer worker de fila rodando com supervisor e descobrir que e-mails e jobs nunca saíram.
 - Retornar model cru com campos sensíveis sem API Resource para controlar o que a API expõe.
 
+## Do básico ao avançado
+
+### Básico
+- Estrutura MVC: rotas em `routes/web.php`, controllers, views Blade e models Eloquent
+- Artisan: `php artisan serve`, `make:controller`, `make:model -m` e `migrate`
+- Blade: `{{ $variavel }}` escapa HTML; diretivas `@if`, `@foreach` e layouts com `@extends`
+- Eloquent básico: `User::all()`, `find`, `create` com `$fillable` e relacionamentos iniciais
+- Validação com `$request->validate([...])` e mensagens de erro na view
+- `.env` para configuração, nunca versionar segredos
+
+```php
+<?php
+// routes/web.php
+use Illuminate\Support\Facades\Route;
+use App\Models\Produto;
+
+Route::get('/produtos', function () {
+    $produtos = Produto::orderBy('nome')->get();
+    return view('produtos.index', compact('produtos'));
+});
+
+Route::post('/produtos', function () {
+    $dados = request()->validate([
+        'nome' => ['required', 'string', 'max:120'],
+        'preco' => ['required', 'numeric', 'min:0'],
+    ]);
+    Produto::create($dados);
+    return redirect('/produtos')->with('ok', 'Produto criado!');
+});
+```
+
+### Intermediário
+- Relacionamentos Eloquent: `hasMany`, `belongsTo`, `belongsToMany` e eager loading com `with()` contra N+1
+- Form Requests, Policies/Gates para autorização e middleware de autenticação
+- API REST com Resources, paginação, status HTTP corretos e Sanctum para tokens
+- Filas (jobs), eventos/listeners, notificações e agendamento no scheduler
+- Testes Feature/Unit com factories, seeders e banco em memória
+- Upload de arquivos com Storage, cache e tradução/localização
+
+```php
+<?php
+namespace App\Http\Controllers;
+
+use App\Models\Pedido;
+use Illuminate\Http\Request;
+
+class PedidoController extends Controller
+{
+    public function index(Request $request)
+    {
+        return Pedido::with('cliente', 'itens')
+            ->when($request->status, fn ($q, $s) => $q->where('status', $s))
+            ->latest()
+            ->paginate(15);
+    }
+}
+```
+
+### Avançado
+- Performance: índices, query profiling, cache Redis, filas Horizon e Octane quando fizer sentido
+- Arquitetura: Actions/Services, DTOs, eventos de domínio e fronteiras claras sem overengineering
+- Segurança: CSRF, mass assignment, SQL injection via bindings, rate limiting e auditoria
+- Multi-tenancy, pagamentos com webhooks idempotentes e consistência transacional
+- Deploy: filas/workers supervisionados, zero-downtime, logs, Sentry e health checks
+- Pacotes e contribuição: service providers, config publicável e testes de integração
+
+```php
+<?php
+use Illuminate\Support\Facades\DB;
+use App\Models\Pedido;
+use App\Jobs\EnviarConfirmacao;
+
+DB::transaction(function () use ($pedidoId) {
+    $pedido = Pedido::lockForUpdate()->findOrFail($pedidoId);
+    if ($pedido->status === 'pago') return; // idempotência do webhook
+    $pedido->update(['status' => 'pago']);
+    EnviarConfirmacao::dispatch($pedido)->afterCommit();
+});
+```
+
 ## Checklist de produção e entrevista
 - [ ] `APP_DEBUG=false`, `config:cache` e `route:cache` aplicados no deploy
 - [ ] Eager loading revisado e queries lentas monitoradas, sem N+1 conhecido

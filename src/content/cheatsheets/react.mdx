@@ -116,6 +116,75 @@ export function ListaTarefas() {
 - Colocar segredo ou chave de API em Client Component; vai para o bundle público.
 - Closure obsoleta em setInterval dentro de useEffect sem dependência ou forma funcional.
 
+## Do básico ao avançado
+
+### Básico
+- Componentes são funções que retornam JSX; nome sempre com letra maiúscula
+- Props são somente leitura e fluem de pai para filho; `children` compõe layout
+- Estado com `useState` dispara nova renderização; nunca mute estado diretamente
+- Eventos em camelCase (`onClick`) recebem função, não o resultado da chamada
+- Listas usam `.map` com `key` estável e única, nunca o índice se a lista reordena
+
+```jsx
+import { useState } from "react";
+
+export function Contador({ inicial = 0 }) {
+  const [valor, setValor] = useState(inicial);
+  return (
+    <button onClick={() => setValor(v => v + 1)}>
+      Cliques: {valor}
+    </button>
+  );
+}
+```
+
+### Intermediário
+- `useEffect` para sincronizar com sistemas externos, sempre com cleanup e deps corretas
+- Formulários controlados, validação e estados de loading/erro/sucesso
+- `useContext` + `useReducer` para estado global simples sem biblioteca
+- Busca de dados com cache: TanStack Query (`useQuery`, invalidação, staleTime)
+- Roteamento com React Router ou framework (Next.js), rotas aninhadas e loaders
+- Memoização pontual: `useMemo`, `useCallback` e `memo` só onde há custo medido
+
+```jsx
+import { useQuery } from "@tanstack/react-query";
+
+function Produtos() {
+  const { data, isPending, error } = useQuery({
+    queryKey: ["produtos"],
+    queryFn: () => fetch("/api/produtos").then(r => r.json()),
+  });
+  if (isPending) return <p>Carregando...</p>;
+  if (error) return <p>Erro ao carregar</p>;
+  return <ul>{data.map(p => <li key={p.id}>{p.nome}</li>)}</ul>;
+}
+```
+
+### Avançado
+- Server Components, streaming e Suspense: dados no servidor, interatividade no cliente
+- Concurrent rendering: `useTransition`, `useDeferredValue` e updates otimistas com `useOptimistic`
+- Performance: code splitting com `lazy`, virtualização de listas e análise de re-renders
+- Acessibilidade e testes: Testing Library por papel/texto, Playwright para E2E
+- Arquitetura: feature folders, design system, estado de servidor vs. estado de UI
+- TypeScript estrito: props tipadas, discriminated unions e generics em hooks customizados
+
+```jsx
+import { useOptimistic, useTransition } from "react";
+
+function Curtidas({ total, curtir }) {
+  const [otimista, addOtimista] = useOptimistic(total, (atual, delta) => atual + delta);
+  const [, startTransition] = useTransition();
+  return (
+    <button onClick={() => startTransition(async () => {
+      addOtimista(1);
+      await curtir();
+    })}>
+      Curtidas: {otimista}
+    </button>
+  );
+}
+```
+
 ## Checklist de produção e entrevista
 
 - [ ] Componente servidor por padrão; use client só onde há interação

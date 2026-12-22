@@ -111,6 +111,73 @@ await dataSource.transaction(async (manager) => {
 - Import circular entre entidades que faz o decorator receber undefined na inicialização.
 - Salvar objeto parcial com save e sobrescrever campos que você não queria tocar.
 
+## Do básico ao avançado
+
+### Básico
+- **DataSource**: concentra conexão, entidades e sincronização; em produção prefira migrações a `synchronize`.
+- **Entidades**: `@Entity`, `@PrimaryGeneratedColumn` e `@Column` mapeiam classe para tabela.
+- **Repository**: `find`, `findOneBy`, `save` e `delete` cobrem o CRUD sem SQL manual.
+- **Tipos de coluna**: declarar `type`, `length`, `nullable` e `unique` explicitamente evita surpresas.
+- **Datas automáticas**: `@CreateDateColumn` e `@UpdateDateColumn` registram criação e alteração.
+
+```ts
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from 'typeorm'
+
+@Entity('produtos')
+export class Produto {
+  @PrimaryGeneratedColumn()
+  id!: number
+
+  @Column({ length: 120 })
+  nome!: string
+
+  @Column('decimal', { precision: 10, scale: 2 })
+  preco!: string
+
+  @CreateDateColumn()
+  criadoEm!: Date
+}
+```
+
+### Intermediário
+- **Relacionamentos**: `@ManyToOne`, `@OneToMany` e `@ManyToMany` com `@JoinColumn`/`@JoinTable` quando necessário.
+- **QueryBuilder**: joins, filtros dinâmicos e seleção parcial com parâmetros nomeados, nunca concatenação.
+- **Transações**: `dataSource.transaction` garante tudo-ou-nada usando o `manager` transacional.
+- **Migrações**: gerar, revisar e rodar migrações versionadas em vez de alterar o banco na mão.
+- **Eager/lazy loading**: carregar relações sob demanda evita consultas pesadas e N+1 escondido.
+
+```ts
+const produtos = await produtoRepo
+  .createQueryBuilder('p')
+  .leftJoinAndSelect('p.categoria', 'c')
+  .where('p.ativo = :ativo', { ativo: true })
+  .andWhere('p.nome ILIKE :termo', { termo: `%${termo}%` })
+  .orderBy('p.preco', 'ASC')
+  .skip((pagina - 1) * 20)
+  .take(20)
+  .getManyAndCount()
+```
+
+### Avançado
+- **Performance**: índices com `@Index`, seleção de colunas, paginação por cursor e análise do SQL gerado.
+- **Concorrência**: locks pessimistas/otimistas com `@VersionColumn` para evitar sobrescrita silenciosa.
+- **Subscribers e listeners**: `@BeforeInsert` e subscribers para auditoria, com cuidado para não esconder regra de negócio.
+- **Múltiplos bancos**: DataSources separados para leitura/escrita ou contextos distintos.
+- **Testes**: banco efêmero/Testcontainers e transações revertidas para isolar cada teste.
+
+```ts
+await dataSource.transaction(async (manager) => {
+  const conta = await manager.findOne(Conta, {
+    where: { id: contaId },
+    lock: { mode: 'pessimistic_write' },
+  })
+  if (!conta || conta.saldo < valor) throw new Error('saldo insuficiente')
+  conta.saldo -= valor
+  await manager.save(conta)
+  await manager.save(manager.create(Lancamento, { contaId, valor: -valor }))
+})
+```
+
 ## Checklist de produção e entrevista
 - [ ] Desligar synchronize fora de estudo e usar migrations versionadas
 - [ ] Revisar SQL de toda migration gerada antes de rodar

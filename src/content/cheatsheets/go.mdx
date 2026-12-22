@@ -110,6 +110,110 @@ func main() {
 - Retornar interface nil disfarçada: um ponteiro nil dentro de interface não é igual a nil na comparação.
 - Usar `panic` para erro esperado de negócio em vez de retornar `error` e tratar na borda.
 
+## Do básico ao avançado
+
+### Básico
+- Go é compilado, tipado estaticamente e todo programa começa em `package main` com `func main()`.
+- `var`, declaração curta `:=` e constantes com `const` declaram valores; tipos básicos incluem `int`, `string`, `bool` e `float64`.
+- Slices são listas dinâmicas sobre arrays; `append` adiciona e `len` mede o tamanho.
+- Maps associam chave e valor com `map[string]int`; acesso a chave ausente retorna o zero value.
+- Funções retornam múltiplos valores, padrão usado para retornar resultado e `error`.
+- `go mod init` cria o módulo, `go run .` executa e `go build` gera binário.
+
+```go
+package main
+
+import "fmt"
+
+func dividir(a, b float64) (float64, error) {
+	if b == 0 {
+		return 0, fmt.Errorf("divisão por zero")
+	}
+	return a / b, nil
+}
+
+func main() {
+	notas := []float64{8, 9.5, 7}
+	soma := 0.0
+	for _, n := range notas {
+		soma += n
+	}
+	media, err := dividir(soma, float64(len(notas)))
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("média: %.2f\n", media)
+}
+```
+
+### Intermediário
+- Structs agrupam campos e métodos são funções com receiver, por valor ou ponteiro `*Tipo`.
+- Interfaces são satisfeitas implicitamente: quem tem os métodos cumpre o contrato, sem declaração explícita.
+- Ponteiros com `&` e `*` evitam cópias e permitem mutação; `nil` indica ausência para ponteiros, slices e maps.
+- Goroutines com `go f()` e channels com `chan` comunicam concorrência no estilo CSP.
+- `defer` agenda limpeza ao fim da função, ideal para fechar arquivos e liberar locks.
+- Testes vivem em arquivos `_test.go` e rodam com `go test ./...`, incluindo table-driven tests.
+
+```go
+package main
+
+import "fmt"
+
+type Conta struct{ Saldo float64 }
+
+func (c *Conta) Depositar(v float64) { c.Saldo += v }
+
+func main() {
+	resultados := make(chan float64)
+	for i := 1; i <= 3; i++ {
+		go func(n int) { resultados <- float64(n * n) }(i)
+	}
+	for i := 0; i < 3; i++ {
+		fmt.Println(<-resultados)
+	}
+	conta := &Conta{}
+	conta.Depositar(100)
+	fmt.Println(conta.Saldo)
+}
+```
+
+### Avançado
+- Generics com parâmetros de tipo como `[T any]` criam funções e estruturas reutilizáveis com segurança de tipos.
+- `context.Context` propaga cancelamento e prazos em chamadas HTTP, banco e goroutines.
+- Worker pools com channels limitam paralelismo e aplicam backpressure em filas de trabalho.
+- Profiling com `pprof`, detector de corrida `go test -race` e benchmarks guiam otimização real.
+- `sync.Mutex`, `sync.WaitGroup` e `atomic` coordenam estado compartilhado quando channel não basta.
+- Embrulhar erros com `fmt.Errorf("...: %w", err)` preserva a cadeia para `errors.Is` e `errors.As`.
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"time"
+)
+
+func Map[T, U any](itens []T, f func(T) U) []U {
+	saida := make([]U, len(itens))
+	for i, item := range itens {
+		saida[i] = f(item)
+	}
+	return saida
+}
+
+func main() {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	select {
+	case <-time.After(100 * time.Millisecond):
+		fmt.Println(Map([]int{1, 2, 3}, func(n int) int { return n * 2 }))
+	case <-ctx.Done():
+		fmt.Println(ctx.Err())
+	}
+}
+```
+
 ## Checklist de produção e entrevista
 - [ ] Todo handler e chamada externa recebe `context.Context` com timeout
 - [ ] `go test ./... -race` e `go vet` rodando no CI

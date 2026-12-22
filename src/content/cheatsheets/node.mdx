@@ -106,6 +106,74 @@ parentPort.postMessage(fib(workerData.n));
 - Carregar arquivo inteiro com readFile quando stream resolveria com memória constante.
 - Esquecer timeout em chamada externa e acumular sockets pendurados até esgotar conexões.
 
+## Do básico ao avançado
+
+### Básico
+- Runtime JavaScript fora do navegador, baseado no V8 e num loop de eventos não bloqueante.
+- Rode com `node arquivo.js`, REPL interativo com `node` e gerencie versões com nvm ou Volta.
+- Módulos: CommonJS com `require` e `module.exports`, ou ESM com `import` e `export` usando `"type": "module"`.
+- APIs nativas: `fs`, `path`, `http`, `os`, `process.env` e `Buffer`.
+- Assíncrono com callbacks, Promises e `async`/`await`; nunca bloqueie o loop com trabalho pesado síncrono.
+
+```javascript
+import { readFile } from 'node:fs/promises';
+import http from 'node:http';
+
+const server = http.createServer(async (req, res) => {
+  if (req.url === '/') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: true, node: process.version }));
+  } else {
+    res.writeHead(404); res.end('nao encontrado');
+  }
+});
+server.listen(3000, () => console.log('http://localhost:3000'));
+```
+
+### Intermediário
+- Express ou Fastify para rotas, middlewares, validação e tratamento central de erros.
+- Variáveis de ambiente com arquivo `.env` fora do Git e validação na inicialização.
+- Streams para arquivos grandes: `createReadStream`, `pipeline` e backpressure.
+- Testes com o runner nativo `node --test`, além de Vitest ou Jest, e mocks de módulos.
+- Logs estruturados com pino, health check e encerramento gracioso ao receber `SIGTERM`.
+
+```javascript
+import express from 'express';
+const app = express();
+app.use(express.json());
+
+app.get('/usuarios/:id', async (req, res, next) => {
+  try {
+    const usuario = await buscarUsuario(req.params.id);
+    if (!usuario) return res.status(404).json({ erro: 'nao encontrado' });
+    res.json(usuario);
+  } catch (e) { next(e); }
+});
+app.use((err, req, res, next) => res.status(500).json({ erro: 'interno' }));
+app.listen(process.env.PORT || 3000);
+```
+
+### Avançado
+- Worker Threads para CPU pesada e Cluster ou PM2/containers para usar vários núcleos.
+- Performance: profiling com `--cpu-prof`, clinic.js, evitar vazamento de memória e consultas N+1.
+- Segurança: `helmet`, rate limit, validação de entrada, dependências auditadas e rodar sem root.
+- TypeScript com `tsx` ou build, ESM nativo, `node --watch` e permissões experimentais do runtime.
+- Observabilidade com OpenTelemetry, métricas Prometheus e tracing de requisições.
+
+```javascript
+import { Worker } from 'node:worker_threads';
+
+function rodarPesado(dados) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('./pesado.js', import.meta.url), { workerData: dados });
+    worker.on('message', resolve);
+    worker.on('error', reject);
+  });
+}
+const resultado = await rodarPesado({ numeros: [1, 2, 3] });
+console.log(resultado);
+```
+
 ## Checklist de produção e entrevista
 - [ ] Separar código CPU-bound para worker, fila ou outro serviço
 - [ ] Validar variáveis de ambiente na inicialização e falhar cedo

@@ -101,6 +101,78 @@ observer.observe(sentinela);
 - HTMLCollection viva mudando durante a iteração ao remover elementos.
 - Esquecer de devolver o foco ao fechar modal, perdendo quem navega por teclado.
 
+## Do básico ao avançado
+
+### Básico
+- DOM é a árvore de nós que o navegador monta a partir do HTML
+- `querySelector` retorna o primeiro elemento e `querySelectorAll` retorna todos
+- `textContent` altera texto com segurança; `innerHTML` interpreta HTML e exige cuidado
+- `classList.add`, `remove` e `toggle` manipulam classes sem mexer na string inteira
+- `addEventListener` registra reação a clique, input, submit e outros eventos
+- Atributos se leem com `getAttribute` e dados customizados com `dataset`
+
+```javascript
+const botao = document.querySelector("#salvar");
+const lista = document.querySelector("#lista");
+
+botao.addEventListener("click", () => {
+  const item = document.createElement("li");
+  item.textContent = "Novo item";
+  item.classList.add("ativo");
+  lista.append(item);
+});
+```
+
+### Intermediário
+- Delegação de eventos escuta no pai e trata filhos criados depois
+- `event.preventDefault()` barra o comportamento padrão, como enviar formulário
+- `closest()` sobe a árvore até achar o ancestral que casa com o seletor
+- `DocumentFragment` monta vários nós fora da tela e insere de uma vez
+- Formulários se leem com `FormData` sem pegar campo por campo
+- Reflow e repaint custam caro; agrupe leituras e escritas de layout
+
+```javascript
+const lista = document.querySelector("#lista");
+
+lista.addEventListener("click", (event) => {
+  const item = event.target.closest("li");
+  if (!item) return;
+  item.classList.toggle("feito");
+});
+
+const frag = document.createDocumentFragment();
+for (const nome of ["Ana", "Beto", "Cida"]) {
+  const li = document.createElement("li");
+  li.textContent = nome;
+  frag.append(li);
+}
+lista.append(frag);
+```
+
+### Avançado
+- `MutationObserver` reage a mudanças na árvore sem polling
+- `IntersectionObserver` detecta visibilidade para lazy load e animação
+- Shadow DOM encapsula estilo e marcação de Web Components
+- `requestAnimationFrame` sincroniza animação com a taxa de atualização da tela
+- Virtualização renderiza só os itens visíveis de listas com milhares de linhas
+- Nunca monte HTML com entrada do usuário sem sanitizar, risco de XSS
+
+```javascript
+const imagens = document.querySelectorAll("img[data-src]");
+
+const observer = new IntersectionObserver((entradas) => {
+  for (const entrada of entradas) {
+    if (entrada.isIntersecting) {
+      const img = entrada.target;
+      img.src = img.dataset.src;
+      observer.unobserve(img);
+    }
+  }
+}, { rootMargin: "200px" });
+
+imagens.forEach((img) => observer.observe(img));
+```
+
 ## Checklist de produção e entrevista
 
 - [ ] Nenhum innerHTML com dado externo; textContent por padrão

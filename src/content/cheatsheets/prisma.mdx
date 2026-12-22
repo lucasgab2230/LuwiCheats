@@ -110,6 +110,72 @@ await prisma.$transaction(async (tx) => {
 - Montar $queryRawUnsafe com entrada do usuário e abrir SQL injection.
 - Não paginar findMany de tabela que cresce e estourar memória da API.
 
+## Do básico ao avançado
+
+### Básico
+- Schema em `schema.prisma` declara datasource, generator e models
+- Model vira tabela; campos têm tipo, `@id`, `@default` e `@unique`
+- `prisma migrate dev` cria e aplica a migração a partir do schema
+- Client gerado oferece consultas tipadas como `prisma.user.findMany`
+- Relações com `@relation` ligam models por chave estrangeira
+- `DATABASE_URL` no `.env` aponta para o banco de cada ambiente
+
+```prisma
+model User {
+  id    Int    @id @default(autoincrement())
+  email String @unique
+  nome  String
+  posts Post[]
+}
+
+model Post {
+  id      Int  @id @default(autoincrement())
+  titulo  String
+  autor   User @relation(fields: [autorId], references: [id])
+  autorId Int
+}
+```
+
+### Intermediário
+- Filtros com `where`, ordenação com `orderBy` e paginação com `take` e `skip`
+- `include` e `select` controlam relações e campos retornados
+- Escrita aninhada cria registro e relação na mesma operação
+- Transações com `prisma.$transaction` agrupam operações atômicas
+- `upsert` cria ou atualiza conforme a chave única existir
+- Prisma Studio inspeciona e edita dados pelo navegador em desenvolvimento
+
+```typescript
+const posts = await prisma.post.findMany({
+  where: { autor: { email: { endsWith: "@empresa.com" } } },
+  include: { autor: { select: { nome: true } } },
+  orderBy: { id: "desc" },
+  take: 10,
+});
+console.log(posts[0].autor.nome);
+```
+
+### Avançado
+- `prisma migrate deploy` aplica migrações em produção sem gerar novas
+- Pool de conexões e Prisma Accelerate para ambientes serverless
+- Extensões do Client adicionam cache, auditoria ou soft delete tipados
+- `$queryRaw` com template parametrizado para SQL específico sem injection
+- Índices e constraints declarados no schema com `@@index` e `@@unique`
+- Multi-schema e views com suporte a `@@schema` em bancos grandes
+
+```typescript
+const total = await prisma.$transaction(async (tx) => {
+  const pedido = await tx.post.create({
+    data: { titulo: "Lancamento", autorId: 1 },
+  });
+  await tx.user.update({
+    where: { id: 1 },
+    data: { nome: "Ana Atualizada" },
+  });
+  return pedido.id;
+});
+console.log("criado", total);
+```
+
 ## Checklist de produção e entrevista
 - [ ] Versionar schema e pasta de migrations junto do código
 - [ ] Aplicar migrate deploy no pipeline, nunca migrate dev em produção

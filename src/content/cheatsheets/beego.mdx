@@ -102,6 +102,74 @@ func init() {
 - Colocar regra de negócio dentro do controller em vez de camada de serviço testável.
 - Não configurar `copyrequestbody = true` no app.conf e ler o corpo da requisição vazio.
 
+## Do básico ao avançado
+
+### Básico
+- Framework web em Go no estilo MVC: controllers, models, views e roteamento centralizado
+- Estrutura gerada pela ferramenta `bee`: pastas `controllers`, `models`, `routers` e `conf/app.conf`
+- Controller embutindo `web.Controller`, com métodos `Get()`, `Post()`, `Put()` e `Delete()`
+- Rotas registradas com `web.Router("/usuarios", &controllers.UsuarioController{})`
+- Resposta JSON com `c.Data["json"] = dados` seguida de `c.ServeJSON()`
+
+```go
+package controllers
+
+import "github.com/beego/beego/v2/server/web"
+
+type UsuarioController struct{ web.Controller }
+
+func (c *UsuarioController) Get() {
+    c.Data["json"] = map[string]string{"nome": "Ana"}
+    c.ServeJSON()
+}
+```
+
+### Intermediário
+- ORM próprio com `orm.RegisterModel`, `QueryTable`, filtros e relacionamentos entre modelos
+- Validação com pacote `validation` e leitura de corpo JSON com `json.Unmarshal(c.Ctx.Input.RequestBody, &v)`
+- Filtros e middlewares com `web.InsertFilter` para autenticação, log e CORS
+- Sessões e cookies habilitados no `app.conf`, com `c.SetSession` e `c.GetSession`
+- Configuração por ambiente em `conf/app.conf` e leitura com `web.AppConfig.String("chave")`
+
+```go
+func (c *UsuarioController) Post() {
+    var u models.Usuario
+    if err := json.Unmarshal(c.Ctx.Input.RequestBody, &u); err != nil {
+        c.Ctx.Output.SetStatus(400)
+        c.Data["json"] = map[string]string{"erro": "json inválido"}
+        c.ServeJSON()
+        return
+    }
+    o := orm.NewOrm()
+    id, _ := o.Insert(&u)
+    c.Data["json"] = map[string]int64{"id": id}
+    c.ServeJSON()
+}
+```
+
+### Avançado
+- Anotações de rota em comentários e geração automática de documentação Swagger com `bee generate docs`
+- Cache com pacote `cache` usando Redis ou memória, e tarefas agendadas com pacote `task`
+- Testes com `httptest` sobre `web.BeeApp.Handlers`, sem subir servidor de verdade
+- Deploy do binário único com `bee pack`, variáveis de ambiente e proxy reverso na frente
+- Avaliar manutenção: para APIs novas, comparar com Gin, Echo ou Fiber, mais leves e ativos
+
+```go
+// @router /:id [get]
+func (c *UsuarioController) Buscar() {
+    id, _ := c.GetInt64(":id")
+    u := models.Usuario{Id: id}
+    o := orm.NewOrm()
+    if err := o.Read(&u); err != nil {
+        c.Ctx.Output.SetStatus(404)
+        c.Data["json"] = map[string]string{"erro": "não encontrado"}
+    } else {
+        c.Data["json"] = u
+    }
+    c.ServeJSON()
+}
+```
+
 ## Checklist de produção e entrevista
 - [ ] `runmode = prod` e `copyrequestbody` configurados no app.conf
 - [ ] Filtros de autenticação e log registrados nos pontos certos do ciclo

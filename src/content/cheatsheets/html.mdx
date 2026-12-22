@@ -95,6 +95,86 @@ HTML define significado e estrutura, não aparência: use elementos semânticos 
 - Esquecer type=button e o botão secundário enviar o formulário.
 - target=_blank sem rel=noopener e sem avisar que abre nova aba.
 
+## Do básico ao avançado
+
+### Básico
+- HTML estrutura o conteúdo com elementos como `<h1>`, `<p>`, `<a>` e `<img>`, cada um com abertura e fechamento quando aplicável.
+- Documento começa com `<!DOCTYPE html>`, depois `<html lang="pt-BR">`, `<head>` com metadados e `<body>` com o conteúdo visível.
+- Atributos configuram elementos: `href` em link, `src` e `alt` em imagem, `id` único e `class` reutilizável.
+- Listas usam `<ul>` ou `<ol>` com `<li>`; tabelas usam `<table>`, `<tr>`, `<th>` e `<td>` só para dados tabulares.
+- Formulários coletam dados com `<form>`, `<label>`, `<input>`, `<select>` e `<button type="submit">`.
+- Texto alternativo em `alt` e hierarquia correta de títulos ajudam acessibilidade e SEO.
+
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Minha página</title>
+  </head>
+  <body>
+    <h1>Olá, mundo</h1>
+    <p>Veja <a href="https://example.com">este site</a>.</p>
+    <img src="foto.jpg" alt="Foto da equipe reunida" />
+  </body>
+</html>
+```
+
+### Intermediário
+- HTML semântico usa `<header>`, `<nav>`, `<main>`, `<article>`, `<section>`, `<aside>` e `<footer>` em vez de só `<div>`.
+- Tipos de input como `email`, `date`, `number` e atributos `required`, `pattern` e `minlength` validam sem JavaScript.
+- Imagens responsivas com `srcset` e `sizes` e elemento `<picture>` entregam o tamanho certo para cada tela.
+- `<video>` e `<audio>` embutem mídia com `<source>` e legendas via `<track>`.
+- Metatags Open Graph controlam como o link aparece ao ser compartilhado em redes sociais.
+- `<details>` e `<summary>` criam acordeão nativo; `<dialog>` cria modal com suporte do navegador.
+
+```html
+<main>
+  <article>
+    <h2>Guia de HTML</h2>
+    <picture>
+      <source srcset="capa-grande.webp" media="(min-width: 800px)" />
+      <img src="capa.webp" alt="Capa do guia" loading="lazy" />
+    </picture>
+    <details>
+      <summary>Pré-requisitos</summary>
+      <p>Um editor de texto e um navegador.</p>
+    </details>
+  </article>
+  <form action="/inscrever" method="post">
+    <label for="email">E-mail</label>
+    <input id="email" name="email" type="email" required />
+    <button type="submit">Inscrever</button>
+  </form>
+</main>
+```
+
+### Avançado
+- Acessibilidade avançada combina landmarks, foco visível, ordem de tabulação e ARIA só quando o HTML nativo não basta.
+- Performance usa `loading="lazy"`, `fetchpriority`, `preconnect` e dimensões em imagem para evitar deslocamento de layout.
+- `<template>` guarda marcação inerte para clonar via JavaScript e Web Components encapsulam com shadow DOM.
+- Content Security Policy via `<meta>` ou cabeçalho reduz risco de XSS restringindo fontes de script.
+- Formulários complexos usam `autocomplete`, `inputmode` e validação com Constraint Validation API.
+- Dados estruturados em JSON-LD dentro de `<script type="application/ld+json">` ajudam buscadores a entender a página.
+
+```html
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<template id="card-usuario">
+  <article>
+    <h3></h3>
+    <p></p>
+  </article>
+</template>
+<script>
+  const tpl = document.querySelector("#card-usuario");
+  const clone = tpl.content.cloneNode(true);
+  clone.querySelector("h3").textContent = "Ana";
+  clone.querySelector("p").textContent = "Desenvolvedora front-end";
+  document.body.appendChild(clone);
+</script>
+```
+
 ## Checklist de produção e entrevista
 
 - [ ] Um h1, um main e landmarks (header/nav/footer) presentes

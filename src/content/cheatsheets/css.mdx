@@ -98,6 +98,94 @@ CSS moderno resolve layout com flexbox (uma dimensão) e grid (duas dimensões),
 - Especificidade crescente e !important para corrigir regra que devia estar em outra layer.
 - Animar width/height/top causando layout a cada frame; use transform.
 
+## Do básico ao avançado
+
+### Básico
+- Seletores por elemento, classe com `.nome`, id com `#nome` e combinadores como descendente
+- Box model: conteúdo, `padding`, `border` e `margin`, controlado por `box-sizing: border-box`
+- Cores, fontes e espaçamento com `color`, `font-family`, `font-size` e `line-height`
+- Unidades relativas `rem`, `em`, `%` e `vh`/`vw` escalam melhor que só `px`
+- Especificidade decide qual regra vence: inline ganha de id, que ganha de classe
+
+```css
+* {
+  box-sizing: border-box;
+}
+
+.cartao {
+  max-width: 24rem;
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 0.75rem;
+  font-family: system-ui, sans-serif;
+}
+
+.cartao h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+```
+
+### Intermediário
+- Flexbox alinha em uma direção com `display: flex`, `justify-content` e `align-items`
+- Grid organiza em duas dimensões com `grid-template-columns` e `gap`
+- Responsividade com media queries e abordagem mobile-first
+- Variáveis CSS com `--cor-primaria` e uso via `var(--cor-primaria)`
+- Pseudo-classes como `:hover`, `:focus-visible` e `:nth-child` para estados e padrões
+
+```css
+:root {
+  --cor-primaria: #2563eb;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 48rem) {
+  .grade {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.botao {
+  background: var(--cor-primaria);
+  color: #fff;
+}
+.botao:hover {
+  filter: brightness(1.1);
+}
+```
+
+### Avançado
+- Container queries respondem ao tamanho do componente, não só da tela
+- `:has()` seleciona pai a partir do filho, antes impossível sem JavaScript
+- Cascade layers com `@layer` organizam prioridade entre reset, componentes e utilidades
+- Animações performáticas com `transform` e `opacity`, respeitando `prefers-reduced-motion`
+- Funções modernas `clamp()`, `min()`, `color-mix()` e nesting nativo
+
+```css
+@layer base, componentes;
+
+@layer componentes {
+  .cartao {
+    container-type: inline-size;
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+  }
+  .cartao:has(img) {
+    padding-top: 0;
+  }
+  @container (min-width: 30rem) {
+    .cartao .acoes {
+      display: flex;
+      justify-content: flex-end;
+    }
+  }
+}
+```
+
 ## Checklist de produção e entrevista
 
 - [ ] border-box global e tokens em custom properties

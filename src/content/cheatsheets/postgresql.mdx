@@ -73,6 +73,69 @@ RETURNING id, email, preferencias;
 - Guardar tudo em JSONB e depois precisar de FK, UNIQUE e JOIN em campo interno.
 - Confundir estimativa do EXPLAIN com tempo real e não usar ANALYZE em ambiente seguro.
 
+## Do básico ao avançado
+
+### Básico
+- Tabelas com tipos fortes: `text`, `integer`, `numeric`, `boolean`, `timestamptz`
+- Chave primária com `generated always as identity` ou `uuid` com `gen_random_uuid()`
+- `INSERT`, `SELECT`, `UPDATE` e `DELETE` com `WHERE` para filtrar linhas
+- `JOIN` combina tabelas por chave estrangeira; `LEFT JOIN` mantém linhas sem par
+- `ORDER BY`, `LIMIT` e `OFFSET` paginam e ordenam resultados
+- `NULL` significa ausência de valor e exige `IS NULL`, não comparação com `=`
+
+```sql
+create table clientes (
+  id bigint generated always as identity primary key,
+  nome text not null,
+  email text unique not null,
+  criado_em timestamptz not null default now()
+);
+insert into clientes (nome, email) values ('Ana', 'ana@exemplo.com');
+select id, nome from clientes where email like '%@exemplo.com' order by nome;
+```
+
+### Intermediário
+- Índices B-tree aceleram busca; `EXPLAIN ANALYZE` mostra o plano real
+- Transações com `BEGIN` e `COMMIT` garantem atomicidade entre comandos
+- Agregações com `GROUP BY`, `HAVING` e funções como `count` e `sum`
+- CTEs com `WITH` organizam consultas complexas em etapas legíveis
+- `jsonb` guarda documentos consultáveis com operadores e índice GIN
+- Constraints `CHECK`, `UNIQUE` e foreign key protegem a integridade no banco
+
+```sql
+with vendas_mes as (
+  select cliente_id, sum(total) as total
+  from pedidos
+  where criado_em >= date_trunc('month', now())
+  group by cliente_id
+)
+select c.nome, v.total
+from vendas_mes v
+join clientes c on c.id = v.cliente_id
+where v.total > 1000
+order by v.total desc;
+```
+
+### Avançado
+- MVCC permite leitura e escrita simultâneas sem travar a tabela inteira
+- Particionamento por faixa ou lista para tabelas com centenas de milhões de linhas
+- Índices parciais, de expressão e `INCLUDE` para consultas específicas
+- Replicação lógica e física, PITR com WAL para recuperação ponto no tempo
+- Row Level Security com policies controla acesso por usuário na própria tabela
+- Extensões como `pg_trgm` para busca textual fuzzy e PostGIS para geodados
+
+```sql
+create index pedidos_abertos_idx
+  on pedidos (cliente_id, criado_em desc)
+  include (total)
+  where status = 'aberto';
+
+explain analyze
+select total from pedidos
+where cliente_id = 42 and status = 'aberto'
+order by criado_em desc limit 10;
+```
+
 ## Checklist de produção e entrevista
 - [ ] Autovacuum, bloat, conexões e consultas lentas monitorados
 - [ ] Pool de conexões, por exemplo PgBouncer, dimensionado para a aplicação

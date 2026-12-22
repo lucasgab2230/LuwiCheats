@@ -77,6 +77,72 @@ WHERE rn = 1;
 - Função na coluna indexada, como DATE(criado_em) = hoje, impedindo uso simples do índice.
 - Concatenar texto do usuário na query e abrir SQL injection.
 
+## Do básico ao avançado
+
+### Básico
+- **SELECT e WHERE**: selecionar colunas explícitas e filtrar linhas; evite `SELECT *` em código de aplicação.
+- **Ordenação e limite**: `ORDER BY`, `LIMIT` e `OFFSET` para listagens paginadas determinísticas.
+- **Tipos e chaves**: `PRIMARY KEY`, `NOT NULL`, `UNIQUE` e tipos corretos como `DECIMAL` para dinheiro.
+- **INSERT, UPDATE e DELETE**: sempre confira o `WHERE` antes de alterar ou apagar dados.
+- **NULL**: comparações usam `IS NULL` e `IS NOT NULL`, não igualdade comum.
+
+```sql
+CREATE TABLE produtos (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  nome VARCHAR(120) NOT NULL,
+  preco DECIMAL(10,2) NOT NULL CHECK (preco >= 0),
+  ativo BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+INSERT INTO produtos (nome, preco) VALUES ('Teclado', 199.90);
+
+SELECT id, nome, preco
+FROM produtos
+WHERE ativo = TRUE AND preco < 300
+ORDER BY preco ASC
+LIMIT 20;
+```
+
+### Intermediário
+- **JOINs**: `INNER JOIN` para correspondências, `LEFT JOIN` para manter registros sem relação.
+- **Agregação**: `GROUP BY`, `HAVING`, `COUNT`, `SUM` e `AVG` para relatórios.
+- **Subconsultas e CTEs**: `WITH` organiza consultas longas em etapas legíveis e reutilizáveis.
+- **Índices**: aceleram filtros e joins frequentes, mas custam espaço e escrita.
+- **Transações**: `BEGIN`, `COMMIT` e `ROLLBACK` garantem atomicidade em operações com várias tabelas.
+
+```sql
+WITH vendas AS (
+  SELECT cliente_id, SUM(total) AS total_vendido, COUNT(*) AS pedidos
+  FROM pedidos
+  WHERE criado_em >= DATE '2026-01-01'
+  GROUP BY cliente_id
+)
+SELECT c.nome, v.pedidos, v.total_vendido
+FROM clientes c
+JOIN vendas v ON v.cliente_id = c.id
+WHERE v.total_vendido > 1000
+ORDER BY v.total_vendido DESC;
+```
+
+### Avançado
+- **Window functions**: `ROW_NUMBER()`, `RANK()` e `SUM() OVER (...)` calculam sem colapsar linhas.
+- **Planos de execução**: `EXPLAIN ANALYZE` revela seq scan, custo estimado e gargalos reais.
+- **Índices compostos e parciais**: ordem das colunas importa; índice parcial cobre só linhas relevantes.
+- **Concorrência**: níveis de isolamento, `SELECT ... FOR UPDATE` e prevenção de deadlocks ordenando acessos.
+- **Modelagem e migração**: normalização, constraints no banco e migrações versionadas e reversíveis.
+
+```sql
+SELECT
+  cliente_id,
+  id AS pedido_id,
+  total,
+  ROW_NUMBER() OVER (
+    PARTITION BY cliente_id ORDER BY criado_em DESC
+  ) AS posicao_recente,
+  SUM(total) OVER (PARTITION BY cliente_id) AS total_cliente
+FROM pedidos;
+```
+
 ## Checklist de produção e entrevista
 - [ ] Consultas parametrizadas e sem SELECT * em código de produção
 - [ ] Índice pensado para WHERE, JOIN e ORDER BY das consultas quentes

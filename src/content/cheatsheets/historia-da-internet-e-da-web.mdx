@@ -90,6 +90,63 @@ E o caminho completo até a tela:
 - Guardar dado sensível em cookie sem HttpOnly e Secure, exposto a XSS e a rede insegura.
 - Ignorar cache na depuração e testar a versão velha do JS achando que o deploy falhou.
 
+## Do básico ao avançado
+
+### Básico
+- Internet é a rede de redes que usa TCP/IP; Web é um serviço sobre ela, baseado em HTTP, URL e HTML.
+- ARPANET, no fim dos anos 1960, conectou universidades e centros de pesquisa nos Estados Unidos.
+- TCP/IP virou padrão da ARPANET em 1983, permitindo redes diferentes conversarem com o mesmo protocolo.
+- Tim Berners-Lee criou a Web no CERN entre 1989 e 1991, com a primeira página e o primeiro navegador.
+- URL identifica recurso, HTTP transfere e HTML estrutura o documento exibido.
+- Navegadores populares nos anos 1990, como Mosaic e Netscape, levaram a Web ao público geral.
+
+```text
+1969  ARPANET conecta os primeiros nós
+1983  TCP/IP vira padrão
+1989  proposta da Web por Tim Berners-Lee
+1991  primeiro site no ar
+1993  navegador Mosaic populariza imagens na Web
+1995  uso comercial dispara
+```
+
+### Intermediário
+- DNS traduz nomes de domínio em endereços IP; sem ele, acessaríamos sites só por números.
+- Guerra dos navegadores entre Netscape e Internet Explorer gerou incompatibilidades e tags proprietárias.
+- CSS separou apresentação de conteúdo e JavaScript, criado em 1995, trouxe interação no cliente.
+- Busca e e-commerce no fim dos anos 1990 mudaram a Web de diretórios para serviços e lojas.
+- Bolha ponto-com, estourada em 2000 e 2001, derrubou empresas sem receita, mas a infraestrutura ficou.
+- Web 2.0, a partir de meados dos anos 2000, colocou o usuário como produtor em blogs, wikis e redes sociais.
+
+```text
+Usuário digita exemplo.com
+        |
+        v
+DNS resolve o nome -> 93.184.216.34
+        |
+        v
+Navegador pede GET / via HTTP ou HTTPS
+        |
+        v
+Servidor responde HTML, CSS e JavaScript
+```
+
+### Avançado
+- HTTPS com TLS virou padrão, com certificados gratuitos do Let's Encrypt a partir de 2015 acelerando a adoção.
+- Smartphones e 4G tornaram a Web majoritariamente móvel, exigindo design responsivo e performance.
+- Plataformas e nuvens concentraram tráfego, enquanto APIs e microsserviços mudaram como sistemas são construídos.
+- WebSockets, HTTP/2 e HTTP/3 reduziram latência para tempo real, multiplexação e transporte sobre QUIC.
+- Privacidade ganhou leis como GDPR e LGPD, limitando rastreamento e exigindo consentimento e transparência.
+- Debates atuais incluem desinformação, moderação, neutralidade de rede, IA generativa e federação de serviços.
+
+```text
+Camadas em uma visita moderna:
+Aplicação   HTTP/3, DNS sobre HTTPS
+Segurança   TLS 1.3
+Transporte  QUIC sobre UDP  ou  TCP
+Rede        IPv6 ou IPv4
+Enlace      Wi-Fi, fibra, 5G
+```
+
 ## Checklist de produção e entrevista
 
 - [ ] Sei diferenciar Internet, Web, navegador e servidor

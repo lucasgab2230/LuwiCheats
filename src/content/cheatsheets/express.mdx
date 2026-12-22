@@ -106,6 +106,64 @@ export function autenticar(req, res, next) {
 - Deixar handler async sem try/catch no Express 4 e a requisição ficar pendurada em erro.
 - Retornar stack trace e mensagem do banco no 500 para o cliente.
 
+## Do básico ao avançado
+
+### Básico
+- `express()` cria a aplicação; `app.listen(porta)` sobe o servidor HTTP do Node.
+- Rotas usam `app.get`, `app.post`, `app.put` e `app.delete` com caminho e handler `(req, res)`.
+- `req.params` lê parâmetros da URL, `req.query` lê a query string e `req.body` exige parser.
+- `express.json()` é middleware embutido para interpretar JSON no corpo da requisição.
+- `res.json(dados)` responde JSON e `res.status(201)` define o código HTTP antes do envio.
+
+```javascript
+import express from 'express';
+const app = express();
+app.use(express.json());
+app.get('/usuarios/:id', (req, res) => {
+  res.json({ id: req.params.id, detalhe: req.query.detalhe ?? 'resumo' });
+});
+app.post('/usuarios', (req, res) => res.status(201).json(req.body));
+app.listen(3000, () => console.log('http://localhost:3000'));
+```
+
+### Intermediário
+- `express.Router()` separa rotas por módulo e é montado com `app.use('/api', router)`.
+- Middleware é função `(req, res, next)`; chamar `next()` passa adiante, não chamar encerra o fluxo.
+- Middleware de erro tem 4 parâmetros `(err, req, res, next)` e deve ficar depois das rotas.
+- Validação com `zod` ou `joi` no início do handler evita confiar em `req.body` bruto.
+- `cors`, `helmet` e `express-rate-limit` cobrem CORS, headers de segurança e limite de requisições.
+
+```javascript
+import { Router } from 'express';
+import { z } from 'zod';
+const router = Router();
+const schema = z.object({ nome: z.string().min(2), email: z.string().email() });
+router.post('/', (req, res, next) => {
+  const r = schema.safeParse(req.body);
+  if (!r.success) return res.status(400).json({ erros: r.error.issues });
+  res.status(201).json({ id: crypto.randomUUID(), ...r.data });
+});
+export default router;
+```
+
+### Avançado
+- Handlers `async` precisam repassar rejeições com `next(err)` ou wrapper, senão o erro some.
+- Autenticação JWT em middleware: verificar `Authorization`, anexar usuário em `req.user` e retornar `401`.
+- Upload com `multer`, streaming de resposta e `res.download` para arquivos grandes sem carregar tudo na memória.
+- Testes com `supertest` importando o `app` sem `listen`, separando `app.js` de `server.js`.
+- Produção: `trust proxy` atrás de proxy reverso, logs com `pino-http`, graceful shutdown em `SIGTERM`.
+
+```javascript
+import jwt from 'jsonwebtoken';
+export function auth(req, res, next) {
+  const token = req.headers.authorization?.replace('Bearer ', '');
+  if (!token) return res.status(401).json({ erro: 'sem token' });
+  try { req.user = jwt.verify(token, process.env.JWT_SECRET); next(); }
+  catch { res.status(401).json({ erro: 'token inválido' }); }
+}
+export const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+```
+
 ## Checklist de produção e entrevista
 - [ ] Ordenar middlewares: parse, segurança, auth, rotas, 404, error handler
 - [ ] Validar body, query e params com schema em toda rota de escrita

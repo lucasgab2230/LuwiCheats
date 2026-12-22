@@ -76,6 +76,88 @@ SecurityFilterChain security(HttpSecurity http) throws Exception {
 - Usar field injection e esconder dependência demais até o construtor virar inviável.
 - Retornar entidade JPA no controller, vazando campos e quebrando serialização lazy.
 
+## Do básico ao avançado
+
+### Básico
+- **Aplicação e auto-configuração**: `@SpringBootApplication` combina configuração, scan de componentes e auto-configuração a partir das dependências no classpath.
+- **Controllers REST**: `@RestController`, `@GetMapping`, `@PostMapping`, `@PathVariable` e `@RequestBody` mapeiam HTTP para métodos Java.
+- **Injeção de dependências**: prefira injeção pelo construtor; `@Service`, `@Repository` e `@Component` registram beans no contêiner.
+- **Configuração externa**: `application.yml`, perfis `dev`/`prod` e variáveis de ambiente evitam valores fixos no código.
+- **DTOs e validação**: records como DTO e `@Valid` com `@NotBlank` separam a API pública das entidades internas.
+
+```java
+@RestController
+@RequestMapping("/api/produtos")
+class ProdutoController {
+    private final ProdutoService service;
+    ProdutoController(ProdutoService service) { this.service = service; }
+
+    @GetMapping("/{id}")
+    ProdutoDto buscar(@PathVariable Long id) {
+        return service.buscar(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    ProdutoDto criar(@Valid @RequestBody NovoProdutoDto dto) {
+        return service.criar(dto);
+    }
+}
+record NovoProdutoDto(@NotBlank String nome, @Positive BigDecimal preco) {}
+```
+
+### Intermediário
+- **Spring Data JPA**: `JpaRepository`, métodos derivados como `findByNomeContainingIgnoreCase` e `@Query` para consultas específicas.
+- **Transações**: `@Transactional` em métodos de serviço que alteram vários registros; leitura pode usar `readOnly = true`.
+- **Tratamento de erros**: `@RestControllerAdvice` padroniza respostas de erro, por exemplo no formato Problem Details.
+- **Paginação e ordenação**: `Pageable` e `Page<T>` evitando retornar listas ilimitadas em endpoints de listagem.
+- **Testes**: `@WebMvcTest` para controller, `@DataJpaTest` para repositório e Testcontainers para integração real.
+
+```java
+@Service
+class PedidoService {
+    private final PedidoRepository pedidos;
+    PedidoService(PedidoRepository pedidos) { this.pedidos = pedidos; }
+
+    @Transactional
+    Pedido confirmar(Long id) {
+        Pedido pedido = pedidos.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        pedido.confirmar();
+        return pedidos.save(pedido);
+    }
+
+    @Transactional(readOnly = true)
+    Page<Pedido> listar(Pageable pageable) {
+        return pedidos.findAll(pageable);
+    }
+}
+```
+
+### Avançado
+- **Segurança**: Spring Security com OAuth2 Resource Server, JWT, regras por rota e `@PreAuthorize` por método.
+- **Observabilidade**: Actuator, Micrometer, métricas, health checks e tracing distribuído para diagnosticar produção.
+- **Performance**: cache com `@Cacheable`, pool HikariCP ajustado, evitar N+1 com `JOIN FETCH` e projeções.
+- **Mensageria e eventos**: publicação de eventos de domínio, Kafka/RabbitMQ e padrão outbox para consistência.
+- **Resiliência**: timeouts, retry com backoff, circuit breaker e idempotência em operações críticas.
+
+```java
+@Configuration
+@EnableMethodSecurity
+class SecurityConfig {
+    @Bean
+    SecurityFilterChain filtro(HttpSecurity http) throws Exception {
+        return http
+            .csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.GET, "/api/produtos/**").permitAll()
+                .anyRequest().authenticated())
+            .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()))
+            .build();
+    }
+}
+```
+
 ## Checklist de produção e entrevista
 - [ ] Explicar autoconfiguração e como sobrescrever um bean padrão
 - [ ] Separar controller, service, repository e DTO de entrada/saída

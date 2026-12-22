@@ -83,6 +83,74 @@ docker service ps app_web
 - Atualizar secret no lugar: secret é imutável; crie `db_password_v2` e atualize o service.
 - Rodar banco com réplicas sem replicação de verdade: Swarm reinicia contêiner, não replica dado.
 
+## Do básico ao avançado
+
+### Básico
+- Swarm transforma vários hosts em um cluster com managers e workers
+- `docker swarm init` cria o cluster e gera token para `docker swarm join`
+- Service é a declaração desejada; tasks são os containers que a cumprem
+- `docker service create --replicas 3` mantém três cópias rodando
+- Rede overlay conecta containers em hosts diferentes
+- Routing mesh expõe a porta publicada em qualquer nó do cluster
+
+```bash
+docker swarm init --advertise-addr 192.168.1.10
+
+docker service create \
+  --name web \
+  --replicas 3 \
+  --publish 8080:80 \
+  nginx:alpine
+
+docker service ls
+docker service ps web
+```
+
+### Intermediário
+- Stack deploy aplica um arquivo Compose adaptado com `docker stack deploy`
+- `update_config` controla rolling update com paralelismo e delay
+- Constraints colocam serviço só em nós com label, como `node.labels.tipo == ssd`
+- Secrets e configs são distribuídos criptografados aos nós que precisam
+- `docker service scale web=5` ajusta réplicas sem downtime
+- Healthcheck faz o Swarm substituir task travada automaticamente
+
+```yaml
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    deploy:
+      replicas: 3
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+      placement:
+        constraints:
+          - node.role == worker
+```
+
+### Avançado
+- Managers em número ímpar, três ou cinco, mantêm quorum do Raft
+- Perda de quorum impede mudanças, mas tasks existentes continuam rodando
+- Global mode roda uma task por nó, ideal para agente de log e monitoramento
+- `rollback_config` e `docker service rollback` revertem deploy ruim
+- Autolock protege as chaves do manager após reinício
+- Para autoscaling e ecossistema maior, o mercado migrou em peso para Kubernetes
+
+```bash
+# Deploy de stack e rollback em caso de problema
+docker stack deploy -c docker-compose.yml minhaapp
+docker stack services minhaapp
+
+docker service update --image nginx:1.27 minhaapp_web
+docker service rollback minhaapp_web
+
+# Uma task por nó para coleta de logs
+docker service create --mode global --name agente fluent/fluent-bit
+```
+
 ## Checklist de produção e entrevista
 - [ ] 3 managers em produção, backup do estado do Swarm e token guardado com segurança
 - [ ] Imagens em registry com tag de versão, nada de build local na stack

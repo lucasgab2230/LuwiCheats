@@ -103,6 +103,81 @@ int main(void) {
 - Dar free duas vezes ou usar memória depois do free em caminho de erro.
 - Confiar que malloc zerou a memória; quem zera é calloc.
 
+## Do básico ao avançado
+
+### Básico
+- Todo programa começa em `main`, e cada comando termina com ponto e vírgula
+- Tipos primitivos: `int`, `char`, `float`, `double` e o modificador `unsigned`
+- `printf` e `scanf` da biblioteca `stdio.h` fazem entrada e saída formatada
+- Condicionais com `if`/`else`, laços com `for`, `while` e `do while`
+- Vetores têm tamanho fixo e índices começando em zero, sem verificação de limites
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int notas[] = {7, 8, 9, 10};
+    int soma = 0;
+    for (int i = 0; i < 4; i++) {
+        soma += notas[i];
+    }
+    printf("Média: %.1f\n", soma / 4.0);
+    return 0;
+}
+```
+
+### Intermediário
+- Ponteiros guardam endereços: `&` pega o endereço e `*` acessa o valor apontado
+- Strings são vetores de `char` terminados em `\0`, manipuladas com `string.h`
+- `struct` agrupa campos de tipos diferentes e `typedef` cria apelidos de tipo
+- Memória dinâmica com `malloc`, `calloc`, `realloc` e liberação obrigatória com `free`
+- Arquivos com `fopen`, `fprintf`, `fgets` e `fclose`, sempre checando retorno `NULL`
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct {
+    char nome[50];
+    int idade;
+} Pessoa;
+
+int main(void) {
+    Pessoa *p = malloc(sizeof(Pessoa));
+    if (p == NULL) return 1;
+    strcpy(p->nome, "Ana");
+    p->idade = 30;
+    printf("%s tem %d anos\n", p->nome, p->idade);
+    free(p);
+    return 0;
+}
+```
+
+### Avançado
+- Ponteiros para função permitem callbacks, como o comparador do `qsort`
+- Pré-processador: `#define`, macros com parâmetros e compilação condicional com `#ifdef`
+- Ponteiros duplos e matrizes dinâmicas para estruturas como listas ligadas e árvores
+- `const`, `static`, `extern` e `volatile` controlam imutabilidade, escopo e visibilidade
+- Depuração e segurança com Valgrind, AddressSanitizer e cuidado com buffer overflow
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int comparar(const void *a, const void *b) {
+    return (*(int *)a) - (*(int *)b);
+}
+
+int main(void) {
+    int v[] = {5, 2, 9, 1, 7};
+    qsort(v, 5, sizeof(int), comparar);
+    for (int i = 0; i < 5; i++) printf("%d ", v[i]);
+    printf("\n");
+    return 0;
+}
+```
+
 ## Checklist de produção e entrevista
 - [ ] Compilar com -Wall -Wextra -Werror e tratar todo aviso
 - [ ] Conferir retorno de malloc, fopen e toda chamada que pode falhar

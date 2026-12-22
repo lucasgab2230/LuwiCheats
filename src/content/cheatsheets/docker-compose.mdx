@@ -95,6 +95,97 @@ services:
 - Senha real commitada no YAML: use `.env` fora do Git e referência `${VAR}` com valor padrão só para dev.
 - Bind mount por cima de `/app` escondendo `node_modules` da imagem: proteja com volume anônimo como no exemplo.
 
+## Do básico ao avançado
+
+### Básico
+- `docker compose up` sobe os serviços e `down` derruba, `-v` apaga volumes
+- Cada serviço vira um container com nome DNS igual ao nome do serviço
+- `ports` mapeia porta do host para porta do container no formato `"8080:80"`
+- `environment` e `env_file` injetam variáveis sem rebuild da imagem
+- Volumes nomeados persistem dados; bind mount espelha pasta do host
+- `depends_on` ordena a subida, mas não espera o serviço ficar pronto
+
+```yaml
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=1
+    volumes:
+      - .:/app
+    depends_on:
+      - db
+  db:
+    image: postgres:16
+    environment:
+      - POSTGRES_PASSWORD=senha
+    volumes:
+      - dados:/var/lib/postgresql/data
+
+volumes:
+  dados:
+```
+
+### Intermediário
+- `healthcheck` com `condition: service_healthy` espera o banco aceitar conexão
+- Redes customizadas isolam frontend, backend e banco entre si
+- Profiles sobem serviços opcionais, como ferramentas de debug
+- `restart: unless-stopped` mantém serviço vivo após reboot do host
+- Arquivos override separam configuração de dev e produção
+- `docker compose logs -f web` e `exec web sh` são o kit de depuração diário
+
+```yaml
+services:
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:16
+    environment:
+      - POSTGRES_PASSWORD=senha
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+```
+
+### Avançado
+- `deploy.resources.limits` limita CPU e memória e evita um serviço derrubar o host
+- Secrets e configs do Compose protegem senhas melhor que variável em texto puro
+- Extends e fragments YAML com âncoras evitam repetir bloco em vários serviços
+- Build com `target` escolhe estágio do Dockerfile multi-stage por ambiente
+- Em produção, prefira imagem versionada de registry a `build` no servidor
+- Valide com `docker compose config` antes de aplicar em CI
+
+```yaml
+x-comum: &comum
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  api:
+    <<: *comum
+    image: minha/api:1.4.0
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+  worker:
+    <<: *comum
+    image: minha/api:1.4.0
+    command: ["python", "worker.py"]
+```
+
 ## Checklist de produção e entrevista
 - [ ] Healthcheck nos services de infraestrutura e `depends_on` com condition
 - [ ] Volumes nomeados para dados e consciência do que `down -v` apaga

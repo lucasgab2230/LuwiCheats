@@ -78,6 +78,67 @@ Blazor permite escrever front-end com C# e Razor, reaproveitando modelos e valid
 - Ignorar reconexão do circuito SignalR e deixar tela congelada sem mensagem ao usuário.
 - Baixar WebAssembly inteiro para página simples que Static SSR resolveria.
 
+## Do básico ao avançado
+
+### Básico
+- Componentes `.razor` misturando HTML e C#, com `@code` para lógica e parâmetros via `[Parameter]`
+- Render modes no .NET 8+: `InteractiveServer`, `InteractiveWebAssembly` e `InteractiveAuto`
+- Binding com `@bind`, eventos com `@onclick` e renderização condicional com `@if` e `@foreach`
+- Roteamento com `@page "/usuarios"` e parâmetros de rota como `@page "/usuarios/{Id:int}"`
+- Layouts com `MainLayout.razor`, `@Body` e componentes reutilizáveis recebendo `RenderFragment`
+
+```razor
+@page "/contador"
+@rendermode InteractiveServer
+
+<button @onclick="Incrementar">+1</button>
+<p>Total: @total</p>
+
+@code {
+    private int total;
+    private void Incrementar() => total++;
+}
+```
+
+### Intermediário
+- Formulários com `EditForm`, `InputText`, `DataAnnotationsValidator` e `OnValidSubmit`
+- Injeção de dependência com `@inject HttpClient Http` e serviços registrados no `Program.cs`
+- Chamada de API com `GetFromJsonAsync<T>` e estados de carregando, erro e vazio bem tratados
+- JS interop com `IJSRuntime.InvokeVoidAsync` para bibliotecas que só existem em JavaScript
+- Autenticação com `AuthorizeView`, `[Authorize]` e cascata de estado de autenticação
+
+```razor
+@inject HttpClient Http
+@if (usuarios is null) { <p>Carregando...</p> }
+else {
+    @foreach (var u in usuarios) { <p>@u.Nome</p> }
+}
+@code {
+    private Usuario[]? usuarios;
+    protected override async Task OnInitializedAsync() =>
+        usuarios = await Http.GetFromJsonAsync<Usuario[]>("api/usuarios");
+    record Usuario(int Id, string Nome);
+}
+```
+
+### Avançado
+- Prerendering e streaming rendering com `[StreamRendering]` para primeira pintura rápida
+- Performance: virtualização com `Virtualize`, `ShouldRender` controlado e `@key` em listas
+- Blazor Hybrid com .NET MAUI reaproveitando componentes no desktop e no celular
+- Testes de componente com bUnit, simulando clique, parâmetros e serviços falsos
+- Publicação WebAssembly com trimming, compressão Brotli e cache de assets para download menor
+
+```razor
+<Virtualize Items="itens" Context="item">
+    <div @key="item.Id">@item.Nome</div>
+</Virtualize>
+@code {
+    private List<Item> itens = Enumerable.Range(1, 10000)
+        .Select(i => new Item(i, $"Item {i}")).ToList();
+    record Item(int Id, string Nome);
+}
+```
+
 ## Checklist de produção e entrevista
 - [ ] Comparar Server, WebAssembly, Auto e Static SSR com trade-offs reais
 - [ ] Escolher render mode por página, não por reflexo no app inteiro

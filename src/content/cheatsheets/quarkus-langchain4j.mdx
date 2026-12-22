@@ -71,6 +71,73 @@ public class AssistenteResource {
 - Ignorar timeout e retry do provedor, travando thread de requisição indefinidamente.
 - Assumir que native image funciona sem testar reflexão e recursos da extensão no build nativo.
 
+## Do básico ao avançado
+
+### Básico
+- Extensão `quarkus-langchain4j-openai` (ou outro provider) adiciona IA declarativa ao Quarkus via CDI
+- Interface anotada com `@RegisterAiService` vira bean injetável, sem implementar na mão
+- `@SystemMessage` define papel e regras, `@UserMessage` define o prompt do usuário
+- Configuração em `application.properties`: chave, modelo e temperatura
+- Métodos retornam `String`, POJO/record ou `Multi<String>` para streaming
+
+```properties
+quarkus.langchain4j.openai.api-key=${OPENAI_API_KEY}
+quarkus.langchain4j.openai.chat-model.model-name=gpt-4o-mini
+quarkus.langchain4j.openai.chat-model.temperature=0.2
+```
+
+```java
+@RegisterAiService
+public interface Assistente {
+    @SystemMessage("Você é um atendente objetivo. Responda em pt-BR.")
+    String responder(@UserMessage String pergunta);
+}
+// uso: @Inject Assistente assistente; assistente.responder("Qual o prazo?");
+```
+
+### Intermediário
+- Saída estruturada: retorno em `record` gera schema e faz parse/validação automática
+- `@Tool` expõe métodos Java para o modelo chamar (function calling), ex.: consultar pedido
+- Memória de conversa com `@MemoryId` e `ChatMemoryProvider` por sessão/usuário
+- RAG: `EmbeddingStore` (pgvector, Redis, Infinispan) + documentos via `DocumentIngestor`
+- Guardrails com `@InputGuardrails` e `@OutputGuardrails` para validar entrada/saída
+- Fallback e timeout do provider com SmallRye Fault Tolerance (`@Timeout`, `@Retry`)
+
+```java
+public record Resumo(String titulo, List<String> pontos, int sentimento) {}
+
+@RegisterAiService
+public interface Analisador {
+    @SystemMessage("Extraia título, pontos principais e sentimento de -1 a 1.")
+    @UserMessage("Analise: {texto}")
+    Resumo analisar(String texto);
+}
+
+@ApplicationScoped
+public class PedidoTools {
+    @Tool("Consulta status de um pedido pelo id")
+    String statusPedido(long id) { return "Pedido " + id + ": enviado"; }
+}
+```
+
+### Avançado
+- RAG avançado: chunking, reranking, filtros por metadados e `RetrievalAugmentor` customizado
+- Agentes e workflows com LangGraph4j / padrão ReAct, planejamento e chamadas encadeadas de tools
+- Observabilidade: métricas de tokens, tracing OpenTelemetry e logs de prompt sem vazar PII
+- Avaliação (evals): datasets dourados, testes com modelo mock/WireMock e regressão de qualidade
+- Multi-modelo: roteamento por custo/latência, cache semântico e limites por tenant
+- Segurança: prompt injection, isolamento de tools, aprovação humana para ações destrutivas
+
+```java
+@RegisterAiService(tools = PedidoTools.class)
+public interface Suporte {
+    @SystemMessage("Use as ferramentas antes de afirmar status de pedido.")
+    String atender(@MemoryId String sessao, @UserMessage String msg);
+}
+// RetrievalAugmentor customizado injeta trechos do EmbeddingStore
+// filtrando por tenant antes da chamada ao modelo.
+```
+
 ## Checklist de produção e entrevista
 - [ ] Mostrar AI Service injetado via CDI e configurado só por properties
 - [ ] Separar memória por usuário e definir expiração da conversa

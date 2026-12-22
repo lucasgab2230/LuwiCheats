@@ -75,6 +75,75 @@ async def detalhe(pedido_id: int, page=Depends(paginacao)):
 - Colocar regra de negócio na rota; extraia service testável sem HTTP.
 - Confiar em JWT sem validar expiração, assinatura e emissor.
 
+## Do básico ao avançado
+
+### Básico
+- `FastAPI()` cria a app; decoradores como `@app.get('/itens')` registram rotas.
+- Type hints nos parâmetros viram validação e documentação automática em `/docs`.
+- Modelos `BaseModel` do Pydantic validam o corpo JSON e geram schema OpenAPI.
+- Parâmetro sem valor padrão na rota é obrigatório; com padrão vira query opcional.
+- Rode com `uvicorn main:app --reload` em desenvolvimento.
+
+```python
+from fastapi import FastAPI
+from pydantic import BaseModel
+app = FastAPI()
+class Item(BaseModel):
+    nome: str
+    preco: float
+@app.get('/itens/{item_id}')
+def ler(item_id: int, q: str | None = None):
+    return {'item_id': item_id, 'q': q}
+@app.post('/itens', status_code=201)
+def criar(item: Item):
+    return item
+```
+
+### Intermediário
+- `Depends` injeta dependências como sessão de banco, usuário atual e paginação.
+- `APIRouter` organiza rotas por domínio com `prefix` e `tags`.
+- `response_model` filtra campos da saída, escondendo por exemplo senha com hash.
+- `HTTPException(status_code=404, detail='não encontrado')` padroniza erros.
+- `async def` só compensa com I/O assíncrono real; código bloqueante pede `def` comum.
+
+```python
+from fastapi import APIRouter, Depends, HTTPException
+router = APIRouter(prefix='/usuarios', tags=['usuarios'])
+def paginacao(skip: int = 0, limit: int = 20):
+    return {'skip': skip, 'limit': min(limit, 100)}
+@router.get('/')
+def listar(p: dict = Depends(paginacao)):
+    return {'itens': [], **p}
+@router.get('/{uid}')
+def detalhe(uid: int):
+    if uid <= 0:
+        raise HTTPException(404, 'usuário não encontrado')
+    return {'id': uid}
+```
+
+### Avançado
+- Segurança com `OAuth2PasswordBearer` e JWT: dependência valida token e retorna o usuário.
+- `lifespan` gerencia startup e shutdown, como pool de conexões e cliente HTTP.
+- `BackgroundTasks` para tarefas leves pós-resposta; fila real pede Celery, RQ ou Arq.
+- Middleware e exception handlers globais para log, request-id e erro padronizado.
+- Testes com `TestClient` ou `httpx.AsyncClient` e override de dependências via `app.dependency_overrides`.
+
+```python
+from contextlib import asynccontextmanager
+from fastapi import Depends, FastAPI
+from fastapi.security import OAuth2PasswordBearer
+oauth2 = OAuth2PasswordBearer(tokenUrl='token')
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.cache = {}
+    yield
+    app.state.cache.clear()
+app = FastAPI(lifespan=lifespan)
+@app.get('/me')
+def me(token: str = Depends(oauth2)):
+    return {'token_presente': bool(token)}
+```
+
 ## Checklist de produção e entrevista
 - [ ] Sei explicar Depends, Pydantic v2 e async vs threadpool
 - [ ] Uvicorn/Gunicorn workers dimensionados e timeout no proxy

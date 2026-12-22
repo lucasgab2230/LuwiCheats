@@ -75,6 +75,62 @@ git switch -c recuperado HEAD@{2}
 - Commitar `.env` e só apagar depois: o segredo continua no histórico; rotacione a credencial e limpe com filter-repo se necessário.
 - Resolver conflito aceitando tudo de um lado (`--ours`/`--theirs`) sem ler: no rebase, ours/theirs inverte em relação ao merge.
 
+## Do básico ao avançado
+
+### Básico
+- Repositório local guarda histórico em `.git`; área de trabalho, staging area e commit são três estados distintos.
+- `git init`, `git status`, `git add` e `git commit -m "..."` formam o ciclo diário de versionamento.
+- Branch é um ponteiro móvel para um commit; `HEAD` aponta para a branch atual.
+- `git log --oneline --graph` mostra histórico; `git diff` compara trabalho com staging e `git diff --staged` compara staging com o último commit.
+- `.gitignore` evita versionar dependências, builds e segredos como `.env`.
+- Remoto padrão costuma ser `origin`; `git push` envia e `git pull` baixa e integra.
+
+```bash
+git init
+git add README.md
+git commit -m "feat: adiciona README"
+git branch -M main
+git remote add origin https://github.com/usuario/repo.git
+git push -u origin main
+git log --oneline --graph --all
+```
+
+### Intermediário
+- Merge integra branches criando merge commit quando há divergência; fast-forward apenas avança o ponteiro.
+- Rebase reaplica commits sobre outra base para histórico linear, mas reescreve hashes e não deve ser usado em branch compartilhada.
+- Conflito aparece com marcadores no arquivo; resolva, faça `git add` e conclua com commit ou `git rebase --continue`.
+- `git stash push -m "..."` guarda trabalho sem commit; `git stash pop` restaura.
+- `git cherry-pick <hash>` copia um commit específico; `git restore` e `git reset --soft` desfazem sem apagar trabalho.
+- Tags anotadas marcam releases com `git tag -a v1.0.0 -m "release"`.
+
+```bash
+git switch -c feature/login
+git add src/login.js
+git commit -m "feat: adiciona login"
+git switch main
+git pull --rebase origin main
+git merge --no-ff feature/login
+git push origin main
+```
+
+### Avançado
+- Rebase interativo com `git rebase -i HEAD~5` permite squash, reword, edit e drop para limpar histórico antes do PR.
+- `git bisect` faz busca binária para achar o commit que introduziu um bug, automatizável com `git bisect run`.
+- `git reflog` recupera commits perdidos após reset ou rebase, enquanto os objetos ainda existirem.
+- Worktrees permitem várias cópias de trabalho do mesmo repositório em branches diferentes sem clonar de novo.
+- Hooks em `.git/hooks` e `core.hooksPath` automatizam lint e testes antes de commit e push.
+- Assinatura de commits com GPG ou SSH e `git log --show-signature` aumenta confiança em releases.
+
+```bash
+git rebase -i HEAD~4
+git bisect start
+git bisect bad HEAD
+git bisect good v1.2.0
+git bisect run npm test
+git worktree add ../repo-hotfix hotfix/urgente
+git reflog
+```
+
 ## Checklist de produção e entrevista
 - [ ] Explicar diferença entre `reset --soft`, `--mixed` e `--hard` e o que cada um faz com index e working tree
 - [ ] Saber recuperar commit perdido com `reflog` e desfazer merge já pushado com `revert` (não reset)

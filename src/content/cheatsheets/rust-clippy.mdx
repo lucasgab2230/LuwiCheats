@@ -73,6 +73,63 @@ fn main() {
 - Achar que Clippy verde significa código correto: ele não pega regra de negócio errada nem falta de teste.
 - Configurar nível no `main.rs` e no Cargo.toml ao mesmo tempo, gerando conflito difícil de rastrear.
 
+## Do básico ao avançado
+
+### Básico
+- Clippy é o linter oficial do Rust: roda com `cargo clippy` e sugere código idiomático
+- Cada lint tem nome (ex.: `clippy::needless_return`) e nível: allow, warn ou deny
+- `cargo clippy --fix` aplica correções automáticas seguras (requer árvore limpa no Git)
+- Lints comuns: `redundant_clone`, `needless_borrow`, `manual_map`, `unnecessary_cast`
+- Configure em `Cargo.toml` na seção `[lints.clippy]` ou com atributos no código
+
+```rust
+fn dobro(x: i32) -> i32 {
+    return x * 2; // clippy::needless_return
+}
+// corrigido:
+fn dobro_ok(x: i32) -> i32 { x * 2 }
+```
+
+### Intermediário
+- Grupos de lints: `all` (padrão), `pedantic`, `nursery`, `cargo` e `restriction`
+- CI rigoroso: `cargo clippy --all-targets --all-features -- -D warnings`
+- Supressão justificada e localizada com `#[allow(clippy::...)]`, nunca global sem motivo
+- `clippy.toml` para limiares: `msrv`, `too-many-arguments-threshold`, nomes permitidos
+- Lints de performance: `inefficient_to_string`, `format_collect`, `large_enum_variant`
+
+```toml
+# Cargo.toml
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+missing_errors_doc = "allow"
+module_name_repetitions = "allow"
+```
+
+```rust
+#[allow(clippy::too_many_arguments)] // API espelha o protocolo externo
+fn enviar(a: u8, b: u8, c: u8, d: u8, e: u8, f: u8, g: u8, h: u8) {}
+```
+
+### Avançado
+- Lints `restriction` seletivos: `unwrap_used`, `expect_used`, `panic`, `indexing_slicing` em código crítico
+- Auditoria de segurança: `float_cmp`, `cast_possible_truncation`, `arithmetic_side_effects`
+- Workspace lints herdados com `[workspace.lints]` e `lints.workspace = true` nos crates
+- MSRV consciente: definir `msrv` no `clippy.toml` evita sugestões de APIs novas demais
+- Combinar com `rustfmt`, `cargo deny`/`cargo audit` e testes; lint não substitui revisão
+
+```rust
+#![deny(clippy::unwrap_used, clippy::panic)]
+
+fn primeiro(xs: &[i32]) -> Option<i32> {
+    xs.first().copied() // sem indexação que pode panicar
+}
+
+fn main() {
+    let v = vec![1, 2, 3];
+    println!("{:?}", primeiro(&v));
+}
+```
+
 ## Checklist de produção e entrevista
 - [ ] `cargo clippy --all-targets -- -D warnings` no CI
 - [ ] Grupo pedantic avaliado e exceções registradas no Cargo.toml

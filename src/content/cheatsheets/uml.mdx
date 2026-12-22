@@ -109,6 +109,65 @@ end
 - Ator desenhado como parte interna do sistema; ator é sempre externo.
 - Sequência sem fragmento alt para erro, mostrando só o caminho feliz.
 
+## Do básico ao avançado
+
+### Básico
+- **Diagrama de casos de uso**: atores e objetivos do sistema, sem detalhar implementação.
+- **Diagrama de classes**: classes, atributos, métodos e relacionamentos como associação e herança.
+- **Multiplicidade**: `1`, `0..1`, `1..*` e `*` indicam quantos objetos participam de cada lado.
+- **Diagrama de sequência**: ordem temporal das mensagens entre objetos em um cenário.
+- **Visibilidade**: `+` público, `-` privado e `#` protegido nos membros da classe.
+
+```text
++----------------+        1      *  +----------------+
+|    Cliente     |------------------|     Pedido     |
++----------------+                  +----------------+
+| - id: int      |                  | - total: money |
+| - nome: string |                  +----------------+
++----------------+                  | + confirmar()  |
+| + cadastrar()  |                  +----------------+
++----------------+
+```
+
+### Intermediário
+- **Composição x agregação**: composição implica ciclo de vida junto; agregação é apenas agrupamento.
+- **Diagrama de atividades**: fluxo, decisões, paralelismo com fork/join e raias por responsável.
+- **Diagrama de estados**: estados, eventos e transições de objetos com ciclo de vida relevante.
+- **Interfaces e realização**: classe realiza interface; dependência indica uso temporário.
+- **Sequência detalhada**: fragmentos `alt`, `opt` e `loop` modelam alternativas e repetições.
+
+```text
+Cliente -> Tela: confirmar compra
+Tela -> ServicoPedido: criar(itens)
+ServicoPedido -> Estoque: reservar(itens)
+alt estoque suficiente
+  Estoque --> ServicoPedido: ok
+  ServicoPedido -> Pagamento: cobrar(total)
+  ServicoPedido --> Tela: pedido confirmado
+else sem estoque
+  Estoque --> ServicoPedido: erro
+  ServicoPedido --> Tela: itens indisponiveis
+end
+```
+
+### Avançado
+- **Diagrama de componentes**: módulos, interfaces providas/requeridas e dependências entre partes implantáveis.
+- **Diagrama de implantação**: nós, artefatos e onde cada componente roda em produção.
+- **Pacotes e camadas**: organizar dependências para evitar ciclos entre domínios.
+- **Modelagem de domínio**: invariantes, agregados e fronteiras antes de virar tabelas ou classes.
+- **UML como comunicação**: diagramas bons explicam decisão; excesso de detalhe vira documentação morta.
+
+```text
+[ Navegador ] --HTTPS--> [ API REST ]
+                              |
+                    +---------+---------+
+                    v                   v
+              [ Servico Pedidos ]  [ Servico Pagamentos ]
+                    |                   |
+                    v                   v
+              [ PostgreSQL ]      [ Fila de eventos ]
+```
+
 ## Checklist de produção e entrevista
 
 - [ ] Cada diagrama responde uma pergunta: estrutura, tempo ou processo

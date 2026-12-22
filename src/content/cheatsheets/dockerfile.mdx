@@ -98,6 +98,80 @@ coverage
 - CMD em forma shell quebrando o desligamento gracioso: o processo não recebe SIGTERM e o deploy mata com SIGKILL.
 - Esquecer `.dockerignore` e mandar `.env` e `node_modules` da sua máquina para dentro da imagem.
 
+## Do básico ao avançado
+
+### Básico
+- `FROM` escolhe a imagem base; prefira versão fixa e variante slim ou alpine
+- `WORKDIR` define a pasta de trabalho dentro da imagem
+- `COPY` copia arquivos do contexto; `ADD` só quando precisar de tar ou URL
+- `RUN` executa no build e cada instrução vira uma camada em cache
+- `CMD` é o comando padrão e pode ser sobrescrito no `docker run`
+- `.dockerignore` evita mandar `node_modules` e `.git` para o build
+
+```dockerfile
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+EXPOSE 8000
+CMD ["python", "app.py"]
+```
+
+### Intermediário
+- Copie só o manifesto de dependências antes do código para aproveitar cache
+- `ENTRYPOINT` fixa o executável e `CMD` vira argumento padrão
+- `ARG` existe só no build; `ENV` persiste no container
+- Forma exec em JSON evita shell e repassa sinais como `SIGTERM` corretamente
+- Usuário não-root com `USER` é requisito comum de segurança
+- `HEALTHCHECK` informa ao orquestrador se o processo responde
+
+```dockerfile
+FROM node:20-slim
+
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+COPY . .
+RUN useradd -m app && chown -R app /app
+USER app
+
+HEALTHCHECK --interval=30s --timeout=3s \
+  CMD node -e "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1))"
+
+EXPOSE 3000
+ENTRYPOINT ["node"]
+CMD ["server.js"]
+```
+
+### Avançado
+- Multi-stage build compila em uma imagem e copia só o artefato para a final
+- Cache mount do BuildKit guarda cache de pacotes entre builds
+- Imagem distroless ou scratch reduz superfície de ataque ao mínimo
+- Pin por digest garante build reproduzível mesmo se a tag mudar
+- Segredo de build entra com `--mount=type=secret`, nunca com `ARG`
+- Ordene camadas da menos para a mais volátil para maximizar cache
+
+```dockerfile
+FROM golang:1.22 AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -o /app/servidor .
+
+FROM gcr.io/distroless/static-debian12
+COPY --from=build /app/servidor /servidor
+USER nonroot
+EXPOSE 8080
+ENTRYPOINT ["/servidor"]
+```
+
 ## Checklist de produção e entrevista
 - [ ] Base com versão fixa, variante slim/alpine quando compatível
 - [ ] Cache aproveitado: manifesto e install antes de copiar o código

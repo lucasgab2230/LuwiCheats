@@ -83,6 +83,52 @@ flowchart LR
 - Registrar decisão sem alternativas e consequências, transformando o ADR em ata que ninguém consegue contestar depois.
 - Ignorar custo operacional: cada tecnologia nova exige backup, monitoramento, atualização e alguém que saiba depurá-la às 3h da manhã.
 
+## Do básico ao avançado
+
+### Básico
+- Arquitetura é decisão difícil de reverter: fronteiras, comunicação e onde cada responsabilidade mora
+- Camadas clássicas apresentação, aplicação, domínio e infraestrutura, com dependência apontando para dentro
+- Monolito bem modularizado costuma ser o ponto de partida certo antes de microsserviços
+- Requisitos não funcionais guiam a escolha: latência, disponibilidade, custo, segurança e time
+- Diagramas C4: contexto, contêineres, componentes e código, cada nível para um público
+
+```text
+[Cliente] -> [API] -> [Casos de Uso] -> [Domínio]
+                          |
+                     [Repositórios] -> [Banco de Dados]
+Regra: camadas internas nunca conhecem as externas.
+```
+
+### Intermediário
+- SOLID aplicado: inversão de dependência permite trocar banco, fila e provedor sem tocar no domínio
+- Padrões de integração: REST síncrono, mensageria assíncrona, webhook e polling, com trade-offs de acoplamento
+- Cache em camadas: CDN, aplicação e banco, com invalidação e TTL definidos por dado
+- Banco por serviço versus banco compartilhado, transações distribuídas e consistência eventual
+- ADRs para registrar contexto, decisão e consequências de cada escolha arquitetural
+
+```markdown
+# ADR-003: Usar fila para envio de e-mail
+## Contexto
+Envio síncrono aumenta latência do cadastro e falha sem retry.
+## Decisão
+Publicar evento UsuarioCadastrado em fila; worker envia com retry.
+## Consequências
+Cadastro mais rápido; e-mail pode atrasar segundos; exige idempotência.
+```
+
+### Avançado
+- Microsserviços só com fronteiras de domínio claras, deploy independente e maturidade de observabilidade
+- Event-driven com outbox pattern, saga para transações longas e CQRS quando leitura e escrita divergem
+- Resiliência: timeout, retry com backoff e jitter, circuit breaker, bulkhead e graceful degradation
+- Escalabilidade horizontal stateless, sharding, leitura replicada e filas para absorver pico
+- FinOps e governança: custo por requisição, limites, fitness functions e testes de arquitetura automatizados
+
+```text
+Pedido criado -> grava pedido + evento na mesma transação (outbox)
+Relay publica -> Fila -> Estoque reserva -> Pagamento cobra
+Falha no pagamento -> evento compensatório -> Estoque libera reserva (saga)
+```
+
 ## Checklist de produção e entrevista
 
 - [ ] Sei explicar o trade-off da minha escolha, não só a vantagem dela

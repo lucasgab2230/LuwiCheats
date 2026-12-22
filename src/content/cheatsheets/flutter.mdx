@@ -101,6 +101,76 @@ final router = GoRouter(
 - Ignorar dispose de TextEditingController, AnimationController e subscriptions, vazando memória.
 - Testar só em emulador Android e descobrir tarde permissão, safe area e fonte no iOS.
 
+## Do básico ao avançado
+
+### Básico
+- Flutter usa Dart e tudo é widget: `MaterialApp`, `Scaffold`, `Text`, `Column`, `Row`.
+- `StatelessWidget` não tem estado próprio; `build` descreve a interface a partir das entradas.
+- `StatefulWidget` com `setState` reconstrói a tela quando um valor local muda.
+- `runApp(const MeuApp())` é o ponto de entrada em `main`.
+- Layout com `Padding`, `SizedBox`, `Expanded` e `ListView` cobre a maioria das telas.
+
+```dart
+import 'package:flutter/material.dart';
+void main() => runApp(const MeuApp());
+class MeuApp extends StatelessWidget {
+  const MeuApp({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(title: const Text('Olá')),
+        body: const Center(child: Text('Primeira tela')),
+      ),
+    );
+  }
+}
+```
+
+### Intermediário
+- Navegação com `Navigator.push` e `MaterialPageRoute`, ou rotas nomeadas e `go_router`.
+- Formulários com `Form`, `TextFormField` e `validator` retornando mensagem ou `null`.
+- HTTP com pacote `http`: `FutureBuilder` trata estados de espera, erro e dados.
+- Modelos Dart com `fromJson` tipam respostas da API em vez de mapas soltos.
+- Estado compartilhado com `Provider`, `Riverpod` ou `Bloc`, conforme tamanho do app.
+
+```dart
+class Contador extends StatefulWidget {
+  const Contador({super.key});
+  @override
+  State<Contador> createState() => _ContadorState();
+}
+class _ContadorState extends State<Contador> {
+  int valor = 0;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: Center(child: Text('$valor')),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () => setState(() => valor++),
+          child: const Icon(Icons.add),
+        ),
+      );
+}
+```
+
+### Avançado
+- Arquitetura em camadas: tela, controller ou bloc, repository e fonte de dados.
+- `const` onde possível e listas com `ListView.builder` evitam rebuild e alocação desnecessários.
+- Persistência local com `shared_preferences` para simples e `drift` ou `sqflite` para relacional.
+- Testes de widget com `testWidgets`, `WidgetTester` e `pumpWidget`; golden tests para visual.
+- Build de release com ofuscação, flavors por ambiente e CI gerando APK, AAB e IPA.
+
+```dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/material.dart';
+void main() {
+  testWidgets('mostra texto', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: Text('Olá')));
+    expect(find.text('Olá'), findsOneWidget);
+  });
+}
+```
+
 ## Checklist de produção e entrevista
 - [ ] flutter analyze sem warnings e testes de widget para fluxos críticos
 - [ ] Estados de loading, vazio, erro e offline tratados em toda tela remota

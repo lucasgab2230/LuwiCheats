@@ -86,6 +86,66 @@ service cloud.firestore {
 - Guardar segredo de API ou chave Admin SDK no app; Admin SDK ignora regras e é só servidor.
 - Consulta sem limit retornando coleção inteira para ordenar no cliente.
 
+## Do básico ao avançado
+
+### Básico
+- Firebase é plataforma do Google: Auth, Firestore, Storage, Hosting e Functions.
+- No web, `initializeApp(config)` inicializa e cada produto tem seu `getAuth`, `getFirestore`.
+- Firestore guarda documentos em coleções; documento é mapa de campos, sem schema fixo.
+- `addDoc(collection(db, 'tarefas'), dados)` cria documento com ID automático.
+- `onSnapshot` escuta mudanças em tempo real; lembre de cancelar a inscrição ao sair da tela.
+
+```javascript
+import { initializeApp } from 'firebase/app';
+import { getFirestore, collection, addDoc, onSnapshot } from 'firebase/firestore';
+const app = initializeApp({ apiKey: '...', projectId: 'meu-projeto' });
+const db = getFirestore(app);
+await addDoc(collection(db, 'tarefas'), { titulo: 'Estudar', feita: false });
+const parar = onSnapshot(collection(db, 'tarefas'), (snap) => {
+  console.log(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+});
+```
+
+### Intermediário
+- Auth com `signInWithEmailAndPassword`, `createUserWithEmailAndPassword` e `onAuthStateChanged`.
+- Consultas com `query`, `where`, `orderBy` e `limit` compõem filtros no Firestore.
+- Segurança real fica nas Security Rules, nunca só escondendo botão no front-end.
+- `serverTimestamp()` usa relógio do servidor e evita horário errado do cliente.
+- Índices compostos são exigidos por certas combinações de `where` com `orderBy`; o erro traz link de criação.
+
+```javascript
+import { query, collection, where, orderBy, limit, getDocs } from 'firebase/firestore';
+const q = query(
+  collection(db, 'tarefas'),
+  where('uid', '==', usuario.uid),
+  where('feita', '==', false),
+  orderBy('criadaEm', 'desc'),
+  limit(20),
+);
+const snap = await getDocs(q);
+```
+
+### Avançado
+- Rules com `request.auth.uid` garantem que cada usuário só acessa os próprios documentos.
+- Cloud Functions `onDocumentCreated` reagem a eventos; callable functions validam `request.auth`.
+- Transações com `runTransaction` para contador e estoque sem condição de corrida.
+- Modelagem para leitura: denormalizar dados lidos juntos, pois Firestore cobra por leitura de documento.
+- Emulator Suite local para testar Auth, Firestore e Functions sem tocar produção.
+
+```text
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /tarefas/{id} {
+      allow read, update, delete: if request.auth != null
+        && resource.data.uid == request.auth.uid;
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid;
+    }
+  }
+}
+```
+
 ## Checklist de produção e entrevista
 - [ ] Regras testadas no Emulator com usuário dono, outro usuário e deslogado
 - [ ] Índices compostos criados e consultas sempre com limit/paginação

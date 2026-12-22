@@ -94,6 +94,58 @@ export class Pedido {
 - Retornar 200 para tudo, inclusive erro de validação, quebrando clientes e monitoramento.
 - Model anêmico: só campos públicos e toda a regra espalhada pelos controllers, perdendo o benefício do padrão.
 
+## Do básico ao avançado
+
+### Básico
+- MVC separa aplicação em Model (dados e regras), View (tela) e Controller (recebe entrada e coordena).
+- O usuário interage com a View, o Controller processa, consulta o Model e escolhe a View de resposta.
+- Model não sabe nada de HTTP nem de HTML; Controller não deve conter regra de negócio pesada.
+- Em frameworks web: Rails, Laravel, Django (MTV, variação) e ASP.NET MVC seguem essa ideia.
+- Benefício principal: mudar a tela sem quebrar a regra, e testar regra sem subir servidor.
+
+```text
+Requisição HTTP
+      |
+      v
+ Controller ----> Model ----> Banco de dados
+      |
+      v
+    View (HTML/JSON) ----> Resposta ao usuário
+```
+
+### Intermediário
+- Rotas mapeiam URL e método HTTP para ação do Controller, por exemplo `GET /produtos/:id`.
+- Validação de entrada no Controller ou Form Request, regra de negócio no Model ou camada de serviço.
+- Views com templates e partials, escapando saída para evitar XSS; APIs retornam JSON via serializer.
+- ORM como Model ativo (ActiveRecord) versus Model anêmico mais repositórios, trade-offs de acoplamento.
+- Testes por camada: unitário no Model, integração no Controller, sistema na View.
+
+```javascript
+// Controller fino: valida, chama serviço, responde
+export async function criarProduto(req, res) {
+  const dados = validarProduto(req.body);
+  if (!dados.ok) return res.status(422).json({ erros: dados.erros });
+  const produto = await produtoService.criar(dados.valor);
+  return res.status(201).json(produto);
+}
+```
+
+### Avançado
+- Variações: MVP, MVVM (front-end e mobile), Clean Architecture e hexagonal colocam MVC só na borda.
+- Em SPA, o Controller vira estado e eventos; frameworks reativos substituem o fluxo clássico.
+- Anti-padrões: fat controller, lógica na View, Model que conhece a sessão e callbacks escondidos.
+- CQRS separa comandos de escrita e consultas de leitura quando o CRUD clássico não escala.
+- DDD: entidades, agregados e casos de uso organizam o domínio além de um Model por tabela.
+
+```text
+Camadas em projeto grande:
+HTTP -> Controller -> Caso de uso (Application)
+                        -> Domínio (entidades e regras)
+                        -> Repositório (interface)
+                              -> Implementação SQL/NoSQL
+View/JSON <- DTO montado pelo Controller
+```
+
 ## Checklist de produção e entrevista
 
 - [ ] Controller fino: valida entrada, chama serviço, monta resposta

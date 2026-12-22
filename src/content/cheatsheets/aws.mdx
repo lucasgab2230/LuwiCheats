@@ -82,6 +82,59 @@ Policy IAM de menor privilégio, só ler uma pasta do bucket:
 - Lambda chamando banco sem pool e abrindo conexão demais: use RDS Proxy ou limite de concorrência.
 - Sem Budget e alarme de custo: o primeiro aviso vira a fatura do cartão.
 
+## Do básico ao avançado
+
+### Básico
+- Regiões e zonas de disponibilidade: escolha perto do usuário e replique entre zonas para alta disponibilidade
+- IAM: usuários, grupos, roles e policies; prefira roles e menor privilégio desde o primeiro dia
+- EC2 é servidor virtual, S3 é armazenamento de objetos e RDS é banco relacional gerenciado
+- VPC com sub-redes públicas e privadas, security groups como firewall por recurso
+- Modelo de responsabilidade compartilhada: a AWS protege a nuvem, você protege o que põe nela
+
+```bash
+aws s3 mb s3://meu-app-estatico
+aws s3 cp index.html s3://meu-app-estatico/
+aws ec2 run-instances --image-id ami-0exemplo --instance-type t3.micro --count 1
+```
+
+### Intermediário
+- Alta disponibilidade com Application Load Balancer, Auto Scaling e health checks
+- Lambda e API Gateway para APIs sem servidor, pagando por invocação e sem gerenciar máquina
+- RDS Multi-AZ, backups automáticos, snapshots e leitura replicada para escalar leitura
+- CloudFront como CDN na frente do S3 e da API, com cache e HTTPS via ACM
+- CloudWatch para logs, métricas e alarmes; SNS e SQS para notificação e filas desacopladas
+
+```yaml
+# SAM: API + Lambda
+Resources:
+  Api:
+    Type: AWS::Serverless::Api
+    Properties: { StageName: prod }
+  Funcao:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: nodejs20.x
+      Handler: index.handler
+      Events:
+        Listar:
+          Type: Api
+          Properties: { Path: /itens, Method: get, RestApiId: !Ref Api }
+```
+
+### Avançado
+- Arquitetura event-driven com EventBridge, SQS, SNS e Step Functions para orquestrar fluxos
+- Contêineres com ECS Fargate ou EKS, imagens no ECR e deploy azul-verde com CodeDeploy
+- Infraestrutura como código com Terraform ou CDK, múltiplas contas com AWS Organizations e SCPs
+- Otimização de custo: Savings Plans, Spot, rightsizing, lifecycle no S3 e alertas de orçamento
+- Segurança avançada: KMS, Secrets Manager, WAF, GuardDuty, CloudTrail e VPC endpoints privados
+
+```text
+Usuário -> CloudFront -> ALB -> ECS Fargate (2+ zonas)
+                              -> RDS PostgreSQL Multi-AZ
+                              -> ElastiCache Redis
+Uploads -> S3 -> EventBridge -> Lambda processa -> SQS em caso de falha (DLQ)
+```
+
 ## Checklist de produção e entrevista
 - [ ] MFA no root, ninguém usando root e acesso humano via SSO com role
 - [ ] Policies de menor privilégio, sem chave fixa em código ou servidor

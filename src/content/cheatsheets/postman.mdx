@@ -67,6 +67,55 @@ pm.test("criou pedido", function () {
 - Variável com mesmo nome em vários escopos e não saber qual valor foi usado.
 - Collection gigante sem pasta, nome ou descrição virando histórico impossível de manter.
 
+## Do básico ao avançado
+
+### Básico
+- Requisição combina método, URL, headers, corpo e parâmetros de query
+- Coleções agrupam requisições por API ou fluxo, com pastas por recurso
+- Variáveis de ambiente como `{{baseUrl}}` trocam host sem editar cada chamada
+- Corpo em JSON com header `Content-Type` igual a `application/json`
+- Resposta mostra status, tempo, tamanho e corpo formatado ou bruto
+- Histórico guarda chamadas recentes para repetir e depurar rápido
+
+```text
+GET {{baseUrl}}/produtos?limite=10
+Authorization: Bearer {{token}}
+Accept: application/json
+
+Resposta esperada: 200 OK com lista em JSON
+```
+
+### Intermediário
+- Scripts de pré-requisição geram timestamp, assinatura ou dados aleatórios
+- Testes com `pm.test` validam status, schema e campos da resposta
+- Extrair token da resposta e salvar em variável para as próximas chamadas
+- Environments separados para desenvolvimento, homologação e produção
+- Data files CSV ou JSON rodam a coleção várias vezes com entradas diferentes
+- Mock servers simulam a API a partir de exemplos salvos na coleção
+
+```javascript
+pm.test("status 200 e lista", function () {
+    pm.response.to.have.status(200);
+    const dados = pm.response.json();
+    pm.expect(dados).to.be.an("array");
+    pm.environment.set("primeiroId", dados[0].id);
+});
+```
+
+### Avançado
+- Newman roda coleções no CI e falha o pipeline se algum teste quebrar
+- Monitores executam coleções agendadas e alertam em caso de falha
+- Documentação gerada da coleção, com exemplos publicados para o time
+- Governança de API com regras de lint sobre especificação OpenAPI
+- Fluxos visuais encadeiam chamadas com condicionais sem escrever código
+- Segredos em vault e variáveis mascaradas evitam vazar token no workspace
+
+```bash
+npm install -g newman
+newman run colecao.json -e producao.json --reporters cli,junit --reporter-junit-export resultado.xml
+echo "codigo de saida: $?"
+```
+
 ## Checklist de produção e entrevista
 - [ ] Ambientes separados e produção protegida de clique acidental
 - [ ] Segredos fora da collection exportada e rotacionados se vazarem

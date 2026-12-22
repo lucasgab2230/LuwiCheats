@@ -105,6 +105,69 @@ const pedidosFake: PedidoRepository = {
 - Entidade anêmica e caso de uso virando script gigante, porque hexagonal organiza fronteiras, não substitui modelagem de domínio.
 - Aplicar em CRUD trivial e gastar uma semana de cerimônia para salvar um formulário.
 
+## Do básico ao avançado
+
+### Básico
+- Também chamada de Ports and Adapters: o domínio fica no centro, isolado de framework e banco
+- Portas de entrada são casos de uso; portas de saída são interfaces como repositório e gateway de e-mail
+- Adaptadores implementam as portas: controller HTTP entra, JPA ou Prisma sai para o banco
+- Dependência sempre aponta para dentro, o núcleo não importa nada de infraestrutura
+- Testabilidade é o ganho imediato: domínio testado sem subir servidor nem banco
+
+```text
+        [Controller HTTP]   [CLI]   [Fila]
+                 \           |       /
+                  Porta de entrada
+                       [Domínio]
+                  Porta de saída
+                 /           |       \
+          [Banco SQL]   [API externa]  [E-mail]
+```
+
+### Intermediário
+- Estrutura de pastas por domínio, aplicação com casos de uso e infraestrutura com adaptadores
+- DTOs na borda para não vazar entidade de domínio nem modelo de persistência para a API
+- Mapeamento explícito entre entidade, modelo de banco e resposta HTTP, mesmo parecendo repetitivo
+- Injeção de dependência monta os adaptadores na composition root, geralmente o arquivo principal
+- Erros de domínio próprios, traduzidos para HTTP só no adaptador de entrada
+
+```typescript
+// porta de saída
+export interface PedidoRepository {
+  salvar(pedido: Pedido): Promise<void>;
+  buscar(id: string): Promise<Pedido | null>;
+}
+// caso de uso depende só da porta
+export class CriarPedido {
+  constructor(private repo: PedidoRepository) {}
+  async executar(clienteId: string) {
+    const pedido = Pedido.novo(clienteId);
+    await this.repo.salvar(pedido);
+    return pedido.id;
+  }
+}
+```
+
+### Avançado
+- Combinar com DDD: agregados, value objects, eventos de domínio e linguagem ubíqua nas portas
+- Trocar adaptador sem tocar no núcleo: migrar de REST para gRPC ou de SQL para NoSQL
+- Testes de contrato dos adaptadores e testes de arquitetura garantindo que o núcleo não importa infra
+- Quando não usar: CRUD simples pode virar cerimônia; hexagonal compensa com regra de negócio rica
+- Módulos hexagonais por bounded context em monolito modular antes de separar em serviços
+
+```typescript
+// adaptador de saída para testes
+export class PedidoRepositoryMemoria implements PedidoRepository {
+  private dados = new Map<string, Pedido>();
+  async salvar(p: Pedido) { this.dados.set(p.id, p); }
+  async buscar(id: string) { return this.dados.get(id) ?? null; }
+}
+// teste do caso de uso sem banco nem HTTP
+const caso = new CriarPedido(new PedidoRepositoryMemoria());
+const id = await caso.executar('cliente-1');
+console.assert(typeof id === 'string');
+```
+
 ## Checklist de produção e entrevista
 
 - [ ] Domínio não importa framework, ORM nem SDK externo

@@ -66,6 +66,60 @@ CODEOWNERS pedindo review dos donos certos:
 - Squash merge sem perceber que os commits originais somem da main: ótimo para histórico limpo, ruim se o time espera bisect por commit.
 - Segredo colado em issue, PR ou log de Actions: ele fica indexado no histórico; rotacione imediatamente.
 
+## Do básico ao avançado
+
+### Básico
+- Repositório hospeda código, histórico Git, issues, pull requests e releases em um só lugar.
+- README em Markdown é a vitrine do projeto; licença define como outros podem usar o código.
+- Issue registra bug ou tarefa com título, descrição, labels e responsáveis.
+- Fork cria cópia do repositório na sua conta; clone baixa uma cópia local com Git.
+- Pull request propõe mesclar uma branch em outra, com revisão e discussão linha a linha.
+- Branch padrão geralmente é `main`; proteja-a contra push direto em projetos em equipe.
+
+```bash
+gh repo clone usuario/projeto
+cd projeto
+git switch -c fix/typo-readme
+git commit -am "docs: corrige typo no README"
+git push -u origin fix/typo-readme
+gh pr create --fill
+```
+
+### Intermediário
+- Revisão de PR usa comentários, sugestões de código, approve e request changes antes do merge.
+- Branch protection exige PR, revisões, checks verdes e branch atualizada antes de mesclar.
+- Templates de issue e PR em `.github/` padronizam informações de bug, feature e checklist.
+- Projects organiza issues e PRs em quadros com status, campos customizados e automações.
+- Releases publicam tags com notas e binários; Dependabot abre PRs de atualização de dependências.
+- CODEOWNERS define revisores obrigatórios por caminho do repositório.
+
+```text
+# .github/CODEOWNERS
+/src/api/        @time-backend
+*.sql            @time-dados
+/docs/           @time-docs
+# .github/pull_request_template.md
+## O que muda
+## Como testar
+- [ ] testes passam
+```
+
+### Avançado
+- Rulesets substituem e ampliam branch protection com regras para branches, tags e push, inclusive em vários repositórios.
+- GitHub Apps e tokens refinados concedem acesso mínimo por repositório e permissão, preferíveis a tokens clássicos amplos.
+- Code scanning com CodeQL, secret scanning e push protection detectam vulnerabilidades e credenciais vazadas.
+- Merge queue testa PRs em fila sobre a `main` atualizada, evitando quebrar a branch principal em monorepos movimentados.
+- Organização com times, papéis customizados e SSO SAML controla acesso em escala com auditoria.
+- API REST e GraphQL do GitHub automatizam triagem, relatórios e integrações com `gh api`.
+
+```bash
+gh api repos/{owner}/{repo}/pulls --jq '.[].title'
+gh pr list --label bug --state open
+gh issue create --title "Bug no login" --label bug
+gh release create v1.2.0 --generate-notes
+gh repo view --web
+```
+
 ## Checklist de produção e entrevista
 - [ ] Main protegida: PR obrigatório, pelo menos 1 aprovação e checks obrigatórios verdes
 - [ ] CODEOWNERS cobrindo pastas críticas e `.github/` restrito a quem mantém CI

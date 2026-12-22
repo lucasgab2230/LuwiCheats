@@ -112,6 +112,65 @@ func Auth() fiber.Handler {
 - Retornar erro qualquer e expor mensagem interna no JSON do error handler padrão.
 - Comparar benchmark de Fiber com Gin sem considerar que a base fasthttp muda o comportamento de HTTP e de testes.
 
+## Do básico ao avançado
+
+### Básico
+- Fiber é framework web em Go inspirado no Express, construído sobre `fasthttp`.
+- `fiber.New()` cria a app e `app.Listen(':3000')` sobe o servidor.
+- Handler recebe `*fiber.Ctx` e retorna `error`; `c.JSON(...)` responde JSON.
+- `c.Params('id')` lê parâmetro de rota, `c.Query('q')` lê query e `c.BodyParser` lê o corpo.
+- `fiber.Map` é atalho para mapa de resposta sem definir struct.
+
+```go
+package main
+import "github.com/gofiber/fiber/v2"
+func main() {
+    app := fiber.New()
+    app.Get("/usuarios/:id", func(c *fiber.Ctx) error {
+        return c.JSON(fiber.Map{"id": c.Params("id"), "q": c.Query("q")})
+    })
+    app.Listen(":3000")
+}
+```
+
+### Intermediário
+- `app.Group('/api')` agrupa rotas e aplica middleware só naquele grupo.
+- Middlewares oficiais em `github.com/gofiber/fiber/v2/middleware/...`: `logger`, `recover`, `cors`, `limiter`.
+- Structs com tags `json` e `validate` mais biblioteca de validação para entrada.
+- `c.Locals('user', valor)` compartilha dados entre middleware e handler da mesma requisição.
+- Erros centralizados com `ErrorHandler` na config e `fiber.NewError(404, 'não encontrado')`.
+
+```go
+api := app.Group("/api", logger.New(), recover.New())
+type Criar struct {
+    Nome string `json:"nome" validate:"required,min=2"`
+}
+api.Post("/usuarios", func(c *fiber.Ctx) error {
+    var in Criar
+    if err := c.BodyParser(&in); err != nil {
+        return fiber.NewError(fiber.StatusBadRequest, "JSON inválido")
+    }
+    return c.Status(fiber.StatusCreated).JSON(in)
+})
+```
+
+### Avançado
+- Cuidado com `fasthttp`: slices de `c.Body()` e `c.Params` podem ser reutilizadas; copie se guardar fora do handler.
+- JWT com middleware `jwtware`, guardando claims em `c.Locals` para autorização por papel.
+- Upload com `c.FormFile`, arquivos estáticos com `app.Static` e compressão via middleware `compress`.
+- Testes sem rede com `app.Test(req)` usando `httptest.NewRequest`.
+- Produção: `Prefork` com cautela, timeouts na config, shutdown gracioso com `app.ShutdownWithContext`.
+
+```go
+import ("net/http/httptest"; "io"; "fmt")
+func testar(app *fiber.App) {
+    req := httptest.NewRequest("GET", "/usuarios/42", nil)
+    resp, _ := app.Test(req)
+    body, _ := io.ReadAll(resp.Body)
+    fmt.Println(resp.StatusCode, string(body))
+}
+```
+
 ## Checklist de produção e entrevista
 - [ ] Error handler central com formato único e sem vazar erro interno
 - [ ] Validação com go-playground/validator em todos os DTOs

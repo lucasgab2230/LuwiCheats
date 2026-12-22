@@ -94,6 +94,76 @@ async function carregarPainel(ids) {
 - Clonar com JSON.parse(JSON.stringify()) perdendo Date, undefined e funções.
 - Comparar objetos com === esperando igualdade de conteúdo; é igualdade de referência.
 
+## Do básico ao avançado
+
+### Básico
+- Declarações `let` e `const` (evite `var`), tipos primitivos, template literals com crases e interpolação
+- Funções, arrow functions, parâmetros padrão e retorno; escopo de bloco e hoisting
+- Arrays e objetos: destructuring, spread `...`, acesso com `?.` e coalescência `??`
+- Condicionais, loops `for...of`, `while` e comparação estrita `===`
+- Métodos essenciais de array: `map`, `filter`, `find`, `reduce`, `includes`
+- DOM básico: `querySelector`, `addEventListener` e `textContent` para evitar XSS
+
+```javascript
+const produtos = [
+  { nome: "Teclado", preco: 199.9 },
+  { nome: "Mouse", preco: 89.9 },
+  { nome: "Monitor", preco: 899.9 },
+];
+const caros = produtos.filter(p => p.preco > 100);
+const total = produtos.reduce((soma, p) => soma + p.preco, 0);
+console.log(caros.map(p => p.nome)); // ["Teclado", "Monitor"]
+console.log(`Total: R$ ${total.toFixed(2)}`);
+```
+
+### Intermediário
+- Assíncrono: Promises, `async/await`, `try/catch`, `Promise.all` e `Promise.allSettled`
+- Módulos ES: `import`/`export`, import dinâmico e organização por feature
+- Fetch API: `fetch`, `response.ok`, JSON, headers, abort com `AbortController`
+- Closures, `this` em métodos x arrow functions, protótipos e classes
+- Imutabilidade prática: copiar objetos/arrays antes de alterar estado
+- Ferramentas: npm/pnpm, ESLint, Prettier, Vite e depuração no DevTools
+
+```javascript
+async function buscarUsuario(id, signal) {
+  const res = await fetch(`https://jsonplaceholder.typicode.com/users/${id}`, { signal });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const usuario = await res.json();
+  return { id: usuario.id, nome: usuario.name, email: usuario.email };
+}
+
+try {
+  console.log(await buscarUsuario(1));
+} catch (erro) {
+  console.error("Falha ao buscar:", erro.message);
+}
+```
+
+### Avançado
+- Event loop a fundo: call stack, microtasks, macrotasks e impacto em performance
+- Padrões: debounce, throttle, memoização, observer e máquina de estados simples
+- Performance web: evitar layout thrashing, lazy loading, code splitting e Web Workers
+- Tipagem e qualidade: JSDoc ou TypeScript, testes com Vitest/Jest e Playwright
+- Segurança: XSS, CSRF, CSP, sanitização e nunca confiar em dados do cliente
+- Node.js em produção: streams, tratamento de erros, logs estruturados e graceful shutdown
+
+```javascript
+function debounce(fn, esperaMs) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), esperaMs);
+  };
+}
+
+const buscar = debounce(async (termo) => {
+  const res = await fetch(`/api/busca?q=${encodeURIComponent(termo)}`);
+  console.log(await res.json());
+}, 300);
+
+document.querySelector("#busca")?.addEventListener("input", (e) => buscar(e.target.value));
+```
+
 ## Checklist de produção e entrevista
 
 - [ ] Sem var e sem ==; const por padrão, let quando reatribui

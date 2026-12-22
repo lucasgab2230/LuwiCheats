@@ -93,6 +93,76 @@ async function buscarUsuario(id: string): Promise<Usuario> {
 - Enum numérico sem necessidade; união de literais serializa melhor e dispensa import.
 - Tipar props de componente com index signature genérica perdendo autocompletar.
 
+## Do básico ao avançado
+
+### Básico
+- **Tipos primitivos e inferência**: anote parâmetros e retornos; deixe o TypeScript inferir variáveis locais.
+- **Interfaces e type aliases**: `interface Usuario` para objetos, `type` para uniões e composições.
+- **Uniões e literais**: `type Status = 'ativo' | 'inativo'` impede valores fora do domínio.
+- **Arrays e tuplas**: `string[]` para listas homogêneas e tupla para posição com significado fixo.
+- **Strict mode**: `strict: true` no `tsconfig.json` ativa checagens que evitam erros clássicos de `null`.
+
+```ts
+interface Usuario {
+  id: number
+  nome: string
+  email?: string
+}
+
+type Status = 'ativo' | 'inativo'
+
+function saudacao(usuario: Usuario, status: Status): string {
+  return status === 'ativo' ? `Olá, ${usuario.nome}` : 'Conta inativa'
+}
+
+const ana: Usuario = { id: 1, nome: 'Ana' }
+console.log(saudacao(ana, 'ativo'))
+```
+
+### Intermediário
+- **Generics**: `function primeiro<T>(itens: T[]): T | undefined` preserva o tipo de entrada.
+- **Narrowing**: `typeof`, `in`, discriminated unions e type guards refinam tipos com segurança.
+- **Utility types**: `Partial<T>`, `Pick<T, K>`, `Omit<T, K>` e `Record<K, V>` derivam tipos sem duplicar.
+- **Promises tipadas**: `async function buscar(): Promise<Usuario>` documenta o retorno assíncrono.
+- **Enums x uniões**: prefira união de literais na maioria dos casos; é mais simples e some no JS final.
+
+```ts
+type Resultado<T> =
+  | { ok: true; valor: T }
+  | { ok: false; erro: string }
+
+async function buscarUsuario(id: number): Promise<Resultado<Usuario>> {
+  const resposta = await fetch(`/api/usuarios/${id}`)
+  if (!resposta.ok) return { ok: false, erro: 'não encontrado' }
+  return { ok: true, valor: (await resposta.json()) as Usuario }
+}
+
+const r = await buscarUsuario(1)
+if (r.ok) console.log(r.valor.nome)
+```
+
+### Avançado
+- **Mapped e conditional types**: transformar tipos programaticamente para APIs de biblioteca bem tipadas.
+- **Template literal types**: `` `on${Capitalize<string>}` `` modela nomes de eventos e rotas.
+- **Infer**: extrair tipos de retorno/parâmetros com `infer` dentro de conditional types.
+- **Branded types**: impedir misturar `UserId` com `OrderId`, ambos números, usando marca fantasma.
+- **Validação em runtime**: tipos somem ao compilar; valide entrada externa com Zod ou guards próprios.
+
+```ts
+type UserId = number & { readonly __brand: 'UserId' }
+type OrderId = number & { readonly __brand: 'OrderId' }
+
+const userId = 1 as UserId
+const orderId = 1 as OrderId
+
+function buscarPedido(id: OrderId) { return id }
+// buscarPedido(userId) // erro de compilação: marcas diferentes
+console.log(buscarPedido(orderId))
+
+type Retorno<T> = T extends (...args: never[]) => infer R ? R : never
+type N = Retorno<() => number> // number
+```
+
 ## Checklist de produção e entrevista
 
 - [ ] tsconfig com strict e noUncheckedIndexedAccess ligados

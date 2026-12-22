@@ -102,6 +102,60 @@ class RelatorioService {
 - Aplicar OCP onde a variação nunca acontece, pagando abstração por um futuro imaginário.
 - DIP só no nome: interface definida junto da implementação e importando tipo do framework.
 
+## Do básico ao avançado
+
+### Básico
+- SOLID são 5 princípios de design orientado a objetos para código fácil de mudar
+- S — Single Responsibility: uma classe, um motivo para mudar
+- O — Open/Closed: aberto para extensão, fechado para modificação
+- L — Liskov Substitution: subtipo deve substituir o tipo base sem quebrar comportamento
+- I — Interface Segregation: interfaces pequenas e específicas, sem métodos forçados
+- D — Dependency Inversion: dependa de abstrações, não de implementações concretas
+
+```java
+// S: separar responsabilidades
+class Pedido { /* regras do pedido */ }
+class PedidoRepository { void salvar(Pedido p) { /* banco */ } }
+class PedidoEmail { void confirmar(Pedido p) { /* e-mail */ } }
+```
+
+### Intermediário
+- OCP na prática: polimorfismo/estratégia em vez de cadeias de `if` por tipo
+- DIP com injeção de dependência: construtor recebe interface, framework monta o grafo
+- LSP violado clássico: `Quadrado extends Retangulo` quebrando expectativas de largura/altura
+- ISP: quebrar interface gorda (`Trabalhador` com `codar` e `vender`) em papéis menores
+- SOLID com testes: abstrações permitem dublês (mock/fake) sem tocar infraestrutura
+
+```java
+interface Desconto { BigDecimal aplicar(BigDecimal total); }
+class SemDesconto implements Desconto {
+    public BigDecimal aplicar(BigDecimal t) { return t; }
+}
+class DescontoVip implements Desconto {
+    public BigDecimal aplicar(BigDecimal t) { return t.multiply(new BigDecimal("0.9")); }
+}
+class Checkout {
+    private final Desconto desconto;
+    Checkout(Desconto desconto) { this.desconto = desconto; } // DIP + OCP
+    BigDecimal fechar(BigDecimal total) { return desconto.aplicar(total); }
+}
+```
+
+### Avançado
+- SOLID em arquitetura: portas e adaptadores (hexagonal) e limites de módulo/camada
+- Equilíbrio: abstração demais vira custo — aplique onde há variação real, não por ritual
+- Relação com padrões: Strategy (OCP), Adapter (DIP), Decorator (OCP/SRP)
+- Em linguagens funcionais: mesmos objetivos via composição, tipos e funções pequenas
+- Code review: cheiros como classe Deus, `instanceof` em cascata e construtores gigantes
+
+```text
+Hexagonal (DIP em escala):
+[borda HTTP] -> porta de entrada -> [domínio]
+[domínio] -> porta de saída (interface) <- adaptador banco
+[domínio] -> porta de saída (interface) <- adaptador e-mail
+Domínio não conhece framework, banco nem HTTP.
+```
+
 ## Checklist de produção e entrevista
 
 - [ ] Sei dar um exemplo de violação e de correção para cada letra

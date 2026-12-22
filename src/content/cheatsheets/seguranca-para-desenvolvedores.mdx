@@ -89,6 +89,59 @@ app.get("/pedidos/:id", autenticar, async (req, res) => {
 - Mensagem de login que revela se o e-mail existe, ajudando enumeração de contas.
 - Confiar em id vindo do cliente para decidir dono, preço ou permissão sem conferir no servidor.
 
+## Do básico ao avançado
+
+### Básico
+- Nunca confie em entrada do usuário: valide tipo, tamanho e formato no servidor
+- Senhas com hash lento e salt (Argon2id ou bcrypt), nunca texto puro nem MD5/SHA rápido
+- HTTPS em tudo, cookies com `HttpOnly`, `Secure` e `SameSite`
+- Princípio do menor privilégio: contas, tokens e permissões só com o necessário
+- Segredos fora do código: variáveis de ambiente ou cofre, e `.env` fora do Git
+
+```python
+from argon2 import PasswordHasher
+
+ph = PasswordHasher()
+hash_salvo = ph.hash("senha-do-usuario")   # guarde só o hash
+ph.verify(hash_salvo, "senha-do-usuario")  # levanta exceção se errada
+```
+
+### Intermediário
+- OWASP Top 10 na prática: injeção, XSS, CSRF, controle de acesso quebrado, SSRF
+- SQL sempre parametrizado; saída HTML escapada pelo framework, sem concatenar strings
+- Autenticação: MFA, sessões com expiração, OAuth2/OIDC em vez de login caseiro
+- Autorização por objeto: confira se o recurso pertence ao usuário (evita IDOR)
+- Dependências: atualize, use lockfile e scanner (Dependabot, `npm audit`, Trivy)
+- Logs sem PII/segredos, rate limiting e mensagens de erro genéricas ao cliente
+
+```python
+# parametrizado: imune a SQL injection
+cur.execute("SELECT id, nome FROM usuarios WHERE email = %s", (email,))
+
+# autorização por objeto (anti-IDOR)
+pedido = buscar_pedido(pedido_id)
+if pedido.cliente_id != usuario_atual.id:
+    raise Http404()
+```
+
+### Avançado
+- Modelagem de ameaças (STRIDE) por funcionalidade e revisão de design de segurança
+- Criptografia aplicada: AES-GCM/ChaCha20-Poly1305, gestão e rotação de chaves (KMS/HSM)
+- Segurança de API: escopos OAuth, JWT com validação estrita de `aud`/`iss`/algoritmo, mTLS
+- Supply chain: SBOM, assinatura de artefatos (Sigstore), SAST/DAST e fuzzing no CI
+- Resposta a incidentes: plano, revogação de tokens, comunicação e lições aprendidas
+- Privacidade/LGPD: minimização de dados, retenção, anonimização e direitos do titular
+
+```text
+STRIDE rápido por endpoint:
+S Spoofing        -> autenticação forte, MFA
+T Tampering       -> assinatura, integridade, validação
+R Repudiation     -> logs de auditoria imutáveis
+I Info disclosure -> criptografia, menor privilégio
+D DoS             -> rate limit, timeouts, quotas
+E Elevation       -> autorização por objeto e papel
+```
+
 ## Checklist de produção e entrevista
 
 - [ ] Toda query parametrizada e toda saída escapada

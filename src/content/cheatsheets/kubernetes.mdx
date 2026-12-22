@@ -131,6 +131,97 @@ kubectl rollout status deploy/app -n prod
 - Aplicar no namespace errado porque o contexto atual mudou: confira com `kubectl config current-context` e use `-n` explícito.
 - Guardar arquivo enviado pelo usuário no disco do Pod: Pod recriado perde tudo; use PVC ou storage de objetos.
 
+## Do básico ao avançado
+
+### Básico
+- Conceitos: cluster, node, Pod (menor unidade), container e namespace para isolamento lógico
+- Deployment mantém réplicas e faz rollout; Service expõe Pods com DNS estável
+- Arquivos YAML declarativos: `apiVersion`, `kind`, `metadata` e `spec`
+- Comandos diários: `kubectl get pods`, `kubectl describe`, `kubectl logs` e `kubectl apply -f`
+- ConfigMap para configuração e Secret para dados sensíveis (codificado, não criptografado por padrão)
+- Labels e selectors ligam Service/Deployment aos Pods certos
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27
+          ports: [{ containerPort: 80 }]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector: { app: web }
+  ports: [{ port: 80, targetPort: 80 }]
+```
+
+### Intermediário
+- Probes: `readinessProbe` tira do balanceamento, `livenessProbe` reinicia container travado
+- Recursos: `requests` para agendamento e `limits` para teto de CPU/memória
+- Ingress/Gateway API para HTTP externo, TLS e roteamento por host/path
+- Volumes: `PersistentVolumeClaim`, StorageClass e diferença para volume efêmero
+- Jobs e CronJobs para tarefas batch; HPA escala réplicas por CPU/métricas
+- Helm/Kustomize para parametrizar ambientes sem copiar YAML
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: api }
+spec:
+  replicas: 3
+  selector: { matchLabels: { app: api } }
+  template:
+    metadata: { labels: { app: api } }
+    spec:
+      containers:
+        - name: api
+          image: minha-api:1.4.0
+          ports: [{ containerPort: 8080 }]
+          resources:
+            requests: { cpu: "250m", memory: "256Mi" }
+            limits: { cpu: "500m", memory: "512Mi" }
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+            initialDelaySeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: 8080 }
+            periodSeconds: 20
+```
+
+### Avançado
+- Segurança: RBAC mínimo, ServiceAccount por app, NetworkPolicy e Pod Security Standards
+- GitOps com Argo CD/Flux, policy as code (Kyverno/OPA) e assinatura de imagens
+- Observabilidade: métricas Prometheus, logs centralizados, tracing e alertas por SLO
+- Escala e custo: cluster autoscaler, Karpenter, affinity/anti-affinity e taints/tolerations
+- Alta disponibilidade: PodDisruptionBudget, topology spread e upgrades sem downtime
+- Operadores e CRDs para automatizar aplicações complexas com reconciliação
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: api-so-aceita-web }
+spec:
+  podSelector: { matchLabels: { app: api } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: web } }
+      ports: [{ protocol: TCP, port: 8080 }]
+```
+
 ## Checklist de produção e entrevista
 - [ ] Réplicas maior que 1, readiness e liveness com papéis separados
 - [ ] Requests e limits definidos a partir de medição real

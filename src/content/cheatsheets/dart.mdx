@@ -93,6 +93,87 @@ Future<void> main() async {
 - Usar `late` sem garantir inicialização e tomar `LateInitializationError` em tempo de execução.
 - Bloquear a isolate principal com cálculo pesado e travar a interface; trabalho duro pede `compute` ou isolate.
 
+## Do básico ao avançado
+
+### Básico
+- Linguagem do Flutter, fortemente tipada, com `void main()` como ponto de entrada
+- Variáveis com `var`, `final` para valor único e `const` para constante de compilação
+- Null safety: `String?` pode ser nulo e `!` afirma que não é, com risco em tempo de execução
+- Coleções literais: lista com colchetes, conjunto e mapa com chaves
+- Interpolação de string com `$nome` e `${expressao}`
+
+```dart
+void main() {
+  final notas = <int>[7, 8, 9, 10];
+  final soma = notas.reduce((a, b) => a + b);
+  final media = soma / notas.length;
+  print('Média: $media');
+
+  String? apelido;
+  print(apelido ?? 'sem apelido');
+}
+```
+
+### Intermediário
+- Classes com construtores nomeados, `factory` e parâmetros nomeados obrigatórios com `required`
+- `Future` e `async`/`await` para operações assíncronas como chamadas HTTP
+- `Stream` entrega vários valores ao longo do tempo, base de muitos padrões no Flutter
+- Mixins com `mixin` e `with` reutilizam comportamento sem herança múltipla
+- Extension methods adicionam métodos a tipos existentes sem subclassificar
+
+```dart
+class Usuario {
+  final String nome;
+  final int idade;
+  const Usuario({required this.nome, required this.idade});
+
+  factory Usuario.deJson(Map<String, dynamic> json) {
+    return Usuario(nome: json['nome'] as String, idade: json['idade'] as int);
+  }
+}
+
+Future<Usuario> buscarUsuario() async {
+  await Future.delayed(const Duration(milliseconds: 300));
+  return Usuario.deJson({'nome': 'Ana', 'idade': 30});
+}
+
+void main() async {
+  final usuario = await buscarUsuario();
+  print('${usuario.nome}, ${usuario.idade} anos');
+}
+```
+
+### Avançado
+- Records e pattern matching com `switch` exaustivo sobre classes seladas `sealed`
+- Isolates executam código em paralelo real, sem memória compartilhada
+- Generics com restrições `extends` e typedefs de função para APIs seguras
+- Code generation com `build_runner` para json_serializable, freezed e riverpod
+- Testes com `package:test`, mocks e análise estática rigorosa via `analysis_options.yaml`
+
+```dart
+sealed class Resultado {}
+
+class Sucesso extends Resultado {
+  final String dados;
+  Sucesso(this.dados);
+}
+
+class Falha extends Resultado {
+  final String erro;
+  Falha(this.erro);
+}
+
+String descrever(Resultado r) => switch (r) {
+      Sucesso(dados: final d) => 'OK: $d',
+      Falha(erro: final e) => 'Erro: $e',
+    };
+
+void main() {
+  print(descrever(Sucesso('pronto')));
+  print(descrever(Falha('sem rede')));
+}
+```
+
 ## Checklist de produção e entrevista
 - [ ] `dart analyze` sem avisos e lints do pacote oficial ativados
 - [ ] Nenhum `!` sem justificativa clara no código
