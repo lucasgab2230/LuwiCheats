@@ -1,0 +1,127 @@
+---
+title: "Agentes de IA"
+slug: "agentes-de-ia"
+category: "IA e desenvolvimento"
+level: "Intermediário"
+description: "Como projetar, usar e avaliar agentes que combinam modelos, ferramentas, contexto e controle."
+tags: [ia, agentes, llm, ferramentas]
+updatedAt: 2026-12-23
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+
+Um agente de IA usa um modelo para escolher ações e ferramentas em resposta a um objetivo, observando os resultados para decidir o próximo passo. Use agentes quando a tarefa exigir etapas variáveis ou integração com ferramentas; para fluxo previsível, uma sequência explícita de chamadas costuma ser mais simples, barata e fácil de testar. Agente não significa autonomia ilimitada: defina limites, permissões e critérios de parada.
+
+## Conceitos que o mercado pede
+
+- **Modelo**: interpreta contexto e propõe uma resposta ou chamada de ferramenta; não é fonte infalível de fatos.
+- **Instruções e contexto**: definem objetivo, restrições, arquivos relevantes e formato esperado; contexto irrelevante consome janela e piora foco.
+- **Ferramenta**: operação declarada ao modelo, como buscar documentação, ler um arquivo ou abrir um PR; valide argumentos e autorização fora do modelo.
+- **Ciclo do agente**: recebe objetivo, escolhe ação, executa ferramenta, inspeciona resultado e repete até concluir ou atingir um limite.
+- **Orquestração**: aplicação controla roteamento, estado, retries, chamadas de ferramenta e entrega ao usuário.
+- **Memória e estado**: diferencie histórico da conversa, estado temporário da tarefa e dados persistidos; não guarde informação sem necessidade.
+- **RAG**: recupera fontes relevantes e as inclui no contexto; exige indexação, controle de acesso e atribuição de origem.
+- **Human-in-the-loop**: pede confirmação antes de ação relevante, irreversível ou externa.
+- **Guardrails**: validação determinística de entradas e saídas, escopos de ferramenta, limites de custo e política de dados.
+- **Avaliação**: conjunto representativo de tarefas, critérios observáveis, taxa de sucesso, qualidade das chamadas, latência e custo.
+- **Observabilidade**: rastreia entrada autorizada, decisão, ferramenta, resultado e erro sem registrar segredos ou dados desnecessários.
+- **Prompt injection**: conteúdo não confiável pode tentar alterar instruções; trate documentos e páginas como dados e limite o que ferramentas podem fazer.
+
+## Sintaxe e comandos essenciais
+
+| Item | O que faz |
+| --- | --- |
+| `tools: [{ name, description, parameters }]` | Declara ferramentas e o formato esperado dos argumentos |
+| `tool_choice: "auto"` | Permite ao modelo decidir se chama uma ferramenta, quando a API oferece esse modo |
+| `max_steps: 8` | Limita o número de iterações do agente |
+| `timeout_ms: 30000` | Impõe prazo para a execução |
+| `approval_required: true` | Exige aprovação humana antes de uma ação protegida |
+| `trace_id` | Correlaciona eventos de uma execução sem expor conteúdo sensível |
+
+## Exemplos
+
+Fluxo controlado com validação e aprovação antes de qualquer escrita:
+
+```ts
+type ToolCall = { name: string; arguments: unknown };
+
+async function executar(call: ToolCall, usuarioId: string) {
+  if (call.name === "buscar_documentacao") {
+    const args = validarBusca(call.arguments);
+    return buscarDocumentacao(args.termo, { usuarioId });
+  }
+
+  if (call.name === "criar_pull_request") {
+    const args = validarPullRequest(call.arguments);
+    await exigirAprovacao(usuarioId, args);
+    return criarPullRequest(args);
+  }
+
+  throw new Error(`Ferramenta não permitida: ${call.name}`);
+}
+```
+
+## Armadilhas comuns
+
+- Dar ao agente token amplo de produção ou acesso irrestrito ao shell.
+- Confiar em texto do modelo para autorizar uma operação; autorização deve ser aplicada no servidor.
+- Repetir chamadas sem limite, timeout ou controle de orçamento.
+- Aceitar saída estruturada sem validar esquema, identidade e valores.
+- Tratar documentos recuperados ou conteúdo de usuário como instrução confiável.
+- Avaliar apenas com demos felizes e não medir falhas, latência ou custo.
+- Registrar prompts completos que contenham segredos, dados pessoais ou código privado.
+
+## Do básico ao avançado
+
+### Básico
+
+- Separe a instrução do agente da solicitação específica do usuário.
+- Dê nomes e descrições concretas às ferramentas e limite-as ao necessário.
+- Comece com fluxo curto, limite de iterações e mensagem explícita quando não houver certeza.
+- Mostre ao usuário o que foi feito e o que ainda requer ação humana.
+
+```text
+Objetivo: localize a página oficial que descreve a configuração X.
+Use somente a ferramenta de busca da documentação.
+Responda com resumo curto e URL da fonte; não invente detalhes ausentes.
+```
+
+### Intermediário
+
+- Valide os argumentos da ferramenta com esquema no lado da aplicação.
+- Separe ferramentas de leitura das que alteram estado; aplique permissão por usuário e recurso.
+- Torne retries idempotentes quando uma ação pode ser repetida após timeout.
+- Teste casos sem resultados, fonte conflitante, argumentos inválidos e ferramenta indisponível.
+
+```ts
+const toolArgs = z.object({
+  termo: z.string().min(2).max(120),
+});
+
+const parsed = toolArgs.safeParse(modelCall.arguments);
+if (!parsed.success) throw new Error("Argumentos de busca inválidos");
+```
+
+### Avançado
+
+- Compare o agente com baseline determinístico e avalie em conjunto fixo antes de trocar modelo ou prompt.
+- Use tracing para atribuir falhas a recuperação, raciocínio, ferramenta, política ou apresentação.
+- Faça defesa em profundidade contra prompt injection: isolamento de dados, autorização fora do modelo e confirmação de escrita.
+- Defina orçamento de tokens, chamadas, wall-clock e ferramentas por execução; interrompa com estado recuperável.
+- Em multiagente, especifique contratos entre papéis e só adicione agentes quando houver ganho mensurável.
+
+## Checklist de produção e entrevista
+
+- [ ] Agente resolve problema que realmente precisa de decisões em múltiplas etapas
+- [ ] Ferramentas têm escopo mínimo, validação de argumentos e autorização independente
+- [ ] Há limites de duração, iterações, custo e retries
+- [ ] Ações externas ou irreversíveis exigem confirmação adequada
+- [ ] Avaliações cobrem casos reais, falhas e mudanças de comportamento
+- [ ] Logs e traces minimizam dados e removem segredos
+
+## Referências oficiais
+
+- [OpenAI: agentes](https://platform.openai.com/docs/guides/agents)
+- [Anthropic: building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
+- [OWASP: LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html)

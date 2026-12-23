@@ -1,0 +1,109 @@
+---
+title: "Codex"
+slug: "codex"
+category: "IA e desenvolvimento"
+level: "Intermediário"
+description: "Uso do Codex no desenvolvimento de software com instruções de projeto, tarefas isoladas e revisão."
+tags: [codex, openai, ia, agentes]
+updatedAt: 2026-12-23
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+
+Codex é a família de ferramentas de programação da OpenAI; a experiência pode variar entre CLI, ambiente hospedado e integrações. O princípio de trabalho é o mesmo: dar contexto e uma tarefa delimitada, permitir ações compatíveis com o nível de acesso e verificar o resultado. Confirme a documentação da modalidade e versão usada antes de depender de flags ou configurações específicas.
+
+## Conceitos que o mercado pede
+
+- **`AGENTS.md`**: instruções de projeto que ferramentas compatíveis podem ler; descreva comandos, arquitetura e restrições observáveis.
+- **Tarefa**: objetivo, contexto, comportamento esperado, escopo e critério de conclusão.
+- **Sandbox e aprovações**: controlam quais caminhos e operações o agente pode acessar; configuração concreta depende da interface.
+- **CLI e modo não interativo**: permitem encaixar tarefas em scripts, mas automação deve verificar código de saída, diff e artefatos.
+- **Delegação em cloud**: ambientes isolados podem trabalhar em tarefas paralelas e entregar alterações para revisão.
+- **Contexto**: referências de arquivo e resultados de testes são mais úteis que instruções genéricas longas.
+- **Patch revisável**: mantenha mudanças pequenas e rastreáveis; teste antes de integrar.
+- **Segredos**: não inclua tokens ou credenciais no prompt, `AGENTS.md`, logs ou arquivos que o agente possa ler sem necessidade.
+
+## Sintaxe e comandos essenciais
+
+| Item | O que faz |
+| --- | --- |
+| `codex` | Inicia a CLI interativa, quando instalada |
+| `codex --help` | Mostra opções válidas para a versão instalada |
+| `codex exec "..."` | Executa uma tarefa não interativa em versões da CLI que oferecem esse comando |
+| `AGENTS.md` | Registra contexto e convenções úteis no repositório |
+| `git diff --check` | Detecta problemas comuns de whitespace no patch |
+| `git status --short` | Confere quais arquivos foram alterados |
+
+## Exemplos
+
+Instruções de projeto focadas no trabalho cotidiano:
+
+```md
+# Instruções para agentes
+- Antes de editar, localize a implementação e os testes relacionados.
+- Execute `npm run check` e `npm test` quando uma mudança afetar comportamento.
+- Mantenha alterações dentro do escopo solicitado; não atualize dependências incidentalmente.
+- Nunca coloque segredos em código, logs ou exemplos.
+```
+
+Solicitação com critérios verificáveis:
+
+```text
+Corrija o cálculo de paginação quando a lista estiver vazia.
+Preserve a resposta pública da função.
+Adicione um teste para lista vazia e outro para a última página.
+Ao final, informe arquivos alterados, comandos executados e qualquer limitação.
+```
+
+## Armadilhas comuns
+
+- Presumir que toda superfície chamada Codex tem a mesma CLI, flags e modelo de isolamento.
+- Tratar sandbox como substituto de revisão humana ou de permissões corretas.
+- Criar `AGENTS.md` muito longo ou com instruções conflitantes com scripts e testes.
+- Pedir mudança ampla e aceitar muitos arquivos sem revisar escopo.
+- Automatizar execução de comandos sem inspecionar saída, status e alterações.
+- Enviar código proprietário ou dados sensíveis para um ambiente sem autorização.
+
+## Do básico ao avançado
+
+### Básico
+
+- Confirme qual interface e versão do Codex está usando.
+- Inicie no diretório correto, confira o branch e mantenha o Git limpo antes da tarefa.
+- Peça uma alteração pequena e inclua o comportamento esperado e os testes.
+- Revise o diff independentemente da descrição produzida pela ferramenta.
+
+```bash
+git status --short
+codex --help
+# Use a interface instalada para iniciar uma tarefa com escopo definido.
+```
+
+### Intermediário
+
+- Mantenha `AGENTS.md` alinhado com os comandos e as convenções existentes no repositório.
+- Solicite investigação sem edição quando ainda estiver definindo a abordagem.
+- Declare arquivos que não devem ser modificados, especialmente manifestos e lockfiles.
+- Confira testes, erros de lint e mudanças indiretas antes de considerar a tarefa pronta.
+
+### Avançado
+
+- Para trabalhos hospedados ou paralelos, atribua tarefas independentes e integre alterações via diff revisável.
+- Em scripts, passe contexto por entradas controladas; verifique códigos de saída e não execute conteúdo arbitrário gerado.
+- Avalie configuração de rede, sandbox, acesso a credenciais e retenção de dados conforme a política da organização.
+- Compare qualidade com tarefas de referência e meça taxa de conclusão, retrabalho e defeitos, não apenas velocidade.
+
+## Checklist de produção e entrevista
+
+- [ ] A interface, versão e limites do ambiente foram identificados
+- [ ] Instruções do projeto correspondem aos comandos e práticas reais
+- [ ] Tarefa descreve resultado, escopo e validação
+- [ ] Sandbox, rede e acesso a dados respeitam política organizacional
+- [ ] Patch e resultados são revisados antes de integrar
+
+## Referências oficiais
+
+- [OpenAI Codex](https://openai.com/codex/)
+- [Documentação OpenAI](https://platform.openai.com/docs/)
+- [Codex CLI no GitHub](https://github.com/openai/codex)

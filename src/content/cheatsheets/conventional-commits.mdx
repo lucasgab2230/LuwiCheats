@@ -1,0 +1,116 @@
+---
+title: "Conventional Commits"
+slug: "conventional-commits"
+category: "Arquitetura e qualidade"
+level: "Iniciante"
+description: "Formato de mensagens de commit para comunicar intenção, revisar histórico e automatizar versões."
+tags: [git, commits, semver]
+updatedAt: 2026-12-23
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+
+Conventional Commits define um formato pequeno e consistente para mensagens de commit. Equipes usam o padrão para tornar o histórico legível, validar mudanças e alimentar changelogs ou releases automáticas. Combine tipos e escopos no projeto; o padrão não exige uma lista fechada de tipos nem substitui uma boa descrição.
+
+## Conceitos que o mercado pede
+
+- **Cabeçalho**: `tipo(escopo opcional)!: descrição`; o escopo e `!` são opcionais.
+- **Tipos comuns**: `feat` para funcionalidade, `fix` para correção, `docs`, `test`, `refactor`, `perf`, `build`, `ci` e `chore` para outras intenções.
+- **Escopo**: área afetada, como `auth`, `api` ou `checkout`; use a convenção do repositório.
+- **Corpo**: contexto adicional separado do cabeçalho por uma linha em branco.
+- **Rodapés**: metadados como `Closes #42` ou `BREAKING CHANGE: ...`.
+- **Breaking change**: `!` no cabeçalho ou rodapé `BREAKING CHANGE:` comunica incompatibilidade; o release tooling determina como isso afeta a versão.
+- **SemVer**: em automação convencional, `fix` costuma indicar patch, `feat` minor e breaking change major, respeitando a política do projeto.
+- **Validação**: Commitlint, hook `commit-msg` e CI podem impor a convenção; não presuma que todo commit já foi validado.
+- **Histórico útil**: descreva o efeito para quem lê o log, não apenas o nome do arquivo editado.
+
+## Sintaxe e comandos essenciais
+
+| Item | O que faz |
+| --- | --- |
+| `feat(auth): adiciona login por passkey` | Registra uma funcionalidade no escopo de autenticação |
+| `fix: preserva filtro ao voltar da página` | Registra uma correção sem escopo |
+| `refactor(api)!: remove resposta legada` | Indica refatoração incompatível |
+| `git log --oneline` | Inspeciona o histórico resumido |
+| `npx commitlint --edit .git/COMMIT_EDITMSG` | Valida uma mensagem com Commitlint configurado |
+| `git commit --amend` | Corrige o commit mais recente ainda não compartilhado |
+
+## Exemplos
+
+Commit simples e commit com contexto:
+
+```text
+feat(carrinho): aplica cupom antes do cálculo do frete
+
+O subtotal agora é recalculado antes de solicitar a cotação.
+Closes #184
+```
+
+Breaking change explícita no rodapé:
+
+```text
+feat(api): pagina a resposta de pedidos
+
+BREAKING CHANGE: o endpoint agora retorna { data, nextCursor } em vez de um array.
+```
+
+## Armadilhas comuns
+
+- Usar `update`, `changes` ou `misc` no lugar de dizer o que a mudança faz.
+- Tratar `chore` como categoria universal e esconder alterações visíveis para usuário.
+- Colocar ponto final, capitalização ou escopo que viola as regras acordadas com o time.
+- Marcar breaking change no cabeçalho sem explicar o que consumidores precisam alterar.
+- Esperar que o tipo do commit determine a versão sem configurar e revisar a ferramenta de release.
+- Reescrever commits já publicados sem coordenar com o time; prefira um novo commit corretivo.
+
+## Do básico ao avançado
+
+### Básico
+
+- Use `tipo: descrição` e escreva a descrição como uma ação curta.
+- `feat` comunica capacidade nova e `fix` comunica defeito corrigido.
+- O escopo opcional ajuda a filtrar histórico em projetos com várias áreas.
+- Uma mensagem deve explicar uma unidade coerente de mudança.
+
+```text
+docs(readme): explica como iniciar o projeto
+test(auth): cobre token expirado
+```
+
+### Intermediário
+
+- Inclua corpo quando o motivo ou trade-off não couber no cabeçalho.
+- Use rodapés para ligar issues e declarar breaking changes.
+- Combine nomes de tipos, escopos, idioma e limite de cabeçalho em CONTRIBUTING.
+- Valide localmente com Commitlint e no CI para cobrir commits feitos pela web ou com hooks desabilitados.
+
+```js
+// commitlint.config.js
+export default {
+  extends: ["@commitlint/config-conventional"],
+  rules: {
+    "header-max-length": [2, "always", 100],
+  },
+};
+```
+
+### Avançado
+
+- Ferramentas como release-please ou semantic-release interpretam commits, mas cada projeto deve revisar regras de versão e canais de release.
+- Em monorepo, padronize escopos por pacote ou área e evite uma lista de escopos que envelhece sem manutenção.
+- Squash merge pode substituir mensagens individuais; configure o título e o corpo do PR para manter o histórico útil.
+- A validação deve considerar commits do PR e os casos de merge/rebase escolhidos pelo fluxo da equipe.
+
+## Checklist de produção e entrevista
+
+- [ ] O time concordou com tipos, idioma, escopos e formato de breaking change
+- [ ] Cada mensagem descreve a intenção e não apenas os arquivos tocados
+- [ ] Mudanças incompatíveis explicam o impacto e a migração
+- [ ] Commitlint valida localmente e no CI
+- [ ] Release automatizada foi configurada e testada com a política real do projeto
+
+## Referências oficiais
+
+- [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/)
+- [Commitlint: configuração](https://commitlint.js.org/guides/getting-started.html)
