@@ -1,0 +1,228 @@
+---
+title: "Estruturas de Dados e Algoritmos"
+slug: "estruturas-de-dados-e-algoritmos"
+category: "Fundamentos"
+level: "Intermediário"
+description: "Arrays, listas, filas, pilhas, árvores, grafos, busca, ordenação e análise de complexidade."
+tags: [algoritmos, estruturas-de-dados, complexidade, busca, ordenacao]
+updatedAt: 2026-12-23
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+
+Estruturas de dados organizam informação e algoritmos transformam essa informação em resultado. Use uma estrutura pela operação dominante: busca rápida, acesso por índice, inserção no começo, prioridade ou relacionamento entre vértices. Não escolha uma estrutura apenas pelo nome; avalie memória, frequência das operações e garantias de custo.
+
+## Conceitos que o mercado pede
+
+- **Complexidade**: tempo ou memória assintótica em função da entrada; `O(1)`, `O(log n)`, `O(n)`, `O(n log n)` e `O(n²)` são comparações comuns.
+- **Melhor, médio e pior caso**: informe qual cenário cada complexidade representa, especialmente em busca e ordenação.
+- **Array**: acesso por índice em `O(1)`, inserção/removal no meio pode deslocar elementos e custar `O(n)`.
+- **Lista encadeada**: inserção em nó conhecido em `O(1)`, mas acesso por posição exige percorrer em `O(n)`.
+- **Fila**: FIFO; operações `enqueue` e `dequeue` em `O(1)` com implementação adequada.
+- **Pilha**: LIFO; usada em chamadas de função, expressão, undo e busca em profundidade.
+- **Tabela hash**: consulta média em `O(1)`, mas colisões, capacidade e pior caso exigem análise da implementação.
+- **Árvore binária**: hierarquia com até dois filhos por nó; pesquisa vale a pena em estrutura balanceada.
+- **Busca binária**: exige coleção ordenada e faz `O(log n)` comparações por divisão ao meio.
+- **Heap**: estrutura eficiente para mínimo ou máximo; permite obter a prioridade em `O(1)` e remover em `O(log n)`.
+- **Grafo**: vértices e arestas modelam redes, dependências e caminhos; pode ser direcionado ou ponderado.
+- **Algoritmos fundamentais**: ordenação, busca, divisão e conquista, guloso, programação dinâmica e backtracking.
+- **Espaço auxiliar**: memória além da entrada, inclusive pilha de recursão.
+
+## Sintaxe e comandos essenciais
+
+| Estrutura/ação | Complexidade média comum | Uso principal |
+| --- | --- | --- |
+| Array: acesso por índice | `O(1)` | Dados contíguos e leitura aleatória |
+| Lista encadeada: inserção conhecida | `O(1)` | Inserções/removens em nós conhecidos |
+| Pilha: push/pop/top | `O(1)` | Ordem inversa e backtracking |
+| Fila: enqueue/dequeue | `O(1)` | Processamento FIFO |
+| Hash: busca/inserção/remocão | `O(1)` médio | Chave para valor |
+| Árvore balanceada: busca | `O(log n)` | Dados ordenados com atualização |
+| Heap: inserir/extrair prioridade | `O(log n)` | Filas de prioridade |
+| Busca binária | `O(log n)` | Vetor ordenado |
+| Merge sort / heap sort | `O(n log n)` | Ordenação com garantias claras |
+| DFS / BFS em grafo | `O(V + E)` | Caminho, componentes e níveis |
+
+## Exemplos
+
+Busca binária com limites e teste de não encontrado:
+
+```javascript
+function buscaBinaria(valores, alvo) {
+  let esquerda = 0;
+  let direita = valores.length - 1;
+
+  while (esquerda <= direita) {
+    const meio = Math.floor((esquerda + direita) / 2);
+    if (valores[meio] === alvo) return meio;
+    if (valores[meio] < alvo) esquerda = meio + 1;
+    else direita = meio - 1;
+  }
+
+  return -1;
+}
+
+console.log(buscaBinaria([2, 5, 8, 12, 16], 12)); // 3
+```
+
+Fila com índices evita deslocar elementos a cada remoção:
+
+```javascript
+class Fila {
+  constructor() {
+    this.itens = [];
+    this.inicio = 0;
+  }
+
+  enqueue(valor) {
+    this.itens.push(valor);
+  }
+
+  dequeue() {
+    if (this.inicio === this.itens.length) return undefined;
+    const valor = this.itens[this.inicio];
+    this.inicio++;
+
+    // Descarta periodicamente o prefixo consumido.
+    if (this.inicio >= 1024 && this.inicio * 2 >= this.itens.length) {
+      this.itens = this.itens.slice(this.inicio);
+      this.inicio = 0;
+    }
+
+    return valor;
+  }
+
+  get tamanho() {
+    return this.itens.length - this.inicio;
+  }
+}
+```
+
+BFS encontra o menor número de arestas em grafo não ponderado:
+
+```javascript
+function distanciaMinima(grafo, inicio, destino) {
+  const fila = [[inicio, 0]];
+  const visitados = new Set([inicio]);
+
+  for (let i = 0; i < fila.length; i++) {
+    const [atual, distancia] = fila[i];
+    if (atual === destino) return distancia;
+
+    for (const vizinho of grafo[atual] ?? []) {
+      if (visitados.has(vizinho)) continue;
+      visitados.add(vizinho);
+      fila.push([vizinho, distancia + 1]);
+    }
+  }
+
+  return -1;
+}
+```
+
+## Armadilhas comuns
+
+- Usar `Array.shift()` repetidamente em fila e assumir `O(1)`; em muitas implementações a operação desloca elementos.
+- Aplicar busca binária em coleção não ordenada ou com mutação no meio.
+- Calcular complexidade de recursão sem considerar a pilha de chamadas e o trabalho por nó.
+- Confundir `O(n)` de varredura com `O(n²)` ao fazer busca dentro de busca sem necessidade.
+- Tratar hash como retorno máximo garantido sem considerar colisões e pior caso.
+- Percorrer grafo sem marcar vértices e entrar em ciclo infinito.
+- Usar `BFS` em grafo ponderado para caminho mínimo sem considerar pesos.
+- Ajustar memória ou índice antes de testar casos vazios, repetidos e limites.
+
+## Do básico ao avançado
+
+### Básico
+- Domine arrays, pilhas, filas e tabelas hash antes de algoritmos complexos.
+- Leia complexidade por operação: buscar, inserir, remover e percorrer podem custar diferente.
+- Conte operações principais, mas não inclua constantes irrelevantes na classificação assintótica.
+- Use busca linear quando a entrada é pequena ou não possui ordenação.
+- Ordene apenas se a operação seguinte puder aproveitar a ordenação.
+
+```javascript
+const vistos = new Set();
+let duplicados = 0;
+
+for (const numero of [2, 3, 2, 7, 3, 9]) {
+  if (vistos.has(numero)) duplicados++;
+  else vistos.add(numero);
+}
+
+console.log(duplicados); // 2
+// tempo médio O(n), espaço auxiliar O(n)
+```
+
+### Intermediário
+- Use DFS recursivo ou iterativo para estruturas hierárquicas e grafos.
+- Use BFS para menor número de arestas em grafos não ponderados.
+- Aplique dois ponteiros em arrays ordenados para reduzir duas varreduras a uma.
+- Compare merge sort e quicksort: estabilidade, pior caso e uso de memória diferem.
+- Empregue heap em topo `K` ou scheduling; não implemente priority queue como array desordenado.
+
+```javascript
+function contarParesOrdenados(valores, somaAlvo) {
+  let esquerda = 0;
+  let direita = valores.length - 1;
+  let pares = 0;
+
+  while (esquerda < direita) {
+    const soma = valores[esquerda] + valores[direita];
+    if (soma === somaAlvo) {
+      if (valores[esquerda] === valores[direita]) {
+        const ocorrencias = direita - esquerda + 1;
+        pares += ocorrencias * (ocorrencias - 1) / 2;
+        break;
+      }
+
+      let esquerdaFinal = esquerda + 1;
+      while (valores[esquerdaFinal] === valores[esquerda]) esquerdaFinal++;
+
+      let direitaFinal = direita - 1;
+      while (valores[direitaFinal] === valores[direita]) direitaFinal--;
+
+      pares += (esquerdaFinal - esquerda) * (direita - direitaFinal);
+      esquerda = esquerdaFinal;
+      direita = direitaFinal;
+    } else if (soma < somaAlvo) {
+      esquerda++;
+    } else {
+      direita--;
+    }
+  }
+
+  return pares;
+}
+```
+
+### Avançado
+- Divisão e conquista resolve subproblemas independentes; domínio a recorrência com o método mestre ou expansão.
+- Programação dinâmica evita recomputação com memoização ou tabela bottom-up.
+- Backtracking percorre decisões e desfaz escolhas quando uma condição falha.
+- Algoritmos gulosos só são seguros quando a propriedade de escolha ótima foi provada.
+- Árvores balanceadas, heaps, trie e union-find resolvem operações específicas em melhor complexidade.
+
+```javascript
+// Fibonacci com memoização: estados compartilhados são calculados uma vez.
+function fibonacci(n, memo = new Map()) {
+  if (!Number.isInteger(n) || n < 0) {
+    throw new RangeError("n deve ser inteiro não negativo");
+  }
+  if (n <= 1) return n;
+  if (memo.has(n)) return memo.get(n);
+
+  const valor = fibonacci(n - 1, memo) + fibonacci(n - 2, memo);
+  memo.set(n, valor);
+  return valor;
+}
+```
+
+## Checklist de produção e entrevista
+
+- [ ] Escolhi a estrutura pelas operações dominantes e não pela novidade
+- [ ] Informei melhor, médio e pior caso quando a complexidade varia
+- [ ] Consigo justificar custo de tempo e espaço, incluindo recursão
+- [ ] Tratei entrada vazia, índice limite, valores duplicados e ciclos
+- [ ] Casos ordenado e não ordenado foram considerados separadamente
+- [ ] Consigo comparar pelo menos duas soluções e explicar a troca entre elas
