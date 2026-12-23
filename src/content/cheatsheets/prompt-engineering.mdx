@@ -1,0 +1,116 @@
+---
+title: "Prompt Engineering"
+slug: "prompt-engineering"
+category: "IA e desenvolvimento"
+level: "Iniciante"
+description: "Como escrever, estruturar e avaliar instruções para modelos generativos em tarefas de desenvolvimento."
+tags: [ia, prompts, llm, avaliação]
+updatedAt: 2026-12-23
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+
+Prompt engineering é o processo iterativo de tornar uma tarefa clara para um modelo, fornecendo contexto útil, limites e um formato de saída verificável. É útil para geração, análise, sumarização e automação com modelos; não substitui validação, testes nem controles de segurança. Uma boa instrução reduz ambiguidade sem tentar compensar com texto excessivo.
+
+## Conceitos que o mercado pede
+
+- **Objetivo**: diga qual resultado precisa ser produzido, em vez de pedir genericamente “ajuda”.
+- **Contexto**: inclua domínio, usuário, código ou fonte relevante, evitando material irrelevante e sensível.
+- **Restrições**: indique limites explícitos, como arquivos que não devem ser editados ou APIs que precisam ser preservadas.
+- **Exemplos**: demonstre entradas e saídas quando o formato ou estilo for difícil de explicar.
+- **Formato de saída**: especifique campos, ordem, idioma e nível de detalhe.
+- **Few-shot**: poucos exemplos podem ensinar padrão de resposta; confira se exemplos não enviesam casos novos.
+- **Decomposição**: divida tarefa grande em subtarefas com resultados observáveis, sem solicitar raciocínio privado oculto.
+- **Grounding**: peça referências a fontes fornecidas e separe fatos da inferência.
+- **Structured output**: valide JSON ou dados tipados com esquema no código chamador.
+- **Avaliação**: teste prompts com conjunto representativo, casos-limite e versões comparáveis.
+- **Prompt injection**: dados recebidos podem conter instruções maliciosas; separação textual não substitui isolamento e autorização.
+
+## Sintaxe e comandos essenciais
+
+| Item | O que faz |
+| --- | --- |
+| `Objetivo: ...` | Torna explícita a tarefa principal |
+| `Contexto: ...` | Dá fatos e referências necessários |
+| `Restrições: ...` | Define limites e requisitos obrigatórios |
+| `Saída: ...` | Define estrutura e formato da resposta |
+| `Se faltar informação, ...` | Orienta como lidar com incerteza sem inventar |
+| JSON Schema | Valida formato estruturado fora do modelo |
+| Dataset de eval | Compara comportamento do prompt em exemplos fixos |
+
+## Exemplos
+
+Prompt de análise de código com formato verificável:
+
+```text
+Objetivo: encontrar a causa de falhas de paginação.
+Contexto: examine somente o código e os testes fornecidos.
+Restrições: não edite arquivos e não presuma comportamento de serviço externo.
+Saída: liste evidências com caminho e linha, hipótese principal e teste que confirmaria.
+Se a evidência não bastar, diga o que falta em vez de inventar.
+```
+
+Prompt para saída estruturada:
+
+```text
+Extraia os campos visíveis do recibo.
+Retorne somente JSON com `data` (string ou null), `total` (number ou null)
+e `moeda` (string ou null). Não deduza campos ausentes.
+```
+
+## Armadilhas comuns
+
+- Empilhar instruções incompatíveis e esperar que o modelo adivinhe prioridade.
+- Usar “seja preciso” sem definir o que conta como resposta correta.
+- Confiar em “pense passo a passo” como garantia de correção ou transparência.
+- Pedir JSON sem validar sua estrutura e valores no sistema chamador.
+- Colocar conteúdo externo no mesmo nível de confiança das instruções do sistema.
+- Medir prompt com um único exemplo favorável e ignorar regressões.
+- Enviar segredos ou dados privados desnecessários para obter contexto.
+
+## Do básico ao avançado
+
+### Básico
+
+- Escreva uma tarefa por prompt e dê contexto suficiente para realizá-la.
+- Diga como deve ser a resposta e o que fazer se faltar informação.
+- Use exemplos curtos para esclarecer formato ou estilo esperado.
+- Confira fatos e rode código gerado antes de usá-lo.
+
+### Intermediário
+
+- Transforme critérios subjetivos em rubrica observável.
+- Teste casos normais, entradas vazias, ambíguas, malformadas e adversariais.
+- Separe instruções estáveis de dados variáveis que vêm do usuário.
+- Exija citações ou IDs de fonte quando a resposta depender de documentos.
+
+```text
+Avalie cada caso com:
+1. resultado esperado;
+2. resultado produzido;
+3. aprovado/reprovado;
+4. motivo objetivo.
+Não altere a rubrica entre execuções.
+```
+
+### Avançado
+
+- Versione prompt, modelo, parâmetros e dataset de avaliação para permitir comparação.
+- Meça acurácia, abstenção, latência, custo e taxa de formato inválido.
+- Use validação determinística e revisão humana para ações de risco elevado.
+- Defenda-se contra injeção com permissões mínimas, dados isolados e verificação de ferramentas.
+
+## Checklist de produção e entrevista
+
+- [ ] Tarefa, contexto, limites e formato estão explícitos
+- [ ] Exemplos representam casos reais, não só a demonstração ideal
+- [ ] Saída estruturada é validada pelo código
+- [ ] Prompt foi avaliado em casos típicos, limites e adversariais
+- [ ] Fontes, incerteza e dados sensíveis são tratados deliberadamente
+
+## Referências oficiais
+
+- [OpenAI: prompt engineering](https://platform.openai.com/docs/guides/prompt-engineering)
+- [Anthropic: prompt engineering overview](https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview)
+- [OWASP: LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html)

@@ -1,0 +1,114 @@
+---
+title: "Claude Code"
+slug: "claude-code"
+category: "IA e desenvolvimento"
+level: "Intermediário"
+description: "Fluxo prático de desenvolvimento assistido por Claude Code com contexto, permissões e verificação."
+tags: [claude-code, ia, terminal, agentes]
+updatedAt: 2026-12-23
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+
+Claude Code é um agente de programação que pode entender um repositório, editar arquivos e usar ferramentas no fluxo de desenvolvimento. Use-o para investigar, implementar e revisar mudanças com escopo claro; mantenha a decisão técnica e a revisão sob controle humano. Leia as permissões e os efeitos de cada ação antes de autorizar comandos ou escrita.
+
+## Conceitos que o mercado pede
+
+- **Contexto do repositório**: arquivos, instruções e conversa que orientam o trabalho; inclua apenas o contexto necessário.
+- **`CLAUDE.md`**: instruções versionáveis do projeto, como comandos de teste e convenções; mantenha-as concisas e verificáveis.
+- **Plan mode**: permite estruturar uma mudança antes de editar; útil para tarefas com vários arquivos ou requisitos ambíguos.
+- **Tools e permissões**: acesso a leitura, edição, shell e integrações deve seguir o menor privilégio possível.
+- **Hooks**: comandos locais que automatizam ações em eventos do fluxo; são código executável e devem ser revisados como qualquer script.
+- **MCP**: protocolo para conectar ferramentas e fontes externas; servidores conectados ampliam acesso e também a superfície de risco.
+- **Subagents**: delegam tarefas delimitadas; entregáveis e limites precisam ser claros para evitar trabalho duplicado ou contexto excessivo.
+- **Diff e validação**: revise alterações, rode testes pertinentes e confira o estado do Git antes de encerrar.
+- **Sessão e memória**: retome conversas com contexto, mas não assuma que uma sessão anterior representa o estado atual do branch.
+
+## Sintaxe e comandos essenciais
+
+| Item | O que faz |
+| --- | --- |
+| `claude` | Inicia uma sessão interativa no terminal |
+| `/help` | Exibe comandos e recursos disponíveis na versão instalada |
+| `/init` | Ajuda a criar instruções iniciais para o repositório |
+| `/clear` | Limpa o contexto da conversa atual |
+| `/compact` | Resume contexto quando a conversa cresceu |
+| `claude --continue` | Continua a sessão mais recente, quando disponível |
+| `claude -p "..."` | Executa uma solicitação não interativa e imprime a resposta |
+
+## Exemplos
+
+Pedido de investigação antes de editar:
+
+```text
+Investigue como a validação de formulários funciona neste repositório.
+Não altere arquivos. Traga os caminhos relevantes, o fluxo atual e os testes existentes.
+```
+
+Arquivo de instruções conciso na raiz:
+
+```md
+# Convenções do repositório
+- Leia o código e os testes relacionados antes de alterar comportamento.
+- Use `npm run check` e `npm run build` para validar mudanças Astro.
+- Não adicione dependências sem necessidade e explique qualquer alteração de schema.
+```
+
+## Armadilhas comuns
+
+- Autorizar um comando amplo sem ler o que ele fará ou quais arquivos afetará.
+- Colocar instruções extensas, duplicadas ou contraditórias no `CLAUDE.md`.
+- Tratar resposta ou diff do modelo como evidência de que o teste passou.
+- Instalar servidor MCP sem revisar origem, escopo, permissões e dados enviados.
+- Usar hooks para ações destrutivas sem validação e confirmação.
+- Pedir “melhore tudo” em vez de informar comportamento esperado, limites e critério de aceite.
+
+## Do básico ao avançado
+
+### Básico
+
+- Inicie na raiz correta e confira branch e estado do Git.
+- Peça primeiro um resumo do fluxo e dos arquivos relevantes se ainda não conhece a área.
+- Defina se o agente pode editar, quais caminhos são permitidos e o que deve ser validado.
+- Inspecione o diff final e execute os testes no seu ambiente.
+
+```bash
+git status --short
+claude
+# Na sessão, descreva o objetivo e peça para inspecionar os testes antes de alterar.
+```
+
+### Intermediário
+
+- Use `CLAUDE.md` para comandos duráveis e instruções compartilhadas, não para repetir toda a documentação.
+- Faça tarefas pequenas com escopo explícito: resultado, arquivos fora de escopo e validação esperada.
+- Use modo de planejamento para mudanças com dependências ou decisões ainda não resolvidas.
+- Configure permissões por ferramenta e revise configurações locais e compartilhadas antes de usar.
+
+```text
+Adicione tratamento para resposta 429 no cliente HTTP.
+Preserve a API pública. Atualize os testes unitários relacionados e rode somente esse conjunto.
+Não altere dependências nem arquivos de configuração.
+```
+
+### Avançado
+
+- Integre hooks, MCP e subagents somente quando reduzirem trabalho repetitivo com limites explícitos.
+- Use execução não interativa para automação controlada; valide entrada, saída e status de processo no chamador.
+- Para tarefas paralelas, delimite arquivos e contratos e integre os resultados numa única revisão de diff.
+- Separe instruções globais, instruções do projeto e configurações pessoais para evitar vazamento de política local.
+
+## Checklist de produção e entrevista
+
+- [ ] As instruções do repositório são curtas, versionadas e correspondem aos comandos reais
+- [ ] Permissões e servidores conectados foram revisados para a tarefa
+- [ ] Escopo e critérios de aceite foram definidos antes de editar
+- [ ] Diff, testes e estado do Git foram verificados por uma pessoa
+- [ ] Hooks e comandos externos não executam ações inesperadas
+
+## Referências oficiais
+
+- [Documentação do Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview)
+- [Claude Code: settings](https://docs.anthropic.com/en/docs/claude-code/settings)
+- [Claude Code: memory](https://docs.anthropic.com/en/docs/claude-code/memory)

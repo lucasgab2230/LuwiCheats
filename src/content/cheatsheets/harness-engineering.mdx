@@ -1,0 +1,108 @@
+---
+title: "Harness Engineering"
+slug: "harness-engineering"
+category: "IA e desenvolvimento"
+level: "Avançado"
+description: "Engenharia do ambiente, ferramentas, verificações e limites que tornam agentes de código confiáveis."
+tags: [ia, agentes, harness, engenharia]
+updatedAt: 2026-12-23
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+
+Harness engineering projeta o sistema ao redor do modelo para que um agente consiga executar tarefas com contexto adequado e resultados verificáveis. Inclui workspace, ferramentas, permissões, feedback de testes, observabilidade e critérios de parada; não é um padrão único nem um recurso exclusivo de uma ferramenta. Invista nisso quando agentes repetem tarefas de engenharia e o custo de falhas ou revisão manual justificar a automação.
+
+## Conceitos que o mercado pede
+
+- **Harness**: camada de controle que recebe tarefas, constrói contexto, chama o agente, executa ferramentas e verifica resultados.
+- **Context assembly**: seleciona instruções, arquivos e evidências relevantes sem enviar todo o repositório por padrão.
+- **Workspace isolado**: branch, container ou checkout dedicado que limita colisões e torna o diff atribuível.
+- **Tool contract**: esquema de entrada/saída, autorização, timeout e comportamento de erro para cada ferramenta.
+- **Feedback loop**: lint, testes, typecheck e logs que ajudam a detectar e corrigir problemas.
+- **Policy enforcement**: validações determinísticas fora do modelo para paths, rede, comandos e ações de escrita.
+- **Idempotência**: repetição segura após falha ou timeout, especialmente em integração com sistemas remotos.
+- **Evals**: tarefas de referência e critérios reproduzíveis para medir qualidade, regressão e taxa de conclusão.
+- **Observabilidade**: traces de decisões e ferramentas, com correlação e redaction de dados sensíveis.
+- **Human approval**: gate explícito para operações de risco, integração de código e mudanças irreversíveis.
+- **Resiliência**: orçamento, timeout, retry limitado, cancelamento e estado recuperável.
+- **Métrica de qualidade**: sucesso validado, defeitos escapados, retrabalho e custo total, não volume de linhas geradas.
+
+## Sintaxe e comandos essenciais
+
+| Item | O que faz |
+| --- | --- |
+| `timeout_ms` | Limita tempo de execução por etapa ou tarefa |
+| `max_tool_calls` | Evita ciclos de ferramenta sem término |
+| `allowed_paths` | Restringe arquivos que podem ser lidos ou escritos |
+| `approval_required` | Bloqueia ação até confirmação humana |
+| `validate_patch(diff)` | Aplica regras determinísticas antes de aceitar o patch |
+| `evals/run --dataset tasks.jsonl` | Executa um conjunto fixo de tarefas, conforme ferramenta do projeto |
+
+## Exemplos
+
+Esboço de um contrato de harness com validação antes da integração:
+
+```ts
+const task = {
+  id: "fix-pagination-empty-list",
+  workspace: "isolated",
+  limits: { timeoutMs: 120_000, toolCalls: 20 },
+  allowedPaths: ["src/", "tests/"],
+  checks: ["npm test -- pagination", "npm run check"],
+  requireHumanApproval: true,
+};
+
+const result = await runAgent(task);
+await validatePaths(result.diff, task.allowedPaths);
+await runChecks(task.checks, result.workspace);
+await requestReview(result.diff);
+```
+
+## Armadilhas comuns
+
+- Tratar prompt como único mecanismo de segurança ou conformidade.
+- Deixar o agente modificar o próprio conjunto de avaliação sem revisão.
+- Tentar resolver flakiness de testes aumentando retries sem limite.
+- Compartilhar workspace entre tarefas paralelas que escrevem nos mesmos arquivos.
+- Registrar conteúdo completo de prompts e ferramentas sem política de retenção e redaction.
+- Medir sucesso pelo status de saída do agente sem verificar o produto gerado.
+
+## Do básico ao avançado
+
+### Básico
+
+- Comece com escopo de leitura e execução de testes antes de permitir escrita.
+- Execute tarefas num branch ou workspace isolado e preserve um diff claro.
+- Limite comandos e caminhos e disponibilize instruções concisas do projeto.
+- Exija um sinal verificável de conclusão, como testes relevantes passando.
+
+### Intermediário
+
+- Defina contratos de ferramenta com esquemas e erros explícitos.
+- Execute lint, testes e verificações de segurança como feedback separado do modelo.
+- Registre status, duração e resultado dos checks; remova tokens e dados sensíveis dos logs.
+- Use retries limitados apenas em falhas transitórias e faça operações remotas idempotentes.
+
+### Avançado
+
+- Versione conjunto de evals e compare mudanças de modelo, prompt, ferramenta e ambiente.
+- Faça análise de causa raiz por categoria: contexto, planejamento, ferramenta, patch ou avaliação.
+- Use quotas por tarefa, cancelamento cooperativo e cleanup do workspace após falhas.
+- Separe políticas de segurança do contexto controlado pelo agente e teste bypasses deliberados.
+- Use rollout gradual e aprovação humana enquanto métricas de qualidade não forem estáveis.
+
+## Checklist de produção e entrevista
+
+- [ ] Ambiente isolado, escopo de arquivos e permissões mínimas
+- [ ] Limites de duração, chamadas, custo e concorrência
+- [ ] Saída validada por ferramentas determinísticas e testes do projeto
+- [ ] Falhas e retries são observáveis, limitados e recuperáveis
+- [ ] Evals representativos medem sucesso e regressão
+- [ ] Revisão humana e política de dados são proporcionais ao risco
+
+## Referências oficiais
+
+- [Anthropic: building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
+- [OpenAI: agents](https://platform.openai.com/docs/guides/agents)
+- [OWASP: GenAI Security Project](https://genai.owasp.org/)

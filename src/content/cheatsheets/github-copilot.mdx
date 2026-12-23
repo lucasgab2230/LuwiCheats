@@ -1,0 +1,108 @@
+---
+title: "GitHub Copilot"
+slug: "github-copilot"
+category: "IA e desenvolvimento"
+level: "Intermediário"
+description: "Práticas para usar Copilot no IDE, terminal e fluxo de pull request sem abrir mão de revisão."
+tags: [github-copilot, ia, ide, pull-request]
+updatedAt: 2026-12-23
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+
+GitHub Copilot oferece assistência de código em IDEs e outras superfícies do GitHub, com recursos que variam por plano, editor e configuração. Use para explorar código, gerar uma primeira versão, criar testes e acelerar tarefas delimitadas; valide cada sugestão como código de autoria humana. Não presuma que um chat, autocomplete e agente de coding tenham o mesmo acesso ao repositório ou às ferramentas.
+
+## Conceitos que o mercado pede
+
+- **Completions**: sugestões inline baseadas no contexto disponível ao editor; aceite apenas o trecho que entende.
+- **Copilot Chat**: conversa contextual para explicar, investigar ou propor código, dependendo da IDE.
+- **Coding agent**: pode trabalhar numa issue ou tarefa e propor um pull request, conforme acesso e configuração do repositório.
+- **Instruções do repositório**: `.github/copilot-instructions.md` define contexto compartilhado; instruções específicas podem ser configuradas por caminho.
+- **Prompt files**: arquivos reutilizáveis de prompts são suportados em ambientes configurados; consulte a documentação da IDE para o formato atual.
+- **Contexto**: selecione arquivos, símbolos e erros relevantes; não inclua segredos ou conteúdo desnecessário.
+- **Review**: confirme API, licença/política, segurança, acessibilidade e comportamento com testes e revisão do time.
+- **Políticas e conteúdo**: disponibilidade de recursos e controles depende do plano, organização e editor.
+- **Agent mode**: permite que a ferramenta faça etapas e use ferramentas compatíveis; aprove ações conforme risco e escopo.
+
+## Sintaxe e comandos essenciais
+
+| Item | O que faz |
+| --- | --- |
+| `.github/copilot-instructions.md` | Compartilha instruções do projeto com experiências compatíveis |
+| `@workspace` | Solicita contexto amplo do workspace em IDEs que oferecem esse participante |
+| `@terminal` | Discute comandos e saída do terminal em experiências compatíveis |
+| Inline chat | Pede mudança localizada no editor, quando disponível |
+| `git diff --check` | Verifica whitespace antes de revisar o patch |
+| `/tests` | Atalho de chat disponível em algumas IDEs para solicitar testes |
+
+## Exemplos
+
+Instruções curtas para o repositório:
+
+```md
+# GitHub Copilot instructions
+- Siga os padrões existentes antes de introduzir uma nova abstração.
+- Execute `npm run check` e `npm run build` para validar o site.
+- Preserve o frontmatter dos cheatsheets e escreva em português brasileiro.
+- Não altere dependências nem arquivos fora do escopo sem explicar o motivo.
+```
+
+Prompt para tarefa com aceitação definida:
+
+```text
+No componente de busca, mantenha o filtro por categoria e ignore maiúsculas.
+Antes de editar, localize a implementação e os testes.
+Altere somente os arquivos necessários e rode o teste relacionado.
+```
+
+## Armadilhas comuns
+
+- Aceitar autocomplete que parece plausível sem checar comportamento, versão de API ou import.
+- Pedir alterações sem contexto, critérios de aceite ou limites de escopo.
+- Confundir instruções versionadas com configuração pessoal ou política da organização.
+- Dar ao agente autorização maior que a necessária, principalmente para terminal e escrita remota.
+- Incluir segredo em prompt, arquivo de instrução, contexto ou log.
+- Acreditar que revisão gerada pelo modelo substitui testes, revisão humana ou checks de CI.
+
+## Do básico ao avançado
+
+### Básico
+
+- Use sugestões inline para código repetitivo e chat para dúvidas com contexto específico.
+- Peça explicações com referências aos arquivos ou símbolos envolvidos.
+- Confira imports, tipos, tratamento de erro e compatibilidade da solução.
+- Use Git para rever e descartar seletivamente código que não atende ao pedido.
+
+### Intermediário
+
+- Mantenha instruções do repositório curtas, testáveis e próximas das convenções reais.
+- Inclua arquivos relevantes no contexto e remova dados que não deveriam ser enviados.
+- Solicite testes que representem comportamento e bordas, não apenas cobertura numérica.
+- Para agente, declare o objetivo, os caminhos relevantes e o resultado esperado antes de permitir execução.
+
+```text
+Explique o ciclo de carregamento desta rota e identifique onde o estado de erro é definido.
+Não modifique arquivos. Cite os caminhos e os testes que sustentam a conclusão.
+```
+
+### Avançado
+
+- Configure instruções por caminho quando áreas diferentes tiverem práticas distintas.
+- Use coding agent para issues autocontidas e resultados revisáveis; mantenha CI e proteção de branch como gates.
+- Avalie geração e review com casos internos representativos e registre falhas recorrentes para melhorar instruções.
+- Revise políticas administrativas, escopo de conteúdo e tratamento de dados para o plano e editor em uso.
+
+## Checklist de produção e entrevista
+
+- [ ] Sugestões foram verificadas contra a versão real das dependências e o contexto do projeto
+- [ ] Instruções são concisas, versionadas e específicas ao repositório
+- [ ] Acesso do agente e dados enviados seguem a política do time
+- [ ] Alterações foram testadas e revisadas no diff
+- [ ] CI, proteção de branch e revisão de PR continuam sendo os controles finais
+
+## Referências oficiais
+
+- [GitHub Copilot: documentação](https://docs.github.com/en/copilot)
+- [Personalizar Copilot para seu repositório](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions)
+- [GitHub Copilot coding agent](https://docs.github.com/en/copilot/using-github-copilot/coding-agent)

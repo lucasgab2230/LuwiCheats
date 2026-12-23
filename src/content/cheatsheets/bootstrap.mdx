@@ -1,0 +1,135 @@
+---
+title: "Bootstrap"
+slug: "bootstrap"
+category: "Frontend"
+level: "Iniciante"
+description: "Grid responsivo, utilitários, componentes e JavaScript do Bootstrap em interfaces web."
+tags: [bootstrap, css, frontend, responsividade]
+updatedAt: 2026-12-23
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+
+Bootstrap é um toolkit frontend com CSS, sistema de grid, utilitários e componentes JavaScript. É útil para montar interfaces responsivas rapidamente com convenções conhecidas; personalize tema e componentes para evitar uma UI genérica. A documentação muda entre major versions: confira se os exemplos correspondem à versão instalada e não misture markup do Bootstrap 4 e 5.
+
+## Conceitos que o mercado pede
+
+- **Containers**: `.container`, `.container-fluid` e variantes definem largura e alinhamento do conteúdo.
+- **Grid**: linhas `.row` e colunas `.col-*` usam breakpoints responsivos.
+- **Breakpoints**: sufixos como `sm`, `md`, `lg`, `xl` e `xxl` aplicam regras a partir de larguras definidas.
+- **Utilities**: classes para display, espaçamento, cor, tipografia e alinhamento reduzem CSS repetido.
+- **Componentes**: navbar, modal, accordion e dropdown seguem estrutura e atributos documentados.
+- **JavaScript**: componentes interativos podem usar plugins via data attributes ou API JavaScript; alguns exigem Popper.
+- **Sass e temas**: variáveis Sass permitem customizar Bootstrap antes de compilar CSS.
+- **Acessibilidade**: estrutura, labels, foco, teclado e contraste continuam sendo responsabilidade do app.
+- **CSS customizado**: prefira classes semânticas e tokens de design a sobrescrever seletor interno globalmente.
+- **Importação**: escolha bundle completo ou componentes necessários conforme tooling e necessidade de tamanho.
+
+## Sintaxe e comandos essenciais
+
+| Item | O que faz |
+| --- | --- |
+| `.container` | Conteúdo centralizado com largura responsiva |
+| `.row` + `.col-md-6` | Duas colunas a partir do breakpoint `md` |
+| `.d-flex` + `.gap-3` | Layout flexível com espaço entre elementos |
+| `.p-3` + `.mt-4` | Padding e margem usando escala de spacing |
+| `data-bs-toggle="modal"` | Liga interação declarativa em Bootstrap 5 |
+| `npm install bootstrap` | Instala pacote Bootstrap pelo npm |
+| `@import "bootstrap/scss/bootstrap"` | Importa Sass do pacote conforme configuração do bundler |
+
+## Exemplos
+
+Grid responsivo com formulário acessível:
+
+```html
+<main class="container py-4">
+  <div class="row g-3">
+    <section class="col-12 col-md-8">
+      <h1 class="h2">Preferências</h1>
+      <label class="form-label" for="email">E-mail</label>
+      <input class="form-control" id="email" type="email" autocomplete="email">
+    </section>
+    <aside class="col-12 col-md-4">
+      <div class="card">
+        <div class="card-body">Resumo da conta</div>
+      </div>
+    </aside>
+  </div>
+</main>
+```
+
+Modal Bootstrap 5:
+
+```html
+<button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#confirmacao">
+  Abrir confirmação
+</button>
+<div class="modal fade" id="confirmacao" tabindex="-1" aria-labelledby="titulo-modal" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="titulo-modal">Confirmar ação</h2>
+        <button class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">Revise a ação antes de continuar.</div>
+    </div>
+  </div>
+</div>
+```
+
+## Armadilhas comuns
+
+- Copiar classe de uma versão diferente e esperar o mesmo comportamento.
+- Esquecer que colunas devem estar dentro de `.row` para usar corretamente gutters e grid.
+- Usar classes visuais sem semântica HTML, labels ou foco de teclado.
+- Incluir JavaScript e dependências de Popper sem necessidade ou incluir mais de um bundle.
+- Sobrescrever estilos globais do framework e criar especificidade difícil de manter.
+- Depender apenas de breakpoints padrão sem testar conteúdo real em telas estreitas.
+- Usar modal para fluxos longos ou indisponíveis por teclado e leitor de tela.
+
+## Do básico ao avançado
+
+### Básico
+
+- Inclua o CSS Bootstrap na página ou bundle do app e use uma versão consistente.
+- Estruture layout com container, row e colunas responsivas.
+- Aplique utilities para espaçamento e alinhamento sem substituir HTML semântico.
+- Teste mobile, teclado e estados de foco.
+
+### Intermediário
+
+- Use componentes oficiais com markup e atributos da mesma versão do framework.
+- Carregue o JavaScript necessário somente para componentes interativos usados.
+- Faça formulários com labels, mensagens de erro associadas e estados acessíveis.
+- Crie classes do projeto para conceitos de domínio em vez de espalhar sobrescritas ad hoc.
+
+```scss
+// app.scss
+$primary: #0b6e4f;
+$enable-rounded: true;
+
+@import "bootstrap/scss/bootstrap";
+```
+
+### Avançado
+
+- Personalize tema com Sass variables ou CSS variables suportadas pela versão.
+- Importe módulos específicos quando o bundler permitir e valide o bundle produzido.
+- Revise contrastes, ordem de foco, foco do modal e suporte a movimento reduzido.
+- Mantenha tokens do design system e Bootstrap sincronizados para evitar divergência visual.
+
+## Checklist de produção e entrevista
+
+- [ ] Versão do framework confirmada e exemplos compatíveis
+- [ ] Grid se adapta ao conteúdo e a larguras pequenas
+- [ ] Componentes interativos funcionam com teclado e tecnologias assistivas
+- [ ] JavaScript e dependências são incluídos só quando necessários
+- [ ] Customizações têm escopo e seguem tokens de design do produto
+- [ ] CSS final e layout foram revisados em navegadores e breakpoints suportados
+
+## Referências oficiais
+
+- [Documentação Bootstrap](https://getbootstrap.com/docs/)
+- [Bootstrap: grid system](https://getbootstrap.com/docs/5.3/layout/grid/)
+- [Bootstrap: JavaScript](https://getbootstrap.com/docs/5.3/getting-started/javascript/)
