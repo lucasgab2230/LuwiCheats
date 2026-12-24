@@ -1,0 +1,87 @@
+---
+title: "Brainfuck"
+slug: "brainfuck"
+category: "Linguagens e paradigmas"
+level: "Iniciante"
+description: "Os oito comandos, o modelo de memória e exemplos curtos para entender e escrever programas Brainfuck."
+tags: [brainfuck, esolang, logica, linguagens]
+updatedAt: 2026-12-24
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+
+Brainfuck é uma linguagem esotérica criada por Urban Müller em 1993. Seu modelo simples — uma fita de células, um ponteiro e oito comandos — é útil para estudar interpretação, máquinas de estado e limites de abstrações. Não é uma escolha prática para software de produção; use-a como exercício ou curiosidade, e confira as regras do interpretador que estiver usando, pois detalhes como tamanho das células e tratamento do fim da entrada podem variar.
+
+## Conceitos que o mercado pede
+
+- **Fita de memória**: sequência de células; o programa altera uma célula por vez.
+- **Ponteiro de dados**: aponta para a célula atual e se move para a esquerda ou para a direita.
+- **Ponteiro de instrução**: avança pelo código e salta entre os colchetes de um laço.
+- **Laços**: `[` inicia um laço se a célula atual for diferente de zero; `]` volta ao início se ainda for diferente de zero.
+- **Entrada e saída**: `,` lê um caractere para a célula atual e `.` escreve o caractere correspondente.
+- **Variações de implementação**: células podem ter 8 bits com wraparound, largura diferente ou valores sem limite; a fita também pode ter limites ou crescer dinamicamente.
+
+## Sintaxe e comandos essenciais
+
+| Comando | O que faz |
+| --- | --- |
+| `>` | Move o ponteiro uma célula à direita |
+| `<` | Move o ponteiro uma célula à esquerda |
+| `+` | Incrementa o valor da célula atual |
+| `-` | Decrementa o valor da célula atual |
+| `.` | Escreve o caractere da célula atual |
+| `,` | Lê um caractere para a célula atual |
+| `[` | Inicia um laço; pula após `]` se a célula atual for zero |
+| `]` | Fecha o laço; volta a `[` se a célula atual não for zero |
+
+Qualquer caractere que não seja um dos oito comandos costuma ser ignorado e pode servir como comentário, mas isso depende do interpretador.
+
+## Exemplos
+
+Este programa escreve `A` em implementações com células de 8 bits:
+
+```text
+++++++++[>++++++++<-]>+.
+```
+
+O primeiro laço soma oito à célula seguinte oito vezes, formando o valor ASCII 64. Depois, `+` chega a 65 (`A`) e `.` escreve o caractere.
+
+Este laço zera a célula atual:
+
+```text
+[-]
+```
+
+Para ecoar caracteres até o interpretador sinalizar fim de entrada:
+
+```text
+,[.,]
+```
+
+O comportamento de `,` no fim da entrada não é uniforme; confirme a convenção da implementação antes de usar esse exemplo como programa completo.
+
+<Callout type="warning">
+  Confira a posição final do ponteiro em cada laço. Um `>` ou `<` a mais pode fazer o programa ler ou alterar outra célula sem que isso seja óbvio no código.
+</Callout>
+
+## Armadilhas comuns
+
+- Supor que toda implementação usa células de 8 bits ou faz wraparound em 0 e 255.
+- Desbalancear `[` e `]`; cada abertura precisa ter um fechamento correspondente.
+- Deixar um laço sem progresso: se a célula testada nunca muda, o programa não termina.
+- Confundir o ponteiro de dados, que percorre a fita, com o ponteiro de instrução, que percorre o programa.
+- Esperar que `,` trate EOF como zero; a regra varia entre interpretadores.
+- Usar `.` para imprimir números decimais: ele escreve um caractere, não a representação textual do número.
+
+## Checklist de produção e entrevista
+
+- [ ] Sei explicar a fita, os dois ponteiros e os oito comandos.
+- [ ] Consigo acompanhar manualmente a fita e o ponteiro durante um laço.
+- [ ] Verifiquei tamanho das células, wraparound, limites da fita e comportamento de EOF no interpretador usado.
+- [ ] Sei reconhecer um laço que não termina e justificar por que ele progride.
+- [ ] Sei que Brainfuck é um exercício de computação, não uma escolha adequada para sistemas de produção.
+
+## Referências
+
+- [Brainfuck — Esolang Wiki](https://esolangs.org/wiki/Brainfuck) (descrição da linguagem e variações de implementação)
