@@ -16,11 +16,58 @@ Brainfuck é uma linguagem esotérica criada por Urban Müller em 1993. Seu mode
 ## Conceitos que o mercado pede
 
 - **Fita de memória**: sequência de células; o programa altera uma célula por vez.
+
+
+**Exemplo individual — Fita de memória**
+
+```text
++
+```
+
 - **Ponteiro de dados**: aponta para a célula atual e se move para a esquerda ou para a direita.
+
+
+**Exemplo individual — Ponteiro de dados**
+
+```text
+>+<
+```
+
 - **Ponteiro de instrução**: avança pelo código e salta entre os colchetes de um laço.
+
+
+**Exemplo individual — Ponteiro de instrução**
+
+```text
++[>+<-]
+```
+
 - **Laços**: `[` inicia um laço se a célula atual for diferente de zero; `]` volta ao início se ainda for diferente de zero.
+
+
+**Exemplo individual — Laços**
+
+```text
++++[-]
+```
+
 - **Entrada e saída**: `,` lê um caractere para a célula atual e `.` escreve o caractere correspondente.
+
+
+**Exemplo individual — Entrada e saída**
+
+```text
+,.[.,]
+```
+
 - **Variações de implementação**: células podem ter 8 bits com wraparound, largura diferente ou valores sem limite; a fita também pode ter limites ou crescer dinamicamente.
+
+
+**Exemplo individual — Variações de implementação**
+
+```text
++++++.
+```
 
 ## Sintaxe e comandos essenciais
 

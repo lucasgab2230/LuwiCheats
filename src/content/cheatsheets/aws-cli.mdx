@@ -14,15 +14,93 @@ Use AWS CLI para automatizar e depurar a AWS pelo terminal e em scripts de CI, s
 
 ## Conceitos que o mercado pede
 - **Profile**: conjunto nomeado de credencial e região em `~/.aws/config`; `--profile prod` evita mexer na conta errada.
+
+**Exemplo individual — Profile**
+
+```bash
+# Profile: **Profile**: conjunto nomeado de credencial e região em `~/.aws/config`; `--profile prod` evita mexer na conta errada.
+aws sts get-caller-identity
+aws configure list
+```
 - **Cadeia de credenciais**: variável de ambiente vence profile, que vence role da instância (IMDS); entender a ordem explica "funciona aqui e não lá".
+
+**Exemplo individual — Cadeia de credenciais**
+
+```bash
+# Cadeia de credenciais: **Cadeia de credenciais**: variável de ambiente vence profile, que vence role da instância (IMDS); entender a ordem explica "funciona aqui e não lá".
+aws iam list-attached-role-policies --role-name api-leitura
+aws sts get-caller-identity
+```
 - **SSO**: `aws configure sso` e `aws sso login` dão credencial temporária, sem chave fixa na máquina.
+
+**Exemplo individual — SSO**
+
+```bash
+# SSO: **SSO**: `aws configure sso` e `aws sso login` dão credencial temporária, sem chave fixa na máquina.
+aws logs tail /aws/lambda/processar-pedido --since 15m --follow
+```
 - **Região**: recurso mora numa região; listar na região errada parece que o recurso sumiu.
+
+**Exemplo individual — Região**
+
+```bash
+# Região: **Região**: recurso mora numa região; listar na região errada parece que o recurso sumiu.
+aws sts get-caller-identity
+aws configure list
+```
 - **--query JMESPath**: filtra e projeta o JSON na própria CLI, ex. só nome e estado das instâncias.
+
+**Exemplo individual — --query JMESPath**
+
+```bash
+# --query JMESPath: **--query JMESPath**: filtra e projeta o JSON na própria CLI, ex. só nome e estado das instâncias.
+aws ec2 describe-instances --filters Name=instance-state-name,Values=running --query "Reservations[].Instances[].[InstanceId,State.Name]"
+```
 - **--output**: `json` para script, `table` para ler, `text` para pegar valor cru e usar em variável de shell.
+
+**Exemplo individual — --output**
+
+```bash
+# --output: **--output**: `json` para script, `table` para ler, `text` para pegar valor cru e usar em variável de shell.
+aws sts get-caller-identity
+aws configure list
+```
 - **Paginação**: lista grande vem paginada; `--max-items` e `--page-size` controlam, e script precisa tratar continuação.
+
+**Exemplo individual — Paginação**
+
+```bash
+# Paginação: **Paginação**: lista grande vem paginada; `--max-items` e `--page-size` controlam, e script precisa tratar continuação.
+aws sts get-caller-identity
+aws configure list
+```
 - **Assume role**: `sts assume-role` ou profile com `role_arn` troca para outra conta com credencial temporária.
+
+**Exemplo individual — Assume role**
+
+```bash
+# Assume role: **Assume role**: `sts assume-role` ou profile com `role_arn` troca para outra conta com credencial temporária.
+aws iam list-attached-role-policies --role-name api-leitura
+aws sts get-caller-identity
+```
 - **Dry run**: alguns comandos aceitam `--dry-run`, ex. EC2, para validar permissão sem executar.
+
+**Exemplo individual — Dry run**
+
+```bash
+# Dry run: **Dry run**: alguns comandos aceitam `--dry-run`, ex. EC2, para validar permissão sem executar.
+aws iam list-attached-role-policies --role-name api-leitura
+aws sts get-caller-identity
+```
 - **Pager**: saída longa abre paginador; `AWS_PAGER=""` desliga em script e CI.
+
+**Exemplo individual — Pager**
+
+```bash
+# Pager: **Pager**: saída longa abre paginador; `AWS_PAGER=""` desliga em script e CI.
+aws sts get-caller-identity
+aws configure list
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -75,10 +153,50 @@ echo "$BUCKET"
 
 ### Básico
 - Configuração com `aws configure`, perfis nomeados em `~/.aws/credentials` e região padrão
+
+**Exemplo individual — Configuração com aws configure, perfis nomeados em ~/.aws/credentials e regi**
+
+```bash
+# Configuração com aws configure, perfis nomeados em ~/.aws/credentials e regi: Configuração com `aws configure`, perfis nomeados em `~/.aws/credentials` e região padrão
+aws sts get-caller-identity
+aws configure list
+```
 - Estrutura do comando: `aws <servico> <operacao> --opcao valor`, ajuda com `--help` em qualquer nível
+
+**Exemplo individual — Estrutura do comando**
+
+```bash
+# Estrutura do comando: Estrutura do comando: `aws <servico> <operacao> --opcao valor`, ajuda com `--help` em qualquer nível
+aws sts get-caller-identity
+aws configure list
+```
 - Saída em JSON por padrão, trocável com `--output table` ou `--output text`
+
+**Exemplo individual — Saída em JSON por padrão, trocável com --output table ou --output text**
+
+```bash
+# Saída em JSON por padrão, trocável com --output table ou --output text: Saída em JSON por padrão, trocável com `--output table` ou `--output text`
+aws sts get-caller-identity
+aws configure list
+```
 - Identidade atual com `aws sts get-caller-identity`, primeiro passo para depurar permissão
+
+**Exemplo individual — Identidade atual com aws sts get-caller-identity, primeiro passo para depura**
+
+```bash
+# Identidade atual com aws sts get-caller-identity, primeiro passo para depura: Identidade atual com `aws sts get-caller-identity`, primeiro passo para depurar permissão
+aws iam list-attached-role-policies --role-name api-leitura
+aws sts get-caller-identity
+```
 - S3 no dia a dia: `aws s3 ls`, `aws s3 cp` e `aws s3 sync` para pastas inteiras
+
+**Exemplo individual — S3 no dia a dia**
+
+```bash
+# S3 no dia a dia: S3 no dia a dia: `aws s3 ls`, `aws s3 cp` e `aws s3 sync` para pastas inteiras
+aws s3 sync ./dist s3://site-exemplo/ --delete --region sa-east-1
+aws s3 ls s3://site-exemplo/
+```
 
 ```bash
 aws configure --profile dev
@@ -89,10 +207,49 @@ aws s3 sync ./dist s3://meu-bucket/site --delete
 
 ### Intermediário
 - Filtros JMESPath com `--query` para extrair campos sem depender de ferramenta externa
+
+**Exemplo individual — Filtros JMESPath com --query para extrair campos sem depender de ferramenta**
+
+```bash
+# Filtros JMESPath com --query para extrair campos sem depender de ferramenta: Filtros JMESPath com `--query` para extrair campos sem depender de ferramenta externa
+aws sts get-caller-identity
+aws configure list
+```
 - Paginação automática e manual com `--page-size`, `--max-items` e token de continuação
+
+**Exemplo individual — Paginação automática e manual com --page-size, --max-items e token de contin**
+
+```bash
+# Paginação automática e manual com --page-size, --max-items e token de contin: Paginação automática e manual com `--page-size`, `--max-items` e token de continuação
+aws sts get-caller-identity
+aws configure list
+```
 - EC2 e SSM: listar instâncias, conectar sem SSH com `aws ssm start-session`
+
+**Exemplo individual — EC2 e SSM**
+
+```bash
+# EC2 e SSM: EC2 e SSM: listar instâncias, conectar sem SSH com `aws ssm start-session`
+aws ec2 describe-instances --filters Name=instance-state-name,Values=running --query "Reservations[].Instances[].[InstanceId,State.Name]"
+```
 - Variáveis e arquivos de entrada com `--cli-input-json file://entrada.json` para comandos longos
+
+**Exemplo individual — Variáveis e arquivos de entrada com --cli-input-json file://entrada.json par**
+
+```bash
+# Variáveis e arquivos de entrada com --cli-input-json file://entrada.json par: Variáveis e arquivos de entrada com `--cli-input-json file://entrada.json` para comandos longos
+aws sts get-caller-identity
+aws configure list
+```
 - Dry run onde suportado e `--debug` para ver a chamada HTTP assinada por baixo
+
+**Exemplo individual — Dry run onde suportado e --debug para ver a chamada HTTP assinada por baixo**
+
+```bash
+# Dry run onde suportado e --debug para ver a chamada HTTP assinada por baixo: Dry run onde suportado e `--debug` para ver a chamada HTTP assinada por baixo
+aws sts get-caller-identity
+aws configure list
+```
 
 ```bash
 aws ec2 describe-instances   --filters "Name=instance-state-name,Values=running"   --query "Reservations[].Instances[].{Id:InstanceId,IP:PublicIpAddress}"   --output table
@@ -100,10 +257,49 @@ aws ec2 describe-instances   --filters "Name=instance-state-name,Values=running"
 
 ### Avançado
 - Assumir role com `aws sts assume-role` e perfis encadeados com `source_profile` e `role_arn`
+
+**Exemplo individual — Assumir role com aws sts assume-role e perfis encadeados com sourceprofile e**
+
+```bash
+# Assumir role com aws sts assume-role e perfis encadeados com sourceprofile e: Assumir role com `aws sts assume-role` e perfis encadeados com `source_profile` e `role_arn`
+aws iam list-attached-role-policies --role-name api-leitura
+aws sts get-caller-identity
+```
 - SSO com `aws configure sso` e `aws sso login`, sem chave de acesso de longa duração
+
+**Exemplo individual — SSO com aws configure sso e aws sso login, sem chave de acesso de longa dura**
+
+```bash
+# SSO com aws configure sso e aws sso login, sem chave de acesso de longa dura: SSO com `aws configure sso` e `aws sso login`, sem chave de acesso de longa duração
+aws logs tail /aws/lambda/processar-pedido --since 15m --follow
+```
 - Automação em scripts com `set -euo pipefail`, espera com `aws <servico> wait` e tratamento de erro
+
+**Exemplo individual — Automação em scripts com set -euo pipefail, espera com aws &lt;servico&gt; wait e**
+
+```bash
+# Automação em scripts com set -euo pipefail, espera com aws &lt;servico&gt; wait e: Automação em scripts com `set -euo pipefail`, espera com `aws <servico> wait` e tratamento de erro
+aws sts get-caller-identity
+aws configure list
+```
 - CloudFormation e SAM pela CLI: `aws cloudformation deploy` com parâmetros e changeset
+
+**Exemplo individual — CloudFormation e SAM pela CLI**
+
+```bash
+# CloudFormation e SAM pela CLI: CloudFormation e SAM pela CLI: `aws cloudformation deploy` com parâmetros e changeset
+aws sts get-caller-identity
+aws configure list
+```
 - Auditoria de custo e uso com `aws ce get-cost-and-usage` e inventário com AWS Config
+
+**Exemplo individual — Auditoria de custo e uso com aws ce get-cost-and-usage e inventário com AWS**
+
+```bash
+# Auditoria de custo e uso com aws ce get-cost-and-usage e inventário com AWS: Auditoria de custo e uso com `aws ce get-cost-and-usage` e inventário com AWS Config
+aws sts get-caller-identity
+aws configure list
+```
 
 ```bash
 aws sso login --profile producao

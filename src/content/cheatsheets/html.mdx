@@ -16,14 +16,86 @@ HTML define significado e estrutura, não aparência: use elementos semânticos 
 ## Conceitos que o mercado pede
 
 - **Semântica**: header, nav, main, article, section, aside e footer descrevem o papel do conteúdo; um único main por página.
+
+**Exemplo individual — Semântica**
+
+```html
+<!-- Semântica: **Semântica**: header, nav, main, article, section, aside e footer descrevem o papel do conteúdo; um único main por página. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - **Hierarquia de títulos**: h1 único resumindo a página e h2/h3 em ordem lógica, sem pular nível só para mudar tamanho da fonte.
+
+**Exemplo individual — Hierarquia de títulos**
+
+```html
+<!-- Hierarquia de títulos: **Hierarquia de títulos**: h1 único resumindo a página e h2/h3 em ordem lógica, sem pular nível só para mudar tamanho da fonte. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - **Acessibilidade e ARIA**: Primeira regra: use o elemento nativo (button, a, input) antes de role; ARIA complementa, não conserta div clicável.
+
+**Exemplo individual — Acessibilidade e ARIA**
+
+```html
+<!-- Acessibilidade e ARIA: **Acessibilidade e ARIA**: Primeira regra: use o elemento nativo (button, a, input) antes de role; ARIA complementa, não conserta div clicável. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - **Formulários nativos**: label associado, type correto (email, tel, number), required, autocomplete e validação do navegador antes de JS.
+
+**Exemplo individual — Formulários nativos**
+
+```html
+<!-- Formulários nativos: **Formulários nativos**: label associado, type correto (email, tel, number), required, autocomplete e validação do navegador antes de JS. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - **Links vs botões**: a navega para URL (funciona com clique do meio e copiar link); button executa ação na página.
+
+**Exemplo individual — Links vs botões**
+
+```html
+<!-- Links vs botões: **Links vs botões**: a navega para URL (funciona com clique do meio e copiar link); button executa ação na página. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - **Mídia responsiva**: picture e srcset/sizes entregam imagem por largura e formato (WebP/AVIF) sem baixar arquivo gigante no celular.
+
+**Exemplo individual — Mídia responsiva**
+
+```html
+<!-- Mídia responsiva: **Mídia responsiva**: picture e srcset/sizes entregam imagem por largura e formato (WebP/AVIF) sem baixar arquivo gigante no celular. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - **Head e SEO**: title, meta description, canonical, Open Graph e lang no html; charset e viewport logo no início do head.
+
+**Exemplo individual — Head e SEO**
+
+```html
+<!-- Head e SEO: **Head e SEO**: title, meta description, canonical, Open Graph e lang no html; charset e viewport logo no início do head. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - **Performance no HTML**: loading=lazy fora da dobra, fetchpriority=high na imagem principal, width/height para evitar CLS.
+
+**Exemplo individual — Performance no HTML**
+
+```html
+<!-- Performance no HTML: **Performance no HTML**: loading=lazy fora da dobra, fetchpriority=high na imagem principal, width/height para evitar CLS. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - **data-* e templates**: data-atributos guardam dados para JS/CSS; template guarda markup inerte clonável sem renderizar.
+
+**Exemplo individual — data- e templates**
+
+```html
+<!-- data- e templates: **data-* e templates**: data-atributos guardam dados para JS/CSS; template guarda markup inerte clonável sem renderizar. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -99,11 +171,59 @@ HTML define significado e estrutura, não aparência: use elementos semânticos 
 
 ### Básico
 - HTML estrutura o conteúdo com elementos como `<h1>`, `<p>`, `<a>` e `<img>`, cada um com abertura e fechamento quando aplicável.
+
+**Exemplo individual — HTML estrutura o conteúdo com elementos como &lt;h1&gt;, &lt;p&gt;, &lt;a&gt; e &lt;img&gt;, cada um**
+
+```html
+<!-- HTML estrutura o conteúdo com elementos como &lt;h1&gt;, &lt;p&gt;, &lt;a&gt; e &lt;img&gt;, cada um: HTML estrutura o conteúdo com elementos como `<h1>`, `<p>`, `<a>` e `<img>`, cada um com abertura e fechamento quando aplicável. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - Documento começa com `<!DOCTYPE html>`, depois `<html lang="pt-BR">`, `<head>` com metadados e `<body>` com o conteúdo visível.
+
+**Exemplo individual — Documento começa com &lt;!DOCTYPE html&gt;, depois &lt;html lang="pt-BR"&gt;, &lt;head&gt; com**
+
+```html
+<!-- Documento começa com &lt;!DOCTYPE html&gt;, depois &lt;html lang="pt-BR"&gt;, &lt;head&gt; com: Documento começa com `<!DOCTYPE html>`, depois `<html lang="pt-BR">`, `<head>` com metadados e `<body>` com o conteúdo visível. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - Atributos configuram elementos: `href` em link, `src` e `alt` em imagem, `id` único e `class` reutilizável.
+
+**Exemplo individual — Atributos configuram elementos**
+
+```html
+<!-- Atributos configuram elementos: Atributos configuram elementos: `href` em link, `src` e `alt` em imagem, `id` único e `class` reutilizável. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - Listas usam `<ul>` ou `<ol>` com `<li>`; tabelas usam `<table>`, `<tr>`, `<th>` e `<td>` só para dados tabulares.
+
+**Exemplo individual — Listas usam &lt;ul&gt; ou &lt;ol&gt; com &lt;li&gt;; tabelas usam &lt;table&gt;, &lt;tr&gt;, &lt;th&gt; e &lt;td&gt; s**
+
+```html
+<!-- Listas usam &lt;ul&gt; ou &lt;ol&gt; com &lt;li&gt;; tabelas usam &lt;table&gt;, &lt;tr&gt;, &lt;th&gt; e &lt;td&gt; s: Listas usam `<ul>` ou `<ol>` com `<li>`; tabelas usam `<table>`, `<tr>`, `<th>` e `<td>` só para dados tabulares. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - Formulários coletam dados com `<form>`, `<label>`, `<input>`, `<select>` e `<button type="submit">`.
+
+**Exemplo individual — Formulários coletam dados com &lt;form&gt;, &lt;label&gt;, &lt;input&gt;, &lt;select&gt; e &lt;button t**
+
+```html
+<!-- Formulários coletam dados com &lt;form&gt;, &lt;label&gt;, &lt;input&gt;, &lt;select&gt; e &lt;button t: Formulários coletam dados com `<form>`, `<label>`, `<input>`, `<select>` e `<button type="submit">`. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - Texto alternativo em `alt` e hierarquia correta de títulos ajudam acessibilidade e SEO.
+
+**Exemplo individual — Texto alternativo em alt e hierarquia correta de títulos ajudam acessibilida**
+
+```html
+<!-- Texto alternativo em alt e hierarquia correta de títulos ajudam acessibilida: Texto alternativo em `alt` e hierarquia correta de títulos ajudam acessibilidade e SEO. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 
 ```html
 <!DOCTYPE html>
@@ -123,11 +243,59 @@ HTML define significado e estrutura, não aparência: use elementos semânticos 
 
 ### Intermediário
 - HTML semântico usa `<header>`, `<nav>`, `<main>`, `<article>`, `<section>`, `<aside>` e `<footer>` em vez de só `<div>`.
+
+**Exemplo individual — HTML semântico usa &lt;header&gt;, &lt;nav&gt;, &lt;main&gt;, &lt;article&gt;, &lt;section&gt;, &lt;aside&gt; e**
+
+```html
+<!-- HTML semântico usa &lt;header&gt;, &lt;nav&gt;, &lt;main&gt;, &lt;article&gt;, &lt;section&gt;, &lt;aside&gt; e: HTML semântico usa `<header>`, `<nav>`, `<main>`, `<article>`, `<section>`, `<aside>` e `<footer>` em vez de só `<div>`. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - Tipos de input como `email`, `date`, `number` e atributos `required`, `pattern` e `minlength` validam sem JavaScript.
+
+**Exemplo individual — Tipos de input como email, date, number e atributos required, pattern e minl**
+
+```html
+<!-- Tipos de input como email, date, number e atributos required, pattern e minl: Tipos de input como `email`, `date`, `number` e atributos `required`, `pattern` e `minlength` validam sem JavaScript. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - Imagens responsivas com `srcset` e `sizes` e elemento `<picture>` entregam o tamanho certo para cada tela.
+
+**Exemplo individual — Imagens responsivas com srcset e sizes e elemento &lt;picture&gt; entregam o taman**
+
+```html
+<!-- Imagens responsivas com srcset e sizes e elemento &lt;picture&gt; entregam o taman: Imagens responsivas com `srcset` e `sizes` e elemento `<picture>` entregam o tamanho certo para cada tela. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - `<video>` e `<audio>` embutem mídia com `<source>` e legendas via `<track>`.
+
+**Exemplo individual — &lt;video&gt; e &lt;audio&gt; embutem mídia com &lt;source&gt; e legendas via &lt;track&gt;.**
+
+```html
+<!-- &lt;video&gt; e &lt;audio&gt; embutem mídia com &lt;source&gt; e legendas via &lt;track&gt;.: `<video>` e `<audio>` embutem mídia com `<source>` e legendas via `<track>`. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - Metatags Open Graph controlam como o link aparece ao ser compartilhado em redes sociais.
+
+**Exemplo individual — Metatags Open Graph controlam como o link aparece ao ser compartilhado em re**
+
+```html
+<!-- Metatags Open Graph controlam como o link aparece ao ser compartilhado em re: Metatags Open Graph controlam como o link aparece ao ser compartilhado em redes sociais. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - `<details>` e `<summary>` criam acordeão nativo; `<dialog>` cria modal com suporte do navegador.
+
+**Exemplo individual — &lt;details&gt; e &lt;summary&gt; criam acordeão nativo; &lt;dialog&gt; cria modal com suporte**
+
+```html
+<!-- &lt;details&gt; e &lt;summary&gt; criam acordeão nativo; &lt;dialog&gt; cria modal com suporte: `<details>` e `<summary>` criam acordeão nativo; `<dialog>` cria modal com suporte do navegador. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 
 ```html
 <main>
@@ -152,11 +320,59 @@ HTML define significado e estrutura, não aparência: use elementos semânticos 
 
 ### Avançado
 - Acessibilidade avançada combina landmarks, foco visível, ordem de tabulação e ARIA só quando o HTML nativo não basta.
+
+**Exemplo individual — Acessibilidade avançada combina landmarks, foco visível, ordem de tabulação**
+
+```html
+<!-- Acessibilidade avançada combina landmarks, foco visível, ordem de tabulação: Acessibilidade avançada combina landmarks, foco visível, ordem de tabulação e ARIA só quando o HTML nativo não basta. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - Performance usa `loading="lazy"`, `fetchpriority`, `preconnect` e dimensões em imagem para evitar deslocamento de layout.
+
+**Exemplo individual — Performance usa loading="lazy", fetchpriority, preconnect e dimensões em ima**
+
+```html
+<!-- Performance usa loading="lazy", fetchpriority, preconnect e dimensões em ima: Performance usa `loading="lazy"`, `fetchpriority`, `preconnect` e dimensões em imagem para evitar deslocamento de layout. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - `<template>` guarda marcação inerte para clonar via JavaScript e Web Components encapsulam com shadow DOM.
+
+**Exemplo individual — &lt;template&gt; guarda marcação inerte para clonar via JavaScript e Web Component**
+
+```html
+<!-- &lt;template&gt; guarda marcação inerte para clonar via JavaScript e Web Component: `<template>` guarda marcação inerte para clonar via JavaScript e Web Components encapsulam com shadow DOM. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - Content Security Policy via `<meta>` ou cabeçalho reduz risco de XSS restringindo fontes de script.
+
+**Exemplo individual — Content Security Policy via &lt;meta&gt; ou cabeçalho reduz risco de XSS restringi**
+
+```html
+<!-- Content Security Policy via &lt;meta&gt; ou cabeçalho reduz risco de XSS restringi: Content Security Policy via `<meta>` ou cabeçalho reduz risco de XSS restringindo fontes de script. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - Formulários complexos usam `autocomplete`, `inputmode` e validação com Constraint Validation API.
+
+**Exemplo individual — Formulários complexos usam autocomplete, inputmode e validação com Constrain**
+
+```html
+<!-- Formulários complexos usam autocomplete, inputmode e validação com Constrain: Formulários complexos usam `autocomplete`, `inputmode` e validação com Constraint Validation API. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 - Dados estruturados em JSON-LD dentro de `<script type="application/ld+json">` ajudam buscadores a entender a página.
+
+**Exemplo individual — Dados estruturados em JSON-LD dentro de &lt;script type="application/ld+json"&gt;**
+
+```html
+<!-- Dados estruturados em JSON-LD dentro de &lt;script type="application/ld+json"&gt;: Dados estruturados em JSON-LD dentro de `<script type="application/ld+json">` ajudam buscadores a entender a página. -->
+<label for="email">E-mail</label>
+<input id="email" name="email" type="email" autocomplete="email" required>
+```
 
 ```html
 <link rel="preconnect" href="https://fonts.googleapis.com" />

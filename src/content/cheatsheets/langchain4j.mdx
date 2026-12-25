@@ -14,14 +14,102 @@ LangChain4j traz para Java os padrões de aplicações com LLM: modelo de chat, 
 
 ## Conceitos que o mercado pede
 - **Modelo de chat**: abstração sobre OpenAI, Anthropic, Ollama e outros, com temperatura e timeout configuráveis.
+
+**Exemplo individual — Modelo de chat**
+
+```java
+// Modelo de chat: **Modelo de chat**: abstração sobre OpenAI, Anthropic, Ollama e outros, com temperatura e timeout configuráveis.
+try {
+  servico.confirmar(id);
+} catch (PedidoInvalido e) {
+  throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage(), e);
+}
+```
 - **AI Services**: interface anotada com `@SystemMessage` e `@UserMessage`, implementação gerada pela biblioteca.
+
+**Exemplo individual — AI Services**
+
+```java
+// AI Services: **AI Services**: interface anotada com `@SystemMessage` e `@UserMessage`, implementação gerada pela biblioteca.
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - **Saída estruturada**: retorno como POJO/record ou enum, parseado e validado em vez de texto livre frágil.
+
+**Exemplo individual — Saída estruturada**
+
+```java
+// Saída estruturada: **Saída estruturada**: retorno como POJO/record ou enum, parseado e validado em vez de texto livre frágil.
+record Pedido(long id, String status) {
+  boolean podePagar() { return status.equals("aberto"); }
+}
+```
 - **Tools**: métodos `@Tool` que o modelo pode chamar, ex. consultar pedido, com descrição clara dos parâmetros.
+
+**Exemplo individual — Tools**
+
+```java
+// Tools: **Tools**: métodos `@Tool` que o modelo pode chamar, ex. consultar pedido, com descrição clara dos parâmetros.
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - **Chat memory**: janela de mensagens por conversa, identificada por usuário/sessão para não misturar contextos.
+
+**Exemplo individual — Chat memory**
+
+```java
+// Chat memory: **Chat memory**: janela de mensagens por conversa, identificada por usuário/sessão para não misturar contextos.
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - **Embeddings**: vetor semântico de texto gerado por modelo de embedding, com dimensão fixa por modelo.
+
+**Exemplo individual — Embeddings**
+
+```java
+// Embeddings: **Embeddings**: vetor semântico de texto gerado por modelo de embedding, com dimensão fixa por modelo.
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - **Embedding store**: banco vetorial como pgvector, Milvus ou em memória para protótipo.
+
+**Exemplo individual — Embedding store**
+
+```java
+// Embedding store: **Embedding store**: banco vetorial como pgvector, Milvus ou em memória para protótipo.
+var pedidos = repositorio.findByStatusOrderByCriadoEmDesc("ABERTO");
+pedidos.forEach(p -> log.info("pedido {}", p.getId()));
+```
 - **RAG**: fatiar documento, embeddar, recuperar trechos relevantes e injetar no prompt com citação da fonte.
+
+**Exemplo individual — RAG**
+
+```java
+// RAG: **RAG**: fatiar documento, embeddar, recuperar trechos relevantes e injetar no prompt com citação da fonte.
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - **Guardrails e avaliação**: validar entrada/saída, limitar tool perigosa e medir qualidade com conjunto de perguntas.
+
+**Exemplo individual — Guardrails e avaliação**
+
+```java
+// Guardrails e avaliação: **Guardrails e avaliação**: validar entrada/saída, limitar tool perigosa e medir qualidade com conjunto de perguntas.
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -82,11 +170,71 @@ var retriever = EmbeddingStoreContentRetriever.builder()
 
 ### Básico
 - Biblioteca Java para integrar LLMs: modelos de chat, mensagens de sistema/usuário e respostas
+
+**Exemplo individual — Biblioteca Java para integrar LLMs**
+
+```java
+// Biblioteca Java para integrar LLMs: Biblioteca Java para integrar LLMs: modelos de chat, mensagens de sistema/usuário e respostas
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Dependências Maven/Gradle do provedor escolhido e chave de API via variável de ambiente
+
+**Exemplo individual — Dependências Maven/Gradle do provedor escolhido e chave de API via variável**
+
+```java
+// Dependências Maven/Gradle do provedor escolhido e chave de API via variável: Dependências Maven/Gradle do provedor escolhido e chave de API via variável de ambiente
+@GetMapping("/pedidos/{id}")
+Pedido buscar(@PathVariable long id) {
+  return servico.buscar(id);
+}
+```
 - `ChatLanguageModel` (versões recentes podem usar nomes de interface atualizados; confira a versão) e chamada síncrona simples
+
+**Exemplo individual — ChatLanguageModel (versões recentes podem usar nomes de interface atualizado**
+
+```java
+// ChatLanguageModel (versões recentes podem usar nomes de interface atualizado: `ChatLanguageModel` (versões recentes podem usar nomes de interface atualizados; confira a versão) e chamada síncrona simples
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Prompt claro: instrução, contexto, formato de saída e exemplos (few-shot)
+
+**Exemplo individual — Prompt claro**
+
+```java
+// Prompt claro: Prompt claro: instrução, contexto, formato de saída e exemplos (few-shot)
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Temperatura baixa para respostas previsíveis, alta para criatividade
+
+**Exemplo individual — Temperatura baixa para respostas previsíveis, alta para criatividade**
+
+```java
+// Temperatura baixa para respostas previsíveis, alta para criatividade: Temperatura baixa para respostas previsíveis, alta para criatividade
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Nunca exponha a chave no código nem no repositório
+
+**Exemplo individual — Nunca exponha a chave no código nem no repositório**
+
+```java
+// Nunca exponha a chave no código nem no repositório: Nunca exponha a chave no código nem no repositório
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 
 ```java
 import dev.langchain4j.model.openai.OpenAiChatModel;
@@ -106,11 +254,70 @@ public class Ola {
 
 ### Intermediário
 - AI Services: interface anotada com `@SystemMessage` e `@UserMessage`, implementação gerada pela lib
+
+**Exemplo individual — AI Services**
+
+```java
+// AI Services: AI Services: interface anotada com `@SystemMessage` e `@UserMessage`, implementação gerada pela lib
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Memória de conversa com janela de mensagens para manter contexto sem estourar tokens
+
+**Exemplo individual — Memória de conversa com janela de mensagens para manter contexto sem estoura**
+
+```java
+// Memória de conversa com janela de mensagens para manter contexto sem estoura: Memória de conversa com janela de mensagens para manter contexto sem estourar tokens
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Saída estruturada: mapear resposta para record/POJO e validar antes de usar
+
+**Exemplo individual — Saída estruturada**
+
+```java
+// Saída estruturada: Saída estruturada: mapear resposta para record/POJO e validar antes de usar
+@GetMapping("/pedidos/{id}")
+Pedido buscar(@PathVariable long id) {
+  return servico.buscar(id);
+}
+```
 - RAG básico: embeddings, busca vetorial e injeção de trechos relevantes no prompt
+
+**Exemplo individual — RAG básico**
+
+```java
+// RAG básico: RAG básico: embeddings, busca vetorial e injeção de trechos relevantes no prompt
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Ferramentas (tools/function calling) para o modelo pedir ações do seu código
+
+**Exemplo individual — Ferramentas (tools/function calling) para o modelo pedir ações do seu código**
+
+```java
+// Ferramentas (tools/function calling) para o modelo pedir ações do seu código: Ferramentas (tools/function calling) para o modelo pedir ações do seu código
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Testes com modelo fake/mock e avaliação de prompts com casos fixos
+
+**Exemplo individual — Testes com modelo fake/mock e avaliação de prompts com casos fixos**
+
+```java
+// Testes com modelo fake/mock e avaliação de prompts com casos fixos: Testes com modelo fake/mock e avaliação de prompts com casos fixos
+@Test void calculaTotal() {
+  assertEquals(24, Pedido.total(List.of(new Item(12, 2))));
+}
+```
 
 ```java
 import dev.langchain4j.service.*;
@@ -127,11 +334,72 @@ interface Assistente {
 
 ### Avançado
 - RAG em produção: chunking, re-ranking, filtros por metadado, citações e avaliação de recuperação
+
+**Exemplo individual — RAG em produção**
+
+```java
+// RAG em produção: RAG em produção: chunking, re-ranking, filtros por metadado, citações e avaliação de recuperação
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Agentes com ferramentas, limites de passos, timeout, retry e fallback de provedor/modelo
+
+**Exemplo individual — Agentes com ferramentas, limites de passos, timeout, retry e fallback de pro**
+
+```java
+// Agentes com ferramentas, limites de passos, timeout, retry e fallback de pro: Agentes com ferramentas, limites de passos, timeout, retry e fallback de provedor/modelo
+try {
+  servico.confirmar(id);
+} catch (PedidoInvalido e) {
+  throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage(), e);
+}
+```
 - Observabilidade: tokens, custo, latência, tracing de prompts com dados sensíveis mascarados
+
+**Exemplo individual — Observabilidade**
+
+```java
+// Observabilidade: Observabilidade: tokens, custo, latência, tracing de prompts com dados sensíveis mascarados
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Segurança: prompt injection, validação de saída, permissões por ferramenta e human-in-the-loop
+
+**Exemplo individual — Segurança**
+
+```java
+// Segurança: Segurança: prompt injection, validação de saída, permissões por ferramenta e human-in-the-loop
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Integração Spring Boot/Quarkus, streaming de tokens e cache de respostas/embedding
+
+**Exemplo individual — Integração Spring Boot/Quarkus, streaming de tokens e cache de respostas/emb**
+
+```java
+// Integração Spring Boot/Quarkus, streaming de tokens e cache de respostas/emb: Integração Spring Boot/Quarkus, streaming de tokens e cache de respostas/embedding
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Guardrails: moderação, limites por usuário e testes de regressão de qualidade
+
+**Exemplo individual — Guardrails**
+
+```java
+// Guardrails: Guardrails: moderação, limites por usuário e testes de regressão de qualidade
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 
 ```java
 import dev.langchain4j.service.*;

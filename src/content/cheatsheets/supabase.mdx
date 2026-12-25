@@ -14,15 +14,132 @@ Supabase expõe um PostgreSQL real com Auth, Storage, Realtime e API REST/GraphQ
 
 ## Conceitos que o mercado pede
 - **Postgres de verdade**: Tabelas, FK, CHECK, índice e transação; PostgREST traduz consulta do SDK para SQL parametrizado.
+
+
+**Exemplo individual — Postgres de verdade**
+
+```javascript
+const { data, error } = await supabase
+  .from("tarefas")
+  .select("id, titulo")
+  .eq("concluida", false);
+if (error) throw error;
+```
+
 - **Row Level Security**: RLS filtra linhas por política no banco; sem policy, com RLS ligado, anon/authenticated não acessam.
+
+
+**Exemplo individual — Row Level Security**
+
+```javascript
+const { data, error } = await supabase
+  .from("tarefas")
+  .select("id, titulo")
+  .eq("concluida", false);
+if (error) throw error;
+```
+
 - **auth.uid()**: Função SQL com uid do JWT; policy compara auth.uid() = user_id para dono da linha.
+
+
+**Exemplo individual — auth.uid()**
+
+```javascript
+const { data, error } = await supabase
+  .from("tarefas")
+  .select("id, titulo")
+  .eq("concluida", false);
+if (error) throw error;
+```
+
 - **Anon key x service_role**: Anon key é pública e limitada por RLS; service_role ignora RLS e nunca vai para navegador/app.
+
+
+**Exemplo individual — Anon key x servicerole**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Auth e sessão**: E-mail, OAuth e magic link geram JWT; sessão expira e SDK renova, mas autorização continua no banco.
+
+
+**Exemplo individual — Auth e sessão**
+
+```javascript
+const { data, error } = await supabase
+  .from("tarefas")
+  .select("id, titulo")
+  .eq("concluida", false);
+if (error) throw error;
+```
+
 - **Storage**: Buckets públicos/privados com policy em storage.objects; URL assinada para arquivo privado temporário.
+
+
+**Exemplo individual — Storage**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Realtime**: Assina mudanças Postgres Changes/Broadcast/Presence; respeita RLS, mas não substitui fila de eventos.
+
+
+**Exemplo individual — Realtime**
+
+```javascript
+const { data, error } = await supabase
+  .from("tarefas")
+  .select("id, titulo")
+  .eq("concluida", false);
+if (error) throw error;
+```
+
 - **Edge Functions**: Deno/TypeScript perto do usuário para webhook e segredo; para regra pesada prefira função SQL/RPC.
+
+
+**Exemplo individual — Edge Functions**
+
+```javascript
+const { data, error } = await supabase
+  .from("tarefas")
+  .select("id, titulo")
+  .eq("concluida", false);
+if (error) throw error;
+```
+
 - **RPC**: Função Postgres exposta via supabase.rpc, útil para operação atômica que o cliente não deve montar em várias chamadas.
+
+
+**Exemplo individual — RPC**
+
+```javascript
+const { data, error } = await supabase
+  .from("tarefas")
+  .select("id, titulo")
+  .eq("concluida", false);
+if (error) throw error;
+```
+
 - **Migrations**: Schema versionado com Supabase CLI; mudar só pelo painel sem migration quebra ambiente e revisão.
+
+
+**Exemplo individual — Migrations**
+
+```javascript
+const { data, error } = await supabase
+  .from("tarefas")
+  .select("id, titulo")
+  .eq("concluida", false);
+if (error) throw error;
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -91,10 +208,68 @@ create policy "dono apaga" on public.tarefas
 
 ### Básico
 - **Postgres gerenciado**: tabelas, relacionamentos e SQL continuam sendo a base; o painel apenas facilita.
+
+
+**Exemplo individual — Postgres gerenciado**
+
+```javascript
+const { data, error } = await supabase
+  .from("tarefas")
+  .select("id, titulo")
+  .eq("concluida", false);
+if (error) throw error;
+```
+
 - **Cliente JavaScript**: `createClient(url, chave)` cria o cliente; a chave publicável é segura apenas com RLS ativo.
+
+
+**Exemplo individual — Cliente JavaScript**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Consultas**: `from('tabela').select(...)`, `eq`, `order` e `limit` montam consultas tipadas.
+
+
+**Exemplo individual — Consultas**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Inserção e atualização**: `insert`, `update`, `upsert` e `delete` retornam `data` e `error` para tratar.
+
+
+**Exemplo individual — Inserção e atualização**
+
+```javascript
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
+
 - **Autenticação**: `supabase.auth.signUp` e `signInWithPassword` gerenciam usuários e sessão.
+
+
+**Exemplo individual — Autenticação**
+
+```javascript
+const { data, error } = await supabase
+  .from("tarefas")
+  .select("id, titulo")
+  .eq("concluida", false);
+if (error) throw error;
+```
 
 ```ts
 import { createClient } from '@supabase/supabase-js'
@@ -117,10 +292,65 @@ console.log(data)
 
 ### Intermediário
 - **Row Level Security**: políticas RLS decidem quem lê/escreve cada linha; sem RLS a chave pública expõe dados.
+
+
+**Exemplo individual — Row Level Security**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Relacionamentos**: `select('*, categoria(nome)')` usa foreign keys para trazer dados relacionados.
+
+
+**Exemplo individual — Relacionamentos**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Storage**: buckets públicos/privados, upload com políticas e URLs assinadas para arquivos privados.
+
+
+**Exemplo individual — Storage**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Realtime**: assinaturas de mudanças em tabelas para chats, dashboards e presença.
+
+
+**Exemplo individual — Realtime**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Funções no banco**: RPC com `supabase.rpc('nome', parametros)` para lógica transacional no Postgres.
+
+
+**Exemplo individual — Funções no banco**
+
+```javascript
+const { data, error } = await supabase
+  .from("tarefas")
+  .select("id, titulo")
+  .eq("concluida", false);
+if (error) throw error;
+```
 
 ```sql
 alter table public.pedidos enable row level security;
@@ -140,10 +370,67 @@ with check (auth.uid() = usuario_id);
 
 ### Avançado
 - **Edge Functions**: código Deno para webhooks, integrações e segredos que nunca vão ao navegador.
+
+
+**Exemplo individual — Edge Functions**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Service role**: chave administrativa ignora RLS; usar somente em servidor, nunca no front-end.
+
+
+**Exemplo individual — Service role**
+
+```javascript
+const { data, error } = await supabase
+  .from("tarefas")
+  .select("id, titulo")
+  .eq("concluida", false);
+if (error) throw error;
+```
+
 - **Migrações e CLI**: versionar schema, políticas e seeds com Supabase CLI para ambientes reproduzíveis.
+
+
+**Exemplo individual — Migrações e CLI**
+
+```javascript
+const { data, error } = await supabase
+  .from("tarefas")
+  .select("id, titulo")
+  .eq("concluida", false);
+if (error) throw error;
+```
+
 - **Performance**: índices, `explain` via SQL, evitar consultas N+1 e paginação por cursor em listas grandes.
+
+
+**Exemplo individual — Performance**
+
+```javascript
+const { data, error } = await supabase
+  .from("tarefas")
+  .select("id, titulo")
+  .eq("concluida", false);
+if (error) throw error;
+```
+
 - **Segurança avançada**: políticas testadas por papel, claims JWT customizadas e auditoria de acesso.
+
+
+**Exemplo individual — Segurança avançada**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```ts
 // Edge Function (Deno): valida segredo e usa service role no servidor

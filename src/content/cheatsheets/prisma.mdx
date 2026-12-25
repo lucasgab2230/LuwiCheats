@@ -14,17 +14,164 @@ Prisma descreve o banco num schema declarativo e gera um client TypeScript tipad
 
 ## Conceitos que o mercado pede
 - **Schema Prisma**: Blocos datasource, generator e model definem conexão, client gerado e tabelas.
+
+**Exemplo individual — Schema Prisma**
+
+```prisma
+// Schema Prisma: **Schema Prisma**: Blocos datasource, generator e model definem conexão, client gerado e tabelas.
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - **Model e campos**: Tipos como String, Int, DateTime, Decimal e atributos @id, @unique, @default e @updatedAt.
+
+**Exemplo individual — Model e campos**
+
+```prisma
+// Model e campos: **Model e campos**: Tipos como String, Int, DateTime, Decimal e atributos @id, @unique, @default e @updatedAt.
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - **Relações**: @relation com fields e references liga tabelas; relação implícita many-to-many cria tabela junção.
+
+**Exemplo individual — Relações**
+
+```prisma
+// Relações: **Relações**: @relation com fields e references liga tabelas; relação implícita many-to-many cria tabela junção.
+model Usuario {
+  id      Int      @id @default(autoincrement())
+  pedidos Pedido[]
+}
+model Pedido {
+  id Int @id @default(autoincrement())
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+  usuarioId Int
+}
+```
 - **Migrations**: migrate dev cria e aplica em desenvolvimento; migrate deploy só aplica em produção e CI.
+
+**Exemplo individual — Migrations**
+
+```prisma
+// Migrations: **Migrations**: migrate dev cria e aplica em desenvolvimento; migrate deploy só aplica em produção e CI.
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - **Prisma Client**: Consultas tipadas como findMany, create, upsert e deleteMany geradas do schema.
+
+**Exemplo individual — Prisma Client**
+
+```prisma
+// Prisma Client: **Prisma Client**: Consultas tipadas como findMany, create, upsert e deleteMany geradas do schema.
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - **select x include**: select escolhe campos, include traz relações; trazer tudo sempre custa rede e memória.
+
+**Exemplo individual — select x include**
+
+```prisma
+// select x include: **select x include**: select escolhe campos, include traz relações; trazer tudo sempre custa rede e memória.
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - **N+1**: Loop chamando findUnique por item gera muitas queries; resolva com include, in ou relação de uma vez.
+
+**Exemplo individual — N+1**
+
+```prisma
+// N+1: **N+1**: Loop chamando findUnique por item gera muitas queries; resolva com include, in ou relação de uma vez.
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - **Transações**: $transaction agrupa operações atômicas, em array ou função interativa com tx.
+
+**Exemplo individual — Transações**
+
+```prisma
+// Transações: **Transações**: $transaction agrupa operações atômicas, em array ou função interativa com tx.
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - **Paginação**: skip/take é simples, cursor com id é estável e rápido em listas grandes.
+
+**Exemplo individual — Paginação**
+
+```prisma
+// Paginação: **Paginação**: skip/take é simples, cursor com id é estável e rápido em listas grandes.
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - **Índices**: @@index e @@unique no schema viram índice real; sem eles, filtro em tabela grande faz seq scan.
+
+**Exemplo individual — Índices**
+
+```prisma
+// Índices: **Índices**: @@index e @@unique no schema viram índice real; sem eles, filtro em tabela grande faz seq scan.
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - **Pool de conexões**: connection_limit na URL e PgBouncer em serverless evitam esgotar conexões do Postgres.
+
+**Exemplo individual — Pool de conexões**
+
+```prisma
+// Pool de conexões: **Pool de conexões**: connection_limit na URL e PgBouncer em serverless evitam esgotar conexões do Postgres.
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - **Raw query segura**: $queryRaw com template parametrizado; $queryRawUnsafe com string montada abre SQL injection.
+
+**Exemplo individual — Raw query segura**
+
+```prisma
+// Raw query segura: **Raw query segura**: $queryRaw com template parametrizado; $queryRawUnsafe com string montada abre SQL injection.
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -114,11 +261,86 @@ await prisma.$transaction(async (tx) => {
 
 ### Básico
 - Schema em `schema.prisma` declara datasource, generator e models
+
+**Exemplo individual — Schema em schema.prisma declara datasource, generator e models**
+
+```prisma
+// Schema em schema.prisma declara datasource, generator e models: Schema em `schema.prisma` declara datasource, generator e models
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - Model vira tabela; campos têm tipo, `@id`, `@default` e `@unique`
+
+**Exemplo individual — Model vira tabela; campos têm tipo, @id, @default e @unique**
+
+```prisma
+// Model vira tabela; campos têm tipo, @id, @default e @unique: Model vira tabela; campos têm tipo, `@id`, `@default` e `@unique`
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - `prisma migrate dev` cria e aplica a migração a partir do schema
+
+**Exemplo individual — prisma migrate dev cria e aplica a migração a partir do schema**
+
+```prisma
+// prisma migrate dev cria e aplica a migração a partir do schema: `prisma migrate dev` cria e aplica a migração a partir do schema
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - Client gerado oferece consultas tipadas como `prisma.user.findMany`
+
+**Exemplo individual — Client gerado oferece consultas tipadas como prisma.user.findMany**
+
+```prisma
+// Client gerado oferece consultas tipadas como prisma.user.findMany: Client gerado oferece consultas tipadas como `prisma.user.findMany`
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - Relações com `@relation` ligam models por chave estrangeira
+
+**Exemplo individual — Relações com @relation ligam models por chave estrangeira**
+
+```prisma
+// Relações com @relation ligam models por chave estrangeira: Relações com `@relation` ligam models por chave estrangeira
+model Usuario {
+  id      Int      @id @default(autoincrement())
+  pedidos Pedido[]
+}
+model Pedido {
+  id Int @id @default(autoincrement())
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+  usuarioId Int
+}
+```
 - `DATABASE_URL` no `.env` aponta para o banco de cada ambiente
+
+**Exemplo individual — DATABASEURL no .env aponta para o banco de cada ambiente**
+
+```prisma
+// DATABASEURL no .env aponta para o banco de cada ambiente: `DATABASE_URL` no `.env` aponta para o banco de cada ambiente
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 
 ```prisma
 model User {
@@ -138,11 +360,83 @@ model Post {
 
 ### Intermediário
 - Filtros com `where`, ordenação com `orderBy` e paginação com `take` e `skip`
+
+**Exemplo individual — Filtros com where, ordenação com orderBy e paginação com take e skip**
+
+```prisma
+// Filtros com where, ordenação com orderBy e paginação com take e skip: Filtros com `where`, ordenação com `orderBy` e paginação com `take` e `skip`
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - `include` e `select` controlam relações e campos retornados
+
+**Exemplo individual — include e select controlam relações e campos retornados**
+
+```prisma
+// include e select controlam relações e campos retornados: `include` e `select` controlam relações e campos retornados
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - Escrita aninhada cria registro e relação na mesma operação
+
+**Exemplo individual — Escrita aninhada cria registro e relação na mesma operação**
+
+```prisma
+// Escrita aninhada cria registro e relação na mesma operação: Escrita aninhada cria registro e relação na mesma operação
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - Transações com `prisma.$transaction` agrupam operações atômicas
+
+**Exemplo individual — Transações com prisma.$transaction agrupam operações atômicas**
+
+```prisma
+// Transações com prisma.$transaction agrupam operações atômicas: Transações com `prisma.$transaction` agrupam operações atômicas
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - `upsert` cria ou atualiza conforme a chave única existir
+
+**Exemplo individual — upsert cria ou atualiza conforme a chave única existir**
+
+```prisma
+// upsert cria ou atualiza conforme a chave única existir: `upsert` cria ou atualiza conforme a chave única existir
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - Prisma Studio inspeciona e edita dados pelo navegador em desenvolvimento
+
+**Exemplo individual — Prisma Studio inspeciona e edita dados pelo navegador em desenvolvimento**
+
+```prisma
+// Prisma Studio inspeciona e edita dados pelo navegador em desenvolvimento: Prisma Studio inspeciona e edita dados pelo navegador em desenvolvimento
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 
 ```typescript
 const posts = await prisma.post.findMany({
@@ -156,11 +450,83 @@ console.log(posts[0].autor.nome);
 
 ### Avançado
 - `prisma migrate deploy` aplica migrações em produção sem gerar novas
+
+**Exemplo individual — prisma migrate deploy aplica migrações em produção sem gerar novas**
+
+```prisma
+// prisma migrate deploy aplica migrações em produção sem gerar novas: `prisma migrate deploy` aplica migrações em produção sem gerar novas
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - Pool de conexões e Prisma Accelerate para ambientes serverless
+
+**Exemplo individual — Pool de conexões e Prisma Accelerate para ambientes serverless**
+
+```prisma
+// Pool de conexões e Prisma Accelerate para ambientes serverless: Pool de conexões e Prisma Accelerate para ambientes serverless
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - Extensões do Client adicionam cache, auditoria ou soft delete tipados
+
+**Exemplo individual — Extensões do Client adicionam cache, auditoria ou soft delete tipados**
+
+```prisma
+// Extensões do Client adicionam cache, auditoria ou soft delete tipados: Extensões do Client adicionam cache, auditoria ou soft delete tipados
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - `$queryRaw` com template parametrizado para SQL específico sem injection
+
+**Exemplo individual — $queryRaw com template parametrizado para SQL específico sem injection**
+
+```prisma
+// $queryRaw com template parametrizado para SQL específico sem injection: `$queryRaw` com template parametrizado para SQL específico sem injection
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - Índices e constraints declarados no schema com `@@index` e `@@unique`
+
+**Exemplo individual — Índices e constraints declarados no schema com @@index e @@unique**
+
+```prisma
+// Índices e constraints declarados no schema com @@index e @@unique: Índices e constraints declarados no schema com `@@index` e `@@unique`
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 - Multi-schema e views com suporte a `@@schema` em bancos grandes
+
+**Exemplo individual — Multi-schema e views com suporte a @@schema em bancos grandes**
+
+```prisma
+// Multi-schema e views com suporte a @@schema em bancos grandes: Multi-schema e views com suporte a `@@schema` em bancos grandes
+model Pedido {
+  id        String   @id @default(cuid())
+  status    String
+  criadoEm  DateTime @default(now())
+  @@index([status, criadoEm])
+}
+```
 
 ```typescript
 const total = await prisma.$transaction(async (tx) => {

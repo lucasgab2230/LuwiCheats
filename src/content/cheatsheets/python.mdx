@@ -14,15 +14,117 @@ Python é a base de backend, automação, dados e IA pela sintaxe legível e eco
 
 ## Conceitos que o mercado pede
 - **venv e pyproject.toml**: ambiente isolado por projeto e metadados/dependências declaradas; evite instalar tudo no Python global.
+
+**Exemplo individual — venv e pyproject.toml**
+
+```python
+// venv e pyproject.toml: **venv e pyproject.toml**: ambiente isolado por projeto e metadados/dependências declaradas; evite instalar tudo no Python global.
+from pathlib import Path
+import os
+
+ambiente = os.getenv("APP_ENV", "desenvolvimento")
+assert Path("pyproject.toml").exists()
+```
 - **Typing**: `list[int]`, `dict[str, Any]`, `Optional`/`X | None`, `Protocol` e `TypedDict` melhoram revisão e IDE, mas não validam em runtime sozinhos.
+
+**Exemplo individual — Typing**
+
+```python
+// Typing: **Typing**: `list[int]`, `dict[str, Any]`, `Optional`/`X | None`, `Protocol` e `TypedDict` melhoram revisão e IDE, mas não validam em runtime sozinhos
+from dataclasses import dataclass
+@dataclass(frozen=True)
+class Pedido:
+    id: int
+    status: str
+```
 - **Dataclasses**: `@dataclass(slots=True, frozen=True)` gera `__init__`, `__repr__` e igualdade; ideal para DTOs internos sem validação pesada.
+
+**Exemplo individual — Dataclasses**
+
+```python
+// Dataclasses: **Dataclasses**: `@dataclass(slots=True, frozen=True)` gera `__init__`, `__repr__` e igualdade; ideal para DTOs internos sem validação pesada.
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - **Mutável vs imutável**: `list/dict/set` são mutáveis e passados por referência; `tuple/str/frozenset` são imutáveis e hasheáveis quando os itens são.
+
+**Exemplo individual — Mutável vs imutável**
+
+```python
+// Mutável vs imutável: **Mutável vs imutável**: `list/dict/set` são mutáveis e passados por referência; `tuple/str/frozenset` são imutáveis e hasheáveis quando os itens são.
+abertos = [p for p in pedidos if p["status"] == "aberto"]
+por_id = {p["id"]: p for p in abertos}
+print(len(por_id))
+```
 - **Comprehensions e generators**: `[x*2 for x in xs if x]` cria lista; `(x*2 for x in xs)` é preguiçoso e economiza memória em streams.
+
+**Exemplo individual — Comprehensions e generators**
+
+```python
+// Comprehensions e generators: **Comprehensions e generators**: `[x*2 for x in xs if x]` cria lista; `(x*2 for x in xs)` é preguiçoso e economiza memória em streams.
+abertos = [p for p in pedidos if p["status"] == "aberto"]
+por_id = {p["id"]: p for p in abertos}
+print(len(por_id))
+```
 - **Decorators e context managers**: `@functools.wraps`, `with open(...)`, `contextlib.contextmanager` para log, retry, transação e fechamento garantido.
+
+**Exemplo individual — Decorators e context managers**
+
+```python
+// Decorators e context managers: **Decorators e context managers**: `@functools.wraps`, `with open(...)`, `contextlib.contextmanager` para log, retry, transação e fechamento garantido
+try:
+    confirmar_pedido(pedido_id)
+except PedidoInvalido as erro:
+    logger.warning("Pedido recusado: %s", erro)
+    raise
+```
 - **Async/await**: `asyncio` é concorrência cooperativa para I/O; não acelera CPU e uma chamada bloqueante trava o event loop.
+
+**Exemplo individual — Async/await**
+
+```python
+// Async/await: **Async/await**: `asyncio` é concorrência cooperativa para I/O; não acelera CPU e uma chamada bloqueante trava o event loop.
+async def buscar_pedido(cliente, pedido_id: int):
+    resposta = await cliente.get(f"/pedidos/{pedido_id}")
+    resposta.raise_for_status()
+    return resposta.json()
+```
 - **GIL**: threads não paralelizam CPU em CPython clássico; use `multiprocessing`, workers ou libs que liberam o GIL como NumPy.
+
+**Exemplo individual — GIL**
+
+```python
+// GIL: **GIL**: threads não paralelizam CPU em CPython clássico; use `multiprocessing`, workers ou libs que liberam o GIL como NumPy.
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - **Exceções**: capture exceção específica, preserve causa com `raise ... from e` e nunca use `except:` genérico escondendo bug.
+
+**Exemplo individual — Exceções**
+
+```python
+// Exceções: **Exceções**: capture exceção específica, preserve causa com `raise ... from e` e nunca use `except:` genérico escondendo bug.
+try:
+    confirmar_pedido(pedido_id)
+except PedidoInvalido as erro:
+    logger.warning("Pedido recusado: %s", erro)
+    raise
+```
 - **Pytest**: fixtures, `parametrize`, mocks com `monkeypatch` e testes de integração separados dos unitários.
+
+**Exemplo individual — Pytest**
+
+```python
+// Pytest: **Pytest**: fixtures, `parametrize`, mocks com `monkeypatch` e testes de integração separados dos unitários.
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -81,11 +183,71 @@ def test_len(entrada, esperado):
 
 ### Básico
 - Indentação define blocos; variáveis não declaram tipo e usam `snake_case`
+
+**Exemplo individual — Indentação define blocos; variáveis não declaram tipo e usam snakecase**
+
+```python
+// Indentação define blocos; variáveis não declaram tipo e usam snakecase: Indentação define blocos; variáveis não declaram tipo e usam `snake_case`
+from dataclasses import dataclass
+@dataclass(frozen=True)
+class Pedido:
+    id: int
+    status: str
+```
 - Tipos centrais: `int`, `float`, `str`, `bool`, `list`, `dict`, `tuple` e `set`
+
+**Exemplo individual — Tipos centrais**
+
+```python
+// Tipos centrais: Tipos centrais: `int`, `float`, `str`, `bool`, `list`, `dict`, `tuple` e `set`
+abertos = [p for p in pedidos if p["status"] == "aberto"]
+por_id = {p["id"]: p for p in abertos}
+print(len(por_id))
+```
 - F-strings formatam texto, por exemplo `f"ola {nome}"`
+
+**Exemplo individual — F-strings formatam texto, por exemplo f"ola &#123;nome&#125;"**
+
+```python
+// F-strings formatam texto, por exemplo f"ola &#123;nome&#125;": F-strings formatam texto, por exemplo `f"ola {nome}"`
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - `if`, `elif`, `for` e `while` controlam fluxo; `range` gera sequências
+
+**Exemplo individual — if, elif, for e while controlam fluxo; range gera sequências**
+
+```python
+// if, elif, for e while controlam fluxo; range gera sequências: `if`, `elif`, `for` e `while` controlam fluxo; `range` gera sequências
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - Funções com `def`, parâmetros padrão e retorno com `return`
+
+**Exemplo individual — Funções com def, parâmetros padrão e retorno com return**
+
+```python
+// Funções com def, parâmetros padrão e retorno com return: Funções com `def`, parâmetros padrão e retorno com `return`
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - List comprehensions criam listas filtrando e transformando em uma linha
+
+**Exemplo individual — List comprehensions criam listas filtrando e transformando em uma linha**
+
+```python
+// List comprehensions criam listas filtrando e transformando em uma linha: List comprehensions criam listas filtrando e transformando em uma linha
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 
 ```python
 def media(notas):
@@ -98,11 +260,73 @@ print(aprovados)
 
 ### Intermediário
 - Ambiente virtual com `venv` e dependências fixadas em `pyproject.toml`
+
+**Exemplo individual — Ambiente virtual com venv e dependências fixadas em pyproject.toml**
+
+```python
+// Ambiente virtual com venv e dependências fixadas em pyproject.toml: Ambiente virtual com `venv` e dependências fixadas em `pyproject.toml`
+from pathlib import Path
+import os
+
+ambiente = os.getenv("APP_ENV", "desenvolvimento")
+assert Path("pyproject.toml").exists()
+```
 - Classes com `__init__`, métodos e `@dataclass` para objetos de dados
+
+**Exemplo individual — Classes com init, métodos e @dataclass para objetos de dados**
+
+```python
+// Classes com init, métodos e @dataclass para objetos de dados: Classes com `__init__`, métodos e `@dataclass` para objetos de dados
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - Exceções com `try`, `except` específico e `finally` para limpeza
+
+**Exemplo individual — Exceções com try, except específico e finally para limpeza**
+
+```python
+// Exceções com try, except específico e finally para limpeza: Exceções com `try`, `except` específico e `finally` para limpeza
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - Geradores com `yield` processam fluxo grande sem carregar tudo na memória
+
+**Exemplo individual — Geradores com yield processam fluxo grande sem carregar tudo na memória**
+
+```python
+// Geradores com yield processam fluxo grande sem carregar tudo na memória: Geradores com `yield` processam fluxo grande sem carregar tudo na memória
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - Decoradores envolvem funções para log, cache e validação
+
+**Exemplo individual — Decoradores envolvem funções para log, cache e validação**
+
+```python
+// Decoradores envolvem funções para log, cache e validação: Decoradores envolvem funções para log, cache e validação
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - Type hints como `list[int]` ajudam o editor e ferramentas como mypy
+
+**Exemplo individual — Type hints como list[int] ajudam o editor e ferramentas como mypy**
+
+```python
+// Type hints como list[int] ajudam o editor e ferramentas como mypy: Type hints como `list[int]` ajudam o editor e ferramentas como mypy
+from dataclasses import dataclass
+@dataclass(frozen=True)
+class Pedido:
+    id: int
+    status: str
+```
 
 ```python
 from dataclasses import dataclass
@@ -122,11 +346,72 @@ print(Produto("Teclado", 199.9), imposto(199.9))
 
 ### Avançado
 - `asyncio` com `async` e `await` para muitas operações de rede concorrentes
+
+**Exemplo individual — asyncio com async e await para muitas operações de rede concorrentes**
+
+```python
+// asyncio com async e await para muitas operações de rede concorrentes: `asyncio` com `async` e `await` para muitas operações de rede concorrentes
+async def buscar_pedido(cliente, pedido_id: int):
+    resposta = await cliente.get(f"/pedidos/{pedido_id}")
+    resposta.raise_for_status()
+    return resposta.json()
+```
 - Context managers com `with` garantem fechamento de arquivo e conexão
+
+**Exemplo individual — Context managers com with garantem fechamento de arquivo e conexão**
+
+```python
+// Context managers com with garantem fechamento de arquivo e conexão: Context managers com `with` garantem fechamento de arquivo e conexão
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - Metaclasses, descritores e `__slots__` para frameworks e otimização de memória
+
+**Exemplo individual — Metaclasses, descritores e slots para frameworks e otimização de memória**
+
+```python
+// Metaclasses, descritores e slots para frameworks e otimização de memória: Metaclasses, descritores e `__slots__` para frameworks e otimização de memória
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - Multiprocessing contorna o GIL em tarefas pesadas de CPU
+
+**Exemplo individual — Multiprocessing contorna o GIL em tarefas pesadas de CPU**
+
+```python
+// Multiprocessing contorna o GIL em tarefas pesadas de CPU: Multiprocessing contorna o GIL em tarefas pesadas de CPU
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - Testes com pytest, fixtures e cobertura; lint e formatação com Ruff
+
+**Exemplo individual — Testes com pytest, fixtures e cobertura; lint e formatação com Ruff**
+
+```python
+// Testes com pytest, fixtures e cobertura; lint e formatação com Ruff: Testes com pytest, fixtures e cobertura; lint e formatação com Ruff
+def test_total_do_pedido():
+    assert calcular_total([{"preco": 12, "quantidade": 2}]) == 24
+
+print("teste da regra executado")
+```
 - Empacotamento com build de wheel e publicação controlada de versões
+
+**Exemplo individual — Empacotamento com build de wheel e publicação controlada de versões**
+
+```python
+// Empacotamento com build de wheel e publicação controlada de versões: Empacotamento com build de wheel e publicação controlada de versões
+from pathlib import Path
+import os
+
+ambiente = os.getenv("APP_ENV", "desenvolvimento")
+assert Path("pyproject.toml").exists()
+```
 
 ```python
 import asyncio

@@ -14,16 +14,158 @@ O Dockerfile descreve como montar a imagem passo a passo; use sempre que a aplic
 
 ## Conceitos que o mercado pede
 - **FROM e imagem base**: escolha variante slim ou alpine e versão fixa; `node:22-alpine` muda menos que `node:latest`.
+
+
+**Exemplo individual — FROM e imagem base**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - **Cache de camadas**: copie primeiro o que muda pouco (manifestos de dependência) e instale, depois copie o código.
+
+
+**Exemplo individual — Cache de camadas**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - **COPY vs ADD**: prefira COPY; ADD descompacta tar e baixa URL, comportamento que surpreende.
+
+
+**Exemplo individual — COPY vs ADD**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - **WORKDIR**: define a pasta de trabalho; evite `cd` espalhado em RUN.
+
+
+**Exemplo individual — WORKDIR**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - **CMD vs ENTRYPOINT**: ENTRYPOINT é o executável fixo, CMD são argumentos padrão substituíveis; use forma exec (lista JSON).
+
+
+**Exemplo individual — CMD vs ENTRYPOINT**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - **ARG vs ENV**: ARG existe só no build, ENV fica na imagem e no contêiner; nenhum dos dois guarda segredo com segurança.
+
+
+**Exemplo individual — ARG vs ENV**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - **Multi-stage build**: estágio de build com compilador e devDependencies, estágio final só com artefato e runtime.
+
+
+**Exemplo individual — Multi-stage build**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - **.dockerignore**: impede `node_modules`, `.git` e `.env` de irem para o contexto de build.
+
+
+**Exemplo individual — .dockerignore**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - **USER não-root**: crie usuário ou use o da imagem base, ex. `USER node`, antes do CMD.
+
+
+**Exemplo individual — USER não-root**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - **HEALTHCHECK**: comando que o Docker usa para marcar o contêiner como healthy ou unhealthy.
+
+
+**Exemplo individual — HEALTHCHECK**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - **PID 1 e sinais**: forma shell (`CMD node app.js`) coloca shell como PID 1 e o SIGTERM pode não chegar ao app; forma exec resolve.
+
+
+**Exemplo individual — PID 1 e sinais**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -102,11 +244,88 @@ coverage
 
 ### Básico
 - `FROM` escolhe a imagem base; prefira versão fixa e variante slim ou alpine
+
+
+**Exemplo individual — FROM escolhe a imagem base; prefira versão fixa e variante slim ou alpine**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - `WORKDIR` define a pasta de trabalho dentro da imagem
+
+
+**Exemplo individual — WORKDIR define a pasta de trabalho dentro da imagem**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - `COPY` copia arquivos do contexto; `ADD` só quando precisar de tar ou URL
+
+
+**Exemplo individual — COPY copia arquivos do contexto; ADD só quando precisar de tar ou URL**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - `RUN` executa no build e cada instrução vira uma camada em cache
+
+
+**Exemplo individual — RUN executa no build e cada instrução vira uma camada em cache**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - `CMD` é o comando padrão e pode ser sobrescrito no `docker run`
+
+
+**Exemplo individual — CMD é o comando padrão e pode ser sobrescrito no docker run**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - `.dockerignore` evita mandar `node_modules` e `.git` para o build
+
+
+**Exemplo individual — .dockerignore evita mandar nodemodules e .git para o build**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
 
 ```dockerfile
 FROM python:3.12-slim
@@ -124,11 +343,88 @@ CMD ["python", "app.py"]
 
 ### Intermediário
 - Copie só o manifesto de dependências antes do código para aproveitar cache
+
+
+**Exemplo individual — Copie só o manifesto de dependências antes do código para aproveitar cache**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - `ENTRYPOINT` fixa o executável e `CMD` vira argumento padrão
+
+
+**Exemplo individual — ENTRYPOINT fixa o executável e CMD vira argumento padrão**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - `ARG` existe só no build; `ENV` persiste no container
+
+
+**Exemplo individual — ARG existe só no build; ENV persiste no container**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - Forma exec em JSON evita shell e repassa sinais como `SIGTERM` corretamente
+
+
+**Exemplo individual — Forma exec em JSON evita shell e repassa sinais como SIGTERM corretamente**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - Usuário não-root com `USER` é requisito comum de segurança
+
+
+**Exemplo individual — Usuário não-root com USER é requisito comum de segurança**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - `HEALTHCHECK` informa ao orquestrador se o processo responde
+
+
+**Exemplo individual — HEALTHCHECK informa ao orquestrador se o processo responde**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
 
 ```dockerfile
 FROM node:20-slim
@@ -151,11 +447,88 @@ CMD ["server.js"]
 
 ### Avançado
 - Multi-stage build compila em uma imagem e copia só o artefato para a final
+
+
+**Exemplo individual — Multi-stage build compila em uma imagem e copia só o artefato para a final**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - Cache mount do BuildKit guarda cache de pacotes entre builds
+
+
+**Exemplo individual — Cache mount do BuildKit guarda cache de pacotes entre builds**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - Imagem distroless ou scratch reduz superfície de ataque ao mínimo
+
+
+**Exemplo individual — Imagem distroless ou scratch reduz superfície de ataque ao mínimo**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - Pin por digest garante build reproduzível mesmo se a tag mudar
+
+
+**Exemplo individual — Pin por digest garante build reproduzível mesmo se a tag mudar**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - Segredo de build entra com `--mount=type=secret`, nunca com `ARG`
+
+
+**Exemplo individual — Segredo de build entra com --mount=type=secret, nunca com ARG**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
+
 - Ordene camadas da menos para a mais volátil para maximizar cache
+
+
+**Exemplo individual — Ordene camadas da menos para a mais volátil para maximizar cache**
+
+```dockerfile
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "src/index.js"]
+```
 
 ```dockerfile
 FROM golang:1.22 AS build

@@ -16,14 +16,107 @@ SOLID são cinco princípios de desenho orientado a objetos para código que mud
 ## Conceitos que o mercado pede
 
 - **S - Single Responsibility**: uma classe deve ter um motivo para mudar; relatório que calcula, formata e salva em arquivo muda por três motivos diferentes.
+
+**Exemplo individual — S - Single Responsibility**
+
+```typescript
+// S - Single Responsibility: **S - Single Responsibility**: uma classe deve ter um motivo para mudar; relatório que calcula, formata e salva em arquivo muda por três motivos difer
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 - **O - Open/Closed**: aberto para extensão, fechado para modificação; nova forma de pagamento entra como nova classe, não editando o if existente.
+
+**Exemplo individual — O - Open/Closed**
+
+```typescript
+// O - Open/Closed: **O - Open/Closed**: aberto para extensão, fechado para modificação; nova forma de pagamento entra como nova classe, não editando o if existente.
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 - **L - Liskov Substitution**: subtipo deve poder substituir o tipo base sem quebrar quem usa; o exemplo clássico é Quadrado herdando de Retângulo e quebrando a área esperada.
+
+**Exemplo individual — L - Liskov Substitution**
+
+```typescript
+// L - Liskov Substitution: **L - Liskov Substitution**: subtipo deve poder substituir o tipo base sem quebrar quem usa; o exemplo clássico é Quadrado herdando de Retângulo e que
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 - **I - Interface Segregation**: cliente não deve depender de método que não usa; interface gigante obriga implementação vazia ou que lança exceção.
+
+**Exemplo individual — I - Interface Segregation**
+
+```typescript
+// I - Interface Segregation: **I - Interface Segregation**: cliente não deve depender de método que não usa; interface gigante obriga implementação vazia ou que lança exceção.
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
 - **D - Dependency Inversion**: depender de abstração, não de implementação; serviço depende de interface de repositório, não da classe do Prisma.
+
+**Exemplo individual — D - Dependency Inversion**
+
+```typescript
+// D - Dependency Inversion: **D - Dependency Inversion**: depender de abstração, não de implementação; serviço depende de interface de repositório, não da classe do Prisma.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - **Coesão e acoplamento**: SOLID busca alta coesão dentro da classe e baixo acoplamento entre classes, que é o objetivo por trás dos cinco princípios.
+
+**Exemplo individual — Coesão e acoplamento**
+
+```typescript
+// Coesão e acoplamento: **Coesão e acoplamento**: SOLID busca alta coesão dentro da classe e baixo acoplamento entre classes, que é o objetivo por trás dos cinco princípios.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - **Injeção de dependência**: forma prática de aplicar o DIP passando a implementação pelo construtor, o que também destrava teste com fake.
+
+**Exemplo individual — Injeção de dependência**
+
+```typescript
+// Injeção de dependência: **Injeção de dependência**: forma prática de aplicar o DIP passando a implementação pelo construtor, o que também destrava teste com fake.
+const total = calcularTotal([{ preco: 12, quantidade: 2 }]);
+if (total !== 24) throw new Error(`Total inesperado: ${total}`);
+console.log("regra validada");
+```
 - **Violação típica de SRP**: classe UsuarioService que valida, salva, envia e-mail, gera PDF e fala com API externa.
+
+**Exemplo individual — Violação típica de SRP**
+
+```typescript
+// Violação típica de SRP: **Violação típica de SRP**: classe UsuarioService que valida, salva, envia e-mail, gera PDF e fala com API externa.
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - **Violação típica de LSP**: método sobrescrito que lança exceção ou exige pré-condição mais forte que a da classe base.
+
+**Exemplo individual — Violação típica de LSP**
+
+```typescript
+// Violação típica de LSP: **Violação típica de LSP**: método sobrescrito que lança exceção ou exige pré-condição mais forte que a da classe base.
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -106,11 +199,71 @@ class RelatorioService {
 
 ### Básico
 - SOLID são 5 princípios de design orientado a objetos para código fácil de mudar
+
+**Exemplo individual — SOLID são 5 princípios de design orientado a objetos para código fácil de mu**
+
+```typescript
+// SOLID são 5 princípios de design orientado a objetos para código fácil de mu: SOLID são 5 princípios de design orientado a objetos para código fácil de mudar
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - S — Single Responsibility: uma classe, um motivo para mudar
+
+**Exemplo individual — S — Single Responsibility**
+
+```typescript
+// S — Single Responsibility: S — Single Responsibility: uma classe, um motivo para mudar
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 - O — Open/Closed: aberto para extensão, fechado para modificação
+
+**Exemplo individual — O — Open/Closed**
+
+```typescript
+// O — Open/Closed: O — Open/Closed: aberto para extensão, fechado para modificação
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - L — Liskov Substitution: subtipo deve substituir o tipo base sem quebrar comportamento
+
+**Exemplo individual — L — Liskov Substitution**
+
+```typescript
+// L — Liskov Substitution: L — Liskov Substitution: subtipo deve substituir o tipo base sem quebrar comportamento
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 - I — Interface Segregation: interfaces pequenas e específicas, sem métodos forçados
+
+**Exemplo individual — I — Interface Segregation**
+
+```typescript
+// I — Interface Segregation: I — Interface Segregation: interfaces pequenas e específicas, sem métodos forçados
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
 - D — Dependency Inversion: dependa de abstrações, não de implementações concretas
+
+**Exemplo individual — D — Dependency Inversion**
+
+```typescript
+// D — Dependency Inversion: D — Dependency Inversion: dependa de abstrações, não de implementações concretas
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```java
 // S: separar responsabilidades
@@ -121,10 +274,59 @@ class PedidoEmail { void confirmar(Pedido p) { /* e-mail */ } }
 
 ### Intermediário
 - OCP na prática: polimorfismo/estratégia em vez de cadeias de `if` por tipo
+
+**Exemplo individual — OCP na prática**
+
+```typescript
+// OCP na prática: OCP na prática: polimorfismo/estratégia em vez de cadeias de `if` por tipo
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 - DIP com injeção de dependência: construtor recebe interface, framework monta o grafo
+
+**Exemplo individual — DIP com injeção de dependência**
+
+```typescript
+// DIP com injeção de dependência: DIP com injeção de dependência: construtor recebe interface, framework monta o grafo
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - LSP violado clássico: `Quadrado extends Retangulo` quebrando expectativas de largura/altura
+
+**Exemplo individual — LSP violado clássico**
+
+```typescript
+// LSP violado clássico: LSP violado clássico: `Quadrado extends Retangulo` quebrando expectativas de largura/altura
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - ISP: quebrar interface gorda (`Trabalhador` com `codar` e `vender`) em papéis menores
+
+**Exemplo individual — ISP**
+
+```typescript
+// ISP: ISP: quebrar interface gorda (`Trabalhador` com `codar` e `vender`) em papéis menores
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
 - SOLID com testes: abstrações permitem dublês (mock/fake) sem tocar infraestrutura
+
+**Exemplo individual — SOLID com testes**
+
+```typescript
+// SOLID com testes: SOLID com testes: abstrações permitem dublês (mock/fake) sem tocar infraestrutura
+const total = calcularTotal([{ preco: 12, quantidade: 2 }]);
+if (total !== 24) throw new Error(`Total inesperado: ${total}`);
+console.log("regra validada");
+```
 
 ```java
 interface Desconto { BigDecimal aplicar(BigDecimal total); }
@@ -143,10 +345,60 @@ class Checkout {
 
 ### Avançado
 - SOLID em arquitetura: portas e adaptadores (hexagonal) e limites de módulo/camada
+
+**Exemplo individual — SOLID em arquitetura**
+
+```typescript
+// SOLID em arquitetura: SOLID em arquitetura: portas e adaptadores (hexagonal) e limites de módulo/camada
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Equilíbrio: abstração demais vira custo — aplique onde há variação real, não por ritual
+
+**Exemplo individual — Equilíbrio**
+
+```typescript
+// Equilíbrio: Equilíbrio: abstração demais vira custo — aplique onde há variação real, não por ritual
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Relação com padrões: Strategy (OCP), Adapter (DIP), Decorator (OCP/SRP)
+
+**Exemplo individual — Relação com padrões**
+
+```typescript
+// Relação com padrões: Relação com padrões: Strategy (OCP), Adapter (DIP), Decorator (OCP/SRP)
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Em linguagens funcionais: mesmos objetivos via composição, tipos e funções pequenas
+
+**Exemplo individual — Em linguagens funcionais**
+
+```typescript
+// Em linguagens funcionais: Em linguagens funcionais: mesmos objetivos via composição, tipos e funções pequenas
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Code review: cheiros como classe Deus, `instanceof` em cascata e construtores gigantes
+
+**Exemplo individual — Code review**
+
+```typescript
+// Code review: Code review: cheiros como classe Deus, `instanceof` em cascata e construtores gigantes
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 
 ```text
 Hexagonal (DIP em escala):

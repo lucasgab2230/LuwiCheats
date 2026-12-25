@@ -14,15 +14,148 @@ Use Compose para descrever a stack inteira num `compose.yaml` e subir tudo com u
 
 ## Conceitos que o mercado pede
 - **Service**: cada contêiner da stack, a partir de `image` pronta ou `build` do Dockerfile.
+
+**Exemplo individual — Service**
+
+```yaml
+# Service: **Service**: cada contêiner da stack, a partir de `image` pronta ou `build` do Dockerfile.
+services:
+  api:
+    build: { context: ., dockerfile: Dockerfile }
+    restart: unless-stopped
+    ports: ["8080:3000"]
+```
 - **Rede automática**: services do mesmo projeto se alcançam pelo nome, ex. app conecta em `db:5432`, sem IP fixo.
+
+**Exemplo individual — Rede automática**
+
+```yaml
+# Rede automática: **Rede automática**: services do mesmo projeto se alcançam pelo nome, ex. app conecta em `db:5432`, sem IP fixo.
+services:
+  api:
+    image: loja:1.0
+    networks: [backend]
+  db:
+    image: postgres:16
+    networks: [backend]
+networks:
+  backend: {}
+```
 - **depends_on com condition**: `service_healthy` espera o healthcheck do banco passar, não só o contêiner iniciar.
+
+**Exemplo individual — dependson com condition**
+
+```yaml
+# dependson com condition: **depends_on com condition**: `service_healthy` espera o healthcheck do banco passar, não só o contêiner iniciar.
+services:
+  db:
+    image: postgres:16
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+```
 - **Healthcheck**: teste que define se o service está pronto, base do `depends_on` condicional.
+
+**Exemplo individual — Healthcheck**
+
+```yaml
+# Healthcheck: **Healthcheck**: teste que define se o service está pronto, base do `depends_on` condicional.
+services:
+  db:
+    image: postgres:16
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+```
 - **Volumes nomeados**: dados persistem entre `down` e `up`; só somem com `down -v`, que apaga o banco.
+
+**Exemplo individual — Volumes nomeados**
+
+```yaml
+# Volumes nomeados: **Volumes nomeados**: dados persistem entre `down` e `up`; só somem com `down -v`, que apaga o banco.
+services:
+  db:
+    image: postgres:16
+    volumes: ["dados:/var/lib/postgresql/data"]
+volumes:
+  dados: {}
+```
 - **env_file e environment**: configuração por arquivo ou inline; segredo real fica fora do Git.
+
+**Exemplo individual — envfile e environment**
+
+```yaml
+# envfile e environment: **env_file e environment**: configuração por arquivo ou inline; segredo real fica fora do Git.
+services:
+  api:
+    image: loja:1.0
+    env_file: .env
+    environment:
+      NODE_ENV: production
+```
 - **ports vs expose**: `ports` publica no host, `expose` só documenta para outros services.
+
+**Exemplo individual — ports vs expose**
+
+```yaml
+# ports vs expose: **ports vs expose**: `ports` publica no host, `expose` só documenta para outros services.
+services:
+  api:
+    image: loja:1.0
+    ports: ["8080:3000"]
+  db:
+    image: postgres:16
+    expose: ["5432"]
+```
 - **Profiles**: services opcionais, ex. ferramenta de admin, que só sobem com `--profile`.
+
+**Exemplo individual — Profiles**
+
+```yaml
+# Profiles: **Profiles**: services opcionais, ex. ferramenta de admin, que só sobem com `--profile`.
+services:
+  adminer:
+    image: adminer
+    profiles: ["ferramentas"]
+```
 - **Override**: `compose.override.yaml` ajusta o ambiente local (bind mount, porta extra) sem mexer no arquivo base.
+
+**Exemplo individual — Override**
+
+```yaml
+# Override: **Override**: `compose.override.yaml` ajusta o ambiente local (bind mount, porta extra) sem mexer no arquivo base.
+services:
+  api:
+    image: loja:1.0
+    ports: ["8080:3000"]
+  db:
+    image: postgres:16
+    expose: ["5432"]
+```
 - **Project name**: prefixo de contêineres, redes e volumes; `-p` permite duas cópias da stack na mesma máquina.
+
+**Exemplo individual — Project name**
+
+```yaml
+# Project name: **Project name**: prefixo de contêineres, redes e volumes; `-p` permite duas cópias da stack na mesma máquina.
+services:
+  api:
+    image: loja:1.0
+    networks: [backend]
+  db:
+    image: postgres:16
+    networks: [backend]
+networks:
+  backend: {}
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -99,11 +232,87 @@ services:
 
 ### Básico
 - `docker compose up` sobe os serviços e `down` derruba, `-v` apaga volumes
+
+**Exemplo individual — docker compose up sobe os serviços e down derruba, -v apaga volumes**
+
+```yaml
+# docker compose up sobe os serviços e down derruba, -v apaga volumes: `docker compose up` sobe os serviços e `down` derruba, `-v` apaga volumes
+services:
+  db:
+    image: postgres:16
+    volumes: ["dados:/var/lib/postgresql/data"]
+volumes:
+  dados: {}
+```
 - Cada serviço vira um container com nome DNS igual ao nome do serviço
+
+**Exemplo individual — Cada serviço vira um container com nome DNS igual ao nome do serviço**
+
+```yaml
+# Cada serviço vira um container com nome DNS igual ao nome do serviço: Cada serviço vira um container com nome DNS igual ao nome do serviço
+services:
+  api:
+    build: { context: ., dockerfile: Dockerfile }
+    restart: unless-stopped
+    ports: ["8080:3000"]
+```
 - `ports` mapeia porta do host para porta do container no formato `"8080:80"`
+
+**Exemplo individual — ports mapeia porta do host para porta do container no formato "8080:80"**
+
+```yaml
+# ports mapeia porta do host para porta do container no formato "8080:80": `ports` mapeia porta do host para porta do container no formato `"8080:80"`
+services:
+  api:
+    image: loja:1.0
+    ports: ["8080:3000"]
+  db:
+    image: postgres:16
+    expose: ["5432"]
+```
 - `environment` e `env_file` injetam variáveis sem rebuild da imagem
+
+**Exemplo individual — environment e envfile injetam variáveis sem rebuild da imagem**
+
+```yaml
+# environment e envfile injetam variáveis sem rebuild da imagem: `environment` e `env_file` injetam variáveis sem rebuild da imagem
+services:
+  api:
+    image: loja:1.0
+    env_file: .env
+    environment:
+      NODE_ENV: production
+```
 - Volumes nomeados persistem dados; bind mount espelha pasta do host
+
+**Exemplo individual — Volumes nomeados persistem dados; bind mount espelha pasta do host**
+
+```yaml
+# Volumes nomeados persistem dados; bind mount espelha pasta do host: Volumes nomeados persistem dados; bind mount espelha pasta do host
+services:
+  db:
+    image: postgres:16
+    volumes: ["dados:/var/lib/postgresql/data"]
+volumes:
+  dados: {}
+```
 - `depends_on` ordena a subida, mas não espera o serviço ficar pronto
+
+**Exemplo individual — dependson ordena a subida, mas não espera o serviço ficar pronto**
+
+```yaml
+# dependson ordena a subida, mas não espera o serviço ficar pronto: `depends_on` ordena a subida, mas não espera o serviço ficar pronto
+services:
+  db:
+    image: postgres:16
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+```
 
 ```yaml
 services:
@@ -130,11 +339,85 @@ volumes:
 
 ### Intermediário
 - `healthcheck` com `condition: service_healthy` espera o banco aceitar conexão
+
+**Exemplo individual — healthcheck com condition**
+
+```yaml
+# healthcheck com condition: `healthcheck` com `condition: service_healthy` espera o banco aceitar conexão
+services:
+  db:
+    image: postgres:16
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+```
 - Redes customizadas isolam frontend, backend e banco entre si
+
+**Exemplo individual — Redes customizadas isolam frontend, backend e banco entre si**
+
+```yaml
+# Redes customizadas isolam frontend, backend e banco entre si: Redes customizadas isolam frontend, backend e banco entre si
+services:
+  api:
+    image: loja:1.0
+    networks: [backend]
+  db:
+    image: postgres:16
+    networks: [backend]
+networks:
+  backend: {}
+```
 - Profiles sobem serviços opcionais, como ferramentas de debug
+
+**Exemplo individual — Profiles sobem serviços opcionais, como ferramentas de debug**
+
+```yaml
+# Profiles sobem serviços opcionais, como ferramentas de debug: Profiles sobem serviços opcionais, como ferramentas de debug
+services:
+  adminer:
+    image: adminer
+    profiles: ["ferramentas"]
+```
 - `restart: unless-stopped` mantém serviço vivo após reboot do host
+
+**Exemplo individual — restart**
+
+```yaml
+# restart: `restart: unless-stopped` mantém serviço vivo após reboot do host
+services:
+  api:
+    build: { context: ., dockerfile: Dockerfile }
+    restart: unless-stopped
+    ports: ["8080:3000"]
+```
 - Arquivos override separam configuração de dev e produção
+
+**Exemplo individual — Arquivos override separam configuração de dev e produção**
+
+```yaml
+# Arquivos override separam configuração de dev e produção: Arquivos override separam configuração de dev e produção
+services:
+  api:
+    build: .
+    volumes: [".:/app"]
+    ports: ["3000:3000"]
+```
 - `docker compose logs -f web` e `exec web sh` são o kit de depuração diário
+
+**Exemplo individual — docker compose logs -f web e exec web sh são o kit de depuração diário**
+
+```yaml
+# docker compose logs -f web e exec web sh são o kit de depuração diário: `docker compose logs -f web` e `exec web sh` são o kit de depuração diário
+services:
+  api:
+    build: { context: ., dockerfile: Dockerfile }
+    restart: unless-stopped
+    ports: ["8080:3000"]
+```
 
 ```yaml
 services:
@@ -156,11 +439,77 @@ services:
 
 ### Avançado
 - `deploy.resources.limits` limita CPU e memória e evita um serviço derrubar o host
+
+**Exemplo individual — deploy.resources.limits limita CPU e memória e evita um serviço derrubar o h**
+
+```yaml
+# deploy.resources.limits limita CPU e memória e evita um serviço derrubar o h: `deploy.resources.limits` limita CPU e memória e evita um serviço derrubar o host
+services:
+  api:
+    build: { context: ., dockerfile: Dockerfile }
+    restart: unless-stopped
+    ports: ["8080:3000"]
+```
 - Secrets e configs do Compose protegem senhas melhor que variável em texto puro
+
+**Exemplo individual — Secrets e configs do Compose protegem senhas melhor que variável em texto pu**
+
+```yaml
+# Secrets e configs do Compose protegem senhas melhor que variável em texto pu: Secrets e configs do Compose protegem senhas melhor que variável em texto puro
+services:
+  api:
+    build: { context: ., dockerfile: Dockerfile }
+    restart: unless-stopped
+    ports: ["8080:3000"]
+```
 - Extends e fragments YAML com âncoras evitam repetir bloco em vários serviços
+
+**Exemplo individual — Extends e fragments YAML com âncoras evitam repetir bloco em vários serviços**
+
+```yaml
+# Extends e fragments YAML com âncoras evitam repetir bloco em vários serviços: Extends e fragments YAML com âncoras evitam repetir bloco em vários serviços
+services:
+  api:
+    build: { context: ., dockerfile: Dockerfile }
+    restart: unless-stopped
+    ports: ["8080:3000"]
+```
 - Build com `target` escolhe estágio do Dockerfile multi-stage por ambiente
+
+**Exemplo individual — Build com target escolhe estágio do Dockerfile multi-stage por ambiente**
+
+```yaml
+# Build com target escolhe estágio do Dockerfile multi-stage por ambiente: Build com `target` escolhe estágio do Dockerfile multi-stage por ambiente
+services:
+  api:
+    build: { context: ., dockerfile: Dockerfile }
+    restart: unless-stopped
+    ports: ["8080:3000"]
+```
 - Em produção, prefira imagem versionada de registry a `build` no servidor
+
+**Exemplo individual — Em produção, prefira imagem versionada de registry a build no servidor**
+
+```yaml
+# Em produção, prefira imagem versionada de registry a build no servidor: Em produção, prefira imagem versionada de registry a `build` no servidor
+services:
+  api:
+    build: { context: ., dockerfile: Dockerfile }
+    restart: unless-stopped
+    ports: ["8080:3000"]
+```
 - Valide com `docker compose config` antes de aplicar em CI
+
+**Exemplo individual — Valide com docker compose config antes de aplicar em CI**
+
+```yaml
+# Valide com docker compose config antes de aplicar em CI: Valide com `docker compose config` antes de aplicar em CI
+services:
+  api:
+    build: { context: ., dockerfile: Dockerfile }
+    restart: unless-stopped
+    ports: ["8080:3000"]
+```
 
 ```yaml
 x-comum: &comum

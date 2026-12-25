@@ -14,14 +14,91 @@ Blazor permite escrever front-end com C# e Razor, reaproveitando modelos e valid
 
 ## Conceitos que o mercado pede
 - **Render modes .NET 8**: Static SSR, InteractiveServer, InteractiveWebAssembly e InteractiveAuto por componente ou página.
+
+**Exemplo individual — Render modes .NET 8**
+
+```razor
+// Render modes .NET 8: **Render modes .NET 8**: Static SSR, InteractiveServer, InteractiveWebAssembly e InteractiveAuto por componente ou página.
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
 - **Blazor Server**: circuito SignalR por usuário, latência de rede a cada interação e estado na memória do servidor.
+
+**Exemplo individual — Blazor Server**
+
+```razor
+// Blazor Server: **Blazor Server**: circuito SignalR por usuário, latência de rede a cada interação e estado na memória do servidor.
+app.MapGet("/pedidos/{id:int}", async (int id, IPedidoRepo repo) =>
+    await repo.BuscarAsync(id) is { } p ? Results.Ok(p) : Results.NotFound());
+```
 - **Blazor WebAssembly**: download inicial maior, execução offline possível e chamadas HTTP para API separada.
+
+**Exemplo individual — Blazor WebAssembly**
+
+```razor
+// Blazor WebAssembly: **Blazor WebAssembly**: download inicial maior, execução offline possível e chamadas HTTP para API separada.
+app.MapGet("/pedidos/{id:int}", async (int id, IPedidoRepo repo) =>
+    await repo.BuscarAsync(id) is { } p ? Results.Ok(p) : Results.NotFound());
+```
 - **Ciclo de vida**: `OnInitializedAsync`, `OnParametersSetAsync`, `OnAfterRenderAsync` e `IDisposable`.
+
+**Exemplo individual — Ciclo de vida**
+
+```razor
+// Ciclo de vida: **Ciclo de vida**: `OnInitializedAsync`, `OnParametersSetAsync`, `OnAfterRenderAsync` e `IDisposable`.
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
 - **Parâmetros e callbacks**: `[Parameter]` desce dado, `EventCallback<T>` sobe evento sem acoplar filho ao pai.
+
+**Exemplo individual — Parâmetros e callbacks**
+
+```razor
+// Parâmetros e callbacks: **Parâmetros e callbacks**: `[Parameter]` desce dado, `EventCallback<T>` sobe evento sem acoplar filho ao pai.
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
 - **Binding**: `@bind` e `@bind-Value` com eventos `oninput`/`onchange` conforme necessidade.
+
+**Exemplo individual — Binding**
+
+```razor
+// Binding: **Binding**: `@bind` e `@bind-Value` com eventos `oninput`/`onchange` conforme necessidade.
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
 - **Formulários**: `EditForm`, `DataAnnotationsValidator`, `ValidationMessage` e `OnValidSubmit`.
+
+**Exemplo individual — Formulários**
+
+```razor
+// Formulários: **Formulários**: `EditForm`, `DataAnnotationsValidator`, `ValidationMessage` e `OnValidSubmit`.
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
 - **JS interop**: `IJSRuntime.InvokeAsync` só após render, nunca durante prerender no servidor.
+
+**Exemplo individual — JS interop**
+
+```razor
+// JS interop: **JS interop**: `IJSRuntime.InvokeAsync` só após render, nunca durante prerender no servidor.
+app.MapGet("/pedidos/{id:int}", async (int id, IPedidoRepo repo) =>
+    await repo.BuscarAsync(id) is { } p ? Results.Ok(p) : Results.NotFound());
+```
 - **Prerendering**: HTML inicial no servidor melhora percepção, mas exige cuidado com código que só roda no cliente.
+
+**Exemplo individual — Prerendering**
+
+```razor
+// Prerendering: **Prerendering**: HTML inicial no servidor melhora percepção, mas exige cuidado com código que só roda no cliente.
+app.MapGet("/pedidos/{id:int}", async (int id, IPedidoRepo repo) =>
+    await repo.BuscarAsync(id) is { } p ? Results.Ok(p) : Results.NotFound());
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -82,10 +159,54 @@ Blazor permite escrever front-end com C# e Razor, reaproveitando modelos e valid
 
 ### Básico
 - Componentes `.razor` misturando HTML e C#, com `@code` para lógica e parâmetros via `[Parameter]`
+
+**Exemplo individual — Componentes .razor misturando HTML e C#, com @code para lógica e parâmetros**
+
+```razor
+// Componentes .razor misturando HTML e C#, com @code para lógica e parâmetros: Componentes `.razor` misturando HTML e C#, com `@code` para lógica e parâmetros via `[Parameter]`
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
 - Render modes no .NET 8+: `InteractiveServer`, `InteractiveWebAssembly` e `InteractiveAuto`
+
+**Exemplo individual — Render modes no .NET 8+**
+
+```razor
+// Render modes no .NET 8+: Render modes no .NET 8+: `InteractiveServer`, `InteractiveWebAssembly` e `InteractiveAuto`
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
 - Binding com `@bind`, eventos com `@onclick` e renderização condicional com `@if` e `@foreach`
+
+**Exemplo individual — Binding com @bind, eventos com @onclick e renderização condicional com @if e**
+
+```razor
+// Binding com @bind, eventos com @onclick e renderização condicional com @if e: Binding com `@bind`, eventos com `@onclick` e renderização condicional com `@if` e `@foreach`
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
 - Roteamento com `@page "/usuarios"` e parâmetros de rota como `@page "/usuarios/{Id:int}"`
+
+**Exemplo individual — Roteamento com @page "/usuarios" e parâmetros de rota como @page "/usuarios/**
+
+```razor
+// Roteamento com @page "/usuarios" e parâmetros de rota como @page "/usuarios/: Roteamento com `@page "/usuarios"` e parâmetros de rota como `@page "/usuarios/{Id:int}"`
+app.MapGet("/pedidos/{id:int}", async (int id, IPedidoRepo repo) =>
+    await repo.BuscarAsync(id) is { } p ? Results.Ok(p) : Results.NotFound());
+```
 - Layouts com `MainLayout.razor`, `@Body` e componentes reutilizáveis recebendo `RenderFragment`
+
+**Exemplo individual — Layouts com MainLayout.razor, @Body e componentes reutilizáveis recebendo Re**
+
+```razor
+// Layouts com MainLayout.razor, @Body e componentes reutilizáveis recebendo Re: Layouts com `MainLayout.razor`, `@Body` e componentes reutilizáveis recebendo `RenderFragment`
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
 
 ```razor
 @page "/contador"
@@ -102,10 +223,53 @@ Blazor permite escrever front-end com C# e Razor, reaproveitando modelos e valid
 
 ### Intermediário
 - Formulários com `EditForm`, `InputText`, `DataAnnotationsValidator` e `OnValidSubmit`
+
+**Exemplo individual — Formulários com EditForm, InputText, DataAnnotationsValidator e OnValidSubmi**
+
+```razor
+// Formulários com EditForm, InputText, DataAnnotationsValidator e OnValidSubmi: Formulários com `EditForm`, `InputText`, `DataAnnotationsValidator` e `OnValidSubmit`
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
 - Injeção de dependência com `@inject HttpClient Http` e serviços registrados no `Program.cs`
+
+**Exemplo individual — Injeção de dependência com @inject HttpClient Http e serviços registrados no**
+
+```razor
+// Injeção de dependência com @inject HttpClient Http e serviços registrados no: Injeção de dependência com `@inject HttpClient Http` e serviços registrados no `Program.cs`
+app.MapGet("/pedidos/{id:int}", async (int id, IPedidoRepo repo) =>
+    await repo.BuscarAsync(id) is { } p ? Results.Ok(p) : Results.NotFound());
+```
 - Chamada de API com `GetFromJsonAsync<T>` e estados de carregando, erro e vazio bem tratados
+
+**Exemplo individual — Chamada de API com GetFromJsonAsync&lt;T&gt; e estados de carregando, erro e vazio**
+
+```razor
+// Chamada de API com GetFromJsonAsync&lt;T&gt; e estados de carregando, erro e vazio: Chamada de API com `GetFromJsonAsync<T>` e estados de carregando, erro e vazio bem tratados
+app.MapGet("/pedidos/{id:int}", async (int id, IPedidoRepo repo) =>
+    await repo.BuscarAsync(id) is { } p ? Results.Ok(p) : Results.NotFound());
+```
 - JS interop com `IJSRuntime.InvokeVoidAsync` para bibliotecas que só existem em JavaScript
+
+**Exemplo individual — JS interop com IJSRuntime.InvokeVoidAsync para bibliotecas que só existem em**
+
+```razor
+// JS interop com IJSRuntime.InvokeVoidAsync para bibliotecas que só existem em: JS interop com `IJSRuntime.InvokeVoidAsync` para bibliotecas que só existem em JavaScript
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
 - Autenticação com `AuthorizeView`, `[Authorize]` e cascata de estado de autenticação
+
+**Exemplo individual — Autenticação com AuthorizeView, [Authorize] e cascata de estado de autentica**
+
+```razor
+// Autenticação com AuthorizeView, [Authorize] e cascata de estado de autentica: Autenticação com `AuthorizeView`, `[Authorize]` e cascata de estado de autenticação
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
 
 ```razor
 @inject HttpClient Http
@@ -123,10 +287,55 @@ else {
 
 ### Avançado
 - Prerendering e streaming rendering com `[StreamRendering]` para primeira pintura rápida
+
+**Exemplo individual — Prerendering e streaming rendering com [StreamRendering] para primeira pintu**
+
+```razor
+// Prerendering e streaming rendering com [StreamRendering] para primeira pintu: Prerendering e streaming rendering com `[StreamRendering]` para primeira pintura rápida
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
 - Performance: virtualização com `Virtualize`, `ShouldRender` controlado e `@key` em listas
+
+**Exemplo individual — Performance**
+
+```razor
+// Performance: Performance: virtualização com `Virtualize`, `ShouldRender` controlado e `@key` em listas
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
 - Blazor Hybrid com .NET MAUI reaproveitando componentes no desktop e no celular
+
+**Exemplo individual — Blazor Hybrid com .NET MAUI reaproveitando componentes no desktop e no celul**
+
+```razor
+// Blazor Hybrid com .NET MAUI reaproveitando componentes no desktop e no celul: Blazor Hybrid com .NET MAUI reaproveitando componentes no desktop e no celular
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
 - Testes de componente com bUnit, simulando clique, parâmetros e serviços falsos
+
+**Exemplo individual — Testes de componente com bUnit, simulando clique, parâmetros e serviços fals**
+
+```razor
+// Testes de componente com bUnit, simulando clique, parâmetros e serviços fals: Testes de componente com bUnit, simulando clique, parâmetros e serviços falsos
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
 - Publicação WebAssembly com trimming, compressão Brotli e cache de assets para download menor
+
+**Exemplo individual — Publicação WebAssembly com trimming, compressão Brotli e cache de assets par**
+
+```razor
+// Publicação WebAssembly com trimming, compressão Brotli e cache de assets par: Publicação WebAssembly com trimming, compressão Brotli e cache de assets para download menor
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
 
 ```razor
 <Virtualize Items="itens" Context="item">

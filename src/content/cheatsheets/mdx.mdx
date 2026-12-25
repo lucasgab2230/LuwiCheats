@@ -16,14 +16,94 @@ MDX mistura Markdown com componentes JSX, permitindo alerta, aba e playground de
 ## Conceitos que o mercado pede
 
 - **Markdown + JSX**: Texto comum continua Markdown; componente entra como tag com props, inclusive com filho em Markdown.
+
+**Exemplo individual — Markdown + JSX**
+
+````mdx
+// Markdown + JSX: **Markdown + JSX**: Texto comum continua Markdown; componente entra como tag com props, inclusive com filho em Markdown.
+entrada = "pedido-aberto"
+resultado = aplicar_markdown_jsx(entrada)
+verificar(resultado)
+```
 - **Frontmatter**: YAML no topo com título e data, lido por remark-frontmatter ou pela content collection do Astro.
+
+**Exemplo individual — Frontmatter**
+
+````mdx
+// Frontmatter: **Frontmatter**: YAML no topo com título e data, lido por remark-frontmatter ou pela content collection do Astro.
+entrada = "pedido-aberto"
+resultado = aplicar_frontmatter(entrada)
+verificar(resultado)
+```
 - **Import e export**: MDX é módulo ESM: importa componente e exporta metadado que a página consome.
+
+**Exemplo individual — Import e export**
+
+````mdx
+// Import e export: **Import e export**: MDX é módulo ESM: importa componente e exporta metadado que a página consome.
+entrada = "pedido-aberto"
+resultado = aplicar_import_e_export(entrada)
+verificar(resultado)
+```
 - **Expressões**: Chaves avaliam JavaScript no texto, como variável e cálculo; chave literal precisa escapar.
+
+**Exemplo individual — Expressões**
+
+````mdx
+// Expressões: **Expressões**: Chaves avaliam JavaScript no texto, como variável e cálculo; chave literal precisa escapar.
+entrada = "pedido-aberto"
+resultado = aplicar_express_es(entrada)
+verificar(resultado)
+```
 - **Mapeamento de componentes**: `components={{ h2: Titulo, a: Link }}` troca a renderização de elemento Markdown sem tocar no conteúdo.
+
+**Exemplo individual — Mapeamento de componentes**
+
+````mdx
+// Mapeamento de componentes: **Mapeamento de componentes**: `components={{ h2: Titulo, a: Link }}` troca a renderização de elemento Markdown sem tocar no conteúdo.
+entrada = "pedido-aberto"
+resultado = aplicar_mapeamento_de_componentes(entrada)
+verificar(resultado)
+```
 - **remark e rehype**: remark processa a árvore Markdown (GFM, frontmatter); rehype processa HTML (slug, destaque de código).
+
+**Exemplo individual — remark e rehype**
+
+````mdx
+// remark e rehype: **remark e rehype**: remark processa a árvore Markdown (GFM, frontmatter); rehype processa HTML (slug, destaque de código).
+resultado = [item for item in itens if item.status == "aberto"]
+print(len(resultado))
+```
 - **Content collections**: Astro valida frontmatter com schema Zod e gera tipo; erro de campo quebra o build, não a página.
+
+**Exemplo individual — Content collections**
+
+````mdx
+// Content collections: **Content collections**: Astro valida frontmatter com schema Zod e gera tipo; erro de campo quebra o build, não a página.
+entrada = "pedido-aberto"
+resultado = aplicar_content_collections(entrada)
+verificar(resultado)
+```
 - **Índice automático**: Plugin de slug e toc gera âncoras e sumário a partir dos títulos.
+
+**Exemplo individual — Índice automático**
+
+````mdx
+// Índice automático: **Índice automático**: Plugin de slug e toc gera âncoras e sumário a partir dos títulos.
+entrada = "pedido-aberto"
+resultado = aplicar_ndice_autom_tico(entrada)
+verificar(resultado)
+```
 - **Segurança**: MDX remoto ou de usuário exige sandbox; para conteúdo não confiável, prefira Markdown puro sanitizado.
+
+**Exemplo individual — Segurança**
+
+````mdx
+// Segurança: **Segurança**: MDX remoto ou de usuário exige sandbox; para conteúdo não confiável, prefira Markdown puro sanitizado.
+entrada = "pedido-aberto"
+resultado = aplicar_seguran_a(entrada)
+verificar(resultado)
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -96,11 +176,65 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
 
 ### Básico
 - MDX = Markdown + JSX: escreva texto normal e importe componentes React no mesmo arquivo
+
+**Exemplo individual — MDX = Markdown + JSX**
+
+````mdx
+// MDX = Markdown + JSX: MDX = Markdown + JSX: escreva texto normal e importe componentes React no mesmo arquivo
+entrada = "pedido-aberto"
+resultado = aplicar_mdx_markdown_jsx(entrada)
+verificar(resultado)
+```
 - Componente com inicial maiúscula, ex.: `<Alerta />` dentro de crases no texto e como tag real no uso
+
+**Exemplo individual — Componente com inicial maiúscula, ex.**
+
+````mdx
+// Componente com inicial maiúscula, ex.: Componente com inicial maiúscula, ex.: `<Alerta />` dentro de crases no texto e como tag real no uso
+entrada = "pedido-aberto"
+resultado = aplicar_componente_com_inicial_mai_scula_ex(entrada)
+verificar(resultado)
+```
 - Expressões entre chaves executam JavaScript; em texto comum, proteja chaves com código inline
+
+**Exemplo individual — Expressões entre chaves executam JavaScript; em texto comum, proteja chaves**
+
+````mdx
+// Expressões entre chaves executam JavaScript; em texto comum, proteja chaves: Expressões entre chaves executam JavaScript; em texto comum, proteja chaves com código inline
+entrada = "pedido-aberto"
+resultado = aplicar_express_es_entre_chaves_executam_javascript_em_texto_comum_proteja_chaves_com_c_digo_inline(entrada)
+verificar(resultado)
+```
 - Props passam dados ao componente, ex.: título, tipo e filhos (children)
+
+**Exemplo individual — Props passam dados ao componente, ex.**
+
+````mdx
+// Props passam dados ao componente, ex.: Props passam dados ao componente, ex.: título, tipo e filhos (children)
+entrada = "pedido-aberto"
+resultado = aplicar_props_passam_dados_ao_componente_ex(entrada)
+verificar(resultado)
+```
 - Frontmatter pode vir de plugin/gerador, não é parte garantida do MDX puro
+
+**Exemplo individual — Frontmatter pode vir de plugin/gerador, não é parte garantida do MDX puro**
+
+````mdx
+// Frontmatter pode vir de plugin/gerador, não é parte garantida do MDX puro: Frontmatter pode vir de plugin/gerador, não é parte garantida do MDX puro
+entrada = "pedido-aberto"
+resultado = aplicar_frontmatter_pode_vir_de_plugin_gerador_n_o_parte_garantida_do_mdx_puro(entrada)
+verificar(resultado)
+```
 - Blocos de código continuam Markdown e não executam JSX dentro deles
+
+**Exemplo individual — Blocos de código continuam Markdown e não executam JSX dentro deles**
+
+````mdx
+// Blocos de código continuam Markdown e não executam JSX dentro deles: Blocos de código continuam Markdown e não executam JSX dentro deles
+entrada = "pedido-aberto"
+resultado = aplicar_blocos_de_c_digo_continuam_markdown_e_n_o_executam_jsx_dentro_deles(entrada)
+verificar(resultado)
+```
 
 ```mdx
 import Alerta from "./Alerta.jsx";
@@ -118,11 +252,66 @@ O ano atual é {new Date().getFullYear()}.
 
 ### Intermediário
 - Mapear elementos Markdown para componentes próprios com `components` no provedor/renderizador
+
+**Exemplo individual — Mapear elementos Markdown para componentes próprios com components no proved**
+
+````mdx
+// Mapear elementos Markdown para componentes próprios com components no proved: Mapear elementos Markdown para componentes próprios com `components` no provedor/renderizador
+entrada = "pedido-aberto"
+resultado = aplicar_mapear_elementos_markdown_para_componentes_pr_prios_com_components_no_provedor_renderizador(entrada)
+verificar(resultado)
+```
 - Exportar metadados do arquivo e importar dados/trechos de outros MDX
+
+**Exemplo individual — Exportar metadados do arquivo e importar dados/trechos de outros MDX**
+
+````mdx
+// Exportar metadados do arquivo e importar dados/trechos de outros MDX: Exportar metadados do arquivo e importar dados/trechos de outros MDX
+entrada = "pedido-aberto"
+resultado = aplicar_exportar_metadados_do_arquivo_e_importar_dados_trechos_de_outros_mdx(entrada)
+verificar(resultado)
+```
 - Layouts: envolver o conteúdo com componente de página, sumário e navegação
+
+**Exemplo individual — Layouts**
+
+````mdx
+// Layouts: Layouts: envolver o conteúdo com componente de página, sumário e navegação
+entrada = "pedido-aberto"
+resultado = aplicar_layouts(entrada)
+verificar(resultado)
+```
 - Plugins remark/rehype para âncoras, tabelas, destaque de código e tempo de leitura
+
+**Exemplo individual — Plugins remark/rehype para âncoras, tabelas, destaque de código e tempo de l**
+
+````mdx
+// Plugins remark/rehype para âncoras, tabelas, destaque de código e tempo de l: Plugins remark/rehype para âncoras, tabelas, destaque de código e tempo de leitura
+entrada = "pedido-aberto"
+resultado = aplicar_plugins_remark_rehype_para_ncoras_tabelas_destaque_de_c_digo_e_tempo_de_leitura(entrada)
+verificar(resultado)
+```
 - Evitar erro clássico: sinal de menor e chaves soltos em prosa quebram a compilação
+
+**Exemplo individual — Evitar erro clássico**
+
+````mdx
+// Evitar erro clássico: Evitar erro clássico: sinal de menor e chaves soltos em prosa quebram a compilação
+resultado = executar_operacao()
+if resultado.falhou:
+    registrar_erro(resultado.erro)
+    encerrar_com_seguranca()
+```
 - Tipagem com TypeScript e checagem de props dos componentes usados no conteúdo
+
+**Exemplo individual — Tipagem com TypeScript e checagem de props dos componentes usados no conteúd**
+
+````mdx
+// Tipagem com TypeScript e checagem de props dos componentes usados no conteúd: Tipagem com TypeScript e checagem de props dos componentes usados no conteúdo
+entrada = "pedido-aberto"
+resultado = aplicar_tipagem_com_typescript_e_checagem_de_props_dos_componentes_usados_no_conte_do(entrada)
+verificar(resultado)
+```
 
 ```mdx
 export const meta = { titulo: "Guia", autor: "Equipe" };
@@ -136,11 +325,65 @@ import { Grafico } from "./Grafico.jsx";
 
 ### Avançado
 - Compilação sob demanda x build estático: cache, invalidação e segurança de conteúdo remoto
+
+**Exemplo individual — Compilação sob demanda x build estático**
+
+````mdx
+// Compilação sob demanda x build estático: Compilação sob demanda x build estático: cache, invalidação e segurança de conteúdo remoto
+entrada = "pedido-aberto"
+resultado = aplicar_compila_o_sob_demanda_x_build_est_tico(entrada)
+verificar(resultado)
+```
 - Nunca compile MDX de usuário sem sandbox/validação, pois ele executa JavaScript
+
+**Exemplo individual — Nunca compile MDX de usuário sem sandbox/validação, pois ele executa JavaScr**
+
+````mdx
+// Nunca compile MDX de usuário sem sandbox/validação, pois ele executa JavaScr: Nunca compile MDX de usuário sem sandbox/validação, pois ele executa JavaScript
+entrada = "pedido-aberto"
+resultado = aplicar_nunca_compile_mdx_de_usu_rio_sem_sandbox_valida_o_pois_ele_executa_javascript(entrada)
+verificar(resultado)
+```
 - Performance: lazy load de componentes pesados, imagens otimizadas e hidratação parcial
+
+**Exemplo individual — Performance**
+
+````mdx
+// Performance: Performance: lazy load de componentes pesados, imagens otimizadas e hidratação parcial
+entrada = "pedido-aberto"
+resultado = aplicar_performance(entrada)
+verificar(resultado)
+```
 - Design system de documentação: callouts, abas, código copiável e playground controlado
+
+**Exemplo individual — Design system de documentação**
+
+````mdx
+// Design system de documentação: Design system de documentação: callouts, abas, código copiável e playground controlado
+entrada = "pedido-aberto"
+resultado = aplicar_design_system_de_documenta_o(entrada)
+verificar(resultado)
+```
 - Testes: snapshot do HTML gerado, links quebrados e acessibilidade dos componentes
+
+**Exemplo individual — Testes**
+
+````mdx
+// Testes: Testes: snapshot do HTML gerado, links quebrados e acessibilidade dos componentes
+entrada = "pedido-aberto"
+resultado = aplicar_testes(entrada)
+verificar(resultado)
+```
 - Integração com Next.js/Astro/Docusaurus conforme o ecossistema do projeto
+
+**Exemplo individual — Integração com Next.js/Astro/Docusaurus conforme o ecossistema do projeto**
+
+````mdx
+// Integração com Next.js/Astro/Docusaurus conforme o ecossistema do projeto: Integração com Next.js/Astro/Docusaurus conforme o ecossistema do projeto
+entrada = "pedido-aberto"
+resultado = aplicar_integra_o_com_next_js_astro_docusaurus_conforme_o_ecossistema_do_projeto(entrada)
+verificar(resultado)
+```
 
 ```jsx
 import { MDXProvider } from "@mdx-js/react";

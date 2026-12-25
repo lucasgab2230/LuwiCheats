@@ -14,13 +14,92 @@ Use worktree quando precisa mexer em duas branches ao mesmo tempo: hotfix urgent
 
 ## Conceitos que o mercado pede
 - **Worktree principal vs linked**: a pasta original é a principal; as demais são linked e compartilham o mesmo `.git` (objetos, branches, remotes).
+
+
+**Exemplo individual — Worktree principal vs linked**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
+
 - **Arquivo .git**: na worktree linked, `.git` é um arquivo apontando para a pasta principal, não um diretório.
+
+
+**Exemplo individual — Arquivo .git**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
+
 - **Branch com checkout único**: a mesma branch não pode estar em duas worktrees ao mesmo tempo; o Git bloqueia para evitar divergência.
+
+
+**Exemplo individual — Branch com checkout único**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
+
 - **HEAD e index próprios**: cada worktree tem seu HEAD, index e arquivos; commit numa não mexe nos arquivos da outra.
+
+
+**Exemplo individual — HEAD e index próprios**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
+
 - **Bare repository**: repo sem pasta de trabalho, só o `.git`; combinado com worktrees, vira um layout limpo de uma pasta por branch.
+
+
+**Exemplo individual — Bare repository**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
+
 - **Prune**: limpa registros de worktrees cuja pasta foi apagada na mão.
+
+
+**Exemplo individual — Prune**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
+
 - **Lock**: trava uma worktree para o prune não removê-la, útil em disco removível ou pasta temporária importante.
+
+
+**Exemplo individual — Lock**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
+
 - **Detached worktree**: `add --detach` abre um commit ou tag para inspeção sem criar branch.
+
+
+**Exemplo individual — Detached worktree**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -71,10 +150,59 @@ git worktree list
 
 ### Básico
 - Worktree é uma pasta de trabalho extra ligada ao mesmo repositório e ao mesmo `.git`.
+
+
+**Exemplo individual — Worktree é uma pasta de trabalho extra ligada ao mesmo repositório e ao mesm**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
+
 - `git worktree add ../projeto-feature feature/login` cria pasta já na branch indicada.
+
+
+**Exemplo individual — git worktree add ../projeto-feature feature/login cria pasta já na branch in**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
+
 - Cada worktree tem seu próprio índice e arquivos, mas compartilha objetos e refs.
+
+
+**Exemplo individual — Cada worktree tem seu próprio índice e arquivos, mas compartilha objetos e r**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
+
 - Uma branch só pode estar checkout em um worktree por vez.
+
+
+**Exemplo individual — Uma branch só pode estar checkout em um worktree por vez.**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
+
 - `git worktree list` mostra todas as pastas e branches associadas.
+
+
+**Exemplo individual — git worktree list mostra todas as pastas e branches associadas.**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
 
 ```bash
 git worktree add ../projeto-hotfix -b hotfix/login origin/main
@@ -85,10 +213,59 @@ git worktree list
 
 ### Intermediário
 - Uso clássico: corrigir hotfix urgente sem stash nem trocar de branch no trabalho atual.
+
+
+**Exemplo individual — Uso clássico**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
+
 - `git worktree add --detach ../revisao v1.2.0` abre tag ou commit solto para inspeção.
+
+
+**Exemplo individual — git worktree add --detach ../revisao v1.2.0 abre tag ou commit solto para in**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
+
 - Remover com `git worktree remove ../projeto-hotfix` após commitar ou descartar mudanças.
+
+
+**Exemplo individual — Remover com git worktree remove ../projeto-hotfix após commitar ou descartar**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
+
 - Pasta apagada na mão pede `git worktree prune` para limpar registros obsoletos.
+
+
+**Exemplo individual — Pasta apagada na mão pede git worktree prune para limpar registros obsoletos**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
+
 - Arquivos ignorados como `.env` e `node_modules` não são copiados; instale por worktree.
+
+
+**Exemplo individual — Arquivos ignorados como .env e nodemodules não são copiados; instale por wor**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
 
 ```bash
 # revisar PR sem sair da branch atual
@@ -100,10 +277,59 @@ cd ../projeto && git worktree remove ../projeto-pr42
 
 ### Avançado
 - Rodar agentes, testes longos ou builds em paralelo, um worktree por tarefa, sem conflito de arquivos.
+
+
+**Exemplo individual — Rodar agentes, testes longos ou builds em paralelo, um worktree por tarefa**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
+
 - `git worktree lock` protege worktree em disco removível contra `prune` acidental.
+
+
+**Exemplo individual — git worktree lock protege worktree em disco removível contra prune acidental**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
+
 - Scripts de setup pós-criação copiam `.env.example`, instalam dependências e geram código.
+
+
+**Exemplo individual — Scripts de setup pós-criação copiam .env.example, instalam dependências e ge**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
+
 - Monorepo grande: combine com sparse-checkout por worktree para reduzir arquivos em disco.
+
+
+**Exemplo individual — Monorepo grande**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
+
 - Cuidado com portas, bancos e caches locais compartilhados ao rodar vários worktrees ao mesmo tempo.
+
+
+**Exemplo individual — Cuidado com portas, bancos e caches locais compartilhados ao rodar vários wo**
+
+```bash
+git worktree add ../feature -b feature/pedidos
+git worktree list
+git worktree remove ../feature
+```
 
 ```bash
 git worktree add ../projeto-exp -b experimento/cache

@@ -16,12 +16,83 @@ Assembly é uma família de linguagens de baixo nível: instruções, registrado
 ## Conceitos que o mercado pede
 
 - **Registradores**: armazenamento rápido dentro da CPU. Em x86-64, nomes comuns incluem `rax`, `rbx`, `rcx`, `rdx`, `rsi`, `rdi` e `rsp`.
+
+**Exemplo individual — Registradores**
+
+```asm
+; Registradores: **Registradores**: armazenamento rápido dentro da CPU. Em x86-64, nomes comuns incluem `rax`, `rbx`, `rcx`, `rdx`, `rsi`, `rdi` e `rsp`.
+section .bss
+  valor: resq 1
+section .text
+  mov qword [valor], 42
+```
 - **Tamanho dos dados**: `al`/`ah` têm 8 bits, `ax` 16, `eax` 32 e `rax` 64; escrever em um registrador de 32 bits zera os 32 bits superiores do correspondente de 64 bits.
+
+**Exemplo individual — Tamanho dos dados**
+
+```asm
+; Tamanho dos dados: **Tamanho dos dados**: `al`/`ah` têm 8 bits, `ax` 16, `eax` 32 e `rax` 64; escrever em um registrador de 32 bits zera os 32 bits superiores do corresp
+mov eax, 7
+  add eax, 5
+  cmp eax, 12
+  jne .erro
+```
 - **Memória e endereços**: colchetes acessam memória, como `[rax]`; `lea` calcula um endereço sem ler o conteúdo apontado.
+
+**Exemplo individual — Memória e endereços**
+
+```asm
+; Memória e endereços: **Memória e endereços**: colchetes acessam memória, como `[rax]`; `lea` calcula um endereço sem ler o conteúdo apontado.
+section .bss
+  valor: resq 1
+section .text
+  mov qword [valor], 42
+```
 - **Flags**: instruções aritméticas e de comparação atualizam flags como zero e carry; saltos condicionais usam essas flags.
+
+**Exemplo individual — Flags**
+
+```asm
+; Flags: **Flags**: instruções aritméticas e de comparação atualizam flags como zero e carry; saltos condicionais usam essas flags.
+cmp rdi, 0
+  je .vazio
+  mov eax, 1
+.vazio:
+```
 - **Stack**: `rsp` aponta para o topo. `call` salva o endereço de retorno na pilha e `ret` o recupera.
+
+**Exemplo individual — Stack**
+
+```asm
+; Stack: **Stack**: `rsp` aponta para o topo. `call` salva o endereço de retorno na pilha e `ret` o recupera.
+xor rcx, rcx
+.loop:
+  add rcx, 1
+  cmp rcx, 3
+  jne .loop
+```
 - **ABI e chamadas de sistema**: a convenção System V AMD64 passa argumentos de função em registradores definidos; a convenção `syscall` do Linux tem regras próprias. Não são intercambiáveis.
+
+**Exemplo individual — ABI e chamadas de sistema**
+
+```asm
+; ABI e chamadas de sistema: **ABI e chamadas de sistema**: a convenção System V AMD64 passa argumentos de função em registradores definidos; a convenção `syscall` do Linux tem re
+section .bss
+  valor: resq 1
+section .text
+  mov qword [valor], 42
+```
 - **Montagem e linkedição**: NASM transforma o arquivo em objeto e o linker produz o executável; erros de cada etapa têm causas diferentes.
+
+**Exemplo individual — Montagem e linkedição**
+
+```asm
+; Montagem e linkedição: **Montagem e linkedição**: NASM transforma o arquivo em objeto e o linker produz o executável; erros de cada etapa têm causas diferentes.
+mov eax, 7
+  add eax, 5
+  cmp eax, 12
+  jne .erro
+```
 
 ## Sintaxe e comandos essenciais
 

@@ -14,18 +14,145 @@ C++ moderno entrega desempenho de C com abstrações de custo zero: RAII gerenci
 
 ## Conceitos que o mercado pede
 - **RAII**: Recurso pertence a um objeto e o destrutor libera no fim do escopo, inclusive com exceção.
+
+**Exemplo individual — RAII**
+
+```cpp
+// RAII: **RAII**: Recurso pertence a um objeto e o destrutor libera no fim do escopo, inclusive com exceção.
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - **unique_ptr**: Posse exclusiva sem custo extra; move transfere e o origem fica nulo.
+
+**Exemplo individual — uniqueptr**
+
+```cpp
+// uniqueptr: **unique_ptr**: Posse exclusiva sem custo extra; move transfere e o origem fica nulo.
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - **shared_ptr e weak_ptr**: Contagem de referências atômica para posse compartilhada; weak_ptr quebra ciclo sem possuir.
+
+**Exemplo individual — sharedptr e weakptr**
+
+```cpp
+// sharedptr e weakptr: **shared_ptr e weak_ptr**: Contagem de referências atômica para posse compartilhada; weak_ptr quebra ciclo sem possuir.
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - **Move semantics**: Rvalue permite roubar buffer interno em vez de copiar; std::move só faz o cast.
+
+**Exemplo individual — Move semantics**
+
+```cpp
+// Move semantics: **Move semantics**: Rvalue permite roubar buffer interno em vez de copiar; std::move só faz o cast.
+int valores[] = {10, 20, 30};
+int *atual = valores;
+printf("%d\n", *(atual + 1));
+```
 - **Referências e const**: const T& lê sem copiar, T& modifica e T&& recebe temporário para mover.
+
+**Exemplo individual — Referências e const**
+
+```cpp
+// Referências e const: **Referências e const**: const T& lê sem copiar, T& modifica e T&& recebe temporário para mover.
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - **STL containers**: vector é o padrão, unordered_map busca média O(1), map ordena em O(log n), deque e list são nicho.
+
+**Exemplo individual — STL containers**
+
+```cpp
+// STL containers: **STL containers**: vector é o padrão, unordered_map busca média O(1), map ordena em O(log n), deque e list são nicho.
+int total = 0;
+for (size_t i = 0; i < quantidade; ++i) {
+    total += itens[i].preco * itens[i].quantidade;
+}
+```
 - **Iterator invalidation**: push_back pode realocar o vector e invalidar iteradores, ponteiros e referências guardados.
+
+**Exemplo individual — Iterator invalidation**
+
+```cpp
+// Iterator invalidation: **Iterator invalidation**: push_back pode realocar o vector e invalidar iteradores, ponteiros e referências guardados.
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - **Templates**: Código genérico resolvido em compilação; conceitos do C++20 restringem o tipo aceito.
+
+**Exemplo individual — Templates**
+
+```cpp
+// Templates: **Templates**: Código genérico resolvido em compilação; conceitos do C++20 restringem o tipo aceito.
+typedef struct { int id; int status; } Pedido;
+Pedido p = {.id = 7, .status = 1};
+printf("%d\n", p.id);
+```
 - **Lambda e captura**: Captura por referência pode pendurar se o objeto morrer antes da chamada.
+
+**Exemplo individual — Lambda e captura**
+
+```cpp
+// Lambda e captura: **Lambda e captura**: Captura por referência pode pendurar se o objeto morrer antes da chamada.
+typedef struct { int id; int status; } Pedido;
+Pedido p = {.id = 7, .status = 1};
+printf("%d\n", p.id);
+```
 - **Polimorfismo**: Função virtual com destrutor virtual na base; guardar por valor causa slicing.
+
+**Exemplo individual — Polimorfismo**
+
+```cpp
+// Polimorfismo: **Polimorfismo**: Função virtual com destrutor virtual na base; guardar por valor causa slicing.
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - **Regra do zero**: Se os membros já gerenciam recurso, não declare destrutor, cópia nem move manualmente.
+
+**Exemplo individual — Regra do zero**
+
+```cpp
+// Regra do zero: **Regra do zero**: Se os membros já gerenciam recurso, não declare destrutor, cópia nem move manualmente.
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - **optional, variant, expected**: Expressam ausência, soma de tipos e erro sem exceção nem ponteiro nulo sentinela.
+
+**Exemplo individual — optional, variant, expected**
+
+```cpp
+// optional, variant, expected: **optional, variant, expected**: Expressam ausência, soma de tipos e erro sem exceção nem ponteiro nulo sentinela.
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - **Exceções e noexcept**: Destrutor e move devem ser noexcept; exceção não atravessa fronteira C.
+
+**Exemplo individual — Exceções e noexcept**
+
+```cpp
+// Exceções e noexcept: **Exceções e noexcept**: Destrutor e move devem ser noexcept; exceção não atravessa fronteira C.
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -113,10 +240,59 @@ int main() {
 
 ### Básico
 - Compilação com `g++ -std=c++20 main.cpp -o app`, incluindo `<iostream>` para entrada e saída
+
+**Exemplo individual — Compilação com g++ -std=c++20 main.cpp -o app, incluindo &lt;iostream&gt; para ent**
+
+```cpp
+// Compilação com g++ -std=c++20 main.cpp -o app, incluindo &lt;iostream&gt; para ent: Compilação com `g++ -std=c++20 main.cpp -o app`, incluindo `<iostream>` para entrada e saída
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - `std::cout` e `std::cin` com os operadores de inserção e extração
+
+**Exemplo individual — std::cout e std::cin com os operadores de inserção e extração**
+
+```cpp
+// std::cout e std::cin com os operadores de inserção e extração: `std::cout` e `std::cin` com os operadores de inserção e extração
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Tipos como `int`, `double`, `bool`, `char` e dedução com `auto`
+
+**Exemplo individual — Tipos como int, double, bool, char e dedução com auto**
+
+```cpp
+// Tipos como int, double, bool, char e dedução com auto: Tipos como `int`, `double`, `bool`, `char` e dedução com `auto`
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - `std::string` e `std::vector` substituem vetores e strings no estilo C
+
+**Exemplo individual — std::string e std::vector substituem vetores e strings no estilo C**
+
+```cpp
+// std::string e std::vector substituem vetores e strings no estilo C: `std::string` e `std::vector` substituem vetores e strings no estilo C
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Referências com `&` passaram parâmetros sem copiar e sem ponteiro explícito
+
+**Exemplo individual — Referências com &amp; passaram parâmetros sem copiar e sem ponteiro explícito**
+
+```cpp
+// Referências com &amp; passaram parâmetros sem copiar e sem ponteiro explícito: Referências com `&` passaram parâmetros sem copiar e sem ponteiro explícito
+int valores[] = {10, 20, 30};
+int *atual = valores;
+printf("%d\n", *(atual + 1));
+```
 
 ```cpp
 #include <iostream>
@@ -133,10 +309,59 @@ int main() {
 
 ### Intermediário
 - Classes com construtor, destrutor, encapsulamento e lista de inicialização
+
+**Exemplo individual — Classes com construtor, destrutor, encapsulamento e lista de inicialização**
+
+```cpp
+// Classes com construtor, destrutor, encapsulamento e lista de inicialização: Classes com construtor, destrutor, encapsulamento e lista de inicialização
+int total = 0;
+for (size_t i = 0; i < quantidade; ++i) {
+    total += itens[i].preco * itens[i].quantidade;
+}
+```
 - RAII: recurso adquirido no construtor e liberado no destrutor automaticamente
+
+**Exemplo individual — RAII**
+
+```cpp
+// RAII: RAII: recurso adquirido no construtor e liberado no destrutor automaticamente
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Ponteiros inteligentes `std::unique_ptr` e `std::shared_ptr` evitam vazamento de memória
+
+**Exemplo individual — Ponteiros inteligentes std::uniqueptr e std::sharedptr evitam vazamento de m**
+
+```cpp
+// Ponteiros inteligentes std::uniqueptr e std::sharedptr evitam vazamento de m: Ponteiros inteligentes `std::unique_ptr` e `std::shared_ptr` evitam vazamento de memória
+int valores[] = {10, 20, 30};
+int *atual = valores;
+printf("%d\n", *(atual + 1));
+```
 - STL: `std::map`, `std::unordered_map`, `std::sort`, `std::find_if` e lambdas
+
+**Exemplo individual — STL**
+
+```cpp
+// STL: STL: `std::map`, `std::unordered_map`, `std::sort`, `std::find_if` e lambdas
+int total = 0;
+for (size_t i = 0; i < quantidade; ++i) {
+    total += itens[i].preco * itens[i].quantidade;
+}
+```
 - Sobrecarga de operadores e funções, além de `const` correto em métodos e parâmetros
+
+**Exemplo individual — Sobrecarga de operadores e funções, além de const correto em métodos e parâm**
+
+```cpp
+// Sobrecarga de operadores e funções, além de const correto em métodos e parâm: Sobrecarga de operadores e funções, além de `const` correto em métodos e parâmetros
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 
 ```cpp
 #include <iostream>
@@ -162,10 +387,60 @@ int main() {
 
 ### Avançado
 - Templates e conceitos do C++20 restringem tipos genéricos com mensagens claras
+
+**Exemplo individual — Templates e conceitos do C++20 restringem tipos genéricos com mensagens clar**
+
+```cpp
+// Templates e conceitos do C++20 restringem tipos genéricos com mensagens clar: Templates e conceitos do C++20 restringem tipos genéricos com mensagens claras
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Semântica de movimento com `std::move`, rvalue references e regra dos cinco
+
+**Exemplo individual — Semântica de movimento com std::move, rvalue references e regra dos cinco**
+
+```cpp
+// Semântica de movimento com std::move, rvalue references e regra dos cinco: Semântica de movimento com `std::move`, rvalue references e regra dos cinco
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Concorrência com `std::thread`, `std::mutex`, `std::async` e `std::atomic`
+
+**Exemplo individual — Concorrência com std::thread, std::mutex, std::async e std::atomic**
+
+```cpp
+// Concorrência com std::thread, std::mutex, std::async e std::atomic: Concorrência com `std::thread`, `std::mutex`, `std::async` e `std::atomic`
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Ranges e views do C++20 compõem pipelines preguiçosos sobre coleções
+
+**Exemplo individual — Ranges e views do C++20 compõem pipelines preguiçosos sobre coleções**
+
+```cpp
+// Ranges e views do C++20 compõem pipelines preguiçosos sobre coleções: Ranges e views do C++20 compõem pipelines preguiçosos sobre coleções
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - CMake organiza build, testes com Catch2 ou GoogleTest e sanitizers em CI
+
+**Exemplo individual — CMake organiza build, testes com Catch2 ou GoogleTest e sanitizers em CI**
+
+```cpp
+// CMake organiza build, testes com Catch2 ou GoogleTest e sanitizers em CI: CMake organiza build, testes com Catch2 ou GoogleTest e sanitizers em CI
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 
 ```cpp
 #include <iostream>

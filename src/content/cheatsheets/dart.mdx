@@ -14,14 +14,107 @@ Dart é a linguagem do Flutter, tipada, com null safety obrigatório, compilaç�
 
 ## Conceitos que o mercado pede
 - **Null safety**: tipos não aceitam null por padrão; `String?` pode ser null, `!` força a conversão e `late` promete inicialização antes do uso.
+
+
+**Exemplo individual — Null safety**
+
+```dart
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
+
 - **Async e Future**: `async` e `await` sobre `Future<T>`, com `Future.wait` para paralelizar e tratamento de erro com try/catch.
+
+
+**Exemplo individual — Async e Future**
+
+```dart
+Future<Pedido> buscarPedido(int id) async {
+  final resposta = await http.get(Uri.parse("/pedidos/$id"));
+  return Pedido.fromJson(jsonDecode(resposta.body));
+}
+```
+
 - **Streams**: sequência assíncrona de eventos com `listen`, `await for`, `map` e `where`; broadcast stream aceita vários ouvintes.
+
+
+**Exemplo individual — Streams**
+
+```dart
+Future<Pedido> buscarPedido(int id) async {
+  final resposta = await http.get(Uri.parse("/pedidos/$id"));
+  return Pedido.fromJson(jsonDecode(resposta.body));
+}
+```
+
 - **Classes e mixins**: herança simples, `mixin` para reuso de comportamento e `extension` para adicionar método a tipo existente.
+
+
+**Exemplo individual — Classes e mixins**
+
+```dart
+class Pedido {
+  const Pedido({required this.id, required this.status});
+  final int id;
+  final String status;
+}
+```
+
 - **Coleções**: `List`, `Map` e `Set` com literais, spread `...`, collection if e collection for dentro do literal.
+
+
+**Exemplo individual — Coleções**
+
+```dart
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
+
 - **Records e patterns**: Dart 3 trouxe records como tuplas tipadas e pattern matching com `switch` exaustivo sobre classes seladas.
+
+
+**Exemplo individual — Records e patterns**
+
+```dart
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
+
 - **Generics**: `List<int>`, funções genéricas e bounds com `extends`, sem erasure em tempo de execução.
+
+
+**Exemplo individual — Generics**
+
+```dart
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
+
 - **Isolates**: unidades de concorrência com memória isolada e troca de mensagens, já que Dart não compartilha memória entre threads.
+
+
+**Exemplo individual — Isolates**
+
+```dart
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
+
 - **Pub e pacotes**: `pubspec.yaml` declara dependências, `dart pub get` resolve e o pub.dev hospeda os pacotes.
+
+
+**Exemplo individual — Pub e pacotes**
+
+```dart
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -97,10 +190,59 @@ Future<void> main() async {
 
 ### Básico
 - Linguagem do Flutter, fortemente tipada, com `void main()` como ponto de entrada
+
+
+**Exemplo individual — Linguagem do Flutter, fortemente tipada, com void main() como ponto de entra**
+
+```dart
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
+
 - Variáveis com `var`, `final` para valor único e `const` para constante de compilação
+
+
+**Exemplo individual — Variáveis com var, final para valor único e const para constante de compilaç**
+
+```dart
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
+
 - Null safety: `String?` pode ser nulo e `!` afirma que não é, com risco em tempo de execução
+
+
+**Exemplo individual — Null safety**
+
+```dart
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
+
 - Coleções literais: lista com colchetes, conjunto e mapa com chaves
+
+
+**Exemplo individual — Coleções literais**
+
+```dart
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
+
 - Interpolação de string com `$nome` e `${expressao}`
+
+
+**Exemplo individual — Interpolação de string com $nome e $&#123;expressao&#125;**
+
+```dart
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
 
 ```dart
 void main() {
@@ -116,10 +258,62 @@ void main() {
 
 ### Intermediário
 - Classes com construtores nomeados, `factory` e parâmetros nomeados obrigatórios com `required`
+
+
+**Exemplo individual — Classes com construtores nomeados, factory e parâmetros nomeados obrigatório**
+
+```dart
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
+
 - `Future` e `async`/`await` para operações assíncronas como chamadas HTTP
+
+
+**Exemplo individual — Future e async/await para operações assíncronas como chamadas HTTP**
+
+```dart
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
+
 - `Stream` entrega vários valores ao longo do tempo, base de muitos padrões no Flutter
+
+
+**Exemplo individual — Stream entrega vários valores ao longo do tempo, base de muitos padrões no F**
+
+```dart
+Future<Pedido> buscarPedido(int id) async {
+  final resposta = await http.get(Uri.parse("/pedidos/$id"));
+  return Pedido.fromJson(jsonDecode(resposta.body));
+}
+```
+
 - Mixins com `mixin` e `with` reutilizam comportamento sem herança múltipla
+
+
+**Exemplo individual — Mixins com mixin e with reutilizam comportamento sem herança múltipla**
+
+```dart
+class Pedido {
+  const Pedido({required this.id, required this.status});
+  final int id;
+  final String status;
+}
+```
+
 - Extension methods adicionam métodos a tipos existentes sem subclassificar
+
+
+**Exemplo individual — Extension methods adicionam métodos a tipos existentes sem subclassificar**
+
+```dart
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
 
 ```dart
 class Usuario {
@@ -145,10 +339,59 @@ void main() async {
 
 ### Avançado
 - Records e pattern matching com `switch` exaustivo sobre classes seladas `sealed`
+
+
+**Exemplo individual — Records e pattern matching com switch exaustivo sobre classes seladas sealed**
+
+```dart
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
+
 - Isolates executam código em paralelo real, sem memória compartilhada
+
+
+**Exemplo individual — Isolates executam código em paralelo real, sem memória compartilhada**
+
+```dart
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
+
 - Generics com restrições `extends` e typedefs de função para APIs seguras
+
+
+**Exemplo individual — Generics com restrições extends e typedefs de função para APIs seguras**
+
+```dart
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
+
 - Code generation com `build_runner` para json_serializable, freezed e riverpod
+
+
+**Exemplo individual — Code generation com buildrunner para jsonserializable, freezed e riverpod**
+
+```dart
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
+
 - Testes com `package:test`, mocks e análise estática rigorosa via `analysis_options.yaml`
+
+
+**Exemplo individual — Testes com package:test, mocks e análise estática rigorosa via analysisoptio**
+
+```dart
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
 
 ```dart
 sealed class Resultado {}

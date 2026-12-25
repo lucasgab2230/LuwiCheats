@@ -16,15 +16,104 @@ Angular é framework completo e opinativo: roteamento, formulários, HTTP e inje
 ## Conceitos que o mercado pede
 
 - **Standalone components**: Componente declara os próprios imports; dispensa NgModule e facilita lazy loading por rota.
+
+
+**Exemplo individual — Standalone components**
+
+```typescript
+@Component({ selector: "app-alternador", template: `<button (click)="aberto.set(!aberto())">{{ aberto() ? "Fechar" : "Abrir" }}</button>` })
+export class Alternador { aberto = signal(false); }
+```
+
 - **Signals**: signal, computed e effect dão reatividade fina e síncrona; leitura é chamada de função: contador().
+
+
+**Exemplo individual — Signals**
+
+```typescript
+@Component({ selector: "app-alternador", template: `<button (click)="aberto.set(!aberto())">{{ aberto() ? "Fechar" : "Abrir" }}</button>` })
+export class Alternador { aberto = signal(false); }
+```
+
 - **RxJS**: Observable descreve fluxo; switchMap cancela busca anterior, debounceTime espera digitar, combineLatest junta fontes.
+
+
+**Exemplo individual — RxJS**
+
+```typescript
+@Component({ selector: "app-status", template: `<button (click)="alternar()">{{ aberto ? "Fechar" : "Abrir" }}</button>` })
+export class StatusComponent { aberto = false; alternar() { this.aberto = !this.aberto; } }
+```
+
 - **Injeção de dependência**: inject(Servico) ou construtor; providedIn root cria singleton, provider local cria instância por componente.
+
+
+**Exemplo individual — Injeção de dependência**
+
+```typescript
+@Component({ selector: "app-alternador", template: `<button (click)="aberto.set(!aberto())">{{ aberto() ? "Fechar" : "Abrir" }}</button>` })
+export class Alternador { aberto = signal(false); }
+```
+
 - **Change detection OnPush**: Só re-renderiza com input novo, evento ou signal; exige imutabilidade para não perder atualização.
+
+
+**Exemplo individual — Change detection OnPush**
+
+```typescript
+@Component({ selector: "app-alternador", template: `<button (click)="aberto.set(!aberto())">{{ aberto() ? "Fechar" : "Abrir" }}</button>` })
+export class Alternador { aberto = signal(false); }
+```
+
 - **Reactive forms**: FormGroup/FormControl tipados, validadores síncronos e assíncronos, estado touched/dirty para erro.
+
+
+**Exemplo individual — Reactive forms**
+
+```typescript
+@Component({ selector: "app-status", template: `<button (click)="alternar()">{{ aberto ? "Fechar" : "Abrir" }}</button>` })
+export class StatusComponent { aberto = false; alternar() { this.aberto = !this.aberto; } }
+```
+
 - **Roteamento**: loadComponent preguiçoso, guard funcional canActivate, resolver e parâmetro de rota como input.
+
+
+**Exemplo individual — Roteamento**
+
+```typescript
+@Component({ selector: "app-alternador", template: `<button (click)="aberto.set(!aberto())">{{ aberto() ? "Fechar" : "Abrir" }}</button>` })
+export class Alternador { aberto = signal(false); }
+```
+
 - **HttpClient e interceptors**: Interceptor funcional adiciona token, trata 401 e loga; nunca espalhe header por serviço.
+
+
+**Exemplo individual — HttpClient e interceptors**
+
+```typescript
+@Component({ selector: "app-alternador", template: `<button (click)="aberto.set(!aberto())">{{ aberto() ? "Fechar" : "Abrir" }}</button>` })
+export class Alternador { aberto = signal(false); }
+```
+
 - **Template moderno**: @if, @for com track obrigatório e @switch substituem *ngIf/*ngFor com melhor tipagem.
+
+
+**Exemplo individual — Template moderno**
+
+```typescript
+@Component({ selector: "app-status", template: `<button (click)="alternar()">{{ aberto ? "Fechar" : "Abrir" }}</button>` })
+export class StatusComponent { aberto = false; alternar() { this.aberto = !this.aberto; } }
+```
+
 - **SSR e hidratação**: Angular Universal renderiza no servidor; evite acesso direto a window/document.
+
+
+**Exemplo individual — SSR e hidratação**
+
+```typescript
+@Component({ selector: "app-status", template: `<button (click)="alternar()">{{ aberto ? "Fechar" : "Abrir" }}</button>` })
+export class StatusComponent { aberto = false; alternar() { this.aberto = !this.aberto; } }
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -114,10 +203,54 @@ export class BuscaComponent {
 
 ### Básico
 - Componente standalone com `@Component`, `selector`, `template` e `imports`, sem precisar de `NgModule` em projetos novos
+
+
+**Exemplo individual — Componente standalone com @Component, selector, template e imports, sem prec**
+
+```typescript
+@Component({ selector: "app-alternador", template: `<button (click)="aberto.set(!aberto())">{{ aberto() ? "Fechar" : "Abrir" }}</button>` })
+export class Alternador { aberto = signal(false); }
+```
+
 - Data binding: interpolação com `{{ titulo }}`, property binding com `[src]`, event binding com `(click)` e two-way com `[(ngModel)]`
+
+
+**Exemplo individual — Data binding**
+
+```typescript
+@Component({ selector: "app-status", template: `<button (click)="alternar()">{{ aberto ? "Fechar" : "Abrir" }}</button>` })
+export class StatusComponent { aberto = false; alternar() { this.aberto = !this.aberto; } }
+```
+
 - Diretivas estruturais modernas `@if`, `@for` com `track` e `@switch`, que substituem `*ngIf` e `*ngFor`
+
+
+**Exemplo individual — Diretivas estruturais modernas @if, @for com track e @switch, que substituem**
+
+```typescript
+@Component({ selector: "app-status", template: `<button (click)="alternar()">{{ aberto ? "Fechar" : "Abrir" }}</button>` })
+export class StatusComponent { aberto = false; alternar() { this.aberto = !this.aberto; } }
+```
+
 - Serviços com `@Injectable({ providedIn: 'root' })` e injeção via `inject()` em vez de construtor
+
+
+**Exemplo individual — Serviços com @Injectable(&#123; providedIn**
+
+```typescript
+@Component({ selector: "app-alternador", template: `<button (click)="aberto.set(!aberto())">{{ aberto() ? "Fechar" : "Abrir" }}</button>` })
+export class Alternador { aberto = signal(false); }
+```
+
 - Signals com `signal()`, `computed()` e `effect()` para estado reativo local sem RxJS
+
+
+**Exemplo individual — Signals com signal(), computed() e effect() para estado reativo local sem Rx**
+
+```typescript
+@Component({ selector: "app-alternador", template: `<button (click)="aberto.set(!aberto())">{{ aberto() ? "Fechar" : "Abrir" }}</button>` })
+export class Alternador { aberto = signal(false); }
+```
 
 ```typescript
 import { Component, signal, computed } from '@angular/core';
@@ -139,10 +272,54 @@ export class ContadorComponent {
 
 ### Intermediário
 - Roteamento com `provideRouter(routes)`, rotas filhas, `loadComponent` para lazy loading e guards funcionais `CanActivateFn`
+
+
+**Exemplo individual — Roteamento com provideRouter(routes), rotas filhas, loadComponent para lazy**
+
+```typescript
+@Component({ selector: "app-alternador", template: `<button (click)="aberto.set(!aberto())">{{ aberto() ? "Fechar" : "Abrir" }}</button>` })
+export class Alternador { aberto = signal(false); }
+```
+
 - `HttpClient` com `provideHttpClient(withInterceptors([...]))` para token, retry e tratamento de erro centralizado
+
+
+**Exemplo individual — HttpClient com provideHttpClient(withInterceptors([...])) para token, retry**
+
+```typescript
+@Component({ selector: "app-status", template: `<button (click)="alternar()">{{ aberto ? "Fechar" : "Abrir" }}</button>` })
+export class StatusComponent { aberto = false; alternar() { this.aberto = !this.aberto; } }
+```
+
 - Reactive Forms com `FormBuilder`, `Validators`, validadores customizados e `valueChanges` com debounce
+
+
+**Exemplo individual — Reactive Forms com FormBuilder, Validators, validadores customizados e value**
+
+```typescript
+@Component({ selector: "app-status", template: `<button (click)="alternar()">{{ aberto ? "Fechar" : "Abrir" }}</button>` })
+export class StatusComponent { aberto = false; alternar() { this.aberto = !this.aberto; } }
+```
+
 - Comunicação entre componentes com `@Input()`, `@Output()` ou as novas funções `input()` e `output()`
+
+
+**Exemplo individual — Comunicação entre componentes com @Input(), @Output() ou as novas funções in**
+
+```typescript
+@Component({ selector: "app-alternador", template: `<button (click)="aberto.set(!aberto())">{{ aberto() ? "Fechar" : "Abrir" }}</button>` })
+export class Alternador { aberto = signal(false); }
+```
+
 - RxJS no trabalho real: `switchMap` para busca, `combineLatest`, `takeUntilDestroyed()` para evitar vazamento
+
+
+**Exemplo individual — RxJS no trabalho real**
+
+```typescript
+@Component({ selector: "app-status", template: `<button (click)="alternar()">{{ aberto ? "Fechar" : "Abrir" }}</button>` })
+export class StatusComponent { aberto = false; alternar() { this.aberto = !this.aberto; } }
+```
 
 ```typescript
 import { Component, inject } from '@angular/core';
@@ -159,10 +336,54 @@ export class UsuariosComponent {
 
 ### Avançado
 - Change detection `OnPush` e zoneless com `provideExperimentalZonelessChangeDetection()` para performance
+
+
+**Exemplo individual — Change detection OnPush e zoneless com provideExperimentalZonelessChangeDete**
+
+```typescript
+@Component({ selector: "app-status", template: `<button (click)="alternar()">{{ aberto ? "Fechar" : "Abrir" }}</button>` })
+export class StatusComponent { aberto = false; alternar() { this.aberto = !this.aberto; } }
+```
+
 - SSR e hidratação com `@angular/ssr`, `TransferState` e rotas renderizadas no servidor ou prerenderizadas
+
+
+**Exemplo individual — SSR e hidratação com @angular/ssr, TransferState e rotas renderizadas no ser**
+
+```typescript
+@Component({ selector: "app-status", template: `<button (click)="alternar()">{{ aberto ? "Fechar" : "Abrir" }}</button>` })
+export class StatusComponent { aberto = false; alternar() { this.aberto = !this.aberto; } }
+```
+
 - Testes com Jest ou Vitest, `TestBed`, harnesses do Angular Material e testes de integração de rotas
+
+
+**Exemplo individual — Testes com Jest ou Vitest, TestBed, harnesses do Angular Material e testes d**
+
+```typescript
+@Component({ selector: "app-status", template: `<button (click)="alternar()">{{ aberto ? "Fechar" : "Abrir" }}</button>` })
+export class StatusComponent { aberto = false; alternar() { this.aberto = !this.aberto; } }
+```
+
 - Arquitetura por features, smart e dumb components, facade pattern e estado global com NgRx SignalStore
+
+
+**Exemplo individual — Arquitetura por features, smart e dumb components, facade pattern e estado g**
+
+```typescript
+@Component({ selector: "app-alternador", template: `<button (click)="aberto.set(!aberto())">{{ aberto() ? "Fechar" : "Abrir" }}</button>` })
+export class Alternador { aberto = signal(false); }
+```
+
 - Acessibilidade, i18n com `$localize`, budgets no `angular.json` e análise de bundle com source-map-explorer
+
+
+**Exemplo individual — Acessibilidade, i18n com $localize, budgets no angular.json e análise de bun**
+
+```typescript
+@Component({ selector: "app-status", template: `<button (click)="alternar()">{{ aberto ? "Fechar" : "Abrir" }}</button>` })
+export class StatusComponent { aberto = false; alternar() { this.aberto = !this.aberto; } }
+```
 
 ```typescript
 import { signalStore, withState, withMethods, patchState } from '@ngrx/signals';

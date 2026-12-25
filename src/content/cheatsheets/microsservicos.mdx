@@ -16,15 +16,124 @@ Microsserviços dividem o sistema em serviços pequenos, com deploy e banco pró
 ## Conceitos que o mercado pede
 
 - **Bounded context**: fronteira de domínio do DDD que define o serviço, ex. Pedidos, Pagamentos e Estoque; serviço por tabela é corte errado.
+
+
+**Exemplo individual — Bounded context**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Database per service**: cada serviço é dono dos seus dados e ninguém lê a tabela do vizinho; integração é por API ou evento.
+
+
+**Exemplo individual — Database per service**
+
+```typescript
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
+
 - **Comunicação síncrona**: REST ou gRPC quando precisa da resposta na hora; exige timeout, retry com backoff e circuit breaker para não cascatear falha.
+
+
+**Exemplo individual — Comunicação síncrona**
+
+```typescript
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
+
 - **Comunicação assíncrona**: eventos em Kafka ou RabbitMQ desacoplam produtor e consumidor e absorvem pico, ao custo de consistência eventual.
+
+
+**Exemplo individual — Comunicação assíncrona**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Consistência eventual**: o dado fica consistente depois de um tempo; a interface precisa lidar com estados intermediários como pagamento pendente.
+
+
+**Exemplo individual — Consistência eventual**
+
+```typescript
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
+
 - **Saga**: transação distribuída como sequência de passos locais com compensações, ex. reservar estoque, cobrar, e se falhar, liberar a reserva.
+
+
+**Exemplo individual — Saga**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Transactional Outbox**: gravar o evento na mesma transação do dado e publicar depois, evitando salvar no banco e perder o evento se o processo cair.
+
+
+**Exemplo individual — Transactional Outbox**
+
+```typescript
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
+
 - **Idempotência**: processar a mesma mensagem duas vezes sem duplicar efeito, usando chave de idempotência ou tabela de eventos processados.
+
+
+**Exemplo individual — Idempotência**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **API Gateway**: porta de entrada única para roteamento, autenticação, rate limit e agregação, sem virar lugar de regra de negócio.
+
+
+**Exemplo individual — API Gateway**
+
+```typescript
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
+
 - **Observabilidade**: logs estruturados, métricas e tracing distribuído com correlation id propagado entre serviços; sem isso, depurar é adivinhação.
+
+
+**Exemplo individual — Observabilidade**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -89,10 +198,64 @@ await db.transaction(async (tx) => {
 
 ### Básico
 - Um sistema dividido em serviços pequenos, cada um com responsabilidade única e deploy independente.
+
+
+**Exemplo individual — Um sistema dividido em serviços pequenos, cada um com responsabilidade única**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Cada serviço tem seu próprio banco de dados; compartilhar tabela entre serviços acopla tudo de novo.
+
+
+**Exemplo individual — Cada serviço tem seu próprio banco de dados; compartilhar tabela entre servi**
+
+```typescript
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
+
 - Comunicação síncrona via HTTP/REST ou gRPC e assíncrona via filas e eventos.
+
+
+**Exemplo individual — Comunicação síncrona via HTTP/REST ou gRPC e assíncrona via filas e eventos.**
+
+```typescript
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
+
 - API Gateway como porta de entrada: roteamento, autenticação e rate limit num lugar só.
+
+
+**Exemplo individual — API Gateway como porta de entrada**
+
+```typescript
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
+
 - Comece com monolito modular; microsserviços resolvem escala de times, não só de tráfego.
+
+
+**Exemplo individual — Comece com monolito modular; microsserviços resolvem escala de times, não só**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```text
 Cliente -> API Gateway -> Serviço de Pedidos -> Banco Pedidos
@@ -103,10 +266,66 @@ Pedidos --evento PedidoCriado--> Fila --> Estoque / Notificações
 
 ### Intermediário
 - Descoberta de serviços e balanceamento: DNS interno, Kubernetes Service ou Consul.
+
+
+**Exemplo individual — Descoberta de serviços e balanceamento**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Contrato entre serviços versionado: OpenAPI, Protobuf e testes de contrato (Pact).
+
+
+**Exemplo individual — Contrato entre serviços versionado**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Resiliência: timeout, retry com backoff e jitter, circuit breaker e bulkhead.
+
+
+**Exemplo individual — Resiliência**
+
+```typescript
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
+
 - Consistência eventual com eventos, outbox pattern e idempotência usando chave de idempotência.
+
+
+**Exemplo individual — Consistência eventual com eventos, outbox pattern e idempotência usando chav**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Observabilidade distribuída: logs estruturados, métricas e tracing com OpenTelemetry e correlation id.
+
+
+**Exemplo individual — Observabilidade distribuída**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```javascript
 // Retry com backoff exponencial ao chamar outro serviço
@@ -126,10 +345,67 @@ async function chamarComRetry(url, tentativas = 3) {
 
 ### Avançado
 - Saga orquestrada ou coreografada para transações distribuídas, com ações compensatórias.
+
+
+**Exemplo individual — Saga orquestrada ou coreografada para transações distribuídas, com ações com**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - CQRS e Event Sourcing quando leitura e escrita têm cargas e modelos muito diferentes.
+
+
+**Exemplo individual — CQRS e Event Sourcing quando leitura e escrita têm cargas e modelos muito di**
+
+```typescript
+async function carregarPedido(id) {
+  const resposta = await fetch(`/api/pedidos/${id}`);
+  if (!resposta.ok) throw new Error("Falha ao carregar pedido");
+  return resposta.json();
+}
+```
+
 - Service mesh (Istio, Linkerd) para mTLS, tráfego canário e políticas sem mudar código.
+
+
+**Exemplo individual — Service mesh (Istio, Linkerd) para mTLS, tráfego canário e políticas sem mud**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Deploy progressivo: canary, blue-green, feature flags e rollback automático por métricas.
+
+
+**Exemplo individual — Deploy progressivo**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Custos e governança: platform engineering, golden paths, SLOs por serviço e orçamento de erro.
+
+
+**Exemplo individual — Custos e governança**
+
+```typescript
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
 
 ```text
 Saga de compra (orquestrada):

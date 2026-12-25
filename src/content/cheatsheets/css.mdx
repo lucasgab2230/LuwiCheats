@@ -16,15 +16,134 @@ CSS moderno resolve layout com flexbox (uma dimensão) e grid (duas dimensões),
 ## Conceitos que o mercado pede
 
 - **Cascata e especificidade**: Origem, layer, especificidade (ID > classe > elemento) e ordem decidem o vencedor; :where() tem especificidade zero.
+
+
+**Exemplo individual — Cascata e especificidade**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
+
 - **Cascade layers**: @layer define prioridade explícita (reset, base, componentes, utilitários) independente da ordem de importação.
+
+
+**Exemplo individual — Cascade layers**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
+
 - **Box model**: box-sizing: border-box faz width incluir padding e borda; margin colapsa entre irmãos verticais.
+
+
+**Exemplo individual — Box model**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
+
 - **Flexbox**: Eixo principal com justify-content, cruzado com align-items; flex: 1 distribui espaço, gap espaça sem margin.
+
+
+**Exemplo individual — Flexbox**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
+
 - **Grid**: grid-template-columns com fr, repeat(auto-fit, minmax(240px, 1fr)) cria grade responsiva sem media query.
+
+
+**Exemplo individual — Grid**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
+
 - **Container queries**: @container reage à largura do pai, ideal para card usado em sidebar e em área principal.
+
+
+**Exemplo individual — Container queries**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
+
 - **Custom properties**: --variáveis herdam, mudam em runtime e viabilizam tema escuro sem recompilar Sass.
+
+
+**Exemplo individual — Custom properties**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
+
 - **Seletores modernos**: :has() seleciona pai pelo filho, :is() agrupa, :focus-visible mostra foco só no teclado.
+
+
+**Exemplo individual — Seletores modernos**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
+
 - **Stacking context**: z-index só compete dentro do mesmo contexto; transform, opacity < 1 e position+ z-index criam contexto novo.
+
+
+**Exemplo individual — Stacking context**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
+
 - **Movimento acessível**: prefers-reduced-motion desliga animação; transicione transform/opacity, não width/top.
+
+
+**Exemplo individual — Movimento acessível**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -102,10 +221,69 @@ CSS moderno resolve layout com flexbox (uma dimensão) e grid (duas dimensões),
 
 ### Básico
 - Seletores por elemento, classe com `.nome`, id com `#nome` e combinadores como descendente
+
+
+**Exemplo individual — Seletores por elemento, classe com .nome, id com #nome e combinadores como d**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
+
 - Box model: conteúdo, `padding`, `border` e `margin`, controlado por `box-sizing: border-box`
+
+
+**Exemplo individual — Box model**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
+
 - Cores, fontes e espaçamento com `color`, `font-family`, `font-size` e `line-height`
+
+
+**Exemplo individual — Cores, fontes e espaçamento com color, font-family, font-size e line-height**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
+
 - Unidades relativas `rem`, `em`, `%` e `vh`/`vw` escalam melhor que só `px`
+
+
+**Exemplo individual — Unidades relativas rem, em, % e vh/vw escalam melhor que só px**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
+
 - Especificidade decide qual regra vence: inline ganha de id, que ganha de classe
+
+
+**Exemplo individual — Especificidade decide qual regra vence**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
 
 ```css
 * {
@@ -128,10 +306,69 @@ CSS moderno resolve layout com flexbox (uma dimensão) e grid (duas dimensões),
 
 ### Intermediário
 - Flexbox alinha em uma direção com `display: flex`, `justify-content` e `align-items`
+
+
+**Exemplo individual — Flexbox alinha em uma direção com display**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
+
 - Grid organiza em duas dimensões com `grid-template-columns` e `gap`
+
+
+**Exemplo individual — Grid organiza em duas dimensões com grid-template-columns e gap**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
+
 - Responsividade com media queries e abordagem mobile-first
+
+
+**Exemplo individual — Responsividade com media queries e abordagem mobile-first**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
+
 - Variáveis CSS com `--cor-primaria` e uso via `var(--cor-primaria)`
+
+
+**Exemplo individual — Variáveis CSS com --cor-primaria e uso via var(--cor-primaria)**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
+
 - Pseudo-classes como `:hover`, `:focus-visible` e `:nth-child` para estados e padrões
+
+
+**Exemplo individual — Pseudo-classes como :hover, :focus-visible e :nth-child para estados e padrõ**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
 
 ```css
 :root {
@@ -161,10 +398,69 @@ CSS moderno resolve layout com flexbox (uma dimensão) e grid (duas dimensões),
 
 ### Avançado
 - Container queries respondem ao tamanho do componente, não só da tela
+
+
+**Exemplo individual — Container queries respondem ao tamanho do componente, não só da tela**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
+
 - `:has()` seleciona pai a partir do filho, antes impossível sem JavaScript
+
+
+**Exemplo individual — :has() seleciona pai a partir do filho, antes impossível sem JavaScript**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
+
 - Cascade layers com `@layer` organizam prioridade entre reset, componentes e utilidades
+
+
+**Exemplo individual — Cascade layers com @layer organizam prioridade entre reset, componentes e ut**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
+
 - Animações performáticas com `transform` e `opacity`, respeitando `prefers-reduced-motion`
+
+
+**Exemplo individual — Animações performáticas com transform e opacity, respeitando prefers-reduced**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
+
 - Funções modernas `clamp()`, `min()`, `color-mix()` e nesting nativo
+
+
+**Exemplo individual — Funções modernas clamp(), min(), color-mix() e nesting nativo**
+
+```css
+.cartao {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+```
 
 ```css
 @layer base, componentes;

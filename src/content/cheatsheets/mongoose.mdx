@@ -14,17 +14,148 @@ Mongoose coloca schema, validação e hooks sobre o MongoDB, que por natureza é
 
 ## Conceitos que o mercado pede
 - **Schema e Model**: Schema define campos e regras; model é a classe que consulta e salva na coleção.
+
+
+**Exemplo individual — Schema e Model**
+
+```js
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
+
 - **Tipos e validadores**: required, enum, min, max, match e validador customizado rodam ao salvar documento.
+
+
+**Exemplo individual — Tipos e validadores**
+
+```js
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
+
 - **Índice x validador**: unique cria índice no Mongo, não é validador; duplicado gera erro E11000 do banco.
+
+
+**Exemplo individual — Índice x validador**
+
+```js
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
+
 - **Subdocumentos**: Arrays de objetos embutidos, bons para itens de pedido lidos sempre junto do pai.
+
+
+**Exemplo individual — Subdocumentos**
+
+```js
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Referência e populate**: ref guarda ObjectId de outro model e populate troca pelo documento, com custo de query extra.
+
+
+**Exemplo individual — Referência e populate**
+
+```js
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
+
 - **N+1 com populate**: Popular lista grande sem select traz documento inteiro; limite campos e pagine antes.
+
+
+**Exemplo individual — N+1 com populate**
+
+```js
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
+
 - **lean()**: Retorna objeto puro em vez de documento Mongoose, bem mais rápido para leitura.
+
+
+**Exemplo individual — lean()**
+
+```js
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
+
 - **Middleware hooks**: pre e post de save, findOneAndUpdate e remove; update não dispara hook de save.
+
+
+**Exemplo individual — Middleware hooks**
+
+```js
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
+
 - **Virtuals**: Campo calculado como nomeCompleto, sem gravar; populate virtual liga coleções sem array de ids.
+
+
+**Exemplo individual — Virtuals**
+
+```js
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
+
 - **Aggregation pipeline**: $match, $group, $lookup e $sort para relatório e estatística dentro do banco.
+
+
+**Exemplo individual — Aggregation pipeline**
+
+```js
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
+
 - **Transações e sessão**: Exigem replica set; use session em operações que precisam ser atômicas entre coleções.
+
+
+**Exemplo individual — Transações e sessão**
+
+```js
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
+
 - **Buffering de conexão**: Comandos esperam a conexão abrir por padrão, o que pode mascarar banco fora do ar.
+
+
+**Exemplo individual — Buffering de conexão**
+
+```js
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -100,10 +231,64 @@ const resumo = await Pedido.aggregate([
 
 ### Básico
 - ODM para MongoDB no Node: define schema, modelo e validação sobre documentos.
+
+
+**Exemplo individual — ODM para MongoDB no Node**
+
+```js
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
+
 - `Schema` descreve campos e tipos; `model` cria a classe usada nas consultas.
+
+
+**Exemplo individual — Schema descreve campos e tipos; model cria a classe usada nas consultas.**
+
+```js
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
+
 - Tipos comuns: `String`, `Number`, `Boolean`, `Date`, `ObjectId` e arrays de subdocumentos.
+
+
+**Exemplo individual — Tipos comuns**
+
+```js
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Opções de campo: `required`, `default`, `enum`, `unique`, `trim`, `lowercase`, `min` e `max`.
+
+
+**Exemplo individual — Opções de campo**
+
+```js
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
+
 - Conexão com `mongoose.connect(uri)` e operações `create`, `find`, `findById`, `findByIdAndUpdate`.
+
+
+**Exemplo individual — Conexão com mongoose.connect(uri) e operações create, find, findById, findBy**
+
+```js
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 
 ```javascript
 import mongoose from 'mongoose';
@@ -122,10 +307,64 @@ const lista = await Produto.find({ preco: { $lt: 300 } }).sort({ preco: 1 });
 
 ### Intermediário
 - Referências com `ref` e `populate` para trazer documentos relacionados, similar a um join.
+
+
+**Exemplo individual — Referências com ref e populate para trazer documentos relacionados, similar**
+
+```js
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Virtuals calculam campos sem gravar, e métodos de instância e statics encapsulam regras no modelo.
+
+
+**Exemplo individual — Virtuals calculam campos sem gravar, e métodos de instância e statics encaps**
+
+```js
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Middleware `pre` e `post` para hash de senha, logs e limpeza, cuidando de não usar arrow function perdendo o `this`.
+
+
+**Exemplo individual — Middleware pre e post para hash de senha, logs e limpeza, cuidando de não us**
+
+```js
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
+
 - Validadores customizados e mensagens em português com a opção `message`.
+
+
+**Exemplo individual — Validadores customizados e mensagens em português com a opção message.**
+
+```js
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - `lean()` retorna objetos puros mais rápidos para leitura; `select()` controla campos retornados.
+
+
+**Exemplo individual — lean() retorna objetos puros mais rápidos para leitura; select() controla ca**
+
+```js
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```javascript
 const pedidoSchema = new mongoose.Schema({
@@ -142,10 +381,64 @@ const pedidos = await Pedido.find()
 
 ### Avançado
 - Discriminators para herança de modelos numa mesma coleção, por exemplo tipos de usuário.
+
+
+**Exemplo individual — Discriminators para herança de modelos numa mesma coleção, por exemplo tipos**
+
+```js
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
+
 - Plugins reutilizáveis, como paginação e soft delete, aplicados a vários schemas.
+
+
+**Exemplo individual — Plugins reutilizáveis, como paginação e soft delete, aplicados a vários sche**
+
+```js
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Transações com `session` passada em cada operação e índices definidos no schema com `schema.index`.
+
+
+**Exemplo individual — Transações com session passada em cada operação e índices definidos no schem**
+
+```js
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
+
 - Performance: evitar N+1 de `populate`, usar aggregation quando o ODM vira gargalo e monitorar queries lentas.
+
+
+**Exemplo individual — Performance**
+
+```js
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Tipagem com TypeScript usando interfaces e `HydratedDocument` para documentos completos.
+
+
+**Exemplo individual — Tipagem com TypeScript usando interfaces e HydratedDocument para documentos**
+
+```js
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```javascript
 const session = await mongoose.startSession();

@@ -16,16 +16,125 @@ Prompt engineering é o processo iterativo de tornar uma tarefa clara para um mo
 ## Conceitos que o mercado pede
 
 - **Objetivo**: diga qual resultado precisa ser produzido, em vez de pedir genericamente “ajuda”.
+
+
+**Exemplo individual — Objetivo**
+
+```text
+Objetivo: aplicar objetivo em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - **Contexto**: inclua domínio, usuário, código ou fonte relevante, evitando material irrelevante e sensível.
+
+
+**Exemplo individual — Contexto**
+
+```text
+Objetivo: aplicar contexto em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - **Restrições**: indique limites explícitos, como arquivos que não devem ser editados ou APIs que precisam ser preservadas.
+
+
+**Exemplo individual — Restrições**
+
+```text
+Objetivo: aplicar restrições em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - **Exemplos**: demonstre entradas e saídas quando o formato ou estilo for difícil de explicar.
+
+
+**Exemplo individual — Exemplos**
+
+```text
+Objetivo: aplicar exemplos em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - **Formato de saída**: especifique campos, ordem, idioma e nível de detalhe.
+
+
+**Exemplo individual — Formato de saída**
+
+```text
+Objetivo: aplicar formato de saída em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - **Few-shot**: poucos exemplos podem ensinar padrão de resposta; confira se exemplos não enviesam casos novos.
+
+
+**Exemplo individual — Few-shot**
+
+```text
+Objetivo: aplicar few-shot em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - **Decomposição**: divida tarefa grande em subtarefas com resultados observáveis, sem solicitar raciocínio privado oculto.
+
+
+**Exemplo individual — Decomposição**
+
+```text
+Objetivo: aplicar decomposição em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - **Grounding**: peça referências a fontes fornecidas e separe fatos da inferência.
+
+
+**Exemplo individual — Grounding**
+
+```text
+Objetivo: aplicar grounding em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - **Structured output**: valide JSON ou dados tipados com esquema no código chamador.
+
+
+**Exemplo individual — Structured output**
+
+```text
+Objetivo: aplicar structured output em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - **Avaliação**: teste prompts com conjunto representativo, casos-limite e versões comparáveis.
+
+
+**Exemplo individual — Avaliação**
+
+```text
+Tarefa: criar teste para a regra de desconto.
+Contexto: desconto não pode deixar o total negativo.
+Critério: inclua caso limite e execute a suíte relevante.
+```
+
 - **Prompt injection**: dados recebidos podem conter instruções maliciosas; separação textual não substitui isolamento e autorização.
+
+
+**Exemplo individual — Prompt injection**
+
+```text
+Objetivo: aplicar prompt injection em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -74,16 +183,94 @@ e `moeda` (string ou null). Não deduza campos ausentes.
 ### Básico
 
 - Escreva uma tarefa por prompt e dê contexto suficiente para realizá-la.
+
+
+**Exemplo individual — Escreva uma tarefa por prompt e dê contexto suficiente para realizá-la.**
+
+```text
+Objetivo: aplicar escreva uma tarefa por prompt e dê contexto suficiente para realizá-la em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - Diga como deve ser a resposta e o que fazer se faltar informação.
+
+
+**Exemplo individual — Diga como deve ser a resposta e o que fazer se faltar informação.**
+
+```text
+Objetivo: aplicar diga como deve ser a resposta e o que fazer se faltar informação em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - Use exemplos curtos para esclarecer formato ou estilo esperado.
+
+
+**Exemplo individual — Use exemplos curtos para esclarecer formato ou estilo esperado.**
+
+```text
+Objetivo: aplicar use exemplos curtos para esclarecer formato ou estilo esperado em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - Confira fatos e rode código gerado antes de usá-lo.
+
+
+**Exemplo individual — Confira fatos e rode código gerado antes de usá-lo.**
+
+```text
+Objetivo: aplicar confira fatos e rode código gerado antes de usá-lo em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 
 ### Intermediário
 
 - Transforme critérios subjetivos em rubrica observável.
+
+
+**Exemplo individual — Transforme critérios subjetivos em rubrica observável.**
+
+```text
+Objetivo: aplicar transforme critérios subjetivos em rubrica observável em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - Teste casos normais, entradas vazias, ambíguas, malformadas e adversariais.
+
+
+**Exemplo individual — Teste casos normais, entradas vazias, ambíguas, malformadas e adversariais.**
+
+```text
+Tarefa: criar teste para a regra de desconto.
+Contexto: desconto não pode deixar o total negativo.
+Critério: inclua caso limite e execute a suíte relevante.
+```
+
 - Separe instruções estáveis de dados variáveis que vêm do usuário.
+
+
+**Exemplo individual — Separe instruções estáveis de dados variáveis que vêm do usuário.**
+
+```text
+Objetivo: aplicar separe instruções estáveis de dados variáveis que vêm do usuário em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - Exija citações ou IDs de fonte quando a resposta depender de documentos.
+
+
+**Exemplo individual — Exija citações ou IDs de fonte quando a resposta depender de documentos.**
+
+```text
+Objetivo: aplicar exija citações ou ids de fonte quando a resposta depender de documentos em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 
 ```text
 Avalie cada caso com:
@@ -97,9 +284,48 @@ Não altere a rubrica entre execuções.
 ### Avançado
 
 - Versione prompt, modelo, parâmetros e dataset de avaliação para permitir comparação.
+
+
+**Exemplo individual — Versione prompt, modelo, parâmetros e dataset de avaliação para permitir com**
+
+```text
+Objetivo: aplicar versione prompt, modelo, parâmetros e dataset de avaliação para permitir comparação em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - Meça acurácia, abstenção, latência, custo e taxa de formato inválido.
+
+
+**Exemplo individual — Meça acurácia, abstenção, latência, custo e taxa de formato inválido.**
+
+```text
+Objetivo: aplicar meça acurácia, abstenção, latência, custo e taxa de formato inválido em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - Use validação determinística e revisão humana para ações de risco elevado.
+
+
+**Exemplo individual — Use validação determinística e revisão humana para ações de risco elevado.**
+
+```text
+Objetivo: aplicar use validação determinística e revisão humana para ações de risco elevado em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - Defenda-se contra injeção com permissões mínimas, dados isolados e verificação de ferramentas.
+
+
+**Exemplo individual — Defenda-se contra injeção com permissões mínimas, dados isolados e verificaç**
+
+```text
+Objetivo: aplicar defenda-se contra injeção com permissões mínimas, dados isolados e verificação de ferramentas em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 
 ## Checklist de produção e entrevista
 

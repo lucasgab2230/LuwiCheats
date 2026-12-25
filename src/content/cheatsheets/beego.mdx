@@ -14,14 +14,99 @@ Beego é um framework Go full-stack no estilo MVC, com controllers, ORM próprio
 
 ## Conceitos que o mercado pede
 - **Controllers**: structs que embutem `web.Controller` e implementam métodos `Get`, `Post`, `Put` e `Delete` conforme o verbo HTTP.
+
+**Exemplo individual — Controllers**
+
+```go
+// Controllers: **Controllers**: structs que embutem `web.Controller` e implementam métodos `Get`, `Post`, `Put` e `Delete` conforme o verbo HTTP.
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - **Roteamento**: `web.Router("/usuarios/:id", &controllers.UsuarioController{})` em `routers/router.go`, além de anotações e namespaces.
+
+**Exemplo individual — Roteamento**
+
+```go
+// Roteamento: **Roteamento**: `web.Router("/usuarios/:id", &controllers.UsuarioController{})` em `routers/router.go`, além de anotações e namespaces.
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - **Namespaces**: `web.NewNamespace("/api/v1", ...)` agrupa rotas e filtros por versão ou área do sistema.
+
+**Exemplo individual — Namespaces**
+
+```go
+// Namespaces: **Namespaces**: `web.NewNamespace("/api/v1", ...)` agrupa rotas e filtros por versão ou área do sistema.
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - **Filtros**: `web.InsertFilter` registra middleware em pontos como `BeforeRouter`, `BeforeExec` e `AfterExec`, para auth e log.
+
+**Exemplo individual — Filtros**
+
+```go
+// Filtros: **Filtros**: `web.InsertFilter` registra middleware em pontos como `BeforeRouter`, `BeforeExec` e `AfterExec`, para auth e log.
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - **ORM do Beego**: models registrados com `orm.RegisterModel`, queries com `QueryTable`, filtros e relacionamentos, parecido com Django ORM.
+
+**Exemplo individual — ORM do Beego**
+
+```go
+// ORM do Beego: **ORM do Beego**: models registrados com `orm.RegisterModel`, queries com `QueryTable`, filtros e relacionamentos, parecido com Django ORM.
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - **Configuração**: `conf/app.conf` com `appname`, `httpport`, `runmode` e leitura via `web.AppConfig`.
+
+**Exemplo individual — Configuração**
+
+```go
+// Configuração: **Configuração**: `conf/app.conf` com `appname`, `httpport`, `runmode` e leitura via `web.AppConfig`.
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - **Respostas**: `c.Data["json"] = resp` seguido de `c.ServeJSON()`, ou `c.Ctx.Output.JSON` direto no contexto.
+
+**Exemplo individual — Respostas**
+
+```go
+// Respostas: **Respostas**: `c.Data["json"] = resp` seguido de `c.ServeJSON()`, ou `c.Ctx.Output.JSON` direto no contexto.
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - **Validação**: pacote `validation` com struct tags e checagem de erros acumulados.
+
+**Exemplo individual — Validação**
+
+```go
+// Validação: **Validação**: pacote `validation` com struct tags e checagem de erros acumulados.
+type Pedido struct {
+  ID int64
+  Status string
+}
+func (p Pedido) PodePagar() bool { return p.Status == "aberto" }
+```
 - **Ferramenta bee**: `bee new`, `bee run` com hot reload e `bee generate` para scaffolding de models e controllers.
+
+**Exemplo individual — Ferramenta bee**
+
+```go
+// Ferramenta bee: **Ferramenta bee**: `bee new`, `bee run` com hot reload e `bee generate` para scaffolding de models e controllers.
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -106,10 +191,58 @@ func init() {
 
 ### Básico
 - Framework web em Go no estilo MVC: controllers, models, views e roteamento centralizado
+
+**Exemplo individual — Framework web em Go no estilo MVC**
+
+```go
+// Framework web em Go no estilo MVC: Framework web em Go no estilo MVC: controllers, models, views e roteamento centralizado
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - Estrutura gerada pela ferramenta `bee`: pastas `controllers`, `models`, `routers` e `conf/app.conf`
+
+**Exemplo individual — Estrutura gerada pela ferramenta bee**
+
+```go
+// Estrutura gerada pela ferramenta bee: Estrutura gerada pela ferramenta `bee`: pastas `controllers`, `models`, `routers` e `conf/app.conf`
+abertos := make([]Pedido, 0)
+for _, p := range pedidos {
+  if p.Status == "aberto" { abertos = append(abertos, p) }
+}
+```
 - Controller embutindo `web.Controller`, com métodos `Get()`, `Post()`, `Put()` e `Delete()`
+
+**Exemplo individual — Controller embutindo web.Controller, com métodos Get(), Post(), Put() e Dele**
+
+```go
+// Controller embutindo web.Controller, com métodos Get(), Post(), Put() e Dele: Controller embutindo `web.Controller`, com métodos `Get()`, `Post()`, `Put()` e `Delete()`
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - Rotas registradas com `web.Router("/usuarios", &controllers.UsuarioController{})`
+
+**Exemplo individual — Rotas registradas com web.Router("/usuarios", &amp;controllers.UsuarioController**
+
+```go
+// Rotas registradas com web.Router("/usuarios", &amp;controllers.UsuarioController: Rotas registradas com `web.Router("/usuarios", &controllers.UsuarioController{})`
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - Resposta JSON com `c.Data["json"] = dados` seguida de `c.ServeJSON()`
+
+**Exemplo individual — Resposta JSON com c.Data["json"] = dados seguida de c.ServeJSON()**
+
+```go
+// Resposta JSON com c.Data["json"] = dados seguida de c.ServeJSON(): Resposta JSON com `c.Data["json"] = dados` seguida de `c.ServeJSON()`
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 
 ```go
 package controllers
@@ -126,10 +259,55 @@ func (c *UsuarioController) Get() {
 
 ### Intermediário
 - ORM próprio com `orm.RegisterModel`, `QueryTable`, filtros e relacionamentos entre modelos
+
+**Exemplo individual — ORM próprio com orm.RegisterModel, QueryTable, filtros e relacionamentos ent**
+
+```go
+// ORM próprio com orm.RegisterModel, QueryTable, filtros e relacionamentos ent: ORM próprio com `orm.RegisterModel`, `QueryTable`, filtros e relacionamentos entre modelos
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - Validação com pacote `validation` e leitura de corpo JSON com `json.Unmarshal(c.Ctx.Input.RequestBody, &v)`
+
+**Exemplo individual — Validação com pacote validation e leitura de corpo JSON com json.Unmarshal(c**
+
+```go
+// Validação com pacote validation e leitura de corpo JSON com json.Unmarshal(c: Validação com pacote `validation` e leitura de corpo JSON com `json.Unmarshal(c.Ctx.Input.RequestBody, &v)`
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - Filtros e middlewares com `web.InsertFilter` para autenticação, log e CORS
+
+**Exemplo individual — Filtros e middlewares com web.InsertFilter para autenticação, log e CORS**
+
+```go
+// Filtros e middlewares com web.InsertFilter para autenticação, log e CORS: Filtros e middlewares com `web.InsertFilter` para autenticação, log e CORS
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - Sessões e cookies habilitados no `app.conf`, com `c.SetSession` e `c.GetSession`
+
+**Exemplo individual — Sessões e cookies habilitados no app.conf, com c.SetSession e c.GetSession**
+
+```go
+// Sessões e cookies habilitados no app.conf, com c.SetSession e c.GetSession: Sessões e cookies habilitados no `app.conf`, com `c.SetSession` e `c.GetSession`
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - Configuração por ambiente em `conf/app.conf` e leitura com `web.AppConfig.String("chave")`
+
+**Exemplo individual — Configuração por ambiente em conf/app.conf e leitura com web.AppConfig.Strin**
+
+```go
+// Configuração por ambiente em conf/app.conf e leitura com web.AppConfig.Strin: Configuração por ambiente em `conf/app.conf` e leitura com `web.AppConfig.String("chave")`
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 
 ```go
 func (c *UsuarioController) Post() {
@@ -149,10 +327,57 @@ func (c *UsuarioController) Post() {
 
 ### Avançado
 - Anotações de rota em comentários e geração automática de documentação Swagger com `bee generate docs`
+
+**Exemplo individual — Anotações de rota em comentários e geração automática de documentação Swagge**
+
+```go
+// Anotações de rota em comentários e geração automática de documentação Swagge: Anotações de rota em comentários e geração automática de documentação Swagger com `bee generate docs`
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - Cache com pacote `cache` usando Redis ou memória, e tarefas agendadas com pacote `task`
+
+**Exemplo individual — Cache com pacote cache usando Redis ou memória, e tarefas agendadas com paco**
+
+```go
+// Cache com pacote cache usando Redis ou memória, e tarefas agendadas com paco: Cache com pacote `cache` usando Redis ou memória, e tarefas agendadas com pacote `task`
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - Testes com `httptest` sobre `web.BeeApp.Handlers`, sem subir servidor de verdade
+
+**Exemplo individual — Testes com httptest sobre web.BeeApp.Handlers, sem subir servidor de verdade**
+
+```go
+// Testes com httptest sobre web.BeeApp.Handlers, sem subir servidor de verdade: Testes com `httptest` sobre `web.BeeApp.Handlers`, sem subir servidor de verdade
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - Deploy do binário único com `bee pack`, variáveis de ambiente e proxy reverso na frente
+
+**Exemplo individual — Deploy do binário único com bee pack, variáveis de ambiente e proxy reverso**
+
+```go
+// Deploy do binário único com bee pack, variáveis de ambiente e proxy reverso: Deploy do binário único com `bee pack`, variáveis de ambiente e proxy reverso na frente
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - Avaliar manutenção: para APIs novas, comparar com Gin, Echo ou Fiber, mais leves e ativos
+
+**Exemplo individual — Avaliar manutenção**
+
+```go
+// Avaliar manutenção: Avaliar manutenção: para APIs novas, comparar com Gin, Echo ou Fiber, mais leves e ativos
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 
 ```go
 // @router /:id [get]

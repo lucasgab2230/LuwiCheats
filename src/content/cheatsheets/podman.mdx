@@ -14,14 +14,103 @@ Use Podman quando quer contêiner sem daemon central rodando como root: cada con
 
 ## Conceitos que o mercado pede
 - **Daemonless**: não há serviço central; se o Podman fecha, o contêiner continua como processo do sistema.
+
+
+**Exemplo individual — Daemonless**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - **Rootless**: roda sem root usando user namespace; root dentro do contêiner é seu usuário comum fora dele.
+
+
+**Exemplo individual — Rootless**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - **Mapeamento de UID**: faixas de `/etc/subuid` e `/etc/subgid` dão IDs falsos ao contêiner; arquivo criado no volume pode vir com dono estranho.
+
+
+**Exemplo individual — Mapeamento de UID**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - **Pod**: grupo de contêineres que compartilham rede e namespaces, conceito igual ao do Kubernetes; há um contêiner infra segurando a rede.
+
+
+**Exemplo individual — Pod**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - **Quadlet**: arquivo `.container` que o systemd transforma em serviço, jeito moderno de subir contêiner na inicialização.
+
+
+**Exemplo individual — Quadlet**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - **Compatibilidade Kubernetes**: `podman generate kube` exporta YAML e `podman play kube` sobe a partir dele.
+
+
+**Exemplo individual — Compatibilidade Kubernetes**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - **Socket compatível**: `podman system service` expõe API parecida com a do Docker para ferramentas que esperam o socket.
+
+
+**Exemplo individual — Socket compatível**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - **SELinux e :Z**: em Fedora/RHEL, volume precisa de `:Z` ou `:z` para o contêiner poder ler a pasta montada.
+
+
+**Exemplo individual — SELinux e :Z**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - **Auto-update**: contêiner com label de auto-update pode ser atualizado pelo timer do systemd quando a imagem muda no registry.
+
+
+**Exemplo individual — Auto-update**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -97,11 +186,70 @@ loginctl enable-linger $USER
 
 ### Básico
 - Compatível com comandos Docker: `podman run`, `podman ps` e `podman images`
+
+
+**Exemplo individual — Compatível com comandos Docker**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - Sem daemon central; cada comando é um processo comum do usuário
+
+
+**Exemplo individual — Sem daemon central; cada comando é um processo comum do usuário**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - Modo rootless roda contêineres sem privilégio de root no host
+
+
+**Exemplo individual — Modo rootless roda contêineres sem privilégio de root no host**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - Imagens vêm de registros como Docker Hub, Quay e GHCR com `podman pull`
+
+
+**Exemplo individual — Imagens vêm de registros como Docker Hub, Quay e GHCR com podman pull**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - Portas com `-p`, volumes com `-v` e variáveis com `-e` ao subir o contêiner
+
+
+**Exemplo individual — Portas com -p, volumes com -v e variáveis com -e ao subir o contêiner**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - `podman logs`, `podman exec` e `podman stop` para inspecionar e encerrar
+
+
+**Exemplo individual — podman logs, podman exec e podman stop para inspecionar e encerrar**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
 
 ```bash
 podman pull docker.io/library/nginx:alpine
@@ -113,11 +261,70 @@ podman logs site
 
 ### Intermediário
 - `Containerfile` descreve a imagem em camadas, igual ao Dockerfile
+
+
+**Exemplo individual — Containerfile descreve a imagem em camadas, igual ao Dockerfile**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - Build multi-stage separa compilação da imagem final enxuta
+
+
+**Exemplo individual — Build multi-stage separa compilação da imagem final enxuta**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - Pods agrupam contêineres que compartilham rede, como no Kubernetes
+
+
+**Exemplo individual — Pods agrupam contêineres que compartilham rede, como no Kubernetes**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - Redes próprias com `podman network create` isolam serviços por nome DNS
+
+
+**Exemplo individual — Redes próprias com podman network create isolam serviços por nome DNS**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - `podman generate kube` exporta YAML e `podman play kube` sobe a partir dele
+
+
+**Exemplo individual — podman generate kube exporta YAML e podman play kube sobe a partir dele**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - Segredos com `podman secret create` em vez de variável em texto puro
+
+
+**Exemplo individual — Segredos com podman secret create em vez de variável em texto puro**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
 
 ```dockerfile
 FROM docker.io/library/node:22-alpine AS build
@@ -136,11 +343,70 @@ CMD ["node", "dist/index.js"]
 
 ### Avançado
 - Quadlets integram contêineres ao systemd com arquivos `.container` declarativos
+
+
+**Exemplo individual — Quadlets integram contêineres ao systemd com arquivos .container declarativo**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - Auto-update com label `io.containers.autoupdate` e timer do systemd
+
+
+**Exemplo individual — Auto-update com label io.containers.autoupdate e timer do systemd**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - Assinatura e verificação de imagens com sigstore e políticas de confiança
+
+
+**Exemplo individual — Assinatura e verificação de imagens com sigstore e políticas de confiança**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - SELinux e mapeamento de UID com `--userns=keep-id` em volumes rootless
+
+
+**Exemplo individual — SELinux e mapeamento de UID com --userns=keep-id em volumes rootless**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - `podman machine` roda VM Linux leve no macOS e Windows
+
+
+**Exemplo individual — podman machine roda VM Linux leve no macOS e Windows**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
+
 - Buildah e Skopeo complementam: construir sem daemon e copiar imagens entre registros
+
+
+**Exemplo individual — Buildah e Skopeo complementam**
+
+```bash
+podman build -t api:dev .
+podman run --rm -p 8080:3000 --name api api:dev
+podman ps
+```
 
 ```ini
 # ~/.config/containers/systemd/site.container

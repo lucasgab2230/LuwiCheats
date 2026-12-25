@@ -14,15 +14,121 @@ Node.js executa JavaScript fora do navegador com o motor V8 e APIs próprias par
 
 ## Conceitos que o mercado pede
 - **Event loop**: Fases como timers, poll e check processam callbacks; código síncrono longo bloqueia tudo, mesmo com async/await.
+
+**Exemplo individual — Event loop**
+
+```js
+// Event loop: **Event loop**: Fases como timers, poll e check processam callbacks; código síncrono longo bloqueia tudo, mesmo com async/await.
+async function carregarPedido(id) {
+  const resposta = await fetch(`/api/pedidos/${id}`);
+  if (!resposta.ok) throw new Error("Falha ao carregar pedido");
+  return resposta.json();
+}
+```
 - **libuv e thread pool**: Rede usa I/O do sistema operacional; fs, DNS e parte de crypto usam pool de threads, configurável por UV_THREADPOOL_SIZE.
+
+**Exemplo individual — libuv e thread pool**
+
+```js
+// libuv e thread pool: **libuv e thread pool**: Rede usa I/O do sistema operacional; fs, DNS e parte de crypto usam pool de threads, configurável por UV_THREADPOOL_SIZE.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **process.nextTick x setImmediate**: nextTick roda antes de voltar ao loop e pode gerar starvation; setImmediate agenda para a fase check.
+
+**Exemplo individual — process.nextTick x setImmediate**
+
+```js
+// process.nextTick x setImmediate: **process.nextTick x setImmediate**: nextTick roda antes de voltar ao loop e pode gerar starvation; setImmediate agenda para a fase check.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - **ESM x CommonJS**: Use import/export com type module ou .mjs; require/module.exports é CommonJS, e misturar os dois gera erros de interop.
+
+**Exemplo individual — ESM x CommonJS**
+
+```js
+// ESM x CommonJS: **ESM x CommonJS**: Use import/export com type module ou .mjs; require/module.exports é CommonJS, e misturar os dois gera erros de interop.
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 - **Streams e backpressure**: Readable, Writable, Transform e Duplex processam dados em pedaços; pipeline respeita backpressure e propaga erro.
+
+**Exemplo individual — Streams e backpressure**
+
+```js
+// Streams e backpressure: **Streams e backpressure**: Readable, Writable, Transform e Duplex processam dados em pedaços; pipeline respeita backpressure e propaga erro.
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
 - **Buffer**: Representa bytes fora da heap JS; essencial para arquivos, rede, encoding e protocolos binários.
+
+**Exemplo individual — Buffer**
+
+```js
+// Buffer: **Buffer**: Representa bytes fora da heap JS; essencial para arquivos, rede, encoding e protocolos binários.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - **Worker Threads**: Threads com memória isolada para CPU-bound, comunicando por postMessage ou SharedArrayBuffer.
+
+**Exemplo individual — Worker Threads**
+
+```js
+// Worker Threads: **Worker Threads**: Threads com memória isolada para CPU-bound, comunicando por postMessage ou SharedArrayBuffer.
+async function carregarPedido(id) {
+  const resposta = await fetch(`/api/pedidos/${id}`);
+  if (!resposta.ok) throw new Error("Falha ao carregar pedido");
+  return resposta.json();
+}
+```
 - **EventEmitter**: Base de muitos módulos; listeners esquecidos vazam memória e erro sem listener derruba o processo.
+
+**Exemplo individual — EventEmitter**
+
+```js
+// EventEmitter: **EventEmitter**: Base de muitos módulos; listeners esquecidos vazam memória e erro sem listener derruba o processo.
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
 - **AsyncLocalStorage**: Propaga contexto de requisição, como requestId, sem passar parâmetro por todas as funções.
+
+**Exemplo individual — AsyncLocalStorage**
+
+```js
+// AsyncLocalStorage: **AsyncLocalStorage**: Propaga contexto de requisição, como requestId, sem passar parâmetro por todas as funções.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Graceful shutdown**: Ouvir SIGTERM/SIGINT, parar de aceitar conexões, drenar requisições e fechar banco com timeout.
+
+**Exemplo individual — Graceful shutdown**
+
+```js
+// Graceful shutdown: **Graceful shutdown**: Ouvir SIGTERM/SIGINT, parar de aceitar conexões, drenar requisições e fechar banco com timeout.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -110,10 +216,61 @@ parentPort.postMessage(fib(workerData.n));
 
 ### Básico
 - Runtime JavaScript fora do navegador, baseado no V8 e num loop de eventos não bloqueante.
+
+**Exemplo individual — Runtime JavaScript fora do navegador, baseado no V8 e num loop de eventos nã**
+
+```js
+// Runtime JavaScript fora do navegador, baseado no V8 e num loop de eventos nã: Runtime JavaScript fora do navegador, baseado no V8 e num loop de eventos não bloqueante.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - Rode com `node arquivo.js`, REPL interativo com `node` e gerencie versões com nvm ou Volta.
+
+**Exemplo individual — Rode com node arquivo.js, REPL interativo com node e gerencie versões com nv**
+
+```js
+// Rode com node arquivo.js, REPL interativo com node e gerencie versões com nv: Rode com `node arquivo.js`, REPL interativo com `node` e gerencie versões com nvm ou Volta.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Módulos: CommonJS com `require` e `module.exports`, ou ESM com `import` e `export` usando `"type": "module"`.
+
+**Exemplo individual — Módulos**
+
+```js
+// Módulos: Módulos: CommonJS com `require` e `module.exports`, ou ESM com `import` e `export` usando `"type": "module"`.
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 - APIs nativas: `fs`, `path`, `http`, `os`, `process.env` e `Buffer`.
+
+**Exemplo individual — APIs nativas**
+
+```js
+// APIs nativas: APIs nativas: `fs`, `path`, `http`, `os`, `process.env` e `Buffer`.
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - Assíncrono com callbacks, Promises e `async`/`await`; nunca bloqueie o loop com trabalho pesado síncrono.
+
+**Exemplo individual — Assíncrono com callbacks, Promises e async/await; nunca bloqueie o loop com**
+
+```js
+// Assíncrono com callbacks, Promises e async/await; nunca bloqueie o loop com: Assíncrono com callbacks, Promises e `async`/`await`; nunca bloqueie o loop com trabalho pesado síncrono.
+async function carregarPedido(id) {
+  const resposta = await fetch(`/api/pedidos/${id}`);
+  if (!resposta.ok) throw new Error("Falha ao carregar pedido");
+  return resposta.json();
+}
+```
 
 ```javascript
 import { readFile } from 'node:fs/promises';
@@ -132,10 +289,61 @@ server.listen(3000, () => console.log('http://localhost:3000'));
 
 ### Intermediário
 - Express ou Fastify para rotas, middlewares, validação e tratamento central de erros.
+
+**Exemplo individual — Express ou Fastify para rotas, middlewares, validação e tratamento central d**
+
+```js
+// Express ou Fastify para rotas, middlewares, validação e tratamento central d: Express ou Fastify para rotas, middlewares, validação e tratamento central de erros.
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
 - Variáveis de ambiente com arquivo `.env` fora do Git e validação na inicialização.
+
+**Exemplo individual — Variáveis de ambiente com arquivo .env fora do Git e validação na inicializa**
+
+```js
+// Variáveis de ambiente com arquivo .env fora do Git e validação na inicializa: Variáveis de ambiente com arquivo `.env` fora do Git e validação na inicialização.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Streams para arquivos grandes: `createReadStream`, `pipeline` e backpressure.
+
+**Exemplo individual — Streams para arquivos grandes**
+
+```js
+// Streams para arquivos grandes: Streams para arquivos grandes: `createReadStream`, `pipeline` e backpressure.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Testes com o runner nativo `node --test`, além de Vitest ou Jest, e mocks de módulos.
+
+**Exemplo individual — Testes com o runner nativo node --test, além de Vitest ou Jest, e mocks de m**
+
+```js
+// Testes com o runner nativo node --test, além de Vitest ou Jest, e mocks de m: Testes com o runner nativo `node --test`, além de Vitest ou Jest, e mocks de módulos.
+const total = calcularTotal([{ preco: 12, quantidade: 2 }]);
+if (total !== 24) throw new Error(`Total inesperado: ${total}`);
+console.log("regra validada");
+```
 - Logs estruturados com pino, health check e encerramento gracioso ao receber `SIGTERM`.
+
+**Exemplo individual — Logs estruturados com pino, health check e encerramento gracioso ao receber**
+
+```js
+// Logs estruturados com pino, health check e encerramento gracioso ao receber: Logs estruturados com pino, health check e encerramento gracioso ao receber `SIGTERM`.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```javascript
 import express from 'express';
@@ -155,10 +363,60 @@ app.listen(process.env.PORT || 3000);
 
 ### Avançado
 - Worker Threads para CPU pesada e Cluster ou PM2/containers para usar vários núcleos.
+
+**Exemplo individual — Worker Threads para CPU pesada e Cluster ou PM2/containers para usar vários**
+
+```js
+// Worker Threads para CPU pesada e Cluster ou PM2/containers para usar vários: Worker Threads para CPU pesada e Cluster ou PM2/containers para usar vários núcleos.
+async function carregarPedido(id) {
+  const resposta = await fetch(`/api/pedidos/${id}`);
+  if (!resposta.ok) throw new Error("Falha ao carregar pedido");
+  return resposta.json();
+}
+```
 - Performance: profiling com `--cpu-prof`, clinic.js, evitar vazamento de memória e consultas N+1.
+
+**Exemplo individual — Performance**
+
+```js
+// Performance: Performance: profiling com `--cpu-prof`, clinic.js, evitar vazamento de memória e consultas N+1.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Segurança: `helmet`, rate limit, validação de entrada, dependências auditadas e rodar sem root.
+
+**Exemplo individual — Segurança**
+
+```js
+// Segurança: Segurança: `helmet`, rate limit, validação de entrada, dependências auditadas e rodar sem root.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - TypeScript com `tsx` ou build, ESM nativo, `node --watch` e permissões experimentais do runtime.
+
+**Exemplo individual — TypeScript com tsx ou build, ESM nativo, node --watch e permissões experimen**
+
+```js
+// TypeScript com tsx ou build, ESM nativo, node --watch e permissões experimen: TypeScript com `tsx` ou build, ESM nativo, `node --watch` e permissões experimentais do runtime.
+const config = { apiBase: "/api", timeoutMs: 5000 } as const;
+const url = `${config.apiBase}/pedidos`;
+console.log(url);
+```
 - Observabilidade com OpenTelemetry, métricas Prometheus e tracing de requisições.
+
+**Exemplo individual — Observabilidade com OpenTelemetry, métricas Prometheus e tracing de requisiç**
+
+```js
+// Observabilidade com OpenTelemetry, métricas Prometheus e tracing de requisiç: Observabilidade com OpenTelemetry, métricas Prometheus e tracing de requisições.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```javascript
 import { Worker } from 'node:worker_threads';

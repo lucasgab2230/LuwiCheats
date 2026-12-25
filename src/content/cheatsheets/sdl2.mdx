@@ -14,15 +14,123 @@ SDL2 é a geração que trocou surface de tela por janela, renderer acelerado e 
 
 ## Conceitos que o mercado pede
 - **SDL2 x SDL 1.2 x SDL3**: SDL2 aposenta SetVideoMode por Window/Renderer; SDL3 renomeia e reorganiza funções, usa propriedades e melhora áudio/câmera, exigindo port, não só recompilar.
+
+
+**Exemplo individual — SDL2 x SDL 1.2 x SDL3**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
+
 - **Window e Renderer**: SDL_CreateWindow cria janela, SDL_CreateRenderer escolhe backend acelerado, software ou vsync por flag.
+
+
+**Exemplo individual — Window e Renderer**
+
+```c
+int valores[] = {10, 20, 30};
+int *atual = valores;
+printf("%d\n", *(atual + 1));
+```
+
 - **Texture**: Imagem na GPU criada de surface ou streaming para pixels dinâmicos; desenhar é SDL_RenderCopy com origem/destino.
+
+
+**Exemplo individual — Texture**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
+
 - **Render loop**: Limpar, desenhar em ordem, SDL_RenderPresent; lógica com delta time separado da taxa de desenho.
+
+
+**Exemplo individual — Render loop**
+
+```c
+int total = 0;
+for (size_t i = 0; i < quantidade; ++i) {
+    total += itens[i].preco * itens[i].quantidade;
+}
+```
+
 - **Evento e teclado**: SDL_PollEvent para fila, SDL_GetKeyboardState para tecla segurada; text input é subsistema próprio.
+
+
+**Exemplo individual — Evento e teclado**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
+
 - **Game controller**: SDL_GameController mapeia controle para layout padrão com arquivo de mappings, diferente de joystick cru.
+
+
+**Exemplo individual — Game controller**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
+
 - **Áudio**: SDL_OpenAudioDevice e fila com SDL_QueueAudio ou callback; formato e conversão devem ser explícitos.
+
+
+**Exemplo individual — Áudio**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
+
 - **Tempo**: SDL_GetPerformanceCounter/Frequency mede delta preciso; SDL_GetTicks serve para milissegundo simples.
+
+
+**Exemplo individual — Tempo**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
+
 - **Rect e escala**: SDL_Rect inteiro e FRect float, SDL_RenderSetLogicalSize mantém resolução lógica com letterbox.
+
+
+**Exemplo individual — Rect e escala**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
+
 - **Erro e recurso**: Quase tudo retorna NULL ou código negativo com SDL_GetError; destrua texture, renderer e window na ordem inversa.
+
+
+**Exemplo individual — Erro e recurso**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -96,10 +204,63 @@ SDL_RenderPresent(renderer);
 
 ### Básico
 - SDL2 é a versão estável clássica da SDL: janela, renderer 2D, eventos, áudio e gamepad em C
+
+
+**Exemplo individual — SDL2 é a versão estável clássica da SDL**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
+
 - Headers em `SDL2/SDL.h`; no Windows o `main` precisa da assinatura padrão esperada pela lib
+
+
+**Exemplo individual — Headers em SDL2/SDL.h; no Windows o main precisa da assinatura padrão espera**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
+
 - `SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)` e checagem de erro com `SDL_GetError`
+
+
+**Exemplo individual — SDLInit(SDLINITVIDEO | SDLINITAUDIO) e checagem de erro com SDLGetError**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
+
 - Superfície (`SDL_Surface`, CPU) vs textura (`SDL_Texture`, GPU): prefira textura no renderer
+
+
+**Exemplo individual — Superfície (SDLSurface, CPU) vs textura (SDLTexture, GPU)**
+
+```c
+int valores[] = {10, 20, 30};
+int *atual = valores;
+printf("%d\n", *(atual + 1));
+```
+
 - Destrua na ordem inversa da criação: textura, renderer, janela, `SDL_Quit`
+
+
+**Exemplo individual — Destrua na ordem inversa da criação**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 
 ```c
 #include <SDL2/SDL.h>
@@ -127,10 +288,64 @@ int main(int argc, char *argv[]) {
 
 ### Intermediário
 - Sprites com SDL2_image: `IMG_Init(IMG_INIT_PNG)` e `IMG_LoadTexture`
+
+
+**Exemplo individual — Sprites com SDL2image**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
+
 - Animação por frames: recorte de origem (`src rect`) avançando com o tempo
+
+
+**Exemplo individual — Animação por frames**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
+
 - SDL2_ttf para texto (`TTF_OpenFont`, `TTF_RenderText_Blended`) e SDL2_mixer para som
+
+
+**Exemplo individual — SDL2ttf para texto (TTFOpenFont, TTFRenderTextBlended) e SDL2mixer para som**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
+
 - Eventos de janela (`SDL_WINDOWEVENT_RESIZED`), texto digitado (`SDL_TEXTINPUT`) e gamepad
+
+
+**Exemplo individual — Eventos de janela (SDLWINDOWEVENTRESIZED), texto digitado (SDLTEXTINPUT) e g**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
+
 - Tilemaps: grade de IDs desenhada a partir de um atlas, com culling do que está fora da tela
+
+
+**Exemplo individual — Tilemaps**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 
 ```c
 // animação: 4 frames de 64x64 lado a lado no atlas
@@ -143,10 +358,64 @@ SDL_RenderCopyEx(ren, atlas, &src, &dst, 0, NULL,
 
 ### Avançado
 - Física simples própria ou Box2D: passo fixo de simulação separado da renderização
+
+
+**Exemplo individual — Física simples própria ou Box2D**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
+
 - Partículas, parallax e iluminação 2D com render targets e blend aditivo
+
+
+**Exemplo individual — Partículas, parallax e iluminação 2D com render targets e blend aditivo**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
+
 - Empacotamento multiplataforma: CMake com `find_package(SDL2)`, vcpkg ou Conan
+
+
+**Exemplo individual — Empacotamento multiplataforma**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
+
 - Otimização: evitar criar/destruir texturas por frame, agrupar draw calls por textura
+
+
+**Exemplo individual — Otimização**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
+
 - Migração para SDL3 quando fizer sentido, isolando a camada de plataforma do jogo
+
+
+**Exemplo individual — Migração para SDL3 quando fizer sentido, isolando a camada de plataforma do**
+
+```c
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 
 ```cmake
 cmake_minimum_required(VERSION 3.16)

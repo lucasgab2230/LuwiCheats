@@ -14,14 +14,103 @@ Use Husky para versionar Git hooks dentro do repo e Commitlint para garantir men
 
 ## Conceitos que o mercado pede
 - **Husky**: cria a pasta `.husky/` versionada e configura `core.hooksPath` via script `prepare` no `npm install`.
+
+
+**Exemplo individual — Husky**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - **Script prepare**: roda após install e instala os hooks; sem ele, quem clona não ganha hook nenhum.
+
+
+**Exemplo individual — Script prepare**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - **Conventional Commits**: formato `tipo(escopo): descrição`, ex. `feat(auth): adiciona login com Google`.
+
+
+**Exemplo individual — Conventional Commits**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - **Tipos**: `feat` (funcionalidade), `fix` (correção), `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci` e `chore`.
+
+
+**Exemplo individual — Tipos**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - **Breaking change**: `feat!:` ou rodapé `BREAKING CHANGE:` indica quebra de compatibilidade e sobe a versão major.
+
+
+**Exemplo individual — Breaking change**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - **Commitlint**: valida a mensagem contra regras; `@commitlint/config-conventional` é o preset padrão.
+
+
+**Exemplo individual — Commitlint**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - **Regras comuns**: `type-enum` limita tipos, `subject-case` controla caixa da descrição e `header-max-length` limita o título.
+
+
+**Exemplo individual — Regras comuns**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - **lint-staged**: roda lint e formatação só nos arquivos staged, chamado pelo hook pre-commit do Husky.
+
+
+**Exemplo individual — lint-staged**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - **commit-msg vs pre-commit**: formatação e lint no pre-commit; validação da mensagem no commit-msg, que recebe o arquivo da mensagem.
+
+
+**Exemplo individual — commit-msg vs pre-commit**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -89,11 +178,70 @@ Feat: adiciona cupom      <- tipo com maiuscula, reprovada
 
 ### Básico
 - Husky gerencia Git hooks do projeto, como `pre-commit` e `commit-msg`, de forma versionada no repositório.
+
+
+**Exemplo individual — Husky gerencia Git hooks do projeto, como pre-commit e commit-msg, de forma**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - Hook é um script que o Git executa em momentos do fluxo; se ele sair com erro, a ação é bloqueada.
+
+
+**Exemplo individual — Hook é um script que o Git executa em momentos do fluxo; se ele sair com err**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - Commitlint valida a mensagem do commit contra um padrão, geralmente Conventional Commits.
+
+
+**Exemplo individual — Commitlint valida a mensagem do commit contra um padrão, geralmente Conventi**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - Conventional Commits usa formato `tipo(escopo): descrição`, com tipos como `feat`, `fix`, `docs` e `chore`.
+
+
+**Exemplo individual — Conventional Commits usa formato tipo(escopo)**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - Instalação típica: `npm install -D husky @commitlint/cli @commitlint/config-conventional`.
+
+
+**Exemplo individual — Instalação típica**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - `npx husky init` cria a pasta `.husky/` e o script de preparação no `package.json`.
+
+
+**Exemplo individual — npx husky init cria a pasta .husky/ e o script de preparação no package.json**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
 
 ```bash
 npm install -D husky @commitlint/cli @commitlint/config-conventional
@@ -104,11 +252,70 @@ git commit -m "feat(login): adiciona tela de entrada"
 
 ### Intermediário
 - Arquivo `commitlint.config.js` estende `@commitlint/config-conventional` e ajusta regras do time.
+
+
+**Exemplo individual — Arquivo commitlint.config.js estende @commitlint/config-conventional e ajust**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - Regras comuns: `type-enum` limita tipos, `subject-case` padroniza caixa e `header-max-length` limita o título.
+
+
+**Exemplo individual — Regras comuns**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - Hook `pre-commit` roda lint e testes rápidos, idealmente só nos arquivos alterados com lint-staged.
+
+
+**Exemplo individual — Hook pre-commit roda lint e testes rápidos, idealmente só nos arquivos alter**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - lint-staged mapeia padrões de arquivo para comandos, como ESLint e Prettier em arquivos staged.
+
+
+**Exemplo individual — lint-staged mapeia padrões de arquivo para comandos, como ESLint e Prettier**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - Mensagem com `!` ou rodapé `BREAKING CHANGE:` indica mudança incompatível e sobe a versão maior.
+
+
+**Exemplo individual — Mensagem com ! ou rodapé BREAKING CHANGE: indica mudança incompatível e sobe**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - Rodapé `Closes #123` liga o commit à issue e fecha automaticamente ao mesclar.
+
+
+**Exemplo individual — Rodapé Closes #123 liga o commit à issue e fecha automaticamente ao mesclar.**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
 
 ```javascript
 // commitlint.config.js
@@ -128,11 +335,70 @@ export default {
 
 ### Avançado
 - Hooks são contornáveis com `--no-verify`, então a mesma validação deve rodar no CI para valer de verdade.
+
+
+**Exemplo individual — Hooks são contornáveis com --no-verify, então a mesma validação deve rodar n**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - Em monorepo, escopos por pacote e `scope-enum` mantêm histórico filtrável por área.
+
+
+**Exemplo individual — Em monorepo, escopos por pacote e scope-enum mantêm histórico filtrável por**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - Commitlint pode validar um intervalo no CI com `--from` e `--to` para checar todos os commits do PR.
+
+
+**Exemplo individual — Commitlint pode validar um intervalo no CI com --from e --to para checar tod**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - Release automatizada com semantic-release ou release-please lê os tipos e gera versão e changelog.
+
+
+**Exemplo individual — Release automatizada com semantic-release ou release-please lê os tipos e ge**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - Prompt interativo com Commitizen guia quem está começando a montar a mensagem no formato certo.
+
+
+**Exemplo individual — Prompt interativo com Commitizen guia quem está começando a montar a mensage**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - Hooks lentos afastam o time: mantenha `pre-commit` em segundos e deixe a suíte completa para o CI.
+
+
+**Exemplo individual — Hooks lentos afastam o time**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
 
 ```yaml
 # .github/workflows/commitlint.yml
@@ -143,14 +409,46 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - run: npm ci
-      - run: npx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
-```
+
+
+**Exemplo individual — uses**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```        with:
+        fetch-depth: 0
+    - uses: actions/setup-node@v4
+
+
+**Exemplo individual — uses**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```        with:
+        node-version: 20
+    - run: npm ci
+
+
+**Exemplo individual — run**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```      - run: npx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
+
+
+**Exemplo individual — run**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+``````
 
 ## Checklist de produção e entrevista
 - [ ] `prepare` instalando Husky e hooks versionados em `.husky/`

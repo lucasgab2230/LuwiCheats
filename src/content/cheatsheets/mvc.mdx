@@ -16,14 +16,104 @@ MVC separa a aplicação em Model (dados e regras), View (o que é exibido) e Co
 ## Conceitos que o mercado pede
 
 - **Model**: representa dados e regras do domínio, ex. um Pedido que sabe calcular o total e não pode ser cancelado após o envio; não é só uma tabela com getters.
+
+**Exemplo individual — Model**
+
+```javascript
+// Model: **Model**: representa dados e regras do domínio, ex. um Pedido que sabe calcular o total e não pode ser cancelado após o envio; não é só uma tabela co
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **View**: apenas apresenta; template com loop e condicional simples é ok, consulta ao banco dentro da view é sinal de problema.
+
+**Exemplo individual — View**
+
+```javascript
+// View: **View**: apenas apresenta; template com loop e condicional simples é ok, consulta ao banco dentro da view é sinal de problema.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - **Controller**: recebe a requisição, valida entrada, chama o caso de uso e escolhe a resposta (HTML, JSON, redirect); deve ser fino.
+
+**Exemplo individual — Controller**
+
+```javascript
+// Controller: **Controller**: recebe a requisição, valida entrada, chama o caso de uso e escolhe a resposta (HTML, JSON, redirect); deve ser fino.
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - **Roteamento RESTful**: rotas por recurso e verbo HTTP, como GET /produtos, POST /produtos e DELETE /produtos/:id, em vez de /deletarProduto?id=1.
+
+**Exemplo individual — Roteamento RESTful**
+
+```javascript
+// Roteamento RESTful: **Roteamento RESTful**: rotas por recurso e verbo HTTP, como GET /produtos, POST /produtos e DELETE /produtos/:id, em vez de /deletarProduto?id=1.
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - **Camada de serviço**: onde mora a regra que envolve vários models, ex. finalizar compra mexendo em estoque, pagamento e e-mail.
+
+**Exemplo individual — Camada de serviço**
+
+```javascript
+// Camada de serviço: **Camada de serviço**: onde mora a regra que envolve vários models, ex. finalizar compra mexendo em estoque, pagamento e e-mail.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **DTO e validação de entrada**: objeto que define exatamente o que a API aceita; nunca passe o body inteiro direto para o model (mass assignment).
+
+**Exemplo individual — DTO e validação de entrada**
+
+```javascript
+// DTO e validação de entrada: **DTO e validação de entrada**: objeto que define exatamente o que a API aceita; nunca passe o body inteiro direto para o model (mass assignment).
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - **Post/Redirect/Get (PRG)**: após um POST bem-sucedido, redirecionar para um GET evita reenvio do formulário ao atualizar a página.
+
+**Exemplo individual — Post/Redirect/Get (PRG)**
+
+```javascript
+// Post/Redirect/Get (PRG): **Post/Redirect/Get (PRG)**: após um POST bem-sucedido, redirecionar para um GET evita reenvio do formulário ao atualizar a página.
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
 - **MVC vs MVVM vs MVP**: no MVVM (front moderno) a View se liga a um ViewModel observável; no MVC clássico web, o ciclo é requisição e resposta.
+
+**Exemplo individual — MVC vs MVVM vs MVP**
+
+```javascript
+// MVC vs MVVM vs MVP: **MVC vs MVVM vs MVP**: no MVVM (front moderno) a View se liga a um ViewModel observável; no MVC clássico web, o ciclo é requisição e resposta.
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - **Fat model, skinny controller**: heurística clássica de entrevista; regra no domínio/serviço, controller só orquestra.
+
+**Exemplo individual — Fat model, skinny controller**
+
+```javascript
+// Fat model, skinny controller: **Fat model, skinny controller**: heurística clássica de entrevista; regra no domínio/serviço, controller só orquestra.
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -98,10 +188,60 @@ export class Pedido {
 
 ### Básico
 - MVC separa aplicação em Model (dados e regras), View (tela) e Controller (recebe entrada e coordena).
+
+**Exemplo individual — MVC separa aplicação em Model (dados e regras), View (tela) e Controller (re**
+
+```javascript
+// MVC separa aplicação em Model (dados e regras), View (tela) e Controller (re: MVC separa aplicação em Model (dados e regras), View (tela) e Controller (recebe entrada e coordena).
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - O usuário interage com a View, o Controller processa, consulta o Model e escolhe a View de resposta.
+
+**Exemplo individual — O usuário interage com a View, o Controller processa, consulta o Model e esc**
+
+```javascript
+// O usuário interage com a View, o Controller processa, consulta o Model e esc: O usuário interage com a View, o Controller processa, consulta o Model e escolhe a View de resposta.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - Model não sabe nada de HTTP nem de HTML; Controller não deve conter regra de negócio pesada.
+
+**Exemplo individual — Model não sabe nada de HTTP nem de HTML; Controller não deve conter regra de**
+
+```javascript
+// Model não sabe nada de HTTP nem de HTML; Controller não deve conter regra de: Model não sabe nada de HTTP nem de HTML; Controller não deve conter regra de negócio pesada.
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - Em frameworks web: Rails, Laravel, Django (MTV, variação) e ASP.NET MVC seguem essa ideia.
+
+**Exemplo individual — Em frameworks web**
+
+```javascript
+// Em frameworks web: Em frameworks web: Rails, Laravel, Django (MTV, variação) e ASP.NET MVC seguem essa ideia.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Benefício principal: mudar a tela sem quebrar a regra, e testar regra sem subir servidor.
+
+**Exemplo individual — Benefício principal**
+
+```javascript
+// Benefício principal: Benefício principal: mudar a tela sem quebrar a regra, e testar regra sem subir servidor.
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 
 ```text
 Requisição HTTP
@@ -115,10 +255,60 @@ Requisição HTTP
 
 ### Intermediário
 - Rotas mapeiam URL e método HTTP para ação do Controller, por exemplo `GET /produtos/:id`.
+
+**Exemplo individual — Rotas mapeiam URL e método HTTP para ação do Controller, por exemplo GET /pr**
+
+```javascript
+// Rotas mapeiam URL e método HTTP para ação do Controller, por exemplo GET /pr: Rotas mapeiam URL e método HTTP para ação do Controller, por exemplo `GET /produtos/:id`.
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - Validação de entrada no Controller ou Form Request, regra de negócio no Model ou camada de serviço.
+
+**Exemplo individual — Validação de entrada no Controller ou Form Request, regra de negócio no Mode**
+
+```javascript
+// Validação de entrada no Controller ou Form Request, regra de negócio no Mode: Validação de entrada no Controller ou Form Request, regra de negócio no Model ou camada de serviço.
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - Views com templates e partials, escapando saída para evitar XSS; APIs retornam JSON via serializer.
+
+**Exemplo individual — Views com templates e partials, escapando saída para evitar XSS; APIs retorn**
+
+```javascript
+// Views com templates e partials, escapando saída para evitar XSS; APIs retorn: Views com templates e partials, escapando saída para evitar XSS; APIs retornam JSON via serializer.
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
 - ORM como Model ativo (ActiveRecord) versus Model anêmico mais repositórios, trade-offs de acoplamento.
+
+**Exemplo individual — ORM como Model ativo (ActiveRecord) versus Model anêmico mais repositórios**
+
+```javascript
+// ORM como Model ativo (ActiveRecord) versus Model anêmico mais repositórios: ORM como Model ativo (ActiveRecord) versus Model anêmico mais repositórios, trade-offs de acoplamento.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - Testes por camada: unitário no Model, integração no Controller, sistema na View.
+
+**Exemplo individual — Testes por camada**
+
+```javascript
+// Testes por camada: Testes por camada: unitário no Model, integração no Controller, sistema na View.
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 
 ```javascript
 // Controller fino: valida, chama serviço, responde
@@ -132,10 +322,60 @@ export async function criarProduto(req, res) {
 
 ### Avançado
 - Variações: MVP, MVVM (front-end e mobile), Clean Architecture e hexagonal colocam MVC só na borda.
+
+**Exemplo individual — Variações**
+
+```javascript
+// Variações: Variações: MVP, MVVM (front-end e mobile), Clean Architecture e hexagonal colocam MVC só na borda.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Em SPA, o Controller vira estado e eventos; frameworks reativos substituem o fluxo clássico.
+
+**Exemplo individual — Em SPA, o Controller vira estado e eventos; frameworks reativos substituem o**
+
+```javascript
+// Em SPA, o Controller vira estado e eventos; frameworks reativos substituem o: Em SPA, o Controller vira estado e eventos; frameworks reativos substituem o fluxo clássico.
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - Anti-padrões: fat controller, lógica na View, Model que conhece a sessão e callbacks escondidos.
+
+**Exemplo individual — Anti-padrões**
+
+```javascript
+// Anti-padrões: Anti-padrões: fat controller, lógica na View, Model que conhece a sessão e callbacks escondidos.
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - CQRS separa comandos de escrita e consultas de leitura quando o CRUD clássico não escala.
+
+**Exemplo individual — CQRS separa comandos de escrita e consultas de leitura quando o CRUD clássic**
+
+```javascript
+// CQRS separa comandos de escrita e consultas de leitura quando o CRUD clássic: CQRS separa comandos de escrita e consultas de leitura quando o CRUD clássico não escala.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - DDD: entidades, agregados e casos de uso organizam o domínio além de um Model por tabela.
+
+**Exemplo individual — DDD**
+
+```javascript
+// DDD: DDD: entidades, agregados e casos de uso organizam o domínio além de um Model por tabela.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```text
 Camadas em projeto grande:

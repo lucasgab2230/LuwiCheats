@@ -16,15 +16,135 @@ UML é notação padronizada para comunicar estrutura e comportamento antes ou j
 ## Conceitos que o mercado pede
 
 - **Casos de uso**: Ator fora do sistema, elipse do caso dentro da fronteira; include é obrigatório, extend é opcional.
+
+**Exemplo individual — Casos de uso**
+
+```plantuml
+' Casos de uso: **Casos de uso**: Ator fora do sistema, elipse do caso dentro da fronteira; include é obrigatório, extend é opcional.
+@startuml
+actor Cliente
+participant API
+Cliente -> API: solicitar recurso
+API --> Cliente: resposta
+@enduml
+```
 - **Associação**: Linha entre classes que se conhecem; nome e multiplicidade nas pontas dizem quantos participam.
+
+**Exemplo individual — Associação**
+
+```plantuml
+' Associação: **Associação**: Linha entre classes que se conhecem; nome e multiplicidade nas pontas dizem quantos participam.
+@startuml
+actor Cliente
+participant API
+Cliente -> API: solicitar recurso
+API --> Cliente: resposta
+@enduml
+```
 - **Agregação vs composição**: Losango vazio: parte existe sem o todo (time/jogador). Losango cheio: parte morre com o todo (pedido/item).
+
+**Exemplo individual — Agregação vs composição**
+
+```plantuml
+' Agregação vs composição: **Agregação vs composição**: Losango vazio: parte existe sem o todo (time/jogador). Losango cheio: parte morre com o todo (pedido/item).
+@startuml
+actor Cliente
+participant API
+Cliente -> API: solicitar recurso
+API --> Cliente: resposta
+@enduml
+```
 - **Herança e realização**: Seta triangular vazia aponta para a classe pai; tracejada indica implementação de interface.
+
+**Exemplo individual — Herança e realização**
+
+```plantuml
+' Herança e realização: **Herança e realização**: Seta triangular vazia aponta para a classe pai; tracejada indica implementação de interface.
+@startuml
+actor Cliente
+participant API
+Cliente -> API: solicitar recurso
+API --> Cliente: resposta
+@enduml
+```
 - **Multiplicidade**: 1, 0..1, 1..* e * quantificam a relação e viram regra de negócio e constraint no banco.
+
+**Exemplo individual — Multiplicidade**
+
+```plantuml
+' Multiplicidade: **Multiplicidade**: 1, 0..1, 1..* e * quantificam a relação e viram regra de negócio e constraint no banco.
+@startuml
+actor Cliente
+participant API
+Cliente -> API: solicitar recurso
+API --> Cliente: resposta
+@enduml
+```
 - **Visibilidade**: + público, - privado, # protegido, ~ pacote; atributo sublinhado é estático.
+
+**Exemplo individual — Visibilidade**
+
+```plantuml
+' Visibilidade: **Visibilidade**: + público, - privado, # protegido, ~ pacote; atributo sublinhado é estático.
+@startuml
+class Pedido {
+  +id: UUID
+  +confirmar(): void
+}
+@enduml
+```
 - **Sequência**: Lifeline vertical, mensagem horizontal, activation bar; alt, opt e loop são fragmentos combinados.
+
+**Exemplo individual — Sequência**
+
+```plantuml
+' Sequência: **Sequência**: Lifeline vertical, mensagem horizontal, activation bar; alt, opt e loop são fragmentos combinados.
+@startuml
+actor Cliente
+participant API
+Cliente -> API: solicitar recurso
+API --> Cliente: resposta
+@enduml
+```
 - **Atividade**: Ação, decisão, fork/join para paralelismo; modela processo de negócio melhor que fluxograma solto.
+
+**Exemplo individual — Atividade**
+
+```plantuml
+' Atividade: **Atividade**: Ação, decisão, fork/join para paralelismo; modela processo de negócio melhor que fluxograma solto.
+@startuml
+actor Cliente
+participant API
+Cliente -> API: solicitar recurso
+API --> Cliente: resposta
+@enduml
+```
 - **Estados**: Estado, transição com evento [guarda] / ação; ideal para ciclo de vida de pedido ou chamado.
+
+**Exemplo individual — Estados**
+
+```plantuml
+' Estados: **Estados**: Estado, transição com evento [guarda] / ação; ideal para ciclo de vida de pedido ou chamado.
+@startuml
+actor Cliente
+participant API
+Cliente -> API: solicitar recurso
+API --> Cliente: resposta
+@enduml
+```
 - **Componentes e implantação**: Componente com interface oferecida/requerida e nó físico onde roda, ponte para arquitetura.
+
+**Exemplo individual — Componentes e implantação**
+
+```plantuml
+' Componentes e implantação: **Componentes e implantação**: Componente com interface oferecida/requerida e nó físico onde roda, ponte para arquitetura.
+@startuml
+actor Cliente
+participant API
+Cliente -> API: solicitar recurso
+API --> Cliente: resposta
+@enduml
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -113,10 +233,68 @@ end
 
 ### Básico
 - **Diagrama de casos de uso**: atores e objetivos do sistema, sem detalhar implementação.
+
+**Exemplo individual — Diagrama de casos de uso**
+
+```plantuml
+' Diagrama de casos de uso: **Diagrama de casos de uso**: atores e objetivos do sistema, sem detalhar implementação.
+@startuml
+[*] --> Pendente
+Pendente --> Pago: pagamento aprovado
+Pago --> [*]
+@enduml
+```
 - **Diagrama de classes**: classes, atributos, métodos e relacionamentos como associação e herança.
+
+**Exemplo individual — Diagrama de classes**
+
+```plantuml
+' Diagrama de classes: **Diagrama de classes**: classes, atributos, métodos e relacionamentos como associação e herança.
+@startuml
+class Pedido {
+  +id: UUID
+  +confirmar(): void
+}
+@enduml
+```
 - **Multiplicidade**: `1`, `0..1`, `1..*` e `*` indicam quantos objetos participam de cada lado.
+
+**Exemplo individual — Multiplicidade**
+
+```plantuml
+' Multiplicidade: **Multiplicidade**: `1`, `0..1`, `1..*` e `*` indicam quantos objetos participam de cada lado.
+@startuml
+actor Cliente
+participant API
+Cliente -> API: solicitar recurso
+API --> Cliente: resposta
+@enduml
+```
 - **Diagrama de sequência**: ordem temporal das mensagens entre objetos em um cenário.
+
+**Exemplo individual — Diagrama de sequência**
+
+```plantuml
+' Diagrama de sequência: **Diagrama de sequência**: ordem temporal das mensagens entre objetos em um cenário.
+@startuml
+[*] --> Pendente
+Pendente --> Pago: pagamento aprovado
+Pago --> [*]
+@enduml
+```
 - **Visibilidade**: `+` público, `-` privado e `#` protegido nos membros da classe.
+
+**Exemplo individual — Visibilidade**
+
+```plantuml
+' Visibilidade: **Visibilidade**: `+` público, `-` privado e `#` protegido nos membros da classe.
+@startuml
+class Pedido {
+  +id: UUID
+  +confirmar(): void
+}
+@enduml
+```
 
 ```text
 +----------------+        1      *  +----------------+
@@ -131,10 +309,68 @@ end
 
 ### Intermediário
 - **Composição x agregação**: composição implica ciclo de vida junto; agregação é apenas agrupamento.
+
+**Exemplo individual — Composição x agregação**
+
+```plantuml
+' Composição x agregação: **Composição x agregação**: composição implica ciclo de vida junto; agregação é apenas agrupamento.
+@startuml
+actor Cliente
+participant API
+Cliente -> API: solicitar recurso
+API --> Cliente: resposta
+@enduml
+```
 - **Diagrama de atividades**: fluxo, decisões, paralelismo com fork/join e raias por responsável.
+
+**Exemplo individual — Diagrama de atividades**
+
+```plantuml
+' Diagrama de atividades: **Diagrama de atividades**: fluxo, decisões, paralelismo com fork/join e raias por responsável.
+@startuml
+[*] --> Pendente
+Pendente --> Pago: pagamento aprovado
+Pago --> [*]
+@enduml
+```
 - **Diagrama de estados**: estados, eventos e transições de objetos com ciclo de vida relevante.
+
+**Exemplo individual — Diagrama de estados**
+
+```plantuml
+' Diagrama de estados: **Diagrama de estados**: estados, eventos e transições de objetos com ciclo de vida relevante.
+@startuml
+[*] --> Pendente
+Pendente --> Pago: pagamento aprovado
+Pago --> [*]
+@enduml
+```
 - **Interfaces e realização**: classe realiza interface; dependência indica uso temporário.
+
+**Exemplo individual — Interfaces e realização**
+
+```plantuml
+' Interfaces e realização: **Interfaces e realização**: classe realiza interface; dependência indica uso temporário.
+@startuml
+actor Cliente
+participant API
+Cliente -> API: solicitar recurso
+API --> Cliente: resposta
+@enduml
+```
 - **Sequência detalhada**: fragmentos `alt`, `opt` e `loop` modelam alternativas e repetições.
+
+**Exemplo individual — Sequência detalhada**
+
+```plantuml
+' Sequência detalhada: **Sequência detalhada**: fragmentos `alt`, `opt` e `loop` modelam alternativas e repetições.
+@startuml
+actor Cliente
+participant API
+Cliente -> API: solicitar recurso
+API --> Cliente: resposta
+@enduml
+```
 
 ```text
 Cliente -> Tela: confirmar compra
@@ -152,10 +388,68 @@ end
 
 ### Avançado
 - **Diagrama de componentes**: módulos, interfaces providas/requeridas e dependências entre partes implantáveis.
+
+**Exemplo individual — Diagrama de componentes**
+
+```plantuml
+' Diagrama de componentes: **Diagrama de componentes**: módulos, interfaces providas/requeridas e dependências entre partes implantáveis.
+@startuml
+[*] --> Pendente
+Pendente --> Pago: pagamento aprovado
+Pago --> [*]
+@enduml
+```
 - **Diagrama de implantação**: nós, artefatos e onde cada componente roda em produção.
+
+**Exemplo individual — Diagrama de implantação**
+
+```plantuml
+' Diagrama de implantação: **Diagrama de implantação**: nós, artefatos e onde cada componente roda em produção.
+@startuml
+actor Cliente
+participant API
+Cliente -> API: solicitar recurso
+API --> Cliente: resposta
+@enduml
+```
 - **Pacotes e camadas**: organizar dependências para evitar ciclos entre domínios.
+
+**Exemplo individual — Pacotes e camadas**
+
+```plantuml
+' Pacotes e camadas: **Pacotes e camadas**: organizar dependências para evitar ciclos entre domínios.
+@startuml
+actor Cliente
+participant API
+Cliente -> API: solicitar recurso
+API --> Cliente: resposta
+@enduml
+```
 - **Modelagem de domínio**: invariantes, agregados e fronteiras antes de virar tabelas ou classes.
+
+**Exemplo individual — Modelagem de domínio**
+
+```plantuml
+' Modelagem de domínio: **Modelagem de domínio**: invariantes, agregados e fronteiras antes de virar tabelas ou classes.
+@startuml
+actor Cliente
+participant API
+Cliente -> API: solicitar recurso
+API --> Cliente: resposta
+@enduml
+```
 - **UML como comunicação**: diagramas bons explicam decisão; excesso de detalhe vira documentação morta.
+
+**Exemplo individual — UML como comunicação**
+
+```plantuml
+' UML como comunicação: **UML como comunicação**: diagramas bons explicam decisão; excesso de detalhe vira documentação morta.
+@startuml
+[*] --> Pendente
+Pendente --> Pago: pagamento aprovado
+Pago --> [*]
+@enduml
+```
 
 ```text
 [ Navegador ] --HTTPS--> [ API REST ]

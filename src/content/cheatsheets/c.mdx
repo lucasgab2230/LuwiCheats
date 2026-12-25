@@ -14,17 +14,130 @@ C é a linguagem de sistemas operacionais, embarcados, drivers e bibliotecas que
 
 ## Conceitos que o mercado pede
 - **Ponteiros**: Variável que guarda endereço; * desreferencia, & pega endereço e aritmética anda por elementos.
+
+**Exemplo individual — Ponteiros**
+
+```c
+// Ponteiros: **Ponteiros**: Variável que guarda endereço; * desreferencia, & pega endereço e aritmética anda por elementos.
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - **Stack x heap**: Variável local vive na stack e morre ao sair da função; malloc aloca na heap até o free.
+
+**Exemplo individual — Stack x heap**
+
+```c
+// Stack x heap: **Stack x heap**: Variável local vive na stack e morre ao sair da função; malloc aloca na heap até o free.
+int total = 0;
+for (size_t i = 0; i < quantidade; ++i) {
+    total += itens[i].preco * itens[i].quantidade;
+}
+```
 - **Arrays e decay**: Array decai para ponteiro do primeiro elemento ao passar para função, perdendo o tamanho.
+
+**Exemplo individual — Arrays e decay**
+
+```c
+// Arrays e decay: **Arrays e decay**: Array decai para ponteiro do primeiro elemento ao passar para função, perdendo o tamanho.
+int total = 0;
+for (size_t i = 0; i < quantidade; ++i) {
+    total += itens[i].preco * itens[i].quantidade;
+}
+```
 - **Strings**: Sequência de char terminada em byte zero; sem ele, printf e strlen leem além do buffer.
+
+**Exemplo individual — Strings**
+
+```c
+// Strings: **Strings**: Sequência de char terminada em byte zero; sem ele, printf e strlen leem além do buffer.
+int valores[] = {10, 20, 30};
+int *atual = valores;
+printf("%d\n", *(atual + 1));
+```
 - **Struct e padding**: Compilador insere espaços por alinhamento; ordem dos campos muda sizeof da struct.
+
+**Exemplo individual — Struct e padding**
+
+```c
+// Struct e padding: **Struct e padding**: Compilador insere espaços por alinhamento; ordem dos campos muda sizeof da struct.
+typedef struct { int id; int status; } Pedido;
+Pedido p = {.id = 7, .status = 1};
+printf("%d\n", p.id);
+```
 - **malloc, calloc, realloc**: Alocam memória não inicializada, zerada ou redimensionada; sempre confira NULL retornado.
+
+**Exemplo individual — malloc, calloc, realloc**
+
+```c
+// malloc, calloc, realloc: **malloc, calloc, realloc**: Alocam memória não inicializada, zerada ou redimensionada; sempre confira NULL retornado.
+int valores[] = {10, 20, 30};
+int *atual = valores;
+printf("%d\n", *(atual + 1));
+```
 - **Comportamento indefinido**: Use-after-free, overflow de sinal e acesso fora do array podem fazer qualquer coisa.
+
+**Exemplo individual — Comportamento indefinido**
+
+```c
+// Comportamento indefinido: **Comportamento indefinido**: Use-after-free, overflow de sinal e acesso fora do array podem fazer qualquer coisa.
+int total = 0;
+for (size_t i = 0; i < quantidade; ++i) {
+    total += itens[i].preco * itens[i].quantidade;
+}
+```
 - **Header e linkage**: .h declara, .c define; static limita ao arquivo e extern compartilha entre unidades.
+
+**Exemplo individual — Header e linkage**
+
+```c
+// Header e linkage: **Header e linkage**: .h declara, .c define; static limita ao arquivo e extern compartilha entre unidades.
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - **const e restrict**: const promete não modificar pelo ponteiro; restrict promete não haver aliasing.
+
+**Exemplo individual — const e restrict**
+
+```c
+// const e restrict: **const e restrict**: const promete não modificar pelo ponteiro; restrict promete não haver aliasing.
+int valores[] = {10, 20, 30};
+int *atual = valores;
+printf("%d\n", *(atual + 1));
+```
 - **Ponteiro de função**: Permite callback e tabela de operações, base de qsort e de polimorfismo manual.
+
+**Exemplo individual — Ponteiro de função**
+
+```c
+// Ponteiro de função: **Ponteiro de função**: Permite callback e tabela de operações, base de qsort e de polimorfismo manual.
+int valores[] = {10, 20, 30};
+int *atual = valores;
+printf("%d\n", *(atual + 1));
+```
 - **FILE e errno**: fopen, fread e fclose com checagem; errno explica a falha da chamada de sistema.
+
+**Exemplo individual — FILE e errno**
+
+```c
+// FILE e errno: **FILE e errno**: fopen, fread e fclose com checagem; errno explica a falha da chamada de sistema.
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - **Sanitizers**: AddressSanitizer e UndefinedBehaviorSanitizer acham erro de memória em teste.
+
+**Exemplo individual — Sanitizers**
+
+```c
+// Sanitizers: **Sanitizers**: AddressSanitizer e UndefinedBehaviorSanitizer acham erro de memória em teste.
+assert(calcular_total(12, 2) == 24);
+printf("teste passou\n");
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -107,10 +220,60 @@ int main(void) {
 
 ### Básico
 - Todo programa começa em `main`, e cada comando termina com ponto e vírgula
+
+**Exemplo individual — Todo programa começa em main, e cada comando termina com ponto e vírgula**
+
+```c
+// Todo programa começa em main, e cada comando termina com ponto e vírgula: Todo programa começa em `main`, e cada comando termina com ponto e vírgula
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Tipos primitivos: `int`, `char`, `float`, `double` e o modificador `unsigned`
+
+**Exemplo individual — Tipos primitivos**
+
+```c
+// Tipos primitivos: Tipos primitivos: `int`, `char`, `float`, `double` e o modificador `unsigned`
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - `printf` e `scanf` da biblioteca `stdio.h` fazem entrada e saída formatada
+
+**Exemplo individual — printf e scanf da biblioteca stdio.h fazem entrada e saída formatada**
+
+```c
+// printf e scanf da biblioteca stdio.h fazem entrada e saída formatada: `printf` e `scanf` da biblioteca `stdio.h` fazem entrada e saída formatada
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Condicionais com `if`/`else`, laços com `for`, `while` e `do while`
+
+**Exemplo individual — Condicionais com if/else, laços com for, while e do while**
+
+```c
+// Condicionais com if/else, laços com for, while e do while: Condicionais com `if`/`else`, laços com `for`, `while` e `do while`
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Vetores têm tamanho fixo e índices começando em zero, sem verificação de limites
+
+**Exemplo individual — Vetores têm tamanho fixo e índices começando em zero, sem verificação de lim**
+
+```c
+// Vetores têm tamanho fixo e índices começando em zero, sem verificação de lim: Vetores têm tamanho fixo e índices começando em zero, sem verificação de limites
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 
 ```c
 #include <stdio.h>
@@ -128,10 +291,58 @@ int main(void) {
 
 ### Intermediário
 - Ponteiros guardam endereços: `&` pega o endereço e `*` acessa o valor apontado
+
+**Exemplo individual — Ponteiros guardam endereços**
+
+```c
+// Ponteiros guardam endereços: Ponteiros guardam endereços: `&` pega o endereço e `*` acessa o valor apontado
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Strings são vetores de `char` terminados em `\0`, manipuladas com `string.h`
+
+**Exemplo individual — Strings são vetores de char terminados em \0, manipuladas com string.h**
+
+```c
+// Strings são vetores de char terminados em \0, manipuladas com string.h: Strings são vetores de `char` terminados em `\0`, manipuladas com `string.h`
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - `struct` agrupa campos de tipos diferentes e `typedef` cria apelidos de tipo
+
+**Exemplo individual — struct agrupa campos de tipos diferentes e typedef cria apelidos de tipo**
+
+```c
+// struct agrupa campos de tipos diferentes e typedef cria apelidos de tipo: `struct` agrupa campos de tipos diferentes e `typedef` cria apelidos de tipo
+typedef struct { int id; int status; } Pedido;
+Pedido p = {.id = 7, .status = 1};
+printf("%d\n", p.id);
+```
 - Memória dinâmica com `malloc`, `calloc`, `realloc` e liberação obrigatória com `free`
+
+**Exemplo individual — Memória dinâmica com malloc, calloc, realloc e liberação obrigatória com fre**
+
+```c
+// Memória dinâmica com malloc, calloc, realloc e liberação obrigatória com fre: Memória dinâmica com `malloc`, `calloc`, `realloc` e liberação obrigatória com `free`
+int valores[] = {10, 20, 30};
+int *atual = valores;
+printf("%d\n", *(atual + 1));
+```
 - Arquivos com `fopen`, `fprintf`, `fgets` e `fclose`, sempre checando retorno `NULL`
+
+**Exemplo individual — Arquivos com fopen, fprintf, fgets e fclose, sempre checando retorno NULL**
+
+```c
+// Arquivos com fopen, fprintf, fgets e fclose, sempre checando retorno NULL: Arquivos com `fopen`, `fprintf`, `fgets` e `fclose`, sempre checando retorno `NULL`
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 
 ```c
 #include <stdio.h>
@@ -156,10 +367,58 @@ int main(void) {
 
 ### Avançado
 - Ponteiros para função permitem callbacks, como o comparador do `qsort`
+
+**Exemplo individual — Ponteiros para função permitem callbacks, como o comparador do qsort**
+
+```c
+// Ponteiros para função permitem callbacks, como o comparador do qsort: Ponteiros para função permitem callbacks, como o comparador do `qsort`
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Pré-processador: `#define`, macros com parâmetros e compilação condicional com `#ifdef`
+
+**Exemplo individual — Pré-processador**
+
+```c
+// Pré-processador: Pré-processador: `#define`, macros com parâmetros e compilação condicional com `#ifdef`
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Ponteiros duplos e matrizes dinâmicas para estruturas como listas ligadas e árvores
+
+**Exemplo individual — Ponteiros duplos e matrizes dinâmicas para estruturas como listas ligadas e**
+
+```c
+// Ponteiros duplos e matrizes dinâmicas para estruturas como listas ligadas e: Ponteiros duplos e matrizes dinâmicas para estruturas como listas ligadas e árvores
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - `const`, `static`, `extern` e `volatile` controlam imutabilidade, escopo e visibilidade
+
+**Exemplo individual — const, static, extern e volatile controlam imutabilidade, escopo e visibilid**
+
+```c
+// const, static, extern e volatile controlam imutabilidade, escopo e visibilid: `const`, `static`, `extern` e `volatile` controlam imutabilidade, escopo e visibilidade
+typedef struct { int id; int status; } Pedido;
+Pedido p = {.id = 7, .status = 1};
+printf("%d\n", p.id);
+```
 - Depuração e segurança com Valgrind, AddressSanitizer e cuidado com buffer overflow
+
+**Exemplo individual — Depuração e segurança com Valgrind, AddressSanitizer e cuidado com buffer ov**
+
+```c
+// Depuração e segurança com Valgrind, AddressSanitizer e cuidado com buffer ov: Depuração e segurança com Valgrind, AddressSanitizer e cuidado com buffer overflow
+int valores[] = {10, 20, 30};
+int *atual = valores;
+printf("%d\n", *(atual + 1));
+```
 
 ```c
 #include <stdio.h>

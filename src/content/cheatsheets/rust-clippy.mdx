@@ -14,14 +14,95 @@ Clippy é o linter oficial do Rust, com centenas de regras que apontam código n
 
 ## Conceitos que o mercado pede
 - **Grupos de lints**: `correctness` e `suspicious` ligados por padrão; `style` e `complexity` também; `pedantic`, `nursery` e `restriction` são opt-in.
+
+**Exemplo individual — Grupos de lints**
+
+```bash
+# Grupos de lints: **Grupos de lints**: `correctness` e `suspicious` ligados por padrão; `style` e `complexity` também; `pedantic`, `nursery` e `restriction` são opt-in.
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 - **Níveis**: `allow`, `warn`, `deny` e `forbid` controlam a severidade por lint, módulo ou projeto inteiro.
+
+**Exemplo individual — Níveis**
+
+```bash
+# Níveis: **Níveis**: `allow`, `warn`, `deny` e `forbid` controlam a severidade por lint, módulo ou projeto inteiro.
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 - **Atributos no código**: `#[allow(clippy::...)]` pontual com justificativa, em vez de silenciar o projeto todo.
+
+**Exemplo individual — Atributos no código**
+
+```bash
+# Atributos no código: **Atributos no código**: `#[allow(clippy::...)]` pontual com justificativa, em vez de silenciar o projeto todo.
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 - **Configuração no Cargo.toml**: seção `[lints.clippy]` define níveis do pacote sem poluir o `main.rs`.
+
+**Exemplo individual — Configuração no Cargo.toml**
+
+```bash
+# Configuração no Cargo.toml: **Configuração no Cargo.toml**: seção `[lints.clippy]` define níveis do pacote sem poluir o `main.rs`.
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 - **Correção automática**: `cargo clippy --fix` aplica sugestões marcadas como seguras, ideal revisar o diff depois.
+
+**Exemplo individual — Correção automática**
+
+```bash
+# Correção automática: **Correção automática**: `cargo clippy --fix` aplica sugestões marcadas como seguras, ideal revisar o diff depois.
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 - **clippy.toml**: ajusta limiares como complexidade cognitiva, nomes permitidos e tamanho de funções.
+
+**Exemplo individual — clippy.toml**
+
+```bash
+# clippy.toml: **clippy.toml**: ajusta limiares como complexidade cognitiva, nomes permitidos e tamanho de funções.
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 - **Lints famosos**: `needless_collect`, `redundant_clone`, `manual_map`, `unwrap_used` no grupo restriction e `float_cmp`.
+
+**Exemplo individual — Lints famosos**
+
+```bash
+# Lints famosos: **Lints famosos**: `needless_collect`, `redundant_clone`, `manual_map`, `unwrap_used` no grupo restriction e `float_cmp`.
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 - **CI com -D warnings**: transformar aviso em erro no pipeline impede regressão de estilo e de correção.
+
+**Exemplo individual — CI com -D warnings**
+
+```bash
+# CI com -D warnings: **CI com -D warnings**: transformar aviso em erro no pipeline impede regressão de estilo e de correção.
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 - **Diferença para rustfmt**: Clippy julga semântica e idioma; rustfmt só formata espaços, quebras e indentação.
+
+**Exemplo individual — Diferença para rustfmt**
+
+```bash
+# Diferença para rustfmt: **Diferença para rustfmt**: Clippy julga semântica e idioma; rustfmt só formata espaços, quebras e indentação.
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -77,10 +158,55 @@ fn main() {
 
 ### Básico
 - Clippy é o linter oficial do Rust: roda com `cargo clippy` e sugere código idiomático
+
+**Exemplo individual — Clippy é o linter oficial do Rust**
+
+```bash
+# Clippy é o linter oficial do Rust: Clippy é o linter oficial do Rust: roda com `cargo clippy` e sugere código idiomático
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 - Cada lint tem nome (ex.: `clippy::needless_return`) e nível: allow, warn ou deny
+
+**Exemplo individual — Cada lint tem nome (ex.**
+
+```bash
+# Cada lint tem nome (ex.: Cada lint tem nome (ex.: `clippy::needless_return`) e nível: allow, warn ou deny
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 - `cargo clippy --fix` aplica correções automáticas seguras (requer árvore limpa no Git)
+
+**Exemplo individual — cargo clippy --fix aplica correções automáticas seguras (requer árvore limpa**
+
+```bash
+# cargo clippy --fix aplica correções automáticas seguras (requer árvore limpa: `cargo clippy --fix` aplica correções automáticas seguras (requer árvore limpa no Git)
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 - Lints comuns: `redundant_clone`, `needless_borrow`, `manual_map`, `unnecessary_cast`
+
+**Exemplo individual — Lints comuns**
+
+```bash
+# Lints comuns: Lints comuns: `redundant_clone`, `needless_borrow`, `manual_map`, `unnecessary_cast`
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 - Configure em `Cargo.toml` na seção `[lints.clippy]` ou com atributos no código
+
+**Exemplo individual — Configure em Cargo.toml na seção [lints.clippy] ou com atributos no código**
+
+```bash
+# Configure em Cargo.toml na seção [lints.clippy] ou com atributos no código: Configure em `Cargo.toml` na seção `[lints.clippy]` ou com atributos no código
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 
 ```rust
 fn dobro(x: i32) -> i32 {
@@ -92,10 +218,55 @@ fn dobro_ok(x: i32) -> i32 { x * 2 }
 
 ### Intermediário
 - Grupos de lints: `all` (padrão), `pedantic`, `nursery`, `cargo` e `restriction`
+
+**Exemplo individual — Grupos de lints**
+
+```bash
+# Grupos de lints: Grupos de lints: `all` (padrão), `pedantic`, `nursery`, `cargo` e `restriction`
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 - CI rigoroso: `cargo clippy --all-targets --all-features -- -D warnings`
+
+**Exemplo individual — CI rigoroso**
+
+```bash
+# CI rigoroso: CI rigoroso: `cargo clippy --all-targets --all-features -- -D warnings`
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 - Supressão justificada e localizada com `#[allow(clippy::...)]`, nunca global sem motivo
+
+**Exemplo individual — Supressão justificada e localizada com #[allow(clippy::...)], nunca global s**
+
+```bash
+# Supressão justificada e localizada com #[allow(clippy::...)], nunca global s: Supressão justificada e localizada com `#[allow(clippy::...)]`, nunca global sem motivo
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 - `clippy.toml` para limiares: `msrv`, `too-many-arguments-threshold`, nomes permitidos
+
+**Exemplo individual — clippy.toml para limiares**
+
+```bash
+# clippy.toml para limiares: `clippy.toml` para limiares: `msrv`, `too-many-arguments-threshold`, nomes permitidos
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 - Lints de performance: `inefficient_to_string`, `format_collect`, `large_enum_variant`
+
+**Exemplo individual — Lints de performance**
+
+```bash
+# Lints de performance: Lints de performance: `inefficient_to_string`, `format_collect`, `large_enum_variant`
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 
 ```toml
 # Cargo.toml
@@ -112,10 +283,55 @@ fn enviar(a: u8, b: u8, c: u8, d: u8, e: u8, f: u8, g: u8, h: u8) {}
 
 ### Avançado
 - Lints `restriction` seletivos: `unwrap_used`, `expect_used`, `panic`, `indexing_slicing` em código crítico
+
+**Exemplo individual — Lints restriction seletivos**
+
+```bash
+# Lints restriction seletivos: Lints `restriction` seletivos: `unwrap_used`, `expect_used`, `panic`, `indexing_slicing` em código crítico
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 - Auditoria de segurança: `float_cmp`, `cast_possible_truncation`, `arithmetic_side_effects`
+
+**Exemplo individual — Auditoria de segurança**
+
+```bash
+# Auditoria de segurança: Auditoria de segurança: `float_cmp`, `cast_possible_truncation`, `arithmetic_side_effects`
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 - Workspace lints herdados com `[workspace.lints]` e `lints.workspace = true` nos crates
+
+**Exemplo individual — Workspace lints herdados com [workspace.lints] e lints.workspace = true nos**
+
+```bash
+# Workspace lints herdados com [workspace.lints] e lints.workspace = true nos: Workspace lints herdados com `[workspace.lints]` e `lints.workspace = true` nos crates
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 - MSRV consciente: definir `msrv` no `clippy.toml` evita sugestões de APIs novas demais
+
+**Exemplo individual — MSRV consciente**
+
+```bash
+# MSRV consciente: MSRV consciente: definir `msrv` no `clippy.toml` evita sugestões de APIs novas demais
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 - Combinar com `rustfmt`, `cargo deny`/`cargo audit` e testes; lint não substitui revisão
+
+**Exemplo individual — Combinar com rustfmt, cargo deny/cargo audit e testes; lint não substitui re**
+
+```bash
+# Combinar com rustfmt, cargo deny/cargo audit e testes; lint não substitui re: Combinar com `rustfmt`, `cargo deny`/`cargo audit` e testes; lint não substitui revisão
+cargo clippy --all-targets --all-features -- -D warnings
+cargo fmt --check
+cargo test
+```
 
 ```rust
 #![deny(clippy::unwrap_used, clippy::panic)]

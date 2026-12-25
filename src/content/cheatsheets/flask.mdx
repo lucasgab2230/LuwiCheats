@@ -14,15 +14,116 @@ Flask é microframework WSGI: roteamento, request/response e Jinja, o resto voc�
 
 ## Conceitos que o mercado pede
 - **App factory**: `create_app(config)` permite testar com config diferente e evita import circular.
+
+**Exemplo individual — App factory**
+
+```python
+// App factory: **App factory**: `create_app(config)` permite testar com config diferente e evita import circular.
+from pathlib import Path
+import os
+
+ambiente = os.getenv("APP_ENV", "desenvolvimento")
+assert Path("pyproject.toml").exists()
+```
 - **Blueprints**: agrupam rotas por domínio (`auth`, `api`) com `url_prefix`; registre na factory, não em import solto.
+
+**Exemplo individual — Blueprints**
+
+```python
+// Blueprints: **Blueprints**: agrupam rotas por domínio (`auth`, `api`) com `url_prefix`; registre na factory, não em import solto.
+def validar_id(valor: str) -> int:
+    if not valor.isdecimal():
+        raise ValueError("ID deve conter apenas dígitos")
+    return int(valor)
+```
 - **Application e request context**: `current_app`, `request`, `g` e `session` são proxies locais ao contexto, não variáveis globais comuns.
+
+**Exemplo individual — Application e request context**
+
+```python
+// Application e request context: **Application e request context**: `current_app`, `request`, `g` e `session` são proxies locais ao contexto, não variáveis globais comuns.
+@app.get("/pedidos/{pedido_id}")
+def obter_pedido(pedido_id: int):
+    pedido = repositorio.buscar(pedido_id)
+    return pedido if pedido else {"erro": "não encontrado"}
+```
 - **Extensions**: Flask-SQLAlchemy, Flask-Migrate/Alembic, Flask-Login, Marshmallow; inicialize com `init_app(app)`.
+
+**Exemplo individual — Extensions**
+
+```python
+// Extensions: **Extensions**: Flask-SQLAlchemy, Flask-Migrate/Alembic, Flask-Login, Marshmallow; inicialize com `init_app(app)`.
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - **Jinja2**: herança de template, autoescape contra XSS e filtros; não monte HTML com f-string de entrada do usuário.
+
+**Exemplo individual — Jinja2**
+
+```python
+// Jinja2: **Jinja2**: herança de template, autoescape contra XSS e filtros; não monte HTML com f-string de entrada do usuário.
+def validar_id(valor: str) -> int:
+    if not valor.isdecimal():
+        raise ValueError("ID deve conter apenas dígitos")
+    return int(valor)
+```
 - **Erros**: `@app.errorhandler(404)`, `abort(403)` e JSON de erro consistente para API.
+
+**Exemplo individual — Erros**
+
+```python
+// Erros: **Erros**: `@app.errorhandler(404)`, `abort(403)` e JSON de erro consistente para API.
+@app.get("/pedidos/{pedido_id}")
+def obter_pedido(pedido_id: int):
+    pedido = repositorio.buscar(pedido_id)
+    return pedido if pedido else {"erro": "não encontrado"}
+```
 - **Sessão e cookies**: cookie assinado com `SECRET_KEY`; dado sensível não vai na sessão do cliente.
+
+**Exemplo individual — Sessão e cookies**
+
+```python
+// Sessão e cookies: **Sessão e cookies**: cookie assinado com `SECRET_KEY`; dado sensível não vai na sessão do cliente.
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - **WSGI e Gunicorn**: servidor de dev não é produção; workers síncronos, timeout e proxy reverso importam.
+
+**Exemplo individual — WSGI e Gunicorn**
+
+```python
+// WSGI e Gunicorn: **WSGI e Gunicorn**: servidor de dev não é produção; workers síncronos, timeout e proxy reverso importam.
+@app.get("/pedidos/{pedido_id}")
+def obter_pedido(pedido_id: int):
+    pedido = repositorio.buscar(pedido_id)
+    return pedido if pedido else {"erro": "não encontrado"}
+```
 - **Validação**: Flask não valida payload sozinho; use Marshmallow/Pydantic e retorno 422 claro.
+
+**Exemplo individual — Validação**
+
+```python
+// Validação: **Validação**: Flask não valida payload sozinho; use Marshmallow/Pydantic e retorno 422 claro.
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - **Test client**: `app.test_client()` sem subir porta, com banco de teste isolado.
+
+**Exemplo individual — Test client**
+
+```python
+// Test client: **Test client**: `app.test_client()` sem subir porta, com banco de teste isolado.
+def test_total_do_pedido():
+    assert calcular_total([{"preco": 12, "quantidade": 2}]) == 24
+
+print("teste da regra executado")
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -81,10 +182,61 @@ def init_extensions(app):
 
 ### Básico
 - `Flask(__name__)` cria a aplicação; `@app.route('/')` ou `@app.get('/')` registra rota.
+
+**Exemplo individual — Flask(name) cria a aplicação; @app.route('/') ou @app.get('/') registra rota**
+
+```python
+// Flask(name) cria a aplicação; @app.route('/') ou @app.get('/') registra rota: `Flask(__name__)` cria a aplicação; `@app.route('/')` ou `@app.get('/')` registra rota.
+@app.get("/pedidos/{pedido_id}")
+def obter_pedido(pedido_id: int):
+    pedido = repositorio.buscar(pedido_id)
+    return pedido if pedido else {"erro": "não encontrado"}
+```
 - Retornar string vira HTML, retornar dict vira JSON automaticamente nas versões atuais.
+
+**Exemplo individual — Retornar string vira HTML, retornar dict vira JSON automaticamente nas versõ**
+
+```python
+// Retornar string vira HTML, retornar dict vira JSON automaticamente nas versõ: Retornar string vira HTML, retornar dict vira JSON automaticamente nas versões atuais.
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - Conversores na URL como `/usuario/<int:id>` já convertem e validam o tipo.
+
+**Exemplo individual — Conversores na URL como /usuario/&lt;int:id&gt; já convertem e validam o tipo.**
+
+```python
+// Conversores na URL como /usuario/&lt;int:id&gt; já convertem e validam o tipo.: Conversores na URL como `/usuario/<int:id>` já convertem e validam o tipo.
+from dataclasses import dataclass
+@dataclass(frozen=True)
+class Pedido:
+    id: int
+    status: str
+```
 - `request.args` lê query, `request.form` lê formulário e `request.get_json()` lê JSON.
+
+**Exemplo individual — request.args lê query, request.form lê formulário e request.getjson() lê JSO**
+
+```python
+// request.args lê query, request.form lê formulário e request.getjson() lê JSO: `request.args` lê query, `request.form` lê formulário e `request.get_json()` lê JSON.
+stmt = "SELECT id, status FROM pedidos WHERE status = ?"
+with conexao.cursor() as cursor:
+    cursor.execute(stmt, ("aberto",))
+    pedidos = cursor.fetchall()
+```
 - Rode com `flask --app main run --debug` apenas em desenvolvimento.
+
+**Exemplo individual — Rode com flask --app main run --debug apenas em desenvolvimento.**
+
+```python
+// Rode com flask --app main run --debug apenas em desenvolvimento.: Rode com `flask --app main run --debug` apenas em desenvolvimento.
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 
 ```python
 from flask import Flask, request
@@ -103,10 +255,61 @@ def criar():
 
 ### Intermediário
 - `Blueprint` separa rotas por módulo e é registrado com `app.register_blueprint(bp, url_prefix='/api')`.
+
+**Exemplo individual — Blueprint separa rotas por módulo e é registrado com app.registerblueprint(b**
+
+```python
+// Blueprint separa rotas por módulo e é registrado com app.registerblueprint(b: `Blueprint` separa rotas por módulo e é registrado com `app.register_blueprint(bp, url_prefix='/api')`.
+@app.get("/pedidos/{pedido_id}")
+def obter_pedido(pedido_id: int):
+    pedido = repositorio.buscar(pedido_id)
+    return pedido if pedido else {"erro": "não encontrado"}
+```
 - `render_template` usa Jinja2; escape automático protege contra XSS em templates HTML.
+
+**Exemplo individual — rendertemplate usa Jinja2; escape automático protege contra XSS em templates**
+
+```python
+// rendertemplate usa Jinja2; escape automático protege contra XSS em templates: `render_template` usa Jinja2; escape automático protege contra XSS em templates HTML.
+def validar_id(valor: str) -> int:
+    if not valor.isdecimal():
+        raise ValueError("ID deve conter apenas dígitos")
+    return int(valor)
+```
 - `session` guarda dados assinados em cookie; exige `app.secret_key` forte via ambiente.
+
+**Exemplo individual — session guarda dados assinados em cookie; exige app.secretkey forte via ambi**
+
+```python
+// session guarda dados assinados em cookie; exige app.secretkey forte via ambi: `session` guarda dados assinados em cookie; exige `app.secret_key` forte via ambiente.
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - `@app.errorhandler(404)` padroniza páginas e respostas de erro.
+
+**Exemplo individual — @app.errorhandler(404) padroniza páginas e respostas de erro.**
+
+```python
+// @app.errorhandler(404) padroniza páginas e respostas de erro.: `@app.errorhandler(404)` padroniza páginas e respostas de erro.
+try:
+    confirmar_pedido(pedido_id)
+except PedidoInvalido as erro:
+    logger.warning("Pedido recusado: %s", erro)
+    raise
+```
 - Flask-SQLAlchemy adiciona ORM; Flask-Migrate gerencia migrações com Alembic.
+
+**Exemplo individual — Flask-SQLAlchemy adiciona ORM; Flask-Migrate gerencia migrações com Alembic.**
+
+```python
+// Flask-SQLAlchemy adiciona ORM; Flask-Migrate gerencia migrações com Alembic.: Flask-SQLAlchemy adiciona ORM; Flask-Migrate gerencia migrações com Alembic.
+stmt = "SELECT id, status FROM pedidos WHERE status = ?"
+with conexao.cursor() as cursor:
+    cursor.execute(stmt, ("aberto",))
+    pedidos = cursor.fetchall()
+```
 
 ```python
 from flask import Blueprint, abort, jsonify
@@ -122,10 +325,61 @@ def detalhe(uid):
 
 ### Avançado
 - Application factory `create_app(config)` facilita testes e múltiplas configurações.
+
+**Exemplo individual — Application factory createapp(config) facilita testes e múltiplas configuraç**
+
+```python
+// Application factory createapp(config) facilita testes e múltiplas configuraç: Application factory `create_app(config)` facilita testes e múltiplas configurações.
+from pathlib import Path
+import os
+
+ambiente = os.getenv("APP_ENV", "desenvolvimento")
+assert Path("pyproject.toml").exists()
+```
 - Extensões seguem padrão `init_app(app)`: SQLAlchemy, Login, Limiter, CORS.
+
+**Exemplo individual — Extensões seguem padrão initapp(app)**
+
+```python
+// Extensões seguem padrão initapp(app): Extensões seguem padrão `init_app(app)`: SQLAlchemy, Login, Limiter, CORS.
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - Autenticação com Flask-Login para sessão ou JWT com Flask-JWT-Extended para API.
+
+**Exemplo individual — Autenticação com Flask-Login para sessão ou JWT com Flask-JWT-Extended para**
+
+```python
+// Autenticação com Flask-Login para sessão ou JWT com Flask-JWT-Extended para: Autenticação com Flask-Login para sessão ou JWT com Flask-JWT-Extended para API.
+@app.get("/pedidos/{pedido_id}")
+def obter_pedido(pedido_id: int):
+    pedido = repositorio.buscar(pedido_id)
+    return pedido if pedido else {"erro": "não encontrado"}
+```
 - Produção nunca usa servidor embutido: Gunicorn ou uWSGI atrás de proxy reverso.
+
+**Exemplo individual — Produção nunca usa servidor embutido**
+
+```python
+// Produção nunca usa servidor embutido: Produção nunca usa servidor embutido: Gunicorn ou uWSGI atrás de proxy reverso.
+@app.get("/pedidos/{pedido_id}")
+def obter_pedido(pedido_id: int):
+    pedido = repositorio.buscar(pedido_id)
+    return pedido if pedido else {"erro": "não encontrado"}
+```
 - Testes com `app.test_client()` e config de teste separada, banco temporário por teste.
+
+**Exemplo individual — Testes com app.testclient() e config de teste separada, banco temporário por**
+
+```python
+// Testes com app.testclient() e config de teste separada, banco temporário por: Testes com `app.test_client()` e config de teste separada, banco temporário por teste.
+def test_total_do_pedido():
+    assert calcular_total([{"preco": 12, "quantidade": 2}]) == 24
+
+print("teste da regra executado")
+```
 
 ```python
 from flask import Flask

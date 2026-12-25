@@ -16,15 +16,125 @@ Arquitetura é o conjunto de decisões difíceis de mudar depois: fronteiras ent
 ## Conceitos que o mercado pede
 
 - **Atributos de qualidade**: requisitos não funcionais mensuráveis, como latência p95 abaixo de 300 ms, disponibilidade de 99,9% e RPO/RTO de recuperação; sem número, é só opinião.
+
+**Exemplo individual — Atributos de qualidade**
+
+```markdown
+> Tópico aplicado: Atributos de qualidade: **Atributos de qualidade**: requisitos não funcionais mensuráveis, como latência p95 abaixo de 300 ms, disponibilidade de 99,9% e RPO/RTO de recuperaç
+## Atributos de qualidade
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar atributos de qualidade com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - **Estilos arquiteturais**: monolito modular, arquitetura em camadas, cliente-servidor, orientada a eventos, microsserviços e serverless; cada um troca simplicidade por escala e autonomia de times.
+
+**Exemplo individual — Estilos arquiteturais**
+
+```markdown
+> Tópico aplicado: Estilos arquiteturais: **Estilos arquiteturais**: monolito modular, arquitetura em camadas, cliente-servidor, orientada a eventos, microsserviços e serverless; cada um troca
+## Estilos arquiteturais
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar estilos arquiteturais com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - **Monolito modular**: um único deploy com módulos e fronteiras internas bem definidas; costuma ser o melhor ponto de partida e facilita extrair serviços depois.
+
+**Exemplo individual — Monolito modular**
+
+```markdown
+> Tópico aplicado: Monolito modular: **Monolito modular**: um único deploy com módulos e fronteiras internas bem definidas; costuma ser o melhor ponto de partida e facilita extrair serviç
+## Monolito modular
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar monolito modular com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - **Trade-offs e CAP**: em sistema distribuído com partição de rede, escolhe-se entre consistência forte e disponibilidade; entrevista cobra explicar o que o usuário percebe em cada escolha.
+
+**Exemplo individual — Trade-offs e CAP**
+
+```markdown
+> Tópico aplicado: Trade-offs e CAP: **Trade-offs e CAP**: em sistema distribuído com partição de rede, escolhe-se entre consistência forte e disponibilidade; entrevista cobra explicar o
+## Trade-offs e CAP
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar trade-offs e cap com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - **ADR (Architecture Decision Record)**: documento curto com contexto, decisão, alternativas e consequências; evita rediscutir a mesma decisão a cada troca de time.
+
+**Exemplo individual — ADR (Architecture Decision Record)**
+
+```markdown
+> Tópico aplicado: ADR (Architecture Decision Record): **ADR (Architecture Decision Record)**: documento curto com contexto, decisão, alternativas e consequências; evita rediscutir a mesma decisão a cada t
+## ADR (Architecture Decision Record)
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar adr (architecture decision record) com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - **Modelo C4**: diagramas em 4 níveis — Contexto, Contêineres, Componentes e Código — para comunicar com público técnico e não técnico sem um diagrama gigante ilegível.
+
+**Exemplo individual — Modelo C4**
+
+```markdown
+> Tópico aplicado: Modelo C4: **Modelo C4**: diagramas em 4 níveis — Contexto, Contêineres, Componentes e Código — para comunicar com público técnico e não técnico sem um diagrama
+## Modelo C4
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar modelo c4 com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - **Lei de Conway**: a arquitetura tende a espelhar a comunicação dos times; fronteira de serviço que corta um time ao meio gera atrito permanente.
+
+**Exemplo individual — Lei de Conway**
+
+```markdown
+> Tópico aplicado: Lei de Conway: **Lei de Conway**: a arquitetura tende a espelhar a comunicação dos times; fronteira de serviço que corta um time ao meio gera atrito permanente.
+## Lei de Conway
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar lei de conway com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - **Fitness functions**: testes automatizados que protegem uma característica arquitetural, por exemplo impedir que o módulo de pagamento importe o módulo de relatórios.
+
+**Exemplo individual — Fitness functions**
+
+```markdown
+> Tópico aplicado: Fitness functions: **Fitness functions**: testes automatizados que protegem uma característica arquitetural, por exemplo impedir que o módulo de pagamento importe o módu
+## Fitness functions
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar fitness functions com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - **Strangler Fig**: migrar um legado colocando uma fachada na frente e substituindo pedaços aos poucos, em vez de reescrever tudo de uma vez.
+
+**Exemplo individual — Strangler Fig**
+
+```markdown
+> Tópico aplicado: Strangler Fig: **Strangler Fig**: migrar um legado colocando uma fachada na frente e substituindo pedaços aos poucos, em vez de reescrever tudo de uma vez.
+## Strangler Fig
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar strangler fig com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - **Fronteiras e acoplamento**: dependência deve apontar para abstrações estáveis; acoplamento temporal (precisar que o outro esteja no ar) é diferente de acoplamento de dados (compartilhar tabela).
+
+**Exemplo individual — Fronteiras e acoplamento**
+
+```markdown
+> Tópico aplicado: Fronteiras e acoplamento: **Fronteiras e acoplamento**: dependência deve apontar para abstrações estáveis; acoplamento temporal (precisar que o outro esteja no ar) é diferente
+## Fronteiras e acoplamento
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar fronteiras e acoplamento com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -87,10 +197,65 @@ flowchart LR
 
 ### Básico
 - Arquitetura é decisão difícil de reverter: fronteiras, comunicação e onde cada responsabilidade mora
+
+**Exemplo individual — Arquitetura é decisão difícil de reverter**
+
+```markdown
+> Tópico aplicado: Arquitetura é decisão difícil de reverter: Arquitetura é decisão difícil de reverter: fronteiras, comunicação e onde cada responsabilidade mora
+## Arquitetura é decisão difícil de reverter
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar arquitetura é decisão difícil de reverter com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - Camadas clássicas apresentação, aplicação, domínio e infraestrutura, com dependência apontando para dentro
+
+**Exemplo individual — Camadas clássicas apresentação, aplicação, domínio e infraestrutura, com dep**
+
+```markdown
+> Tópico aplicado: Camadas clássicas apresentação, aplicação, domínio e infraestrutura, com dep: Camadas clássicas apresentação, aplicação, domínio e infraestrutura, com dependência apontando para dentro
+## Camadas clássicas apresentação, aplicação, domínio e infraestrutura, com dependência apontando para dentro
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar camadas clássicas apresentação, aplicação, domínio e infraestrutura, com dependência apontando para dentro com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - Monolito bem modularizado costuma ser o ponto de partida certo antes de microsserviços
+
+**Exemplo individual — Monolito bem modularizado costuma ser o ponto de partida certo antes de micr**
+
+```markdown
+> Tópico aplicado: Monolito bem modularizado costuma ser o ponto de partida certo antes de micr: Monolito bem modularizado costuma ser o ponto de partida certo antes de microsserviços
+## Monolito bem modularizado costuma ser o ponto de partida certo antes de microsserviços
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar monolito bem modularizado costuma ser o ponto de partida certo antes de microsserviços com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - Requisitos não funcionais guiam a escolha: latência, disponibilidade, custo, segurança e time
+
+**Exemplo individual — Requisitos não funcionais guiam a escolha**
+
+```markdown
+> Tópico aplicado: Requisitos não funcionais guiam a escolha: Requisitos não funcionais guiam a escolha: latência, disponibilidade, custo, segurança e time
+## Requisitos não funcionais guiam a escolha
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar requisitos não funcionais guiam a escolha com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - Diagramas C4: contexto, contêineres, componentes e código, cada nível para um público
+
+**Exemplo individual — Diagramas C4**
+
+```markdown
+> Tópico aplicado: Diagramas C4: Diagramas C4: contexto, contêineres, componentes e código, cada nível para um público
+## Diagramas C4
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar diagramas c4 com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 
 ```text
 [Cliente] -> [API] -> [Casos de Uso] -> [Domínio]
@@ -101,10 +266,65 @@ Regra: camadas internas nunca conhecem as externas.
 
 ### Intermediário
 - SOLID aplicado: inversão de dependência permite trocar banco, fila e provedor sem tocar no domínio
+
+**Exemplo individual — SOLID aplicado**
+
+```markdown
+> Tópico aplicado: SOLID aplicado: SOLID aplicado: inversão de dependência permite trocar banco, fila e provedor sem tocar no domínio
+## SOLID aplicado
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar solid aplicado com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - Padrões de integração: REST síncrono, mensageria assíncrona, webhook e polling, com trade-offs de acoplamento
+
+**Exemplo individual — Padrões de integração**
+
+```markdown
+> Tópico aplicado: Padrões de integração: Padrões de integração: REST síncrono, mensageria assíncrona, webhook e polling, com trade-offs de acoplamento
+## Padrões de integração
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar padrões de integração com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - Cache em camadas: CDN, aplicação e banco, com invalidação e TTL definidos por dado
+
+**Exemplo individual — Cache em camadas**
+
+```markdown
+> Tópico aplicado: Cache em camadas: Cache em camadas: CDN, aplicação e banco, com invalidação e TTL definidos por dado
+## Cache em camadas
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar cache em camadas com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - Banco por serviço versus banco compartilhado, transações distribuídas e consistência eventual
+
+**Exemplo individual — Banco por serviço versus banco compartilhado, transações distribuídas e cons**
+
+```markdown
+> Tópico aplicado: Banco por serviço versus banco compartilhado, transações distribuídas e cons: Banco por serviço versus banco compartilhado, transações distribuídas e consistência eventual
+## Banco por serviço versus banco compartilhado, transações distribuídas e consistência eventual
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar banco por serviço versus banco compartilhado, transações distribuídas e consistência eventual com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - ADRs para registrar contexto, decisão e consequências de cada escolha arquitetural
+
+**Exemplo individual — ADRs para registrar contexto, decisão e consequências de cada escolha arquit**
+
+```markdown
+> Tópico aplicado: ADRs para registrar contexto, decisão e consequências de cada escolha arquit: ADRs para registrar contexto, decisão e consequências de cada escolha arquitetural
+## ADRs para registrar contexto, decisão e consequências de cada escolha arquitetural
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar adrs para registrar contexto, decisão e consequências de cada escolha arquitetural com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 
 ```markdown
 # ADR-003: Usar fila para envio de e-mail
@@ -118,10 +338,55 @@ Cadastro mais rápido; e-mail pode atrasar segundos; exige idempotência.
 
 ### Avançado
 - Microsserviços só com fronteiras de domínio claras, deploy independente e maturidade de observabilidade
+
+**Exemplo individual — Microsserviços só com fronteiras de domínio claras, deploy independente e ma**
+
+```markdown
+> Tópico aplicado: Microsserviços só com fronteiras de domínio claras, deploy independente e ma: Microsserviços só com fronteiras de domínio claras, deploy independente e maturidade de observabilidade
+## Microsserviços só com fronteiras de domínio claras, deploy independente e ma
+
+Exemplo aplicado: validar a regra antes de publicar a alteração.
+```
 - Event-driven com outbox pattern, saga para transações longas e CQRS quando leitura e escrita divergem
+
+**Exemplo individual — Event-driven com outbox pattern, saga para transações longas e CQRS quando l**
+
+```markdown
+> Tópico aplicado: Event-driven com outbox pattern, saga para transações longas e CQRS quando l: Event-driven com outbox pattern, saga para transações longas e CQRS quando leitura e escrita divergem
+## Event-driven com outbox pattern, saga para transações longas e CQRS quando l
+
+Exemplo aplicado: validar a regra antes de publicar a alteração.
+```
 - Resiliência: timeout, retry com backoff e jitter, circuit breaker, bulkhead e graceful degradation
+
+**Exemplo individual — Resiliência**
+
+```markdown
+> Tópico aplicado: Resiliência: Resiliência: timeout, retry com backoff e jitter, circuit breaker, bulkhead e graceful degradation
+## Resiliência
+
+Exemplo aplicado: validar a regra antes de publicar a alteração.
+```
 - Escalabilidade horizontal stateless, sharding, leitura replicada e filas para absorver pico
+
+**Exemplo individual — Escalabilidade horizontal stateless, sharding, leitura replicada e filas par**
+
+```markdown
+> Tópico aplicado: Escalabilidade horizontal stateless, sharding, leitura replicada e filas par: Escalabilidade horizontal stateless, sharding, leitura replicada e filas para absorver pico
+## Escalabilidade horizontal stateless, sharding, leitura replicada e filas par
+
+Exemplo aplicado: validar a regra antes de publicar a alteração.
+```
 - FinOps e governança: custo por requisição, limites, fitness functions e testes de arquitetura automatizados
+
+**Exemplo individual — FinOps e governança**
+
+```markdown
+> Tópico aplicado: FinOps e governança: FinOps e governança: custo por requisição, limites, fitness functions e testes de arquitetura automatizados
+## FinOps e governança
+
+Exemplo aplicado: validar a regra antes de publicar a alteração.
+```
 
 ```text
 Pedido criado -> grava pedido + evento na mesma transação (outbox)

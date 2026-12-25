@@ -14,14 +14,104 @@ PHP é uma linguagem server-side criada para web, executada normalmente via PHP-
 
 ## Conceitos que o mercado pede
 - **declare(strict_types=1)**: força coerção estrita de tipos escalares nas chamadas feitas naquele arquivo; sem ele, uma string numérica pode virar int silenciosamente.
+
+**Exemplo individual — declare(stricttypes=1)**
+
+```php
+// declare(stricttypes=1): **declare(strict_types=1)**: força coerção estrita de tipos escalares nas chamadas feitas naquele arquivo; sem ele, uma string numérica pode virar int
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - **Composer e PSR-4**: gerenciador de dependências e autoload por namespace; `composer.json` declara, `composer.lock` trava versões e `vendor/autoload.php` carrega as classes.
+
+**Exemplo individual — Composer e PSR-4**
+
+```php
+// Composer e PSR-4: **Composer e PSR-4**: gerenciador de dependências e autoload por namespace; `composer.json` declara, `composer.lock` trava versões e `vendor/autoload.
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - **Arrays associativos**: estrutura central da linguagem, servindo como lista, mapa e registro; ordem de inserção é preservada e chaves são int ou string.
+
+**Exemplo individual — Arrays associativos**
+
+```php
+// Arrays associativos: **Arrays associativos**: estrutura central da linguagem, servindo como lista, mapa e registro; ordem de inserção é preservada e chaves são int ou stri
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - **OOP moderno**: classes, interfaces, traits, classes abstratas, `readonly`, propriedades promovidas no construtor, enums com backing value desde o PHP 8.1 e `match`.
+
+**Exemplo individual — OOP moderno**
+
+```php
+// OOP moderno: **OOP moderno**: classes, interfaces, traits, classes abstratas, `readonly`, propriedades promovidas no construtor, enums com backing value desde o PH
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - **PDO com prepared statements**: camada de banco com placeholders nomeados ou posicionais, separando SQL de dados e prevenindo SQL injection.
+
+**Exemplo individual — PDO com prepared statements**
+
+```php
+// PDO com prepared statements: **PDO com prepared statements**: camada de banco com placeholders nomeados ou posicionais, separando SQL de dados e prevenindo SQL injection.
+$hash = password_hash($senha, PASSWORD_DEFAULT);
+if (password_verify($tentativa, $hash)) {
+    session_regenerate_id(true);
+}
+```
 - **Superglobais e validação**: `$_GET`, `$_POST`, `$_FILES`, `$_SESSION` e `$_COOKIE` são entrada não confiável e exigem validação com `filter_var`, tipos e checagem explícita.
+
+**Exemplo individual — Superglobais e validação**
+
+```php
+// Superglobais e validação: **Superglobais e validação**: `$_GET`, `$_POST`, `$_FILES`, `$_SESSION` e `$_COOKIE` são entrada não confiável e exigem validação com `filter_var`, ti
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - **Senhas e sessões**: `password_hash` com Argon2id ou bcrypt e `password_verify`; cookies de sessão com `httponly`, `secure` e `samesite`.
+
+**Exemplo individual — Senhas e sessões**
+
+```php
+// Senhas e sessões: **Senhas e sessões**: `password_hash` com Argon2id ou bcrypt e `password_verify`; cookies de sessão com `httponly`, `secure` e `samesite`.
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - **Exceções**: hierarquia `Throwable`, `try/catch/finally` e exceções de domínio em vez de retornar `false` para tudo.
+
+**Exemplo individual — Exceções**
+
+```php
+// Exceções: **Exceções**: hierarquia `Throwable`, `try/catch/finally` e exceções de domínio em vez de retornar `false` para tudo.
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - **OPcache e PHP-FPM**: OPcache guarda bytecode compilado em memória; FPM mantém pool de workers, e cada request nasce e morre sem estado global compartilhado.
+
+**Exemplo individual — OPcache e PHP-FPM**
+
+```php
+// OPcache e PHP-FPM: **OPcache e PHP-FPM**: OPcache guarda bytecode compilado em memória; FPM mantém pool de workers, e cada request nasce e morre sem estado global compar
+$app->get("/pedidos/{id}", function ($request, $response, $args) {
+    $pedido = $this->repositorio->buscar((int) $args["id"]);
+    return $response->withJson($pedido);
+});
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -94,6 +184,40 @@ if ($registro && password_verify($senhaDigitada, $registro['senha_hash'])) {
 
 ### Básico
 - Arquivo começa com `<?php`, variáveis com `---
+
+**Exemplo individual — Arquivo começa com &lt;?php, variáveis com ---**
+
+```php
+// Arquivo começa com &lt;?php, variáveis com ---: Arquivo começa com `<?php`, variáveis com `---
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```title: "PHP"
+slug: "php"
+category: "Linguagens e sistemas"
+level: "Intermediário"
+description: "PHP moderno com tipos, Composer, PDO e segurança para back-end web e entrevistas."
+tags: [php, back-end, web]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+PHP é uma linguagem server-side criada para web, executada normalmente via PHP-FPM atrás de Nginx ou Apache, com modelo request-response e deploy simples. É forte em sites, e-commerces, WordPress e APIs com Laravel ou Symfony, com ecossistema maduro e hospedagem barata. Não é a primeira escolha para processamento pesado de CPU, tempo real com muitas conexões persistentes ou binários de sistema, onde Go, Rust ou Node tendem a encaixar melhor.
+
+## Conceitos que o mercado pede
+- **declare(strict_types=1)**: força coerção estrita de tipos escalares nas chamadas feitas naquele arquivo; sem ele, uma string numérica pode virar int silenciosamente.
+
+
+**Exemplo individual — declare(stricttypes=1)**
+
+```php
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 title: "PHP"
 slug: "php"
 category: "Linguagens e sistemas"
@@ -109,14 +233,102 @@ PHP é uma linguagem server-side criada para web, executada normalmente via PHP-
 
 ## Conceitos que o mercado pede
 - **declare(strict_types=1)**: força coerção estrita de tipos escalares nas chamadas feitas naquele arquivo; sem ele, uma string numérica pode virar int silenciosamente.
+
+**Exemplo individual — declare(stricttypes=1)**
+
+```php
+// declare(stricttypes=1): **declare(strict_types=1)**: força coerção estrita de tipos escalares nas chamadas feitas naquele arquivo; sem ele, uma string numérica pode virar int
+if ($total < 0) { throw new InvalidArgumentException("Total inválido"); }
+return $total;
+```
 - **Composer e PSR-4**: gerenciador de dependências e autoload por namespace; `composer.json` declara, `composer.lock` trava versões e `vendor/autoload.php` carrega as classes.
+
+**Exemplo individual — Composer e PSR-4**
+
+```php
+// Composer e PSR-4: **Composer e PSR-4**: gerenciador de dependências e autoload por namespace; `composer.json` declara, `composer.lock` trava versões e `vendor/autoload.
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - **Arrays associativos**: estrutura central da linguagem, servindo como lista, mapa e registro; ordem de inserção é preservada e chaves são int ou string.
+
+**Exemplo individual — Arrays associativos**
+
+```php
+// Arrays associativos: **Arrays associativos**: estrutura central da linguagem, servindo como lista, mapa e registro; ordem de inserção é preservada e chaves são int ou stri
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - **OOP moderno**: classes, interfaces, traits, classes abstratas, `readonly`, propriedades promovidas no construtor, enums com backing value desde o PHP 8.1 e `match`.
+
+**Exemplo individual — OOP moderno**
+
+```php
+// OOP moderno: **OOP moderno**: classes, interfaces, traits, classes abstratas, `readonly`, propriedades promovidas no construtor, enums com backing value desde o PH
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - **PDO com prepared statements**: camada de banco com placeholders nomeados ou posicionais, separando SQL de dados e prevenindo SQL injection.
+
+**Exemplo individual — PDO com prepared statements**
+
+```php
+// PDO com prepared statements: **PDO com prepared statements**: camada de banco com placeholders nomeados ou posicionais, separando SQL de dados e prevenindo SQL injection.
+$hash = password_hash($senha, PASSWORD_DEFAULT);
+if (password_verify($tentativa, $hash)) {
+    session_regenerate_id(true);
+}
+```
 - **Superglobais e validação**: `$_GET`, `$_POST`, `$_FILES`, `$_SESSION` e `$_COOKIE` são entrada não confiável e exigem validação com `filter_var`, tipos e checagem explícita.
+
+**Exemplo individual — Superglobais e validação**
+
+```php
+// Superglobais e validação: **Superglobais e validação**: `$_GET`, `$_POST`, `$_FILES`, `$_SESSION` e `$_COOKIE` são entrada não confiável e exigem validação com `filter_var`, ti
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - **Senhas e sessões**: `password_hash` com Argon2id ou bcrypt e `password_verify`; cookies de sessão com `httponly`, `secure` e `samesite`.
+
+**Exemplo individual — Senhas e sessões**
+
+```php
+// Senhas e sessões: **Senhas e sessões**: `password_hash` com Argon2id ou bcrypt e `password_verify`; cookies de sessão com `httponly`, `secure` e `samesite`.
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - **Exceções**: hierarquia `Throwable`, `try/catch/finally` e exceções de domínio em vez de retornar `false` para tudo.
+
+**Exemplo individual — Exceções**
+
+```php
+// Exceções: **Exceções**: hierarquia `Throwable`, `try/catch/finally` e exceções de domínio em vez de retornar `false` para tudo.
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - **OPcache e PHP-FPM**: OPcache guarda bytecode compilado em memória; FPM mantém pool de workers, e cada request nasce e morre sem estado global compartilhado.
+
+**Exemplo individual — OPcache e PHP-FPM**
+
+```php
+// OPcache e PHP-FPM: **OPcache e PHP-FPM**: OPcache guarda bytecode compilado em memória; FPM mantém pool de workers, e cada request nasce e morre sem estado global compar
+$app->get("/pedidos/{id}", function ($request, $response, $args) {
+    $pedido = $this->repositorio->buscar((int) $args["id"]);
+    return $response->withJson($pedido);
+});
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |

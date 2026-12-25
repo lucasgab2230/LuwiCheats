@@ -16,14 +16,103 @@ Claude Code é um agente de programação que pode entender um repositório, edi
 ## Conceitos que o mercado pede
 
 - **Contexto do repositório**: arquivos, instruções e conversa que orientam o trabalho; inclua apenas o contexto necessário.
+
+
+**Exemplo individual — Contexto do repositório**
+
+```text
+Objetivo: aplicar contexto do repositório em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - **`CLAUDE.md`**: instruções versionáveis do projeto, como comandos de teste e convenções; mantenha-as concisas e verificáveis.
+
+
+**Exemplo individual — CLAUDE.md**
+
+```text
+Tarefa: criar teste para a regra de desconto.
+Contexto: desconto não pode deixar o total negativo.
+Critério: inclua caso limite e execute a suíte relevante.
+```
+
 - **Plan mode**: permite estruturar uma mudança antes de editar; útil para tarefas com vários arquivos ou requisitos ambíguos.
+
+
+**Exemplo individual — Plan mode**
+
+```text
+Objetivo: aplicar plan mode em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - **Tools e permissões**: acesso a leitura, edição, shell e integrações deve seguir o menor privilégio possível.
+
+
+**Exemplo individual — Tools e permissões**
+
+```text
+Objetivo: aplicar tools e permissões em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - **Hooks**: comandos locais que automatizam ações em eventos do fluxo; são código executável e devem ser revisados como qualquer script.
+
+
+**Exemplo individual — Hooks**
+
+```text
+Objetivo: aplicar hooks em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - **MCP**: protocolo para conectar ferramentas e fontes externas; servidores conectados ampliam acesso e também a superfície de risco.
+
+
+**Exemplo individual — MCP**
+
+```text
+Objetivo: aplicar mcp em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - **Subagents**: delegam tarefas delimitadas; entregáveis e limites precisam ser claros para evitar trabalho duplicado ou contexto excessivo.
+
+
+**Exemplo individual — Subagents**
+
+```text
+Objetivo: aplicar subagents em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - **Diff e validação**: revise alterações, rode testes pertinentes e confira o estado do Git antes de encerrar.
+
+
+**Exemplo individual — Diff e validação**
+
+```text
+Objetivo: aplicar diff e validação em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - **Sessão e memória**: retome conversas com contexto, mas não assuma que uma sessão anterior representa o estado atual do branch.
+
+
+**Exemplo individual — Sessão e memória**
+
+```text
+Objetivo: aplicar sessão e memória em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -69,9 +158,48 @@ Arquivo de instruções conciso na raiz:
 ### Básico
 
 - Inicie na raiz correta e confira branch e estado do Git.
+
+
+**Exemplo individual — Inicie na raiz correta e confira branch e estado do Git.**
+
+```text
+Objetivo: aplicar inicie na raiz correta e confira branch e estado do git em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - Peça primeiro um resumo do fluxo e dos arquivos relevantes se ainda não conhece a área.
+
+
+**Exemplo individual — Peça primeiro um resumo do fluxo e dos arquivos relevantes se ainda não conh**
+
+```text
+Objetivo: aplicar peça primeiro um resumo do fluxo e dos arquivos relevantes se ainda não conhece a área em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - Defina se o agente pode editar, quais caminhos são permitidos e o que deve ser validado.
+
+
+**Exemplo individual — Defina se o agente pode editar, quais caminhos são permitidos e o que deve s**
+
+```text
+Objetivo: aplicar defina se o agente pode editar, quais caminhos são permitidos e o que deve ser validado em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - Inspecione o diff final e execute os testes no seu ambiente.
+
+
+**Exemplo individual — Inspecione o diff final e execute os testes no seu ambiente.**
+
+```text
+Objetivo: aplicar inspecione o diff final e execute os testes no seu ambiente em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 
 ```bash
 git status --short
@@ -82,9 +210,48 @@ claude
 ### Intermediário
 
 - Use `CLAUDE.md` para comandos duráveis e instruções compartilhadas, não para repetir toda a documentação.
+
+
+**Exemplo individual — Use CLAUDE.md para comandos duráveis e instruções compartilhadas, não para r**
+
+```text
+Objetivo: aplicar use `claude.md` para comandos duráveis e instruções compartilhadas, não para repetir toda a documentação em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - Faça tarefas pequenas com escopo explícito: resultado, arquivos fora de escopo e validação esperada.
+
+
+**Exemplo individual — Faça tarefas pequenas com escopo explícito**
+
+```text
+Objetivo: aplicar faça tarefas pequenas com escopo explícito em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - Use modo de planejamento para mudanças com dependências ou decisões ainda não resolvidas.
+
+
+**Exemplo individual — Use modo de planejamento para mudanças com dependências ou decisões ainda nã**
+
+```text
+Objetivo: aplicar use modo de planejamento para mudanças com dependências ou decisões ainda não resolvidas em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - Configure permissões por ferramenta e revise configurações locais e compartilhadas antes de usar.
+
+
+**Exemplo individual — Configure permissões por ferramenta e revise configurações locais e comparti**
+
+```text
+Objetivo: aplicar configure permissões por ferramenta e revise configurações locais e compartilhadas antes de usar em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 
 ```text
 Adicione tratamento para resposta 429 no cliente HTTP.
@@ -95,9 +262,48 @@ Não altere dependências nem arquivos de configuração.
 ### Avançado
 
 - Integre hooks, MCP e subagents somente quando reduzirem trabalho repetitivo com limites explícitos.
+
+
+**Exemplo individual — Integre hooks, MCP e subagents somente quando reduzirem trabalho repetitivo**
+
+```text
+Objetivo: aplicar integre hooks, mcp e subagents somente quando reduzirem trabalho repetitivo com limites explícitos em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - Use execução não interativa para automação controlada; valide entrada, saída e status de processo no chamador.
+
+
+**Exemplo individual — Use execução não interativa para automação controlada; valide entrada, saída**
+
+```text
+Objetivo: aplicar use execução não interativa para automação controlada; valide entrada, saída e status de processo no chamador em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - Para tarefas paralelas, delimite arquivos e contratos e integre os resultados numa única revisão de diff.
+
+
+**Exemplo individual — Para tarefas paralelas, delimite arquivos e contratos e integre os resultado**
+
+```text
+Objetivo: aplicar para tarefas paralelas, delimite arquivos e contratos e integre os resultados numa única revisão de diff em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
+
 - Separe instruções globais, instruções do projeto e configurações pessoais para evitar vazamento de política local.
+
+
+**Exemplo individual — Separe instruções globais, instruções do projeto e configurações pessoais pa**
+
+```text
+Objetivo: aplicar separe instruções globais, instruções do projeto e configurações pessoais para evitar vazamento de política local em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 
 ## Checklist de produção e entrevista
 

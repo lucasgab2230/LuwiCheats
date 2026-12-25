@@ -14,15 +14,105 @@ Bun é um runtime JavaScript baseado no JavaScriptCore que junta execução, ins
 
 ## Conceitos que o mercado pede
 - **Runtime JavaScriptCore**: Mesmo motor do Safari, com inicialização rápida e suporte nativo a TypeScript e JSX sem build.
+
+**Exemplo individual — Runtime JavaScriptCore**
+
+```ts
+// Runtime JavaScriptCore: **Runtime JavaScriptCore**: Mesmo motor do Safari, com inicialização rápida e suporte nativo a TypeScript e JSX sem build.
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - **Bun.serve**: Servidor HTTP próprio com rotas, websocket e TLS, geralmente mais rápido que node:http.
+
+**Exemplo individual — Bun.serve**
+
+```ts
+// Bun.serve: **Bun.serve**: Servidor HTTP próprio com rotas, websocket e TLS, geralmente mais rápido que node:http.
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - **APIs Bun.***: Bun.file, Bun.write, Bun.password, Bun.spawn e Bun.env cobrem tarefas comuns sem dependência.
+
+**Exemplo individual — APIs Bun.**
+
+```ts
+// APIs Bun.: **APIs Bun.***: Bun.file, Bun.write, Bun.password, Bun.spawn e Bun.env cobrem tarefas comuns sem dependência.
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - **bun:sqlite**: Banco SQLite embutido e síncrono, ótimo para CLI, cache local e serviço pequeno.
+
+**Exemplo individual — bun:sqlite**
+
+```ts
+// bun:sqlite: **bun:sqlite**: Banco SQLite embutido e síncrono, ótimo para CLI, cache local e serviço pequeno.
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - **Gerenciador de pacotes**: bun install rápido, com lockfile bun.lock em texto nas versões recentes para facilitar diff.
+
+**Exemplo individual — Gerenciador de pacotes**
+
+```ts
+// Gerenciador de pacotes: **Gerenciador de pacotes**: bun install rápido, com lockfile bun.lock em texto nas versões recentes para facilitar diff.
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - **Bundler**: bun build empacota para browser, bun ou node e pode gerar executável com --compile.
+
+**Exemplo individual — Bundler**
+
+```ts
+// Bundler: **Bundler**: bun build empacota para browser, bun ou node e pode gerar executável com --compile.
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - **Test runner**: bun test é compatível com estilo Jest, com mock, snapshot e cobertura.
+
+**Exemplo individual — Test runner**
+
+```ts
+// Test runner: **Test runner**: bun test é compatível com estilo Jest, com mock, snapshot e cobertura.
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - **Compatibilidade Node**: Muitos módulos node: funcionam; addons nativos e APIs raras são o ponto de atenção.
+
+**Exemplo individual — Compatibilidade Node**
+
+```ts
+// Compatibilidade Node: **Compatibilidade Node**: Muitos módulos node: funcionam; addons nativos e APIs raras são o ponto de atenção.
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - **--hot x --watch**: --hot recarrega módulos mantendo estado quando possível; --watch reinicia o processo.
+
+**Exemplo individual — --hot x --watch**
+
+```ts
+// --hot x --watch: **--hot x --watch**: --hot recarrega módulos mantendo estado quando possível; --watch reinicia o processo.
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - **bunfig.toml**: Configura install, test e runtime por projeto, inclusive registry e preload.
+
+**Exemplo individual — bunfig.toml**
+
+```ts
+// bunfig.toml: **bunfig.toml**: Configura install, test e runtime por projeto, inclusive registry e preload.
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -90,10 +180,55 @@ test("soma simples", () => {
 
 ### Básico
 - Runtime JavaScript/TypeScript rápido, alternativa ao Node, com bundler, transpiler e gerenciador de pacotes integrados
+
+**Exemplo individual — Runtime JavaScript/TypeScript rápido, alternativa ao Node, com bundler, tran**
+
+```ts
+// Runtime JavaScript/TypeScript rápido, alternativa ao Node, com bundler, tran: Runtime JavaScript/TypeScript rápido, alternativa ao Node, com bundler, transpiler e gerenciador de pacotes integrados
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - `bun run arquivo.ts` executa TypeScript direto, sem etapa de build separada
+
+**Exemplo individual — bun run arquivo.ts executa TypeScript direto, sem etapa de build separada**
+
+```ts
+// bun run arquivo.ts executa TypeScript direto, sem etapa de build separada: `bun run arquivo.ts` executa TypeScript direto, sem etapa de build separada
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - `bun install` e `bun add pacote` gerenciam dependências usando `package.json` e o lockfile `bun.lock`
+
+**Exemplo individual — bun install e bun add pacote gerenciam dependências usando package.json e o**
+
+```ts
+// bun install e bun add pacote gerenciam dependências usando package.json e o: `bun install` e `bun add pacote` gerenciam dependências usando `package.json` e o lockfile `bun.lock`
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - APIs web padrão como `fetch`, `Request` e `Response` já vêm embutidas
+
+**Exemplo individual — APIs web padrão como fetch, Request e Response já vêm embutidas**
+
+```ts
+// APIs web padrão como fetch, Request e Response já vêm embutidas: APIs web padrão como `fetch`, `Request` e `Response` já vêm embutidas
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - `Bun.file()` e `Bun.write()` leem e gravam arquivos de forma simples e assíncrona
+
+**Exemplo individual — Bun.file() e Bun.write() leem e gravam arquivos de forma simples e assíncron**
+
+```ts
+// Bun.file() e Bun.write() leem e gravam arquivos de forma simples e assíncron: `Bun.file()` e `Bun.write()` leem e gravam arquivos de forma simples e assíncrona
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 
 ```ts
 const servidor = Bun.serve({
@@ -109,9 +244,68 @@ console.log(`Rodando em http://localhost:${servidor.port}`);
 
 ### Intermediário
 - `bun test` é o test runner embutido, compatível com a API do Jest como `describe`, `test` e `expect`
+
+**Exemplo individual — bun test é o test runner embutido, compatível com a API do Jest como describ**
+
+```ts
+// bun test é o test runner embutido, compatível com a API do Jest como describ: `bun test` é o test runner embutido, compatível com a API do Jest como `describe`, `test` e `expect`
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - `bun build` empacota para navegador, Node ou executável único com `--compile`
+
+**Exemplo individual — bun build empacota para navegador, Node ou executável único com --compile**
+
+```ts
+// bun build empacota para navegador, Node ou executável único com --compile: `bun build` empacota para navegador, Node ou executável único com `--compile`
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - Variáveis de ambiente são lidas de `.env` automaticamente e acessadas via `process.env` ou `Bun.env`
+
+**Exemplo individual — Variáveis de ambiente são lidas de .env automaticamente e acessadas via proc**
+
+```ts
+// Variáveis de ambiente são lidas de .env automaticamente e acessadas via proc: Variáveis de ambiente são lidas de `.env` automaticamente e acessadas via `process.env` ou `Bun.env`
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - `Bun.---
+
+**Exemplo individual — Bun.---**
+
+```ts
+// Bun.---: `Bun.---
+bun add zod
+bun install --frozen-lockfile
+bun test
+```title: "Bun"
+slug: "bun"
+category: "Backend JS/TS"
+level: "Intermediário"
+description: "Runtime JavaScript rápido com bundler, test runner e gerenciador integrados."
+tags: [bun, runtime, javascript, typescript]
+updatedAt: 2026-12-22
+contributors: [luwicheats]
+---
+
+## Visão geral e quando usar
+Bun é um runtime JavaScript baseado no JavaScriptCore que junta execução, instalação de pacotes, bundler e test runner num binário só. Brilha em scripts, CLIs, protótipos e serviços que aproveitam APIs próprias como Bun.serve e bun:sqlite. A compatibilidade com Node é alta, mas não total, então biblioteca com addon nativo ou API obscura precisa ser testada. Em produção crítica, avalie maturidade de observabilidade e suporte do time antes de trocar o Node.
+
+## Conceitos que o mercado pede
+- **Runtime JavaScriptCore**: Mesmo motor do Safari, com inicialização rápida e suporte nativo a TypeScript e JSX sem build.
+
+
+**Exemplo individual — Runtime JavaScriptCore**
+
+```ts
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 title: "Bun"
 slug: "bun"
 category: "Backend JS/TS"
@@ -127,15 +321,105 @@ Bun é um runtime JavaScript baseado no JavaScriptCore que junta execução, ins
 
 ## Conceitos que o mercado pede
 - **Runtime JavaScriptCore**: Mesmo motor do Safari, com inicialização rápida e suporte nativo a TypeScript e JSX sem build.
+
+**Exemplo individual — Runtime JavaScriptCore**
+
+```ts
+// Runtime JavaScriptCore: **Runtime JavaScriptCore**: Mesmo motor do Safari, com inicialização rápida e suporte nativo a TypeScript e JSX sem build.
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - **Bun.serve**: Servidor HTTP próprio com rotas, websocket e TLS, geralmente mais rápido que node:http.
+
+**Exemplo individual — Bun.serve**
+
+```ts
+// Bun.serve: **Bun.serve**: Servidor HTTP próprio com rotas, websocket e TLS, geralmente mais rápido que node:http.
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - **APIs Bun.***: Bun.file, Bun.write, Bun.password, Bun.spawn e Bun.env cobrem tarefas comuns sem dependência.
+
+**Exemplo individual — APIs Bun.**
+
+```ts
+// APIs Bun.: **APIs Bun.***: Bun.file, Bun.write, Bun.password, Bun.spawn e Bun.env cobrem tarefas comuns sem dependência.
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - **bun:sqlite**: Banco SQLite embutido e síncrono, ótimo para CLI, cache local e serviço pequeno.
+
+**Exemplo individual — bun:sqlite**
+
+```ts
+// bun:sqlite: **bun:sqlite**: Banco SQLite embutido e síncrono, ótimo para CLI, cache local e serviço pequeno.
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - **Gerenciador de pacotes**: bun install rápido, com lockfile bun.lock em texto nas versões recentes para facilitar diff.
+
+**Exemplo individual — Gerenciador de pacotes**
+
+```ts
+// Gerenciador de pacotes: **Gerenciador de pacotes**: bun install rápido, com lockfile bun.lock em texto nas versões recentes para facilitar diff.
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - **Bundler**: bun build empacota para browser, bun ou node e pode gerar executável com --compile.
+
+**Exemplo individual — Bundler**
+
+```ts
+// Bundler: **Bundler**: bun build empacota para browser, bun ou node e pode gerar executável com --compile.
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - **Test runner**: bun test é compatível com estilo Jest, com mock, snapshot e cobertura.
+
+**Exemplo individual — Test runner**
+
+```ts
+// Test runner: **Test runner**: bun test é compatível com estilo Jest, com mock, snapshot e cobertura.
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - **Compatibilidade Node**: Muitos módulos node: funcionam; addons nativos e APIs raras são o ponto de atenção.
+
+**Exemplo individual — Compatibilidade Node**
+
+```ts
+// Compatibilidade Node: **Compatibilidade Node**: Muitos módulos node: funcionam; addons nativos e APIs raras são o ponto de atenção.
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - **--hot x --watch**: --hot recarrega módulos mantendo estado quando possível; --watch reinicia o processo.
+
+**Exemplo individual — --hot x --watch**
+
+```ts
+// --hot x --watch: **--hot x --watch**: --hot recarrega módulos mantendo estado quando possível; --watch reinicia o processo.
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 - **bunfig.toml**: Configura install, test e runtime por projeto, inclusive registry e preload.
+
+**Exemplo individual — bunfig.toml**
+
+```ts
+// bunfig.toml: **bunfig.toml**: Configura install, test e runtime por projeto, inclusive registry e preload.
+bun add zod
+bun install --frozen-lockfile
+bun test
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |

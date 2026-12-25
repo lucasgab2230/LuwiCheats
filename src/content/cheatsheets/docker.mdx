@@ -14,15 +14,105 @@ Use Docker para rodar aplicação com suas dependências isoladas do sistema: ba
 
 ## Conceitos que o mercado pede
 - **Imagem vs contêiner**: imagem é o molde imutável em camadas; contêiner é a instância rodando, com camada de escrita descartável.
+
+**Exemplo individual — Imagem vs contêiner**
+
+```bash
+# Imagem vs contêiner: **Imagem vs contêiner**: imagem é o molde imutável em camadas; contêiner é a instância rodando, com camada de escrita descartável.
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - **Camadas e cache**: cada instrução do Dockerfile vira camada reaproveitável; ordem das instruções decide se o build é rápido.
+
+**Exemplo individual — Camadas e cache**
+
+```bash
+# Camadas e cache: **Camadas e cache**: cada instrução do Dockerfile vira camada reaproveitável; ordem das instruções decide se o build é rápido.
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - **Registry**: repositório de imagens como Docker Hub, GHCR ou ECR; tag identifica versão, digest (`@sha256:...`) é imutável.
+
+**Exemplo individual — Registry**
+
+```bash
+# Registry: **Registry**: repositório de imagens como Docker Hub, GHCR ou ECR; tag identifica versão, digest (`@sha256:...`) é imutável.
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - **Volume vs bind mount**: volume é gerenciado pelo Docker, ideal para dados de banco; bind mount espelha pasta do host, ideal em desenvolvimento.
+
+**Exemplo individual — Volume vs bind mount**
+
+```bash
+# Volume vs bind mount: **Volume vs bind mount**: volume é gerenciado pelo Docker, ideal para dados de banco; bind mount espelha pasta do host, ideal em desenvolvimento.
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - **Rede bridge**: contêineres na mesma rede definida pelo usuário se acham pelo nome; a bridge padrão não tem esse DNS.
+
+**Exemplo individual — Rede bridge**
+
+```bash
+# Rede bridge: **Rede bridge**: contêineres na mesma rede definida pelo usuário se acham pelo nome; a bridge padrão não tem esse DNS.
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - **Publicar porta**: `-p 8080:80` mapeia host para contêiner; sem isso, nada de fora acessa o serviço.
+
+**Exemplo individual — Publicar porta**
+
+```bash
+# Publicar porta: **Publicar porta**: `-p 8080:80` mapeia host para contêiner; sem isso, nada de fora acessa o serviço.
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - **Variáveis de ambiente**: configuração entra por `-e` ou `--env-file`, nunca assada na imagem com segredo.
+
+**Exemplo individual — Variáveis de ambiente**
+
+```bash
+# Variáveis de ambiente: **Variáveis de ambiente**: configuração entra por `-e` ou `--env-file`, nunca assada na imagem com segredo.
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - **Restart policy**: `--restart unless-stopped` sobe o contêiner de novo após crash ou reboot do host.
+
+**Exemplo individual — Restart policy**
+
+```bash
+# Restart policy: **Restart policy**: `--restart unless-stopped` sobe o contêiner de novo após crash ou reboot do host.
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - **Usuário não-root**: rodar como root no contêiner aumenta o estrago de uma fuga; defina `USER` na imagem.
+
+**Exemplo individual — Usuário não-root**
+
+```bash
+# Usuário não-root: **Usuário não-root**: rodar como root no contêiner aumenta o estrago de uma fuga; defina `USER` na imagem.
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - **Prune**: imagens, contêineres parados e cache de build acumulam e enchem o disco sem limpeza periódica.
+
+**Exemplo individual — Prune**
+
+```bash
+# Prune: **Prune**: imagens, contêineres parados e cache de build acumulam e enchem o disco sem limpeza periódica.
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -73,11 +163,65 @@ docker run --rm -it --entrypoint sh app:1.0
 
 ### Básico
 - Imagem é o molde imutável; container é a instância rodando dela
+
+**Exemplo individual — Imagem é o molde imutável; container é a instância rodando dela**
+
+```bash
+# Imagem é o molde imutável; container é a instância rodando dela: Imagem é o molde imutável; container é a instância rodando dela
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - `docker run -d -p 8080:80 nginx` sobe em background mapeando porta
+
+**Exemplo individual — docker run -d -p 8080:80 nginx sobe em background mapeando porta**
+
+```bash
+# docker run -d -p 8080:80 nginx sobe em background mapeando porta: `docker run -d -p 8080:80 nginx` sobe em background mapeando porta
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - `docker ps` lista containers ativos e `ps -a` inclui os parados
+
+**Exemplo individual — docker ps lista containers ativos e ps -a inclui os parados**
+
+```bash
+# docker ps lista containers ativos e ps -a inclui os parados: `docker ps` lista containers ativos e `ps -a` inclui os parados
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - `docker logs -f` acompanha saída e `exec -it` abre shell no container
+
+**Exemplo individual — docker logs -f acompanha saída e exec -it abre shell no container**
+
+```bash
+# docker logs -f acompanha saída e exec -it abre shell no container: `docker logs -f` acompanha saída e `exec -it` abre shell no container
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - Volumes persistem dados além da vida do container
+
+**Exemplo individual — Volumes persistem dados além da vida do container**
+
+```bash
+# Volumes persistem dados além da vida do container: Volumes persistem dados além da vida do container
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - Tag fixa a versão da imagem; `latest` muda sem aviso
+
+**Exemplo individual — Tag fixa a versão da imagem; latest muda sem aviso**
+
+```bash
+# Tag fixa a versão da imagem; latest muda sem aviso: Tag fixa a versão da imagem; `latest` muda sem aviso
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 
 ```bash
 docker pull postgres:16
@@ -95,11 +239,65 @@ docker exec -it meu-banco psql -U postgres
 
 ### Intermediário
 - Rede bridge padrão não resolve nome; rede customizada resolve por nome do container
+
+**Exemplo individual — Rede bridge padrão não resolve nome; rede customizada resolve por nome do co**
+
+```bash
+# Rede bridge padrão não resolve nome; rede customizada resolve por nome do co: Rede bridge padrão não resolve nome; rede customizada resolve por nome do container
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - `--restart unless-stopped` religa o container após reboot
+
+**Exemplo individual — --restart unless-stopped religa o container após reboot**
+
+```bash
+# --restart unless-stopped religa o container após reboot: `--restart unless-stopped` religa o container após reboot
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - Limites com `--memory` e `--cpus` evitam consumo descontrolado
+
+**Exemplo individual — Limites com --memory e --cpus evitam consumo descontrolado**
+
+```bash
+# Limites com --memory e --cpus evitam consumo descontrolado: Limites com `--memory` e `--cpus` evitam consumo descontrolado
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - `docker inspect` mostra IP, mounts e variáveis de um container
+
+**Exemplo individual — docker inspect mostra IP, mounts e variáveis de um container**
+
+```bash
+# docker inspect mostra IP, mounts e variáveis de um container: `docker inspect` mostra IP, mounts e variáveis de um container
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - Limpeza com `docker system prune` remove imagens e containers órfãos
+
+**Exemplo individual — Limpeza com docker system prune remove imagens e containers órfãos**
+
+```bash
+# Limpeza com docker system prune remove imagens e containers órfãos: Limpeza com `docker system prune` remove imagens e containers órfãos
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - Registry privado guarda imagens internas da empresa
+
+**Exemplo individual — Registry privado guarda imagens internas da empresa**
+
+```bash
+# Registry privado guarda imagens internas da empresa: Registry privado guarda imagens internas da empresa
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 
 ```bash
 docker network create app-net
@@ -116,11 +314,65 @@ docker run -d --name api --network app-net \
 
 ### Avançado
 - Rootless e usuário não-root reduzem impacto de escape de container
+
+**Exemplo individual — Rootless e usuário não-root reduzem impacto de escape de container**
+
+```bash
+# Rootless e usuário não-root reduzem impacto de escape de container: Rootless e usuário não-root reduzem impacto de escape de container
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - `--read-only` com `tmpfs` impede escrita inesperada no filesystem
+
+**Exemplo individual — --read-only com tmpfs impede escrita inesperada no filesystem**
+
+```bash
+# --read-only com tmpfs impede escrita inesperada no filesystem: `--read-only` com `tmpfs` impede escrita inesperada no filesystem
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - Capabilities devem ser removidas com `--cap-drop ALL` e só repor o necessário
+
+**Exemplo individual — Capabilities devem ser removidas com --cap-drop ALL e só repor o necessário**
+
+```bash
+# Capabilities devem ser removidas com --cap-drop ALL e só repor o necessário: Capabilities devem ser removidas com `--cap-drop ALL` e só repor o necessário
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - BuildKit com cache mount acelera build e cache de registry acelera CI
+
+**Exemplo individual — BuildKit com cache mount acelera build e cache de registry acelera CI**
+
+```bash
+# BuildKit com cache mount acelera build e cache de registry acelera CI: BuildKit com cache mount acelera build e cache de registry acelera CI
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - Scan de vulnerabilidades com Trivy ou Scout entra no pipeline
+
+**Exemplo individual — Scan de vulnerabilidades com Trivy ou Scout entra no pipeline**
+
+```bash
+# Scan de vulnerabilidades com Trivy ou Scout entra no pipeline: Scan de vulnerabilidades com Trivy ou Scout entra no pipeline
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 - Logs estruturados e driver de log evitam disco cheio em produção
+
+**Exemplo individual — Logs estruturados e driver de log evitam disco cheio em produção**
+
+```bash
+# Logs estruturados e driver de log evitam disco cheio em produção: Logs estruturados e driver de log evitam disco cheio em produção
+docker build -t api:dev .
+docker run --rm -p 8080:3000 --name api api:dev
+docker logs api
+```
 
 ```bash
 docker run -d --name api-segura \

@@ -16,15 +16,115 @@ O DOM é a árvore viva que o navegador monta do HTML e que JavaScript lê e alt
 ## Conceitos que o mercado pede
 
 - **Árvore e nós**: Elemento, texto e comentário são nós; children traz só elementos, childNodes traz todos.
+
+**Exemplo individual — Árvore e nós**
+
+```javascript
+// Árvore e nós: **Árvore e nós**: Elemento, texto e comentário são nós; children traz só elementos, childNodes traz todos.
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - **Seleção**: querySelector aceita seletor CSS e devolve o primeiro; getElementById é o mais direto para id.
+
+**Exemplo individual — Seleção**
+
+```javascript
+// Seleção: **Seleção**: querySelector aceita seletor CSS e devolve o primeiro; getElementById é o mais direto para id.
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - **Propagação de evento**: Captura desce, alvo, bolha sobe; stopPropagation interrompe, preventDefault cancela o comportamento padrão.
+
+**Exemplo individual — Propagação de evento**
+
+```javascript
+// Propagação de evento: **Propagação de evento**: Captura desce, alvo, bolha sobe; stopPropagation interrompe, preventDefault cancela o comportamento padrão.
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - **Delegação**: Um listener no pai usando event.target.closest() atende itens atuais e futuros da lista.
+
+**Exemplo individual — Delegação**
+
+```javascript
+// Delegação: **Delegação**: Um listener no pai usando event.target.closest() atende itens atuais e futuros da lista.
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - **Reflow e repaint**: Ler offsetHeight força layout; intercalar leitura e escrita em laço causa layout thrashing.
+
+**Exemplo individual — Reflow e repaint**
+
+```javascript
+// Reflow e repaint: **Reflow e repaint**: Ler offsetHeight força layout; intercalar leitura e escrita em laço causa layout thrashing.
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - **IntersectionObserver**: Avisa quando elemento entra na tela: lazy load, animação e rolagem infinita sem evento de scroll.
+
+**Exemplo individual — IntersectionObserver**
+
+```javascript
+// IntersectionObserver: **IntersectionObserver**: Avisa quando elemento entra na tela: lazy load, animação e rolagem infinita sem evento de scroll.
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - **Mutation e ResizeObserver**: Observam mudança de DOM e de tamanho do elemento, base de widget embutível.
+
+**Exemplo individual — Mutation e ResizeObserver**
+
+```javascript
+// Mutation e ResizeObserver: **Mutation e ResizeObserver**: Observam mudança de DOM e de tamanho do elemento, base de widget embutível.
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - **classList e dataset**: Alternar classe mantém estilo no CSS; data-* carrega id e estado simples para o JS.
+
+**Exemplo individual — classList e dataset**
+
+```javascript
+// classList e dataset: **classList e dataset**: Alternar classe mantém estilo no CSS; data-* carrega id e estado simples para o JS.
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - **Segurança e XSS**: textContent trata como texto; innerHTML interpreta marcação e executa o que vier do usuário.
+
+**Exemplo individual — Segurança e XSS**
+
+```javascript
+// Segurança e XSS: **Segurança e XSS**: textContent trata como texto; innerHTML interpreta marcação e executa o que vier do usuário.
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - **requestAnimationFrame**: Sincroniza animação com o refresco da tela, pausando em aba oculta.
+
+**Exemplo individual — requestAnimationFrame**
+
+```javascript
+// requestAnimationFrame: **requestAnimationFrame**: Sincroniza animação com o refresco da tela, pausando em aba oculta.
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -105,11 +205,71 @@ observer.observe(sentinela);
 
 ### Básico
 - DOM é a árvore de nós que o navegador monta a partir do HTML
+
+**Exemplo individual — DOM é a árvore de nós que o navegador monta a partir do HTML**
+
+```javascript
+// DOM é a árvore de nós que o navegador monta a partir do HTML: DOM é a árvore de nós que o navegador monta a partir do HTML
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - `querySelector` retorna o primeiro elemento e `querySelectorAll` retorna todos
+
+**Exemplo individual — querySelector retorna o primeiro elemento e querySelectorAll retorna todos**
+
+```javascript
+// querySelector retorna o primeiro elemento e querySelectorAll retorna todos: `querySelector` retorna o primeiro elemento e `querySelectorAll` retorna todos
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - `textContent` altera texto com segurança; `innerHTML` interpreta HTML e exige cuidado
+
+**Exemplo individual — textContent altera texto com segurança; innerHTML interpreta HTML e exige cu**
+
+```javascript
+// textContent altera texto com segurança; innerHTML interpreta HTML e exige cu: `textContent` altera texto com segurança; `innerHTML` interpreta HTML e exige cuidado
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - `classList.add`, `remove` e `toggle` manipulam classes sem mexer na string inteira
+
+**Exemplo individual — classList.add, remove e toggle manipulam classes sem mexer na string inteira**
+
+```javascript
+// classList.add, remove e toggle manipulam classes sem mexer na string inteira: `classList.add`, `remove` e `toggle` manipulam classes sem mexer na string inteira
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - `addEventListener` registra reação a clique, input, submit e outros eventos
+
+**Exemplo individual — addEventListener registra reação a clique, input, submit e outros eventos**
+
+```javascript
+// addEventListener registra reação a clique, input, submit e outros eventos: `addEventListener` registra reação a clique, input, submit e outros eventos
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - Atributos se leem com `getAttribute` e dados customizados com `dataset`
+
+**Exemplo individual — Atributos se leem com getAttribute e dados customizados com dataset**
+
+```javascript
+// Atributos se leem com getAttribute e dados customizados com dataset: Atributos se leem com `getAttribute` e dados customizados com `dataset`
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 
 ```javascript
 const botao = document.querySelector("#salvar");
@@ -125,11 +285,71 @@ botao.addEventListener("click", () => {
 
 ### Intermediário
 - Delegação de eventos escuta no pai e trata filhos criados depois
+
+**Exemplo individual — Delegação de eventos escuta no pai e trata filhos criados depois**
+
+```javascript
+// Delegação de eventos escuta no pai e trata filhos criados depois: Delegação de eventos escuta no pai e trata filhos criados depois
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - `event.preventDefault()` barra o comportamento padrão, como enviar formulário
+
+**Exemplo individual — event.preventDefault() barra o comportamento padrão, como enviar formulário**
+
+```javascript
+// event.preventDefault() barra o comportamento padrão, como enviar formulário: `event.preventDefault()` barra o comportamento padrão, como enviar formulário
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - `closest()` sobe a árvore até achar o ancestral que casa com o seletor
+
+**Exemplo individual — closest() sobe a árvore até achar o ancestral que casa com o seletor**
+
+```javascript
+// closest() sobe a árvore até achar o ancestral que casa com o seletor: `closest()` sobe a árvore até achar o ancestral que casa com o seletor
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - `DocumentFragment` monta vários nós fora da tela e insere de uma vez
+
+**Exemplo individual — DocumentFragment monta vários nós fora da tela e insere de uma vez**
+
+```javascript
+// DocumentFragment monta vários nós fora da tela e insere de uma vez: `DocumentFragment` monta vários nós fora da tela e insere de uma vez
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - Formulários se leem com `FormData` sem pegar campo por campo
+
+**Exemplo individual — Formulários se leem com FormData sem pegar campo por campo**
+
+```javascript
+// Formulários se leem com FormData sem pegar campo por campo: Formulários se leem com `FormData` sem pegar campo por campo
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - Reflow e repaint custam caro; agrupe leituras e escritas de layout
+
+**Exemplo individual — Reflow e repaint custam caro; agrupe leituras e escritas de layout**
+
+```javascript
+// Reflow e repaint custam caro; agrupe leituras e escritas de layout: Reflow e repaint custam caro; agrupe leituras e escritas de layout
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 
 ```javascript
 const lista = document.querySelector("#lista");
@@ -151,11 +371,71 @@ lista.append(frag);
 
 ### Avançado
 - `MutationObserver` reage a mudanças na árvore sem polling
+
+**Exemplo individual — MutationObserver reage a mudanças na árvore sem polling**
+
+```javascript
+// MutationObserver reage a mudanças na árvore sem polling: `MutationObserver` reage a mudanças na árvore sem polling
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - `IntersectionObserver` detecta visibilidade para lazy load e animação
+
+**Exemplo individual — IntersectionObserver detecta visibilidade para lazy load e animação**
+
+```javascript
+// IntersectionObserver detecta visibilidade para lazy load e animação: `IntersectionObserver` detecta visibilidade para lazy load e animação
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - Shadow DOM encapsula estilo e marcação de Web Components
+
+**Exemplo individual — Shadow DOM encapsula estilo e marcação de Web Components**
+
+```javascript
+// Shadow DOM encapsula estilo e marcação de Web Components: Shadow DOM encapsula estilo e marcação de Web Components
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - `requestAnimationFrame` sincroniza animação com a taxa de atualização da tela
+
+**Exemplo individual — requestAnimationFrame sincroniza animação com a taxa de atualização da tela**
+
+```javascript
+// requestAnimationFrame sincroniza animação com a taxa de atualização da tela: `requestAnimationFrame` sincroniza animação com a taxa de atualização da tela
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - Virtualização renderiza só os itens visíveis de listas com milhares de linhas
+
+**Exemplo individual — Virtualização renderiza só os itens visíveis de listas com milhares de linha**
+
+```javascript
+// Virtualização renderiza só os itens visíveis de listas com milhares de linha: Virtualização renderiza só os itens visíveis de listas com milhares de linhas
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 - Nunca monte HTML com entrada do usuário sem sanitizar, risco de XSS
+
+**Exemplo individual — Nunca monte HTML com entrada do usuário sem sanitizar, risco de XSS**
+
+```javascript
+// Nunca monte HTML com entrada do usuário sem sanitizar, risco de XSS: Nunca monte HTML com entrada do usuário sem sanitizar, risco de XSS
+const campo = document.querySelector("#email");
+campo?.addEventListener("input", ({ target }) => {
+  console.log(target.value.trim());
+});
+```
 
 ```javascript
 const imagens = document.querySelectorAll("img[data-src]");

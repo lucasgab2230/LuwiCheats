@@ -14,14 +14,109 @@ Gorilla Mux é o roteador clássico do Go, anterior aos frameworks modernos, com
 
 ## Conceitos que o mercado pede
 - **Router e handlers padrão**: `mux.NewRouter()` implementa `http.Handler` e aceita `http.HandlerFunc` comum.
+
+
+**Exemplo individual — Router e handlers padrão**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - **Variáveis de rota**: padrão `/usuarios/{id}` e leitura com `mux.Vars(r)["id"]`, com regex opcional `{id:[0-9]+}`.
+
+
+**Exemplo individual — Variáveis de rota**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - **Restrições de rota**: `Methods`, `Host`, `Headers`, `Queries` e `Schemes` combináveis na mesma rota.
+
+
+**Exemplo individual — Restrições de rota**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - **Sub-roteadores**: `PathPrefix("/api").Subrouter()` agrupa rotas herdando prefixo e restrições do pai.
+
+
+**Exemplo individual — Sub-roteadores**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - **Middleware**: `r.Use(...)` com assinatura `mux.MiddlewareFunc`, compatível com o padrão `net/http`.
+
+
+**Exemplo individual — Middleware**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - **StrictSlash**: `r.StrictSlash(true)` redireciona entre `/usuarios` e `/usuarios/` de forma consistente.
+
+
+**Exemplo individual — StrictSlash**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - **Rotas nomeadas e URL reversa**: `Name("usuario")` e `r.Get("usuario").URL("id", "7")` para gerar links sem montar string na mão.
+
+
+**Exemplo individual — Rotas nomeadas e URL reversa**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - **NotFound e MethodNotAllowed**: handlers customizáveis em `r.NotFoundHandler` e `r.MethodNotAllowedHandler`.
+
+
+**Exemplo individual — NotFound e MethodNotAllowed**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - **JSON manual**: como no Chi, resposta e erro são feitos com `encoding/json` e helpers próprios.
+
+
+**Exemplo individual — JSON manual**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -99,11 +194,74 @@ func Logar(next http.Handler) http.Handler {
 
 ### Básico
 - Gorilla Mux é um roteador HTTP para Go que amplia o `net/http` com variáveis de rota e matchers.
+
+
+**Exemplo individual — Gorilla Mux é um roteador HTTP para Go que amplia o net/http com variáveis d**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - `mux.NewRouter()` cria o roteador e `HandleFunc` registra handler para um caminho.
+
+
+**Exemplo individual — mux.NewRouter() cria o roteador e HandleFunc registra handler para um caminh**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - Variáveis na URL usam a sintaxe `{id}` e são lidas com `mux.Vars(r)`.
+
+
+**Exemplo individual — Variáveis na URL usam a sintaxe &#123;id&#125; e são lidas com mux.Vars(r).**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - `Methods("GET")` restringe a rota a verbos HTTP específicos.
+
+
+**Exemplo individual — Methods("GET") restringe a rota a verbos HTTP específicos.**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - `http.ListenAndServe(":8080", r)` sobe o servidor usando o roteador como handler.
+
+
+**Exemplo individual — http.ListenAndServe(":8080", r) sobe o servidor usando o roteador como handl**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - A resposta é escrita em `http.ResponseWriter`, com `w.Header().Set` para cabeçalhos e status.
+
+
+**Exemplo individual — A resposta é escrita em http.ResponseWriter, com w.Header().Set para cabeçal**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 
 ```go
 package main
@@ -128,11 +286,72 @@ func main() {
 
 ### Intermediário
 - Restrições por regex na variável, como `{id:[0-9]+}`, validam o formato já no roteamento.
+
+
+**Exemplo individual — Restrições por regex na variável, como &#123;id:[0-9]+&#125;, validam o formato já no**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - Subroteadores com `PathPrefix("/api").Subrouter()` agrupam rotas com prefixo e middlewares comuns.
+
+
+**Exemplo individual — Subroteadores com PathPrefix("/api").Subrouter() agrupam rotas com prefixo e**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - Middleware é função que recebe `http.Handler` e retorna outro, registrada com `r.Use(...)` para log, CORS e autenticação.
+
+
+**Exemplo individual — Middleware é função que recebe http.Handler e retorna outro, registrada com**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - `Queries("busca", "{termo}")` e `Headers(...)` fazem match por query string e cabeçalhos.
+
+
+**Exemplo individual — Queries("busca", "&#123;termo&#125;") e Headers(...) fazem match por query string e ca**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - Rotas nomeadas com `Name("usuario")` geram URLs com `r.Get("usuario").URL(...)` sem montar string na mão.
+
+
+**Exemplo individual — Rotas nomeadas com Name("usuario") geram URLs com r.Get("usuario").URL(...)**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - `StrictSlash(true)` redireciona entre caminho com e sem barra final de forma consistente.
+
+
+**Exemplo individual — StrictSlash(true) redireciona entre caminho com e sem barra final de forma c**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 
 ```go
 package main
@@ -167,11 +386,73 @@ func main() {
 
 ### Avançado
 - Ordem de registro importa: rotas são testadas na sequência em que foram adicionadas, então o específico vem antes do genérico.
+
+
+**Exemplo individual — Ordem de registro importa**
+
+```go
+type Pedido struct {
+  ID int64
+  Status string
+}
+func (p Pedido) PodePagar() bool { return p.Status == "aberto" }
+```
+
 - Matchers customizados com `MatcherFunc` permitem regras por host, esquema ou qualquer dado da requisição.
+
+
+**Exemplo individual — Matchers customizados com MatcherFunc permitem regras por host, esquema ou q**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - `NotFoundHandler` e `MethodNotAllowedHandler` personalizam respostas 404 e 405 em JSON para APIs.
+
+
+**Exemplo individual — NotFoundHandler e MethodNotAllowedHandler personalizam respostas 404 e 405 e**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - Servidor de produção usa `http.Server` com timeouts de leitura, escrita e idle para evitar conexões penduradas.
+
+
+**Exemplo individual — Servidor de produção usa http.Server com timeouts de leitura, escrita e idle**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - Graceful shutdown com `signal.NotifyContext` e `srv.Shutdown(ctx)` encerra sem cortar requisições em andamento.
+
+
+**Exemplo individual — Graceful shutdown com signal.NotifyContext e srv.Shutdown(ctx) encerra sem c**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - Testes com `httptest.NewRecorder` e `httptest.NewRequest` exercitam rotas sem abrir porta de rede.
+
+
+**Exemplo individual — Testes com httptest.NewRecorder e httptest.NewRequest exercitam rotas sem ab**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 
 ```go
 package main

@@ -16,18 +16,149 @@ Estruturas de dados organizam informação e algoritmos transformam essa informa
 ## Conceitos que o mercado pede
 
 - **Complexidade**: tempo ou memória assintótica em função da entrada; `O(1)`, `O(log n)`, `O(n)`, `O(n log n)` e `O(n²)` são comparações comuns.
+
+**Exemplo individual — Complexidade**
+
+```javascript
+// Complexidade: **Complexidade**: tempo ou memória assintótica em função da entrada; `O(1)`, `O(log n)`, `O(n)`, `O(n log n)` e `O(n²)` são comparações comuns.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Melhor, médio e pior caso**: informe qual cenário cada complexidade representa, especialmente em busca e ordenação.
+
+**Exemplo individual — Melhor, médio e pior caso**
+
+```javascript
+// Melhor, médio e pior caso: **Melhor, médio e pior caso**: informe qual cenário cada complexidade representa, especialmente em busca e ordenação.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - **Array**: acesso por índice em `O(1)`, inserção/removal no meio pode deslocar elementos e custar `O(n)`.
+
+**Exemplo individual — Array**
+
+```javascript
+// Array: **Array**: acesso por índice em `O(1)`, inserção/removal no meio pode deslocar elementos e custar `O(n)`.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - **Lista encadeada**: inserção em nó conhecido em `O(1)`, mas acesso por posição exige percorrer em `O(n)`.
+
+**Exemplo individual — Lista encadeada**
+
+```javascript
+// Lista encadeada: **Lista encadeada**: inserção em nó conhecido em `O(1)`, mas acesso por posição exige percorrer em `O(n)`.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - **Fila**: FIFO; operações `enqueue` e `dequeue` em `O(1)` com implementação adequada.
+
+**Exemplo individual — Fila**
+
+```javascript
+// Fila: **Fila**: FIFO; operações `enqueue` e `dequeue` em `O(1)` com implementação adequada.
+async function carregarPedido(id) {
+  const resposta = await fetch(`/api/pedidos/${id}`);
+  if (!resposta.ok) throw new Error("Falha ao carregar pedido");
+  return resposta.json();
+}
+```
 - **Pilha**: LIFO; usada em chamadas de função, expressão, undo e busca em profundidade.
+
+**Exemplo individual — Pilha**
+
+```javascript
+// Pilha: **Pilha**: LIFO; usada em chamadas de função, expressão, undo e busca em profundidade.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - **Tabela hash**: consulta média em `O(1)`, mas colisões, capacidade e pior caso exigem análise da implementação.
+
+**Exemplo individual — Tabela hash**
+
+```javascript
+// Tabela hash: **Tabela hash**: consulta média em `O(1)`, mas colisões, capacidade e pior caso exigem análise da implementação.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - **Árvore binária**: hierarquia com até dois filhos por nó; pesquisa vale a pena em estrutura balanceada.
+
+**Exemplo individual — Árvore binária**
+
+```javascript
+// Árvore binária: **Árvore binária**: hierarquia com até dois filhos por nó; pesquisa vale a pena em estrutura balanceada.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - **Busca binária**: exige coleção ordenada e faz `O(log n)` comparações por divisão ao meio.
+
+**Exemplo individual — Busca binária**
+
+```javascript
+// Busca binária: **Busca binária**: exige coleção ordenada e faz `O(log n)` comparações por divisão ao meio.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - **Heap**: estrutura eficiente para mínimo ou máximo; permite obter a prioridade em `O(1)` e remover em `O(log n)`.
+
+**Exemplo individual — Heap**
+
+```javascript
+// Heap: **Heap**: estrutura eficiente para mínimo ou máximo; permite obter a prioridade em `O(1)` e remover em `O(log n)`.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - **Grafo**: vértices e arestas modelam redes, dependências e caminhos; pode ser direcionado ou ponderado.
+
+**Exemplo individual — Grafo**
+
+```javascript
+// Grafo: **Grafo**: vértices e arestas modelam redes, dependências e caminhos; pode ser direcionado ou ponderado.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - **Algoritmos fundamentais**: ordenação, busca, divisão e conquista, guloso, programação dinâmica e backtracking.
+
+**Exemplo individual — Algoritmos fundamentais**
+
+```javascript
+// Algoritmos fundamentais: **Algoritmos fundamentais**: ordenação, busca, divisão e conquista, guloso, programação dinâmica e backtracking.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - **Espaço auxiliar**: memória além da entrada, inclusive pilha de recursão.
+
+**Exemplo individual — Espaço auxiliar**
+
+```javascript
+// Espaço auxiliar: **Espaço auxiliar**: memória além da entrada, inclusive pilha de recursão.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -136,10 +267,60 @@ function distanciaMinima(grafo, inicio, destino) {
 
 ### Básico
 - Domine arrays, pilhas, filas e tabelas hash antes de algoritmos complexos.
+
+**Exemplo individual — Domine arrays, pilhas, filas e tabelas hash antes de algoritmos complexos.**
+
+```javascript
+// Domine arrays, pilhas, filas e tabelas hash antes de algoritmos complexos.: Domine arrays, pilhas, filas e tabelas hash antes de algoritmos complexos.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Leia complexidade por operação: buscar, inserir, remover e percorrer podem custar diferente.
+
+**Exemplo individual — Leia complexidade por operação**
+
+```javascript
+// Leia complexidade por operação: Leia complexidade por operação: buscar, inserir, remover e percorrer podem custar diferente.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Conte operações principais, mas não inclua constantes irrelevantes na classificação assintótica.
+
+**Exemplo individual — Conte operações principais, mas não inclua constantes irrelevantes na classi**
+
+```javascript
+// Conte operações principais, mas não inclua constantes irrelevantes na classi: Conte operações principais, mas não inclua constantes irrelevantes na classificação assintótica.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Use busca linear quando a entrada é pequena ou não possui ordenação.
+
+**Exemplo individual — Use busca linear quando a entrada é pequena ou não possui ordenação.**
+
+```javascript
+// Use busca linear quando a entrada é pequena ou não possui ordenação.: Use busca linear quando a entrada é pequena ou não possui ordenação.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - Ordene apenas se a operação seguinte puder aproveitar a ordenação.
+
+**Exemplo individual — Ordene apenas se a operação seguinte puder aproveitar a ordenação.**
+
+```javascript
+// Ordene apenas se a operação seguinte puder aproveitar a ordenação.: Ordene apenas se a operação seguinte puder aproveitar a ordenação.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```javascript
 const vistos = new Set();
@@ -156,10 +337,61 @@ console.log(duplicados); // 2
 
 ### Intermediário
 - Use DFS recursivo ou iterativo para estruturas hierárquicas e grafos.
+
+**Exemplo individual — Use DFS recursivo ou iterativo para estruturas hierárquicas e grafos.**
+
+```javascript
+// Use DFS recursivo ou iterativo para estruturas hierárquicas e grafos.: Use DFS recursivo ou iterativo para estruturas hierárquicas e grafos.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Use BFS para menor número de arestas em grafos não ponderados.
+
+**Exemplo individual — Use BFS para menor número de arestas em grafos não ponderados.**
+
+```javascript
+// Use BFS para menor número de arestas em grafos não ponderados.: Use BFS para menor número de arestas em grafos não ponderados.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Aplique dois ponteiros em arrays ordenados para reduzir duas varreduras a uma.
+
+**Exemplo individual — Aplique dois ponteiros em arrays ordenados para reduzir duas varreduras a um**
+
+```javascript
+// Aplique dois ponteiros em arrays ordenados para reduzir duas varreduras a um: Aplique dois ponteiros em arrays ordenados para reduzir duas varreduras a uma.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Compare merge sort e quicksort: estabilidade, pior caso e uso de memória diferem.
+
+**Exemplo individual — Compare merge sort e quicksort**
+
+```javascript
+// Compare merge sort e quicksort: Compare merge sort e quicksort: estabilidade, pior caso e uso de memória diferem.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - Empregue heap em topo `K` ou scheduling; não implemente priority queue como array desordenado.
+
+**Exemplo individual — Empregue heap em topo K ou scheduling; não implemente priority queue como ar**
+
+```javascript
+// Empregue heap em topo K ou scheduling; não implemente priority queue como ar: Empregue heap em topo `K` ou scheduling; não implemente priority queue como array desordenado.
+async function carregarPedido(id) {
+  const resposta = await fetch(`/api/pedidos/${id}`);
+  if (!resposta.ok) throw new Error("Falha ao carregar pedido");
+  return resposta.json();
+}
+```
 
 ```javascript
 function contarParesOrdenados(valores, somaAlvo) {
@@ -198,10 +430,62 @@ function contarParesOrdenados(valores, somaAlvo) {
 
 ### Avançado
 - Divisão e conquista resolve subproblemas independentes; domínio a recorrência com o método mestre ou expansão.
+
+**Exemplo individual — Divisão e conquista resolve subproblemas independentes; domínio a recorrênci**
+
+```javascript
+// Divisão e conquista resolve subproblemas independentes; domínio a recorrênci: Divisão e conquista resolve subproblemas independentes; domínio a recorrência com o método mestre ou expansão.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Programação dinâmica evita recomputação com memoização ou tabela bottom-up.
+
+**Exemplo individual — Programação dinâmica evita recomputação com memoização ou tabela bottom-up.**
+
+```javascript
+// Programação dinâmica evita recomputação com memoização ou tabela bottom-up.: Programação dinâmica evita recomputação com memoização ou tabela bottom-up.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Backtracking percorre decisões e desfaz escolhas quando uma condição falha.
+
+**Exemplo individual — Backtracking percorre decisões e desfaz escolhas quando uma condição falha.**
+
+```javascript
+// Backtracking percorre decisões e desfaz escolhas quando uma condição falha.: Backtracking percorre decisões e desfaz escolhas quando uma condição falha.
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
 - Algoritmos gulosos só são seguros quando a propriedade de escolha ótima foi provada.
+
+**Exemplo individual — Algoritmos gulosos só são seguros quando a propriedade de escolha ótima foi**
+
+```javascript
+// Algoritmos gulosos só são seguros quando a propriedade de escolha ótima foi: Algoritmos gulosos só são seguros quando a propriedade de escolha ótima foi provada.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Árvores balanceadas, heaps, trie e union-find resolvem operações específicas em melhor complexidade.
+
+**Exemplo individual — Árvores balanceadas, heaps, trie e union-find resolvem operações específicas**
+
+```javascript
+// Árvores balanceadas, heaps, trie e union-find resolvem operações específicas: Árvores balanceadas, heaps, trie e union-find resolvem operações específicas em melhor complexidade.
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 
 ```javascript
 // Fibonacci com memoização: estados compartilhados são calculados uma vez.

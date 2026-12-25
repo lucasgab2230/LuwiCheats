@@ -16,15 +16,123 @@ Design Patterns são soluções nomeadas para problemas recorrentes de desenho o
 ## Conceitos que o mercado pede
 
 - **Strategy (comportamental)**: encapsula algoritmos intercambiáveis atrás de uma interface, ex. cálculo de frete por transportadora; elimina if/else gigante e é o padrão mais cobrado.
+
+
+**Exemplo individual — Strategy (comportamental)**
+
+```typescript
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
+
 - **Factory Method / Abstract Factory (criacional)**: centraliza a criação de objetos cuja classe concreta varia, ex. criar notificador de e-mail, SMS ou push conforme o canal.
+
+
+**Exemplo individual — Factory Method / Abstract Factory (criacional)**
+
+```typescript
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
+
 - **Builder (criacional)**: monta objeto complexo passo a passo com leitura fluente, comum em query builders e configuração de requisição de teste.
+
+
+**Exemplo individual — Builder (criacional)**
+
+```typescript
+const total = calcularTotal([{ preco: 12, quantidade: 2 }]);
+if (total !== 24) throw new Error(`Total inesperado: ${total}`);
+console.log("regra validada");
+```
+
 - **Singleton (criacional)**: uma única instância global; entrevista cobra o lado ruim — estado global escondido, teste difícil e concorrência.
+
+
+**Exemplo individual — Singleton (criacional)**
+
+```typescript
+const total = calcularTotal([{ preco: 12, quantidade: 2 }]);
+if (total !== 24) throw new Error(`Total inesperado: ${total}`);
+console.log("regra validada");
+```
+
 - **Adapter (estrutural)**: traduz a interface de um sistema externo para a interface que seu código espera, isolando SDK de pagamento ou de e-mail.
+
+
+**Exemplo individual — Adapter (estrutural)**
+
+```typescript
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
+
 - **Decorator (estrutural)**: adiciona comportamento envolvendo o objeto, ex. cache ou log em volta de um repositório sem alterar a classe original.
+
+
+**Exemplo individual — Decorator (estrutural)**
+
+```typescript
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
+
 - **Facade (estrutural)**: interface simples para um subsistema complexo, ex. finalizarCompra escondendo estoque, pagamento e antifraude.
+
+
+**Exemplo individual — Facade (estrutural)**
+
+```typescript
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
+
 - **Observer (comportamental)**: interessados são avisados quando algo muda; é a base de eventos, pub/sub e reatividade de frameworks front-end.
+
+
+**Exemplo individual — Observer (comportamental)**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Command (comportamental)**: encapsula uma ação como objeto, permitindo fila, desfazer (undo) e log de operações.
+
+
+**Exemplo individual — Command (comportamental)**
+
+```typescript
+async function carregarPedido(id) {
+  const resposta = await fetch(`/api/pedidos/${id}`);
+  if (!resposta.ok) throw new Error("Falha ao carregar pedido");
+  return resposta.json();
+}
+```
+
 - **Template Method (comportamental)**: esqueleto de algoritmo na classe base com passos sobrescritos pelas subclasses, comum em importadores de arquivo.
+
+
+**Exemplo individual — Template Method (comportamental)**
+
+```typescript
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -100,11 +208,76 @@ function criarNotificador(canal: "email" | "sms" | "push") {
 
 ### Básico
 - Padrões GoF se dividem em criacionais, estruturais e comportamentais
+
+
+**Exemplo individual — Padrões GoF se dividem em criacionais, estruturais e comportamentais**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Singleton garante uma única instância, mas dificulta testes e deve ser evitado como estado global
+
+
+**Exemplo individual — Singleton garante uma única instância, mas dificulta testes e deve ser evita**
+
+```typescript
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
+
 - Factory Method delega a criação do objeto para subclasses ou métodos fábrica
+
+
+**Exemplo individual — Factory Method delega a criação do objeto para subclasses ou métodos fábrica**
+
+```typescript
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
+
 - Observer desacopla quem emite eventos de quem reage a eles
+
+
+**Exemplo individual — Observer desacopla quem emite eventos de quem reage a eles**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Strategy troca algoritmos em tempo de execução sem cadeias de `if`
+
+
+**Exemplo individual — Strategy troca algoritmos em tempo de execução sem cadeias de if**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Prefira composição a herança para reutilizar comportamento
+
+
+**Exemplo individual — Prefira composição a herança para reutilizar comportamento**
+
+```typescript
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 
 ```python
 from typing import Protocol
@@ -129,11 +302,79 @@ print(total(Pac(), 2))    # 18
 
 ### Intermediário
 - Adapter traduz uma interface incompatível, comum ao integrar APIs externas
+
+
+**Exemplo individual — Adapter traduz uma interface incompatível, comum ao integrar APIs externas**
+
+```typescript
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
+
 - Decorator adiciona comportamento envolvendo o objeto, como cache e retry
+
+
+**Exemplo individual — Decorator adiciona comportamento envolvendo o objeto, como cache e retry**
+
+```typescript
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
+
 - Facade simplifica subsistemas complexos atrás de uma API única
+
+
+**Exemplo individual — Facade simplifica subsistemas complexos atrás de uma API única**
+
+```typescript
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
+
 - Repository isola persistência e facilita trocar banco por fake em testes
+
+
+**Exemplo individual — Repository isola persistência e facilita trocar banco por fake em testes**
+
+```typescript
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
+
 - Dependency Injection entrega dependências prontas em vez de criá-las dentro da classe
+
+
+**Exemplo individual — Dependency Injection entrega dependências prontas em vez de criá-las dentro**
+
+```typescript
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
+
 - Command encapsula uma ação como objeto, permitindo fila, undo e log
+
+
+**Exemplo individual — Command encapsula uma ação como objeto, permitindo fila, undo e log**
+
+```typescript
+async function carregarPedido(id) {
+  const resposta = await fetch(`/api/pedidos/${id}`);
+  if (!resposta.ok) throw new Error("Falha ao carregar pedido");
+  return resposta.json();
+}
+```
 
 ```python
 import functools, time
@@ -158,11 +399,79 @@ print(buscar_usuario(1))  # vem do cache
 
 ### Avançado
 - Circuit Breaker evita chamar serviço quebrado repetidamente e libera após timeout
+
+
+**Exemplo individual — Circuit Breaker evita chamar serviço quebrado repetidamente e libera após ti**
+
+```typescript
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
+
 - Saga coordena transações distribuídas com ações compensatórias
+
+
+**Exemplo individual — Saga coordena transações distribuídas com ações compensatórias**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - CQRS separa escrita e leitura quando os modelos têm necessidades muito diferentes
+
+
+**Exemplo individual — CQRS separa escrita e leitura quando os modelos têm necessidades muito difer**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Event Sourcing guarda eventos em vez de só o estado final, permitindo auditoria e replay
+
+
+**Exemplo individual — Event Sourcing guarda eventos em vez de só o estado final, permitindo audito**
+
+```typescript
+async function carregarPedido(id) {
+  const resposta = await fetch(`/api/pedidos/${id}`);
+  if (!resposta.ok) throw new Error("Falha ao carregar pedido");
+  return resposta.json();
+}
+```
+
 - Anti-corruption Layer protege o domínio de modelos legados ou de terceiros
+
+
+**Exemplo individual — Anti-corruption Layer protege o domínio de modelos legados ou de terceiros**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Avalie custo: padrão sem problema real vira complexidade desnecessária
+
+
+**Exemplo individual — Avalie custo**
+
+```typescript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```python
 import time

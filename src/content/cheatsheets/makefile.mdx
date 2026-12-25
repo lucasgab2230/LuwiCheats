@@ -14,17 +14,173 @@ Makefile descreve como gerar arquivos a partir de dependências e o GNU Make só
 
 ## Conceitos que o mercado pede
 - **Target, pré-requisito e receita**: Alvo depende de arquivos; se pré-requisito é mais novo, a receita roda para regenerar.
+
+**Exemplo individual — Target, pré-requisito e receita**
+
+```makefile
+# Target, pré-requisito e receita: **Target, pré-requisito e receita**: Alvo depende de arquivos; se pré-requisito é mais novo, a receita roda para regenerar.
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - **Tabulação obrigatória**: Linha de receita começa com TAB de verdade; espaço gera o famoso missing separator.
+
+**Exemplo individual — Tabulação obrigatória**
+
+```makefile
+# Tabulação obrigatória: **Tabulação obrigatória**: Linha de receita começa com TAB de verdade; espaço gera o famoso missing separator.
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - **Variáveis = e :=**: = expande preguiçosamente a cada uso, := expande uma vez na definição.
+
+**Exemplo individual — Variáveis = e :=**
+
+```makefile
+# Variáveis = e :=: **Variáveis = e :=**: = expande preguiçosamente a cada uso, := expande uma vez na definição.
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - **?= e +=**: ?= só define se ainda não existir, ótimo para CC e CFLAGS; += acrescenta à variável.
+
+**Exemplo individual — ?= e +=**
+
+```makefile
+# ?= e +=: **?= e +=**: ?= só define se ainda não existir, ótimo para CC e CFLAGS; += acrescenta à variável.
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - **Variáveis automáticas**: $@ é o alvo, $< é o primeiro pré-requisito, $^ são todos e $* é o radical da regra.
+
+**Exemplo individual — Variáveis automáticas**
+
+```makefile
+# Variáveis automáticas: **Variáveis automáticas**: $@ é o alvo, $< é o primeiro pré-requisito, $^ são todos e $* é o radical da regra.
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - **.PHONY**: Declara alvo que não é arquivo, como all, clean e test, para rodar sempre.
+
+**Exemplo individual — .PHONY**
+
+```makefile
+# .PHONY: **.PHONY**: Declara alvo que não é arquivo, como all, clean e test, para rodar sempre.
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - **Regra de padrão**: %.o: %.c compila qualquer fonte para objeto com a mesma receita.
+
+**Exemplo individual — Regra de padrão**
+
+```makefile
+# Regra de padrão: **Regra de padrão**: %.o: %.c compila qualquer fonte para objeto com a mesma receita.
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - **Dependência de header**: -MMD -MP gera arquivo .d e o include dele faz recompilar quem usa o header mudado.
+
+**Exemplo individual — Dependência de header**
+
+```makefile
+# Dependência de header: **Dependência de header**: -MMD -MP gera arquivo .d e o include dele faz recompilar quem usa o header mudado.
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - **Build paralelo**: make -j usa vários núcleos, mas exige dependências completas para não ter corrida.
+
+**Exemplo individual — Build paralelo**
+
+```makefile
+# Build paralelo: **Build paralelo**: make -j usa vários núcleos, mas exige dependências completas para não ter corrida.
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - **Funções do Make**: wildcard lista arquivos, patsubst troca extensão, foreach e if tratam listas.
+
+**Exemplo individual — Funções do Make**
+
+```makefile
+# Funções do Make: **Funções do Make**: wildcard lista arquivos, patsubst troca extensão, foreach e if tratam listas.
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - **Cada linha é um shell**: cd numa linha não vale para a próxima; junte com && ou use .ONESHELL.
+
+**Exemplo individual — Cada linha é um shell**
+
+```makefile
+# Cada linha é um shell: **Cada linha é um shell**: cd numa linha não vale para a próxima; junte com && ou use .ONESHELL.
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - **.DELETE_ON_ERROR**: Apaga alvo parcial quando a receita falha, evitando arquivo quebrado ser tratado como pronto.
+
+**Exemplo individual — .DELETEONERROR**
+
+```makefile
+# .DELETEONERROR: **.DELETE_ON_ERROR**: Apaga alvo parcial quando a receita falha, evitando arquivo quebrado ser tratado como pronto.
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -105,11 +261,89 @@ docker:
 
 ### Básico
 - Regra = alvo, pré-requisitos e receita; receitas começam obrigatoriamente com TAB
+
+**Exemplo individual — Regra = alvo, pré-requisitos e receita; receitas começam obrigatoriamente co**
+
+```makefile
+# Regra = alvo, pré-requisitos e receita; receitas começam obrigatoriamente co: Regra = alvo, pré-requisitos e receita; receitas começam obrigatoriamente com TAB
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - Variáveis com `=` (expansão tardia) e `:=` (imediata); uso com `$(VAR)`
+
+**Exemplo individual — Variáveis com = (expansão tardia) e := (imediata); uso com $(VAR)**
+
+```makefile
+# Variáveis com = (expansão tardia) e := (imediata); uso com $(VAR): Variáveis com `=` (expansão tardia) e `:=` (imediata); uso com `$(VAR)`
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - Alvo padrão é o primeiro; `.PHONY` marca alvos que não são arquivos
+
+**Exemplo individual — Alvo padrão é o primeiro; .PHONY marca alvos que não são arquivos**
+
+```makefile
+# Alvo padrão é o primeiro; .PHONY marca alvos que não são arquivos: Alvo padrão é o primeiro; `.PHONY` marca alvos que não são arquivos
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - Make só recompila se pré-requisito for mais novo que o alvo
+
+**Exemplo individual — Make só recompila se pré-requisito for mais novo que o alvo**
+
+```makefile
+# Make só recompila se pré-requisito for mais novo que o alvo: Make só recompila se pré-requisito for mais novo que o alvo
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - Comentários com `#` e continuação de linha com barra invertida
+
+**Exemplo individual — Comentários com # e continuação de linha com barra invertida**
+
+```makefile
+# Comentários com # e continuação de linha com barra invertida: Comentários com `#` e continuação de linha com barra invertida
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - Rode com `make`, `make alvo` e simule com `make -n`
+
+**Exemplo individual — Rode com make, make alvo e simule com make -n**
+
+```makefile
+# Rode com make, make alvo e simule com make -n: Rode com `make`, `make alvo` e simule com `make -n`
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 
 ```makefile
 CC := gcc
@@ -131,11 +365,89 @@ clean:
 
 ### Intermediário
 - Variáveis automáticas: `$@` alvo, `$<` primeiro pré-requisito, `$^` todos os pré-requisitos
+
+**Exemplo individual — Variáveis automáticas**
+
+```makefile
+# Variáveis automáticas: Variáveis automáticas: `$@` alvo, `$<` primeiro pré-requisito, `$^` todos os pré-requisitos
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - Regras de padrão com `%`, ex.: `%.o: %.c`
+
+**Exemplo individual — Regras de padrão com %, ex.**
+
+```makefile
+# Regras de padrão com %, ex.: Regras de padrão com `%`, ex.: `%.o: %.c`
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - Funções: `$(wildcard *.c)`, `$(patsubst %.c,%.o,...)`, `$(shell ...)`
+
+**Exemplo individual — Funções**
+
+```makefile
+# Funções: Funções: `$(wildcard *.c)`, `$(patsubst %.c,%.o,...)`, `$(shell ...)`
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - Condicionais `ifeq`, includes de outros arquivos e variáveis de ambiente
+
+**Exemplo individual — Condicionais ifeq, includes de outros arquivos e variáveis de ambiente**
+
+```makefile
+# Condicionais ifeq, includes de outros arquivos e variáveis de ambiente: Condicionais `ifeq`, includes de outros arquivos e variáveis de ambiente
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - Builds paralelos com `make -j` e dependências geradas com `-MMD -MP`
+
+**Exemplo individual — Builds paralelos com make -j e dependências geradas com -MMD -MP**
+
+```makefile
+# Builds paralelos com make -j e dependências geradas com -MMD -MP: Builds paralelos com `make -j` e dependências geradas com `-MMD -MP`
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - Alvos de projeto: `test`, `lint`, `run`, `install` com `DESTDIR`/`PREFIX`
+
+**Exemplo individual — Alvos de projeto**
+
+```makefile
+# Alvos de projeto: Alvos de projeto: `test`, `lint`, `run`, `install` com `DESTDIR`/`PREFIX`
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 
 ```makefile
 SRC := $(wildcard src/*.c)
@@ -158,11 +470,89 @@ test: app
 
 ### Avançado
 - Make recursivo x make único: problemas de dependências entre submódulos
+
+**Exemplo individual — Make recursivo x make único**
+
+```makefile
+# Make recursivo x make único: Make recursivo x make único: problemas de dependências entre submódulos
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - Receitas silenciosas com `@`, ignorar erro com `-` e `.ONESHELL` para script único
+
+**Exemplo individual — Receitas silenciosas com @, ignorar erro com - e .ONESHELL para script único**
+
+```makefile
+# Receitas silenciosas com @, ignorar erro com - e .ONESHELL para script único: Receitas silenciosas com `@`, ignorar erro com `-` e `.ONESHELL` para script único
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - Variáveis específicas de alvo e de padrão, ex.: `debug: CFLAGS += -g`
+
+**Exemplo individual — Variáveis específicas de alvo e de padrão, ex.**
+
+```makefile
+# Variáveis específicas de alvo e de padrão, ex.: Variáveis específicas de alvo e de padrão, ex.: `debug: CFLAGS += -g`
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - Geração de código, arquivos intermediários `.SECONDARY` e regras de duplo dois-pontos
+
+**Exemplo individual — Geração de código, arquivos intermediários .SECONDARY e regras de duplo dois**
+
+```makefile
+# Geração de código, arquivos intermediários .SECONDARY e regras de duplo dois: Geração de código, arquivos intermediários `.SECONDARY` e regras de duplo dois-pontos
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - Portabilidade GNU Make x BSD, e quando migrar para CMake/Ninja/Bazel
+
+**Exemplo individual — Portabilidade GNU Make x BSD, e quando migrar para CMake/Ninja/Bazel**
+
+```makefile
+# Portabilidade GNU Make x BSD, e quando migrar para CMake/Ninja/Bazel: Portabilidade GNU Make x BSD, e quando migrar para CMake/Ninja/Bazel
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 - Depuração com `make -d`, `--trace` e banco de dados com `make -p`
+
+**Exemplo individual — Depuração com make -d, --trace e banco de dados com make -p**
+
+```makefile
+# Depuração com make -d, --trace e banco de dados com make -p: Depuração com `make -d`, `--trace` e banco de dados com `make -p`
+.PHONY: test
+test:
+	npm test
+
+.PHONY: lint
+lint:
+	npm run lint
+```
 
 ```makefile
 .PHONY: all debug release

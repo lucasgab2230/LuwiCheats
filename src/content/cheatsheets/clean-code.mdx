@@ -16,15 +16,128 @@ Clean Code é escrever para o próximo leitor: nomes que revelam intenção, fun
 ## Conceitos que o mercado pede
 
 - **Nomes que revelam intenção**: diasDesdeUltimoLogin em vez de d; nome de função é verbo, nome de variável é substantivo, booleano começa com is/has/pode.
+
+
+**Exemplo individual — Nomes que revelam intenção**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Funções pequenas e uma responsabilidade**: se precisa de comentário separando blocos dentro da função, provavelmente são duas funções.
+
+
+**Exemplo individual — Funções pequenas e uma responsabilidade**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Um nível de abstração por função**: misturar regra de negócio com detalhe de SQL na mesma função obriga o leitor a trocar de contexto a cada linha.
+
+
+**Exemplo individual — Um nível de abstração por função**
+
+```javascript
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
+
 - **Guard clauses**: validar e retornar cedo no topo evita pirâmide de if/else aninhado e deixa o caminho feliz reto.
+
+
+**Exemplo individual — Guard clauses**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **DRY, KISS e YAGNI**: não repetir conhecimento, manter simples e não construir para um futuro imaginário; abstração errada custa mais que duplicação.
+
+
+**Exemplo individual — DRY, KISS e YAGNI**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Comentário explica o porquê, não o quê**: código diz o que faz; comentário bom registra decisão, limitação externa ou link para a regra.
+
+
+**Exemplo individual — Comentário explica o porquê, não o quê**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Tratamento de erro explícito**: exceção com contexto ou resultado tipado, nunca catch vazio engolindo falha em produção.
+
+
+**Exemplo individual — Tratamento de erro explícito**
+
+```javascript
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
+
 - **Número mágico nomeado**: 86400 vira SEGUNDOS_POR_DIA; o nome carrega a unidade e evita erro de interpretação.
+
+
+**Exemplo individual — Número mágico nomeado**
+
+```javascript
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
+
 - **Regra do escoteiro**: deixar o arquivo um pouco melhor do que encontrou, em mudanças pequenas e seguras.
+
+
+**Exemplo individual — Regra do escoteiro**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Code smell**: função longa, lista enorme de parâmetros, classe Deus e inveja de dados são sinais que entrevista pede para identificar e refatorar.
+
+
+**Exemplo individual — Code smell**
+
+```javascript
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -100,10 +213,64 @@ if (podeContratar(usuario)) { /* ... */ }
 
 ### Básico
 - Nomes revelam intenção: `diasDesdeUltimoAcesso` em vez de `d` ou `temp`
+
+
+**Exemplo individual — Nomes revelam intenção**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Funções pequenas fazem uma coisa só e cabem numa tela sem rolar
+
+
+**Exemplo individual — Funções pequenas fazem uma coisa só e cabem numa tela sem rolar**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Evite comentários que repetem o código; o código deve se explicar
+
+
+**Exemplo individual — Evite comentários que repetem o código; o código deve se explicar**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Constantes nomeadas substituem números mágicos soltos pelo código
+
+
+**Exemplo individual — Constantes nomeadas substituem números mágicos soltos pelo código**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Formatação consistente e automática com formatador da linguagem
+
+
+**Exemplo individual — Formatação consistente e automática com formatador da linguagem**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```python
 # Ruim
@@ -122,10 +289,63 @@ def preco_com_desconto(preco):
 
 ### Intermediário
 - DRY sem exagero: duplicação de conhecimento é problema, semelhança acidental não
+
+
+**Exemplo individual — DRY sem exagero**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Funções com poucos parâmetros; muitos parâmetros pedem um objeto de configuração
+
+
+**Exemplo individual — Funções com poucos parâmetros; muitos parâmetros pedem um objeto de configur**
+
+```javascript
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
+
 - Trate erros com exceções ou resultados explícitos, nunca retornando `null` escondido
+
+
+**Exemplo individual — Trate erros com exceções ou resultados explícitos, nunca retornando null esc**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Testes legíveis seguem Arrange, Act, Assert e um conceito por teste
+
+
+**Exemplo individual — Testes legíveis seguem Arrange, Act, Assert e um conceito por teste**
+
+```javascript
+const total = calcularTotal([{ preco: 12, quantidade: 2 }]);
+if (total !== 24) throw new Error(`Total inesperado: ${total}`);
+console.log("regra validada");
+```
+
 - Regra do escoteiro: deixe o arquivo um pouco melhor do que encontrou
+
+
+**Exemplo individual — Regra do escoteiro**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```text
 Arrange -> prepara dados e dependências
@@ -138,10 +358,64 @@ ex.: desconto_aplicado_quando_preco_acima_do_limite
 
 ### Avançado
 - SOLID na prática: responsabilidade única, aberto/fechado, substituição, segregação e inversão de dependência
+
+
+**Exemplo individual — SOLID na prática**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Code smells guiam refatoração: função longa, classe Deus, lista longa de parâmetros, inveja de recurso
+
+
+**Exemplo individual — Code smells guiam refatoração**
+
+```javascript
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
+
 - Arquitetura limpa separa domínio de infraestrutura com dependências apontando para dentro
+
+
+**Exemplo individual — Arquitetura limpa separa domínio de infraestrutura com dependências apontand**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Refatorar com segurança exige testes cobrindo comportamento antes de mexer na estrutura
+
+
+**Exemplo individual — Refatorar com segurança exige testes cobrindo comportamento antes de mexer n**
+
+```javascript
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
+
 - Revisão de código foca em legibilidade e risco, não em gosto pessoal, apoiada por linters
+
+
+**Exemplo individual — Revisão de código foca em legibilidade e risco, não em gosto pessoal, apoiad**
+
+```javascript
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```text
 Apresentação -> Aplicação -> Domínio

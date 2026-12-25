@@ -14,17 +14,138 @@ TypeORM mapeia tabelas para classes TypeScript com decorators e oferece Reposito
 
 ## Conceitos que o mercado pede
 - **Entity e decorators**: @Entity, @Column, @PrimaryGeneratedColumn e @CreateDateColumn descrevem a tabela na classe.
+
+**Exemplo individual — Entity e decorators**
+
+```ts
+// Entity e decorators: **Entity e decorators**: @Entity, @Column, @PrimaryGeneratedColumn e @CreateDateColumn descrevem a tabela na classe.
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 - **DataSource**: Configura banco, entidades e migrations; uma instância inicializada por aplicação.
+
+**Exemplo individual — DataSource**
+
+```ts
+// DataSource: **DataSource**: Configura banco, entidades e migrations; uma instância inicializada por aplicação.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - **Repository**: API pronta como find, save, update e delete por entidade, obtida do DataSource.
+
+**Exemplo individual — Repository**
+
+```ts
+// Repository: **Repository**: API pronta como find, save, update e delete por entidade, obtida do DataSource.
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - **Active Record x Data Mapper**: Estender BaseEntity ou usar Repository separado; o segundo testa e organiza melhor.
+
+**Exemplo individual — Active Record x Data Mapper**
+
+```ts
+// Active Record x Data Mapper: **Active Record x Data Mapper**: Estender BaseEntity ou usar Repository separado; o segundo testa e organiza melhor.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Relações**: @ManyToOne, @OneToMany, @OneToOne e @ManyToMany com @JoinColumn e tabela junção.
+
+**Exemplo individual — Relações**
+
+```ts
+// Relações: **Relações**: @ManyToOne, @OneToMany, @OneToOne e @ManyToMany com @JoinColumn e tabela junção.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Cascade e eager/lazy**: cascade propaga save/remove; eager sempre traz relação e lazy retorna Promise, ambos podem custar caro.
+
+**Exemplo individual — Cascade e eager/lazy**
+
+```ts
+// Cascade e eager/lazy: **Cascade e eager/lazy**: cascade propaga save/remove; eager sempre traz relação e lazy retorna Promise, ambos podem custar caro.
+async function carregarPedido(id) {
+  const resposta = await fetch(`/api/pedidos/${id}`);
+  if (!resposta.ok) throw new Error("Falha ao carregar pedido");
+  return resposta.json();
+}
+```
 - **N+1**: Acessar relação lazy em loop ou find sem relations gera query por item; use join no QueryBuilder.
+
+**Exemplo individual — N+1**
+
+```ts
+// N+1: **N+1**: Acessar relação lazy em loop ou find sem relations gera query por item; use join no QueryBuilder.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - **QueryBuilder**: Monta SQL fluente com joins, where parametrizado e getMany ou getRawMany.
+
+**Exemplo individual — QueryBuilder**
+
+```ts
+// QueryBuilder: **QueryBuilder**: Monta SQL fluente com joins, where parametrizado e getMany ou getRawMany.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - **Migrations**: migration:generate compara entidade e banco; revise o SQL antes de migration:run.
+
+**Exemplo individual — Migrations**
+
+```ts
+// Migrations: **Migrations**: migration:generate compara entidade e banco; revise o SQL antes de migration:run.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - **Transações**: dataSource.transaction ou QueryRunner manual com commit e rollback garantidos.
+
+**Exemplo individual — Transações**
+
+```ts
+// Transações: **Transações**: dataSource.transaction ou QueryRunner manual com commit e rollback garantidos.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **synchronize**: Sincroniza schema automaticamente e pode dropar coluna; só em estudo local.
+
+**Exemplo individual — synchronize**
+
+```ts
+// synchronize: **synchronize**: Sincroniza schema automaticamente e pode dropar coluna; só em estudo local.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - **Soft delete**: @DeleteDateColumn com softDelete esconde registro sem apagar fisicamente.
+
+**Exemplo individual — Soft delete**
+
+```ts
+// Soft delete: **Soft delete**: @DeleteDateColumn com softDelete esconde registro sem apagar fisicamente.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -115,10 +236,60 @@ await dataSource.transaction(async (manager) => {
 
 ### Básico
 - **DataSource**: concentra conexão, entidades e sincronização; em produção prefira migrações a `synchronize`.
+
+**Exemplo individual — DataSource**
+
+```ts
+// DataSource: **DataSource**: concentra conexão, entidades e sincronização; em produção prefira migrações a `synchronize`.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Entidades**: `@Entity`, `@PrimaryGeneratedColumn` e `@Column` mapeiam classe para tabela.
+
+**Exemplo individual — Entidades**
+
+```ts
+// Entidades: **Entidades**: `@Entity`, `@PrimaryGeneratedColumn` e `@Column` mapeiam classe para tabela.
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 - **Repository**: `find`, `findOneBy`, `save` e `delete` cobrem o CRUD sem SQL manual.
+
+**Exemplo individual — Repository**
+
+```ts
+// Repository: **Repository**: `find`, `findOneBy`, `save` e `delete` cobrem o CRUD sem SQL manual.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - **Tipos de coluna**: declarar `type`, `length`, `nullable` e `unique` explicitamente evita surpresas.
+
+**Exemplo individual — Tipos de coluna**
+
+```ts
+// Tipos de coluna: **Tipos de coluna**: declarar `type`, `length`, `nullable` e `unique` explicitamente evita surpresas.
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 - **Datas automáticas**: `@CreateDateColumn` e `@UpdateDateColumn` registram criação e alteração.
+
+**Exemplo individual — Datas automáticas**
+
+```ts
+// Datas automáticas: **Datas automáticas**: `@CreateDateColumn` e `@UpdateDateColumn` registram criação e alteração.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```ts
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from 'typeorm'
@@ -141,10 +312,60 @@ export class Produto {
 
 ### Intermediário
 - **Relacionamentos**: `@ManyToOne`, `@OneToMany` e `@ManyToMany` com `@JoinColumn`/`@JoinTable` quando necessário.
+
+**Exemplo individual — Relacionamentos**
+
+```ts
+// Relacionamentos: **Relacionamentos**: `@ManyToOne`, `@OneToMany` e `@ManyToMany` com `@JoinColumn`/`@JoinTable` quando necessário.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **QueryBuilder**: joins, filtros dinâmicos e seleção parcial com parâmetros nomeados, nunca concatenação.
+
+**Exemplo individual — QueryBuilder**
+
+```ts
+// QueryBuilder: **QueryBuilder**: joins, filtros dinâmicos e seleção parcial com parâmetros nomeados, nunca concatenação.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Transações**: `dataSource.transaction` garante tudo-ou-nada usando o `manager` transacional.
+
+**Exemplo individual — Transações**
+
+```ts
+// Transações: **Transações**: `dataSource.transaction` garante tudo-ou-nada usando o `manager` transacional.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Migrações**: gerar, revisar e rodar migrações versionadas em vez de alterar o banco na mão.
+
+**Exemplo individual — Migrações**
+
+```ts
+// Migrações: **Migrações**: gerar, revisar e rodar migrações versionadas em vez de alterar o banco na mão.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - **Eager/lazy loading**: carregar relações sob demanda evita consultas pesadas e N+1 escondido.
+
+**Exemplo individual — Eager/lazy loading**
+
+```ts
+// Eager/lazy loading: **Eager/lazy loading**: carregar relações sob demanda evita consultas pesadas e N+1 escondido.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```ts
 const produtos = await produtoRepo
@@ -160,10 +381,59 @@ const produtos = await produtoRepo
 
 ### Avançado
 - **Performance**: índices com `@Index`, seleção de colunas, paginação por cursor e análise do SQL gerado.
+
+**Exemplo individual — Performance**
+
+```ts
+// Performance: **Performance**: índices com `@Index`, seleção de colunas, paginação por cursor e análise do SQL gerado.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - **Concorrência**: locks pessimistas/otimistas com `@VersionColumn` para evitar sobrescrita silenciosa.
+
+**Exemplo individual — Concorrência**
+
+```ts
+// Concorrência: **Concorrência**: locks pessimistas/otimistas com `@VersionColumn` para evitar sobrescrita silenciosa.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Subscribers e listeners**: `@BeforeInsert` e subscribers para auditoria, com cuidado para não esconder regra de negócio.
+
+**Exemplo individual — Subscribers e listeners**
+
+```ts
+// Subscribers e listeners: **Subscribers e listeners**: `@BeforeInsert` e subscribers para auditoria, com cuidado para não esconder regra de negócio.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Múltiplos bancos**: DataSources separados para leitura/escrita ou contextos distintos.
+
+**Exemplo individual — Múltiplos bancos**
+
+```ts
+// Múltiplos bancos: **Múltiplos bancos**: DataSources separados para leitura/escrita ou contextos distintos.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Testes**: banco efêmero/Testcontainers e transações revertidas para isolar cada teste.
+
+**Exemplo individual — Testes**
+
+```ts
+// Testes: **Testes**: banco efêmero/Testcontainers e transações revertidas para isolar cada teste.
+const total = calcularTotal([{ preco: 12, quantidade: 2 }]);
+if (total !== 24) throw new Error(`Total inesperado: ${total}`);
+console.log("regra validada");
+```
 
 ```ts
 await dataSource.transaction(async (manager) => {

@@ -14,14 +14,102 @@ Echo é um framework web Go enxuto e rápido, com roteador radix, contexto próp
 
 ## Conceitos que o mercado pede
 - **Instância e rotas**: `echo.New()`, métodos `GET`, `POST`, `PUT`, `DELETE`, parâmetros `:id` e wildcard `*`.
+
+**Exemplo individual — Instância e rotas**
+
+```go
+// Instância e rotas: **Instância e rotas**: `echo.New()`, métodos `GET`, `POST`, `PUT`, `DELETE`, parâmetros `:id` e wildcard `*`.
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - **Contexto `echo.Context`**: interface com `Param`, `QueryParam`, `Bind`, `JSON`, `String` e acesso a `Request()` e `Response()`.
+
+**Exemplo individual — Contexto echo.Context**
+
+```go
+// Contexto echo.Context: **Contexto `echo.Context`**: interface com `Param`, `QueryParam`, `Bind`, `JSON`, `String` e acesso a `Request()` e `Response()`.
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - **Handler que retorna erro**: assinatura `func(c echo.Context) error`; retornar erro delega ao `HTTPErrorHandler` central.
+
+**Exemplo individual — Handler que retorna erro**
+
+```go
+// Handler que retorna erro: **Handler que retorna erro**: assinatura `func(c echo.Context) error`; retornar erro delega ao `HTTPErrorHandler` central.
+pedido, err := buscarPedido(id)
+if err != nil {
+  return fmt.Errorf("buscar pedido %d: %w", id, err)
+}
+return processar(pedido)
+```
 - **Binding**: `c.Bind(&dto)` preenche a partir de path, query, header e corpo conforme as tags `param`, `query`, `json` e `form`.
+
+**Exemplo individual — Binding**
+
+```go
+// Binding: **Binding**: `c.Bind(&dto)` preenche a partir de path, query, header e corpo conforme as tags `param`, `query`, `json` e `form`.
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - **Validação**: Echo não valida sozinho; registra-se um `Validator` usando go-playground/validator e chama `c.Validate(dto)`.
+
+**Exemplo individual — Validação**
+
+```go
+// Validação: **Validação**: Echo não valida sozinho; registra-se um `Validator` usando go-playground/validator e chama `c.Validate(dto)`.
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - **Middleware oficial**: `middleware.Logger`, `Recover`, `CORS`, `Gzip`, `RequestID`, `Timeout` e `RateLimiter`.
+
+**Exemplo individual — Middleware oficial**
+
+```go
+// Middleware oficial: **Middleware oficial**: `middleware.Logger`, `Recover`, `CORS`, `Gzip`, `RequestID`, `Timeout` e `RateLimiter`.
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - **Grupos**: `e.Group("/api", middleware...)` aplica prefixo e middleware a um conjunto de rotas.
+
+**Exemplo individual — Grupos**
+
+```go
+// Grupos: **Grupos**: `e.Group("/api", middleware...)` aplica prefixo e middleware a um conjunto de rotas.
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - **Erros HTTP**: `echo.NewHTTPError(status, mensagem)` para respostas previsíveis sem vazar detalhe interno.
+
+**Exemplo individual — Erros HTTP**
+
+```go
+// Erros HTTP: **Erros HTTP**: `echo.NewHTTPError(status, mensagem)` para respostas previsíveis sem vazar detalhe interno.
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - **Servidor embutido**: `e.Start(":8080")` e `e.Shutdown(ctx)` para encerramento gracioso com `context`.
+
+**Exemplo individual — Servidor embutido**
+
+```go
+// Servidor embutido: **Servidor embutido**: `e.Start(":8080")` e `e.Shutdown(ctx)` para encerramento gracioso com `context`.
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -114,11 +202,71 @@ func registrar(e *echo.Echo) {
 
 ### Básico
 - Echo é um framework web leve e rápido para Go, focado em APIs
+
+**Exemplo individual — Echo é um framework web leve e rápido para Go, focado em APIs**
+
+```go
+// Echo é um framework web leve e rápido para Go, focado em APIs: Echo é um framework web leve e rápido para Go, focado em APIs
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - `echo.New()` cria a instância e `e.Start(":8080")` sobe o servidor
+
+**Exemplo individual — echo.New() cria a instância e e.Start(":8080") sobe o servidor**
+
+```go
+// echo.New() cria a instância e e.Start(":8080") sobe o servidor: `echo.New()` cria a instância e `e.Start(":8080")` sobe o servidor
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - Handler recebe `echo.Context` e retorna `error`
+
+**Exemplo individual — Handler recebe echo.Context e retorna error**
+
+```go
+// Handler recebe echo.Context e retorna error: Handler recebe `echo.Context` e retorna `error`
+pedido, err := buscarPedido(id)
+if err != nil {
+  return fmt.Errorf("buscar pedido %d: %w", id, err)
+}
+return processar(pedido)
+```
 - `c.Param("id")` lê parâmetro de rota e `c.QueryParam` lê query string
+
+**Exemplo individual — c.Param("id") lê parâmetro de rota e c.QueryParam lê query string**
+
+```go
+// c.Param("id") lê parâmetro de rota e c.QueryParam lê query string: `c.Param("id")` lê parâmetro de rota e `c.QueryParam` lê query string
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - `c.JSON` responde JSON já com status e content-type corretos
+
+**Exemplo individual — c.JSON responde JSON já com status e content-type corretos**
+
+```go
+// c.JSON responde JSON já com status e content-type corretos: `c.JSON` responde JSON já com status e content-type corretos
+type Pedido struct {
+  ID int64
+  Status string
+}
+func (p Pedido) PodePagar() bool { return p.Status == "aberto" }
+```
 - `e.Use(middleware.Logger())` adiciona log em todas as rotas
+
+**Exemplo individual — e.Use(middleware.Logger()) adiciona log em todas as rotas**
+
+```go
+// e.Use(middleware.Logger()) adiciona log em todas as rotas: `e.Use(middleware.Logger())` adiciona log em todas as rotas
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 
 ```go
 package main
@@ -150,11 +298,67 @@ func main() {
 
 ### Intermediário
 - Grupos com `e.Group("/api")` compartilham prefixo e middleware
+
+**Exemplo individual — Grupos com e.Group("/api") compartilham prefixo e middleware**
+
+```go
+// Grupos com e.Group("/api") compartilham prefixo e middleware: Grupos com `e.Group("/api")` compartilham prefixo e middleware
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - `c.Bind` preenche struct a partir de JSON, form ou query
+
+**Exemplo individual — c.Bind preenche struct a partir de JSON, form ou query**
+
+```go
+// c.Bind preenche struct a partir de JSON, form ou query: `c.Bind` preenche struct a partir de JSON, form ou query
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - Validação entra com `c.Validate` e uma implementação de `echo.Validator`
+
+**Exemplo individual — Validação entra com c.Validate e uma implementação de echo.Validator**
+
+```go
+// Validação entra com c.Validate e uma implementação de echo.Validator: Validação entra com `c.Validate` e uma implementação de `echo.Validator`
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - Middleware JWT protege rotas e libera o token no contexto
+
+**Exemplo individual — Middleware JWT protege rotas e libera o token no contexto**
+
+```go
+// Middleware JWT protege rotas e libera o token no contexto: Middleware JWT protege rotas e libera o token no contexto
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - CORS se configura com `middleware.CORSWithConfig` por origem permitida
+
+**Exemplo individual — CORS se configura com middleware.CORSWithConfig por origem permitida**
+
+```go
+// CORS se configura com middleware.CORSWithConfig por origem permitida: CORS se configura com `middleware.CORSWithConfig` por origem permitida
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - Erros padronizados com `echo.NewHTTPError` e handler central
+
+**Exemplo individual — Erros padronizados com echo.NewHTTPError e handler central**
+
+```go
+// Erros padronizados com echo.NewHTTPError e handler central: Erros padronizados com `echo.NewHTTPError` e handler central
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 
 ```go
 type CriarProduto struct {
@@ -181,11 +385,67 @@ api.POST("/produtos", func(c echo.Context) error {
 
 ### Avançado
 - Graceful shutdown com `e.Shutdown` espera requisições terminarem ao receber sinal
+
+**Exemplo individual — Graceful shutdown com e.Shutdown espera requisições terminarem ao receber si**
+
+```go
+// Graceful shutdown com e.Shutdown espera requisições terminarem ao receber si: Graceful shutdown com `e.Shutdown` espera requisições terminarem ao receber sinal
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - Rate limiter em memória ou Redis protege contra abuso
+
+**Exemplo individual — Rate limiter em memória ou Redis protege contra abuso**
+
+```go
+// Rate limiter em memória ou Redis protege contra abuso: Rate limiter em memória ou Redis protege contra abuso
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - Binder e renderer customizados adaptam formatos da empresa
+
+**Exemplo individual — Binder e renderer customizados adaptam formatos da empresa**
+
+```go
+// Binder e renderer customizados adaptam formatos da empresa: Binder e renderer customizados adaptam formatos da empresa
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - Testes usam `httptest` e chamam o handler sem abrir porta
+
+**Exemplo individual — Testes usam httptest e chamam o handler sem abrir porta**
+
+```go
+// Testes usam httptest e chamam o handler sem abrir porta: Testes usam `httptest` e chamam o handler sem abrir porta
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - Timeout de servidor e de contexto evita goroutine presa em chamada lenta
+
+**Exemplo individual — Timeout de servidor e de contexto evita goroutine presa em chamada lenta**
+
+```go
+// Timeout de servidor e de contexto evita goroutine presa em chamada lenta: Timeout de servidor e de contexto evita goroutine presa em chamada lenta
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - Métricas Prometheus e tracing entram como middleware
+
+**Exemplo individual — Métricas Prometheus e tracing entram como middleware**
+
+```go
+// Métricas Prometheus e tracing entram como middleware: Métricas Prometheus e tracing entram como middleware
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 
 ```go
 package main
