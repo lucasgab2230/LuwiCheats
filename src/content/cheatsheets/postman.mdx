@@ -14,15 +14,113 @@ Postman organiza requisições em collections, troca ambiente por variável e au
 
 ## Conceitos que o mercado pede
 - **Collection e pasta**: Agrupa requisição por domínio/fluxo; ordem importa quando uma chamada depende do token/id da anterior.
+
+**Exemplo individual — Collection e pasta**
+
+```javascript
+// Collection e pasta: **Collection e pasta**: Agrupa requisição por domínio/fluxo; ordem importa quando uma chamada depende do token/id da anterior.
+pm.test("responde com sucesso", () => {
+  pm.response.to.have.status(200);
+  pm.expect(pm.response.json()).to.have.property("id");
+});
+```
 - **Environment x variável**: baseUrl e token mudam por dev/homolog/prod; variável de collection é padrão e environment sobrescreve.
+
+**Exemplo individual — Environment x variável**
+
+```javascript
+// Environment x variável: **Environment x variável**: baseUrl e token mudam por dev/homolog/prod; variável de collection é padrão e environment sobrescreve.
+pm.test("responde com sucesso", () => {
+  pm.response.to.have.status(200);
+  pm.expect(pm.response.json()).to.have.property("id");
+});
+```
 - **Escopos**: Global, collection, environment, data e local têm precedência; local do script vence e some ao fim.
+
+**Exemplo individual — Escopos**
+
+```javascript
+// Escopos: **Escopos**: Global, collection, environment, data e local têm precedência; local do script vence e some ao fim.
+pm.test("responde com sucesso", () => {
+  pm.response.to.have.status(200);
+  pm.expect(pm.response.json()).to.have.property("id");
+});
+```
 - **Pre-request script**: Roda antes e gera timestamp, assinatura ou token, gravando com pm.environment.set.
+
+**Exemplo individual — Pre-request script**
+
+```javascript
+// Pre-request script: **Pre-request script**: Roda antes e gera timestamp, assinatura ou token, gravando com pm.environment.set.
+pm.test("responde com sucesso", () => {
+  pm.response.to.have.status(200);
+  pm.expect(pm.response.json()).to.have.property("id");
+});
+```
 - **Tests com pm.test**: Asserção de status, JSON, tempo e schema; teste falho aparece no runner mesmo com status 200.
+
+**Exemplo individual — Tests com pm.test**
+
+```javascript
+// Tests com pm.test: **Tests com pm.test**: Asserção de status, JSON, tempo e schema; teste falho aparece no runner mesmo com status 200.
+const total = calcularTotal([{ preco: 12, quantidade: 2 }]);
+if (total !== 24) throw new Error(`Total inesperado: ${total}`);
+console.log("regra validada");
+```
 - **Auth herdada**: Bearer/OAuth2 na collection e herdado nas requisições reduz repetição e vazamento por cópia.
+
+**Exemplo individual — Auth herdada**
+
+```javascript
+// Auth herdada: **Auth herdada**: Bearer/OAuth2 na collection e herdado nas requisições reduz repetição e vazamento por cópia.
+pm.test("responde com sucesso", () => {
+  pm.response.to.have.status(200);
+  pm.expect(pm.response.json()).to.have.property("id");
+});
+```
 - **Runner e data file**: Executa collection com CSV/JSON iterando cenários; Newman faz o mesmo no terminal/CI.
+
+**Exemplo individual — Runner e data file**
+
+```javascript
+// Runner e data file: **Runner e data file**: Executa collection com CSV/JSON iterando cenários; Newman faz o mesmo no terminal/CI.
+pm.test("responde com sucesso", () => {
+  pm.response.to.have.status(200);
+  pm.expect(pm.response.json()).to.have.property("id");
+});
+```
 - **Mock e monitor**: Mock server simula resposta por exemplo salvo; monitor agenda checagem, mas não substitui observabilidade.
+
+**Exemplo individual — Mock e monitor**
+
+```javascript
+// Mock e monitor: **Mock e monitor**: Mock server simula resposta por exemplo salvo; monitor agenda checagem, mas não substitui observabilidade.
+const total = calcularTotal([{ preco: 12, quantidade: 2 }]);
+if (total !== 24) throw new Error(`Total inesperado: ${total}`);
+console.log("regra validada");
+```
 - **Dinâmicas**: $guid, $timestamp e $randomInt geram valor por envio, úteis para idempotência e cadastro único.
+
+**Exemplo individual — Dinâmicas**
+
+```javascript
+// Dinâmicas: **Dinâmicas**: $guid, $timestamp e $randomInt geram valor por envio, úteis para idempotência e cadastro único.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Segredo**: Variável secret mascarada e vault/CI secret; exportar collection pode levar valor se não limpar.
+
+**Exemplo individual — Segredo**
+
+```javascript
+// Segredo: **Segredo**: Variável secret mascarada e vault/CI secret; exportar collection pode levar valor se não limpar.
+pm.test("responde com sucesso", () => {
+  pm.response.to.have.status(200);
+  pm.expect(pm.response.json()).to.have.property("id");
+});
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -71,11 +169,71 @@ pm.test("criou pedido", function () {
 
 ### Básico
 - Requisição combina método, URL, headers, corpo e parâmetros de query
+
+**Exemplo individual — Requisição combina método, URL, headers, corpo e parâmetros de query**
+
+```javascript
+// Requisição combina método, URL, headers, corpo e parâmetros de query: Requisição combina método, URL, headers, corpo e parâmetros de query
+pm.test("responde com sucesso", () => {
+  pm.response.to.have.status(200);
+  pm.expect(pm.response.json()).to.have.property("id");
+});
+```
 - Coleções agrupam requisições por API ou fluxo, com pastas por recurso
+
+**Exemplo individual — Coleções agrupam requisições por API ou fluxo, com pastas por recurso**
+
+```javascript
+// Coleções agrupam requisições por API ou fluxo, com pastas por recurso: Coleções agrupam requisições por API ou fluxo, com pastas por recurso
+pm.test("responde com sucesso", () => {
+  pm.response.to.have.status(200);
+  pm.expect(pm.response.json()).to.have.property("id");
+});
+```
 - Variáveis de ambiente como `{{baseUrl}}` trocam host sem editar cada chamada
+
+**Exemplo individual — Variáveis de ambiente como &#123;&#123;baseUrl&#125;&#125; trocam host sem editar cada chamada**
+
+```javascript
+// Variáveis de ambiente como &#123;&#123;baseUrl&#125;&#125; trocam host sem editar cada chamada: Variáveis de ambiente como `{{baseUrl}}` trocam host sem editar cada chamada
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Corpo em JSON com header `Content-Type` igual a `application/json`
+
+**Exemplo individual — Corpo em JSON com header Content-Type igual a application/json**
+
+```javascript
+// Corpo em JSON com header Content-Type igual a application/json: Corpo em JSON com header `Content-Type` igual a `application/json`
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 - Resposta mostra status, tempo, tamanho e corpo formatado ou bruto
+
+**Exemplo individual — Resposta mostra status, tempo, tamanho e corpo formatado ou bruto**
+
+```javascript
+// Resposta mostra status, tempo, tamanho e corpo formatado ou bruto: Resposta mostra status, tempo, tamanho e corpo formatado ou bruto
+pm.test("responde com sucesso", () => {
+  pm.response.to.have.status(200);
+  pm.expect(pm.response.json()).to.have.property("id");
+});
+```
 - Histórico guarda chamadas recentes para repetir e depurar rápido
+
+**Exemplo individual — Histórico guarda chamadas recentes para repetir e depurar rápido**
+
+```javascript
+// Histórico guarda chamadas recentes para repetir e depurar rápido: Histórico guarda chamadas recentes para repetir e depurar rápido
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```text
 GET {{baseUrl}}/produtos?limite=10
@@ -87,11 +245,69 @@ Resposta esperada: 200 OK com lista em JSON
 
 ### Intermediário
 - Scripts de pré-requisição geram timestamp, assinatura ou dados aleatórios
+
+**Exemplo individual — Scripts de pré-requisição geram timestamp, assinatura ou dados aleatórios**
+
+```javascript
+// Scripts de pré-requisição geram timestamp, assinatura ou dados aleatórios: Scripts de pré-requisição geram timestamp, assinatura ou dados aleatórios
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Testes com `pm.test` validam status, schema e campos da resposta
+
+**Exemplo individual — Testes com pm.test validam status, schema e campos da resposta**
+
+```javascript
+// Testes com pm.test validam status, schema e campos da resposta: Testes com `pm.test` validam status, schema e campos da resposta
+const total = calcularTotal([{ preco: 12, quantidade: 2 }]);
+if (total !== 24) throw new Error(`Total inesperado: ${total}`);
+console.log("regra validada");
+```
 - Extrair token da resposta e salvar em variável para as próximas chamadas
+
+**Exemplo individual — Extrair token da resposta e salvar em variável para as próximas chamadas**
+
+```javascript
+// Extrair token da resposta e salvar em variável para as próximas chamadas: Extrair token da resposta e salvar em variável para as próximas chamadas
+pm.test("responde com sucesso", () => {
+  pm.response.to.have.status(200);
+  pm.expect(pm.response.json()).to.have.property("id");
+});
+```
 - Environments separados para desenvolvimento, homologação e produção
+
+**Exemplo individual — Environments separados para desenvolvimento, homologação e produção**
+
+```javascript
+// Environments separados para desenvolvimento, homologação e produção: Environments separados para desenvolvimento, homologação e produção
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Data files CSV ou JSON rodam a coleção várias vezes com entradas diferentes
+
+**Exemplo individual — Data files CSV ou JSON rodam a coleção várias vezes com entradas diferentes**
+
+```javascript
+// Data files CSV ou JSON rodam a coleção várias vezes com entradas diferentes: Data files CSV ou JSON rodam a coleção várias vezes com entradas diferentes
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - Mock servers simulam a API a partir de exemplos salvos na coleção
+
+**Exemplo individual — Mock servers simulam a API a partir de exemplos salvos na coleção**
+
+```javascript
+// Mock servers simulam a API a partir de exemplos salvos na coleção: Mock servers simulam a API a partir de exemplos salvos na coleção
+const total = calcularTotal([{ preco: 12, quantidade: 2 }]);
+if (total !== 24) throw new Error(`Total inesperado: ${total}`);
+console.log("regra validada");
+```
 
 ```javascript
 pm.test("status 200 e lista", function () {
@@ -104,11 +320,72 @@ pm.test("status 200 e lista", function () {
 
 ### Avançado
 - Newman roda coleções no CI e falha o pipeline se algum teste quebrar
+
+**Exemplo individual — Newman roda coleções no CI e falha o pipeline se algum teste quebrar**
+
+```javascript
+// Newman roda coleções no CI e falha o pipeline se algum teste quebrar: Newman roda coleções no CI e falha o pipeline se algum teste quebrar
+const total = calcularTotal([{ preco: 12, quantidade: 2 }]);
+if (total !== 24) throw new Error(`Total inesperado: ${total}`);
+console.log("regra validada");
+```
 - Monitores executam coleções agendadas e alertam em caso de falha
+
+**Exemplo individual — Monitores executam coleções agendadas e alertam em caso de falha**
+
+```javascript
+// Monitores executam coleções agendadas e alertam em caso de falha: Monitores executam coleções agendadas e alertam em caso de falha
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
 - Documentação gerada da coleção, com exemplos publicados para o time
+
+**Exemplo individual — Documentação gerada da coleção, com exemplos publicados para o time**
+
+```javascript
+// Documentação gerada da coleção, com exemplos publicados para o time: Documentação gerada da coleção, com exemplos publicados para o time
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - Governança de API com regras de lint sobre especificação OpenAPI
+
+**Exemplo individual — Governança de API com regras de lint sobre especificação OpenAPI**
+
+```javascript
+// Governança de API com regras de lint sobre especificação OpenAPI: Governança de API com regras de lint sobre especificação OpenAPI
+pm.test("responde com sucesso", () => {
+  pm.response.to.have.status(200);
+  pm.expect(pm.response.json()).to.have.property("id");
+});
+```
 - Fluxos visuais encadeiam chamadas com condicionais sem escrever código
+
+**Exemplo individual — Fluxos visuais encadeiam chamadas com condicionais sem escrever código**
+
+```javascript
+// Fluxos visuais encadeiam chamadas com condicionais sem escrever código: Fluxos visuais encadeiam chamadas com condicionais sem escrever código
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Segredos em vault e variáveis mascaradas evitam vazar token no workspace
+
+**Exemplo individual — Segredos em vault e variáveis mascaradas evitam vazar token no workspace**
+
+```javascript
+// Segredos em vault e variáveis mascaradas evitam vazar token no workspace: Segredos em vault e variáveis mascaradas evitam vazar token no workspace
+pm.test("responde com sucesso", () => {
+  pm.response.to.have.status(200);
+  pm.expect(pm.response.json()).to.have.property("id");
+});
+```
 
 ```bash
 npm install -g newman

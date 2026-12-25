@@ -14,15 +14,102 @@ OpenCV é a biblioteca clássica de visão: leitura, filtros, geometria, contorn
 
 ## Conceitos que o mercado pede
 - **Imagem como ndarray**: shape `(altura, largura, canais)`, dtype `uint8` 0-255 e ordem **BGR**, não RGB.
+
+**Exemplo individual — Imagem como ndarray**
+
+```python
+// Imagem como ndarray: **Imagem como ndarray**: shape `(altura, largura, canais)`, dtype `uint8` 0-255 e ordem **BGR**, não RGB.
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 - **Espaços de cor**: `cvtColor` para GRAY, HSV para segmentar cor, LAB; threshold em HSV tolera luz melhor que RGB.
+
+**Exemplo individual — Espaços de cor**
+
+```python
+// Espaços de cor: **Espaços de cor**: `cvtColor` para GRAY, HSV para segmentar cor, LAB; threshold em HSV tolera luz melhor que RGB.
+cinza = cv2.cvtColor(imagem, cv2.COLOR_BGR2GRAY)
+_, mascara = cv2.threshold(cinza, 127, 255, cv2.THRESH_BINARY)
+```
 - **Resize e geometria**: `resize` com interpolação, crop por slicing, `warpAffine/warpPerspective` para corrigir documento.
+
+**Exemplo individual — Resize e geometria**
+
+```python
+// Resize e geometria: **Resize e geometria**: `resize` com interpolação, crop por slicing, `warpAffine/warpPerspective` para corrigir documento.
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 - **Filtros**: GaussianBlur, medianBlur para sal-e-pimenta, bilateral preserva borda e Canny para arestas.
+
+**Exemplo individual — Filtros**
+
+```python
+// Filtros: **Filtros**: GaussianBlur, medianBlur para sal-e-pimenta, bilateral preserva borda e Canny para arestas.
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 - **Threshold e morfologia**: Otsu, adaptiveThreshold, erode/dilate/open/close com kernel para limpar máscara.
+
+**Exemplo individual — Threshold e morfologia**
+
+```python
+// Threshold e morfologia: **Threshold e morfologia**: Otsu, adaptiveThreshold, erode/dilate/open/close com kernel para limpar máscara.
+cinza = cv2.cvtColor(imagem, cv2.COLOR_BGR2GRAY)
+_, mascara = cv2.threshold(cinza, 127, 255, cv2.THRESH_BINARY)
+```
 - **Contornos**: `findContours`, `contourArea`, `boundingRect`, `approxPolyDP` para forma e contagem.
+
+**Exemplo individual — Contornos**
+
+```python
+// Contornos: **Contornos**: `findContours`, `contourArea`, `boundingRect`, `approxPolyDP` para forma e contagem.
+contornos, _ = cv2.findContours(mascara, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+areas = [cv2.contourArea(c) for c in contornos]
+```
 - **Vídeo**: `VideoCapture`, FPS, `VideoWriter`, liberar com `release()` e tratar frame vazio.
+
+**Exemplo individual — Vídeo**
+
+```python
+// Vídeo: **Vídeo**: `VideoCapture`, FPS, `VideoWriter`, liberar com `release()` e tratar frame vazio.
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 - **Detecção clássica**: Haar cascade, HOG, template matching e feature ORB/SIFT para matching.
+
+**Exemplo individual — Detecção clássica**
+
+```python
+// Detecção clássica: **Detecção clássica**: Haar cascade, HOG, template matching e feature ORB/SIFT para matching.
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 - **DNN module**: `cv2.dnn.readNetFromONNX`, blobFromImage com scale/mean/swapRB corretos.
+
+**Exemplo individual — DNN module**
+
+```python
+// DNN module: **DNN module**: `cv2.dnn.readNetFromONNX`, blobFromImage com scale/mean/swapRB corretos.
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 - **Calibração**: chessboard, `calibrateCamera`, distorção e homografia para medição no mundo real.
+
+**Exemplo individual — Calibração**
+
+```python
+// Calibração: **Calibração**: chessboard, `calibrateCamera`, distorção e homografia para medição no mundo real.
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -82,11 +169,64 @@ finally:
 
 ### Básico
 - Imagem como array NumPy: altura, largura e canais em `img.shape`, valores de `0` a `255`
+
+**Exemplo individual — Imagem como array NumPy**
+
+```python
+// Imagem como array NumPy: Imagem como array NumPy: altura, largura e canais em `img.shape`, valores de `0` a `255`
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 - Ordem de canais BGR no OpenCV, diferente de RGB; converter com `cv2.cvtColor`
+
+**Exemplo individual — Ordem de canais BGR no OpenCV, diferente de RGB; converter com cv2.cvtColor**
+
+```python
+// Ordem de canais BGR no OpenCV, diferente de RGB; converter com cv2.cvtColor: Ordem de canais BGR no OpenCV, diferente de RGB; converter com `cv2.cvtColor`
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 - Leitura, exibição e salvamento com `cv2.imread`, `cv2.imshow` e `cv2.imwrite`
+
+**Exemplo individual — Leitura, exibição e salvamento com cv2.imread, cv2.imshow e cv2.imwrite**
+
+```python
+// Leitura, exibição e salvamento com cv2.imread, cv2.imshow e cv2.imwrite: Leitura, exibição e salvamento com `cv2.imread`, `cv2.imshow` e `cv2.imwrite`
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 - Escala de cinza, limiarização com `cv2.threshold` e desfoque com `cv2.GaussianBlur`
+
+**Exemplo individual — Escala de cinza, limiarização com cv2.threshold e desfoque com cv2.GaussianB**
+
+```python
+// Escala de cinza, limiarização com cv2.threshold e desfoque com cv2.GaussianB: Escala de cinza, limiarização com `cv2.threshold` e desfoque com `cv2.GaussianBlur`
+cinza = cv2.cvtColor(imagem, cv2.COLOR_BGR2GRAY)
+_, mascara = cv2.threshold(cinza, 127, 255, cv2.THRESH_BINARY)
+```
 - Desenhar formas e texto com `cv2.rectangle`, `cv2.circle` e `cv2.putText`
+
+**Exemplo individual — Desenhar formas e texto com cv2.rectangle, cv2.circle e cv2.putText**
+
+```python
+// Desenhar formas e texto com cv2.rectangle, cv2.circle e cv2.putText: Desenhar formas e texto com `cv2.rectangle`, `cv2.circle` e `cv2.putText`
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 - Coordenadas começam no canto superior esquerdo: eixo `x` para direita, `y` para baixo
+
+**Exemplo individual — Coordenadas começam no canto superior esquerdo**
+
+```python
+// Coordenadas começam no canto superior esquerdo: Coordenadas começam no canto superior esquerdo: eixo `x` para direita, `y` para baixo
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 
 ```python
 import cv2
@@ -101,11 +241,64 @@ print(img.shape, binaria.mean())
 
 ### Intermediário
 - Detecção de bordas com `cv2.Canny` e contornos com `cv2.findContours`
+
+**Exemplo individual — Detecção de bordas com cv2.Canny e contornos com cv2.findContours**
+
+```python
+// Detecção de bordas com cv2.Canny e contornos com cv2.findContours: Detecção de bordas com `cv2.Canny` e contornos com `cv2.findContours`
+contornos, _ = cv2.findContours(mascara, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+areas = [cv2.contourArea(c) for c in contornos]
+```
 - Morfologia: erosão, dilatação e abertura com `cv2.morphologyEx` para limpar ruído
+
+**Exemplo individual — Morfologia**
+
+```python
+// Morfologia: Morfologia: erosão, dilatação e abertura com `cv2.morphologyEx` para limpar ruído
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 - Espaço HSV para segmentar cor, mais estável que BGR sob variação de luz
+
+**Exemplo individual — Espaço HSV para segmentar cor, mais estável que BGR sob variação de luz**
+
+```python
+// Espaço HSV para segmentar cor, mais estável que BGR sob variação de luz: Espaço HSV para segmentar cor, mais estável que BGR sob variação de luz
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 - Transformações geométricas: `cv2.resize`, `cv2.warpAffine` e `cv2.warpPerspective`
+
+**Exemplo individual — Transformações geométricas**
+
+```python
+// Transformações geométricas: Transformações geométricas: `cv2.resize`, `cv2.warpAffine` e `cv2.warpPerspective`
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 - Vídeo com `cv2.VideoCapture`, leitura frame a frame e liberação com `release`
+
+**Exemplo individual — Vídeo com cv2.VideoCapture, leitura frame a frame e liberação com release**
+
+```python
+// Vídeo com cv2.VideoCapture, leitura frame a frame e liberação com release: Vídeo com `cv2.VideoCapture`, leitura frame a frame e liberação com `release`
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 - Template matching com `cv2.matchTemplate` para localizar um padrão conhecido
+
+**Exemplo individual — Template matching com cv2.matchTemplate para localizar um padrão conhecido**
+
+```python
+// Template matching com cv2.matchTemplate para localizar um padrão conhecido: Template matching com `cv2.matchTemplate` para localizar um padrão conhecido
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 
 ```python
 import cv2
@@ -124,11 +317,65 @@ cv2.imwrite("detectado.jpg", img)
 
 ### Avançado
 - Calibração de câmera com tabuleiro de xadrez e `cv2.calibrateCamera` para corrigir distorção
+
+**Exemplo individual — Calibração de câmera com tabuleiro de xadrez e cv2.calibrateCamera para corr**
+
+```python
+// Calibração de câmera com tabuleiro de xadrez e cv2.calibrateCamera para corr: Calibração de câmera com tabuleiro de xadrez e `cv2.calibrateCamera` para corrigir distorção
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 - Features SIFT e ORB, matching com `BFMatcher` e estimativa de homografia com RANSAC
+
+**Exemplo individual — Features SIFT e ORB, matching com BFMatcher e estimativa de homografia com R**
+
+```python
+// Features SIFT e ORB, matching com BFMatcher e estimativa de homografia com R: Features SIFT e ORB, matching com `BFMatcher` e estimativa de homografia com RANSAC
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 - Fluxo óptico de Lucas-Kanade com `cv2.calcOpticalFlowPyrLK` para rastrear pontos
+
+**Exemplo individual — Fluxo óptico de Lucas-Kanade com cv2.calcOpticalFlowPyrLK para rastrear pont**
+
+```python
+// Fluxo óptico de Lucas-Kanade com cv2.calcOpticalFlowPyrLK para rastrear pont: Fluxo óptico de Lucas-Kanade com `cv2.calcOpticalFlowPyrLK` para rastrear pontos
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 - Inferência de modelos ONNX e redes profundas com `cv2.dnn.readNetFromONNX`
+
+**Exemplo individual — Inferência de modelos ONNX e redes profundas com cv2.dnn.readNetFromONNX**
+
+```python
+// Inferência de modelos ONNX e redes profundas com cv2.dnn.readNetFromONNX: Inferência de modelos ONNX e redes profundas com `cv2.dnn.readNetFromONNX`
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 - Estimativa de pose com `cv2.solvePnP` a partir de pontos 3D e 2D correspondentes
+
+**Exemplo individual — Estimativa de pose com cv2.solvePnP a partir de pontos 3D e 2D correspondent**
+
+```python
+// Estimativa de pose com cv2.solvePnP a partir de pontos 3D e 2D correspondent: Estimativa de pose com `cv2.solvePnP` a partir de pontos 3D e 2D correspondentes
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 - Otimização: operações vetorizadas, `cv2.UMat` e redução de resolução antes do processamento
+
+**Exemplo individual — Otimização**
+
+```python
+// Otimização: Otimização: operações vetorizadas, `cv2.UMat` e redução de resolução antes do processamento
+imagem = cv2.imread("foto.jpg")
+if imagem is None: raise FileNotFoundError("foto.jpg")
+altura, largura = imagem.shape[:2]
+```
 
 ```python
 import cv2

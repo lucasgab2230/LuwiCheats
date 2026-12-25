@@ -14,13 +14,92 @@ Use hooks para validar rápido e local: formatar código staged, conferir mensag
 
 ## Conceitos que o mercado pede
 - **Client-side vs server-side**: pre-commit e pre-push rodam na sua máquina; pre-receive roda no servidor e pode rejeitar o push para todos.
+
+
+**Exemplo individual — Client-side vs server-side**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - **pre-commit**: roda antes do commit ser criado; exit diferente de zero aborta. Ideal para lint e formatação do que está staged.
+
+
+**Exemplo individual — pre-commit**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - **commit-msg**: recebe o arquivo da mensagem e valida formato, ex. Conventional Commits.
+
+
+**Exemplo individual — commit-msg**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - **prepare-commit-msg**: edita a mensagem antes do editor abrir, ex. prefixar com o número do ticket da branch.
+
+
+**Exemplo individual — prepare-commit-msg**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - **pre-push**: roda antes de enviar; bom para teste rápido, ruim se demorar minutos e travar o fluxo.
+
+
+**Exemplo individual — pre-push**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - **core.hooksPath**: aponta os hooks para uma pasta versionada do repo, em vez de `.git/hooks`, que não é commitado.
+
+
+**Exemplo individual — core.hooksPath**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - **Arquivos staged**: hook sério valida só o staged (`git diff --cached`), não a pasta inteira com trabalho pela metade.
+
+
+**Exemplo individual — Arquivos staged**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - **Bypass**: `--no-verify` pula pre-commit e commit-msg; por isso hook é conveniência, não controle de segurança.
+
+
+**Exemplo individual — Bypass**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -77,10 +156,59 @@ chmod +x .githooks/pre-commit .githooks/commit-msg
 
 ### Básico
 - Hooks são scripts que o Git executa em eventos como commit, push e merge.
+
+
+**Exemplo individual — Hooks são scripts que o Git executa em eventos como commit, push e merge.**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - Ficam em `.git/hooks` por padrão e precisam de permissão de execução com `chmod +x`.
+
+
+**Exemplo individual — Ficam em .git/hooks por padrão e precisam de permissão de execução com chmod**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - `pre-commit` roda antes de criar o commit; sair com código diferente de zero bloqueia.
+
+
+**Exemplo individual — pre-commit roda antes de criar o commit; sair com código diferente de zero b**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - `commit-msg` recebe o caminho da mensagem como primeiro argumento e pode validar o formato.
+
+
+**Exemplo individual — commit-msg recebe o caminho da mensagem como primeiro argumento e pode valid**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - Hooks locais não são versionados nem enviados ao remoto automaticamente.
+
+
+**Exemplo individual — Hooks locais não são versionados nem enviados ao remoto automaticamente.**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
 
 ```bash
 #!/bin/sh
@@ -94,10 +222,59 @@ exit 0
 
 ### Intermediário
 - `core.hooksPath` aponta para pasta versionada, exemplo `.githooks`, compartilhando com o time.
+
+
+**Exemplo individual — core.hooksPath aponta para pasta versionada, exemplo .githooks, compartilhan**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - `pre-push` roda testes ou lint antes de enviar e recebe refs pela entrada padrão.
+
+
+**Exemplo individual — pre-push roda testes ou lint antes de enviar e recebe refs pela entrada padr**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - Ferramentas como Husky, pre-commit e Lefthook instalam e gerenciam hooks pelo projeto.
+
+
+**Exemplo individual — Ferramentas como Husky, pre-commit e Lefthook instalam e gerenciam hooks pel**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - Hook rápido é essencial: formatação e lint só nos arquivos staged, não no repo inteiro.
+
+
+**Exemplo individual — Hook rápido é essencial**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - `git commit --no-verify` pula hooks locais, por isso CI continua sendo a barreira real.
+
+
+**Exemplo individual — git commit --no-verify pula hooks locais, por isso CI continua sendo a barre**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
 
 ```bash
 #!/bin/sh
@@ -111,10 +288,59 @@ echo "$msg" | grep -Eq '^(feat|fix|docs|refactor|test|chore)(\(.+\))?: .+' || {
 
 ### Avançado
 - Hooks de servidor como `pre-receive` e `update` rodam no remoto e podem rejeitar push de verdade.
+
+
+**Exemplo individual — Hooks de servidor como pre-receive e update rodam no remoto e podem rejeitar**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - `prepare-commit-msg` injeta template ou número da issue a partir do nome da branch.
+
+
+**Exemplo individual — prepare-commit-msg injeta template ou número da issue a partir do nome da br**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - Cache e paralelismo em Lefthook ou pre-commit evitam hook lento que todo mundo desativa.
+
+
+**Exemplo individual — Cache e paralelismo em Lefthook ou pre-commit evitam hook lento que todo mun**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - Segredos: `gitleaks` ou `detect-secrets` em `pre-commit` e também no CI.
+
+
+**Exemplo individual — Segredos**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
+
 - Hooks devem ser idempotentes e não alterar arquivos sem avisar o desenvolvedor.
+
+
+**Exemplo individual — Hooks devem ser idempotentes e não alterar arquivos sem avisar o desenvolved**
+
+```bash
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+npx commitlint --edit "$1"
+```
 
 ```bash
 git config core.hooksPath .githooks

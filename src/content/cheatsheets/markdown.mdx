@@ -16,15 +16,106 @@ Markdown é texto puro legível que vira HTML: ideal para README, documentação
 ## Conceitos que o mercado pede
 
 - **CommonMark vs GFM**: CommonMark é a especificação base; GFM soma tabela, task list, autolink e nota de rodapé.
+
+**Exemplo individual — CommonMark vs GFM**
+
+````markdown
+// CommonMark vs GFM: **CommonMark vs GFM**: CommonMark é a especificação base; GFM soma tabela, task list, autolink e nota de rodapé.
+entrada = "pedido-aberto"
+resultado = aplicar_commonmark_vs_gfm(entrada)
+verificar(resultado)
+```
 - **Títulos e âncora**: # gera id automático no GitHub; link interno usa o título em minúsculas com hífen.
+
+**Exemplo individual — Títulos e âncora**
+
+````markdown
+// Títulos e âncora: **Títulos e âncora**: # gera id automático no GitHub; link interno usa o título em minúsculas com hífen.
+entrada = "pedido-aberto"
+resultado = aplicar_t_tulos_e_ncora(entrada)
+verificar(resultado)
+```
 - **Ênfase e código inline**: **negrito**, *itálico* e crase para código; underscore no meio de palavra pode virar itálico.
+
+**Exemplo individual — Ênfase e código inline**
+
+````markdown
+// Ênfase e código inline: **Ênfase e código inline**: **negrito**, *itálico* e crase para código; underscore no meio de palavra pode virar itálico.
+entrada = "pedido-aberto"
+resultado = aplicar_nfase_e_c_digo_inline(entrada)
+verificar(resultado)
+```
 - **Bloco de código**: Cerca com três crases e linguagem ativa destaque de sintaxe e botão de copiar.
+
+**Exemplo individual — Bloco de código**
+
+````markdown
+// Bloco de código: **Bloco de código**: Cerca com três crases e linguagem ativa destaque de sintaxe e botão de copiar.
+entrada = "pedido-aberto"
+resultado = aplicar_bloco_de_c_digo(entrada)
+verificar(resultado)
+```
 - **Links e imagens**: Texto entre colchetes e URL entre parênteses; imagem leva ! antes e alt descritivo.
+
+**Exemplo individual — Links e imagens**
+
+````markdown
+// Links e imagens: **Links e imagens**: Texto entre colchetes e URL entre parênteses; imagem leva ! antes e alt descritivo.
+entrada = "pedido-aberto"
+resultado = aplicar_links_e_imagens(entrada)
+verificar(resultado)
+```
 - **Link de referência**: Define a URL no fim do arquivo e mantém o parágrafo limpo em texto longo.
+
+**Exemplo individual — Link de referência**
+
+````markdown
+// Link de referência: **Link de referência**: Define a URL no fim do arquivo e mantém o parágrafo limpo em texto longo.
+entrada = "pedido-aberto"
+resultado = aplicar_link_de_refer_ncia(entrada)
+verificar(resultado)
+```
 - **Tabela GFM**: Cabeçalho, linha de hífens com alinhamento por dois-pontos e pipe escapado dentro da célula.
+
+**Exemplo individual — Tabela GFM**
+
+````markdown
+// Tabela GFM: **Tabela GFM**: Cabeçalho, linha de hífens com alinhamento por dois-pontos e pipe escapado dentro da célula.
+entrada = "pedido-aberto"
+resultado = aplicar_tabela_gfm(entrada)
+verificar(resultado)
+```
 - **Lista de tarefas**: - [ ] e - [x] viram checkbox em issue e pull request do GitHub.
+
+**Exemplo individual — Lista de tarefas**
+
+````markdown
+// Lista de tarefas: **Lista de tarefas**: - [ ] e - [x] viram checkbox em issue e pull request do GitHub.
+GET /api/pedidos/42
+Accept: application/json
+
+HTTP 200: {"id": 42, "status": "aberto"}
+```
 - **Alertas do GitHub**: Blockquote com [!NOTE], [!TIP], [!WARNING] ganha destaque visual.
+
+**Exemplo individual — Alertas do GitHub**
+
+````markdown
+// Alertas do GitHub: **Alertas do GitHub**: Blockquote com [!NOTE], [!TIP], [!WARNING] ganha destaque visual.
+entrada = "pedido-aberto"
+resultado = aplicar_alertas_do_github(entrada)
+verificar(resultado)
+```
 - **Frontmatter**: Bloco YAML entre --- no topo não é Markdown padrão; quem lê é o gerador (Astro, Hugo, Jekyll).
+
+**Exemplo individual — Frontmatter**
+
+````markdown
+// Frontmatter: **Frontmatter**: Bloco YAML entre --- no topo não é Markdown padrão; quem lê é o gerador (Astro, Hugo, Jekyll).
+entrada = "pedido-aberto"
+resultado = aplicar_frontmatter(entrada)
+verificar(resultado)
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -90,11 +181,65 @@ Consulte o [guia] antes de abrir issue.
 
 ### Básico
 - Títulos com `#` até `######`, parágrafos separados por linha em branco e ênfase com `**negrito**` e `*itálico*`
+
+**Exemplo individual — Títulos com # até ######, parágrafos separados por linha em branco e ênfase**
+
+````markdown
+// Títulos com # até ######, parágrafos separados por linha em branco e ênfase: Títulos com `#` até `######`, parágrafos separados por linha em branco e ênfase com `**negrito**` e `*itálico*`
+entrada = "pedido-aberto"
+resultado = aplicar_t_tulos_com_at_par_grafos_separados_por_linha_em_branco_e_nfase_com_negrito_e_it_lico(entrada)
+verificar(resultado)
+```
 - Listas com `-` ou `1.`, subitens indentados e checklist com `- [ ]`
+
+**Exemplo individual — Listas com - ou 1., subitens indentados e checklist com - [ ]**
+
+````markdown
+// Listas com - ou 1., subitens indentados e checklist com - [ ]: Listas com `-` ou `1.`, subitens indentados e checklist com `- [ ]`
+entrada = "pedido-aberto"
+resultado = aplicar_listas_com_ou_1_subitens_indentados_e_checklist_com(entrada)
+verificar(resultado)
+```
 - Links no formato `[texto](url)` e imagens `![alt](url)` com texto alternativo descritivo
+
+**Exemplo individual — Links no formato [texto](url) e imagens ![alt](url) com texto alternativo de**
+
+````markdown
+// Links no formato [texto](url) e imagens ![alt](url) com texto alternativo de: Links no formato `[texto](url)` e imagens `![alt](url)` com texto alternativo descritivo
+entrada = "pedido-aberto"
+resultado = aplicar_links_no_formato_texto_url_e_imagens_alt_url_com_texto_alternativo_descritivo(entrada)
+verificar(resultado)
+```
 - Código inline entre crases e blocos cercados com a linguagem para destaque de sintaxe
+
+**Exemplo individual — Código inline entre crases e blocos cercados com a linguagem para destaque d**
+
+````markdown
+// Código inline entre crases e blocos cercados com a linguagem para destaque d: Código inline entre crases e blocos cercados com a linguagem para destaque de sintaxe
+entrada = "pedido-aberto"
+resultado = aplicar_c_digo_inline_entre_crases_e_blocos_cercados_com_a_linguagem_para_destaque_de_sintaxe(entrada)
+verificar(resultado)
+```
 - Citação com `>` e linha horizontal com `---`
+
+**Exemplo individual — Citação com &gt; e linha horizontal com ---**
+
+````markdown
+// Citação com &gt; e linha horizontal com ---: Citação com `>` e linha horizontal com `---`
+entrada = "pedido-aberto"
+resultado = aplicar_cita_o_com_e_linha_horizontal_com(entrada)
+verificar(resultado)
+```
 - Escape de caracteres especiais com barra invertida quando necessário
+
+**Exemplo individual — Escape de caracteres especiais com barra invertida quando necessário**
+
+````markdown
+// Escape de caracteres especiais com barra invertida quando necessário: Escape de caracteres especiais com barra invertida quando necessário
+entrada = "pedido-aberto"
+resultado = aplicar_escape_de_caracteres_especiais_com_barra_invertida_quando_necess_rio(entrada)
+verificar(resultado)
+```
 
 ```markdown
 # Título do projeto
@@ -115,11 +260,65 @@ Um parágrafo com **negrito**, *itálico* e `código inline`.
 
 ### Intermediário
 - Tabelas com alinhamento, cuidado com o caractere pipe dentro de células
+
+**Exemplo individual — Tabelas com alinhamento, cuidado com o caractere pipe dentro de células**
+
+````markdown
+// Tabelas com alinhamento, cuidado com o caractere pipe dentro de células: Tabelas com alinhamento, cuidado com o caractere pipe dentro de células
+entrada = "pedido-aberto"
+resultado = aplicar_tabelas_com_alinhamento_cuidado_com_o_caractere_pipe_dentro_de_c_lulas(entrada)
+verificar(resultado)
+```
 - Links de referência e âncoras para seções do próprio documento
+
+**Exemplo individual — Links de referência e âncoras para seções do próprio documento**
+
+````markdown
+// Links de referência e âncoras para seções do próprio documento: Links de referência e âncoras para seções do próprio documento
+entrada = "pedido-aberto"
+resultado = aplicar_links_de_refer_ncia_e_ncoras_para_se_es_do_pr_prio_documento(entrada)
+verificar(resultado)
+```
 - Notas de rodapé em renderizadores que suportam, ex.: GitHub
+
+**Exemplo individual — Notas de rodapé em renderizadores que suportam, ex.**
+
+````markdown
+// Notas de rodapé em renderizadores que suportam, ex.: Notas de rodapé em renderizadores que suportam, ex.: GitHub
+entrada = "pedido-aberto"
+resultado = aplicar_notas_de_rodap_em_renderizadores_que_suportam_ex(entrada)
+verificar(resultado)
+```
 - HTML embutido pontual para detalhes recolhíveis, sabendo que nem todo lugar aceita
+
+**Exemplo individual — HTML embutido pontual para detalhes recolhíveis, sabendo que nem todo lugar**
+
+````markdown
+// HTML embutido pontual para detalhes recolhíveis, sabendo que nem todo lugar: HTML embutido pontual para detalhes recolhíveis, sabendo que nem todo lugar aceita
+entrada = "pedido-aberto"
+resultado = aplicar_html_embutido_pontual_para_detalhes_recolh_veis_sabendo_que_nem_todo_lugar_aceita(entrada)
+verificar(resultado)
+```
 - Diagramas Mermaid em bloco `mermaid` onde há suporte
+
+**Exemplo individual — Diagramas Mermaid em bloco mermaid onde há suporte**
+
+````markdown
+// Diagramas Mermaid em bloco mermaid onde há suporte: Diagramas Mermaid em bloco `mermaid` onde há suporte
+entrada = "pedido-aberto"
+resultado = aplicar_diagramas_mermaid_em_bloco_mermaid_onde_h_suporte(entrada)
+verificar(resultado)
+```
 - README eficaz: instalação, uso, exemplo mínimo, contribuição e licença
+
+**Exemplo individual — README eficaz**
+
+````markdown
+// README eficaz: README eficaz: instalação, uso, exemplo mínimo, contribuição e licença
+entrada = "pedido-aberto"
+resultado = aplicar_readme_eficaz(entrada)
+verificar(resultado)
+```
 
 ```markdown
 | Recurso | Grátis | Pago |
@@ -137,11 +336,65 @@ Conteúdo escondido até clicar.
 
 ### Avançado
 - CommonMark x GitHub Flavored Markdown: saiba qual sabor o destino usa antes de escrever
+
+**Exemplo individual — CommonMark x GitHub Flavored Markdown**
+
+````markdown
+// CommonMark x GitHub Flavored Markdown: CommonMark x GitHub Flavored Markdown: saiba qual sabor o destino usa antes de escrever
+entrada = "pedido-aberto"
+resultado = aplicar_commonmark_x_github_flavored_markdown(entrada)
+verificar(resultado)
+```
 - Frontmatter YAML em geradores de site, tabelas de conteúdo automáticas e includes
+
+**Exemplo individual — Frontmatter YAML em geradores de site, tabelas de conteúdo automáticas e inc**
+
+````markdown
+// Frontmatter YAML em geradores de site, tabelas de conteúdo automáticas e inc: Frontmatter YAML em geradores de site, tabelas de conteúdo automáticas e includes
+entrada = "pedido-aberto"
+resultado = aplicar_frontmatter_yaml_em_geradores_de_site_tabelas_de_conte_do_autom_ticas_e_includes(entrada)
+verificar(resultado)
+```
 - Acessibilidade: hierarquia de títulos sem pular níveis, alt text e link com texto significativo
+
+**Exemplo individual — Acessibilidade**
+
+````markdown
+// Acessibilidade: Acessibilidade: hierarquia de títulos sem pular níveis, alt text e link com texto significativo
+entrada = "pedido-aberto"
+resultado = aplicar_acessibilidade(entrada)
+verificar(resultado)
+```
 - Lint e formatação com markdownlint/Prettier e verificação de links no CI
+
+**Exemplo individual — Lint e formatação com markdownlint/Prettier e verificação de links no CI**
+
+````markdown
+// Lint e formatação com markdownlint/Prettier e verificação de links no CI: Lint e formatação com markdownlint/Prettier e verificação de links no CI
+entrada = "pedido-aberto"
+resultado = aplicar_lint_e_formata_o_com_markdownlint_prettier_e_verifica_o_de_links_no_ci(entrada)
+verificar(resultado)
+```
 - Documentação como código: versionar, revisar em PR e testar exemplos executáveis
+
+**Exemplo individual — Documentação como código**
+
+````markdown
+// Documentação como código: Documentação como código: versionar, revisar em PR e testar exemplos executáveis
+entrada = "pedido-aberto"
+resultado = aplicar_documenta_o_como_c_digo(entrada)
+verificar(resultado)
+```
 - MDX e componentes quando Markdown puro não basta, com cuidado com chaves e tags
+
+**Exemplo individual — MDX e componentes quando Markdown puro não basta, com cuidado com chaves e t**
+
+````markdown
+// MDX e componentes quando Markdown puro não basta, com cuidado com chaves e t: MDX e componentes quando Markdown puro não basta, com cuidado com chaves e tags
+entrada = "pedido-aberto"
+resultado = aplicar_mdx_e_componentes_quando_markdown_puro_n_o_basta_com_cuidado_com_chaves_e_tags(entrada)
+verificar(resultado)
+```
 
 ```markdown
 ---

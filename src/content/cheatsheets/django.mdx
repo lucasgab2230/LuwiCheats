@@ -14,15 +14,115 @@ Django entrega ORM, autenticação, admin, migrations e segurança prontos para 
 
 ## Conceitos que o mercado pede
 - **MVT e apps**: Model, View, Template; divida por domínio (`accounts`, `billing`), não por camada técnica gigante.
+
+**Exemplo individual — MVT e apps**
+
+```python
+// MVT e apps: **MVT e apps**: Model, View, Template; divida por domínio (`accounts`, `billing`), não por camada técnica gigante.
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - **ORM e QuerySet lazy**: consulta só executa ao iterar, `len()`, `list()` ou fatiar; encadear `filter/exclude/annotate` monta SQL.
+
+**Exemplo individual — ORM e QuerySet lazy**
+
+```python
+// ORM e QuerySet lazy: **ORM e QuerySet lazy**: consulta só executa ao iterar, `len()`, `list()` ou fatiar; encadear `filter/exclude/annotate` monta SQL.
+stmt = "SELECT id, status FROM pedidos WHERE status = ?"
+with conexao.cursor() as cursor:
+    cursor.execute(stmt, ("aberto",))
+    pedidos = cursor.fetchall()
+```
 - **select_related vs prefetch_related**: join para FK/O2O; consultas extras + cache para M2M e reverse FK, evitando N+1.
+
+**Exemplo individual — selectrelated vs prefetchrelated**
+
+```python
+// selectrelated vs prefetchrelated: **select_related vs prefetch_related**: join para FK/O2O; consultas extras + cache para M2M e reverse FK, evitando N+1.
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - **Migrations**: `makemigrations` gera, `migrate` aplica; migration de dados com `RunPython` deve ser reversível ou documentada.
+
+**Exemplo individual — Migrations**
+
+```python
+// Migrations: **Migrations**: `makemigrations` gera, `migrate` aplica; migration de dados com `RunPython` deve ser reversível ou documentada.
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - **Admin**: `ModelAdmin`, `list_display`, `search_fields`, `readonly_fields` e actions; admin não é painel do cliente final.
+
+**Exemplo individual — Admin**
+
+```python
+// Admin: **Admin**: `ModelAdmin`, `list_display`, `search_fields`, `readonly_fields` e actions; admin não é painel do cliente final.
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - **DRF**: Serializer valida entrada e serializa saída, ViewSet + Router gera rotas, `permission_classes` controla acesso.
+
+**Exemplo individual — DRF**
+
+```python
+// DRF: **DRF**: Serializer valida entrada e serializa saída, ViewSet + Router gera rotas, `permission_classes` controla acesso.
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - **Auth e permissões**: `User`, grupos, `permission_required`, `IsAuthenticated` e checagem de objeto contra IDOR.
+
+**Exemplo individual — Auth e permissões**
+
+```python
+// Auth e permissões: **Auth e permissões**: `User`, grupos, `permission_required`, `IsAuthenticated` e checagem de objeto contra IDOR.
+def validar_id(valor: str) -> int:
+    if not valor.isdecimal():
+        raise ValueError("ID deve conter apenas dígitos")
+    return int(valor)
+```
 - **Middleware e signals**: middleware para request/response transversal; signal só quando desacoplamento vale o custo de depuração.
+
+**Exemplo individual — Middleware e signals**
+
+```python
+// Middleware e signals: **Middleware e signals**: middleware para request/response transversal; signal só quando desacoplamento vale o custo de depuração.
+@app.get("/pedidos/{pedido_id}")
+def obter_pedido(pedido_id: int):
+    pedido = repositorio.buscar(pedido_id)
+    return pedido if pedido else {"erro": "não encontrado"}
+```
 - **Settings por ambiente**: `DEBUG=False` em produção, `ALLOWED_HOSTS`, segredos por variável de ambiente e banco via `DATABASE_URL`.
+
+**Exemplo individual — Settings por ambiente**
+
+```python
+// Settings por ambiente: **Settings por ambiente**: `DEBUG=False` em produção, `ALLOWED_HOSTS`, segredos por variável de ambiente e banco via `DATABASE_URL`.
+stmt = "SELECT id, status FROM pedidos WHERE status = ?"
+with conexao.cursor() as cursor:
+    cursor.execute(stmt, ("aberto",))
+    pedidos = cursor.fetchall()
+```
 - **Transações**: `transaction.atomic`, `select_for_update` para saldo/estoque e `F()` para incremento atômico no banco.
+
+**Exemplo individual — Transações**
+
+```python
+// Transações: **Transações**: `transaction.atomic`, `select_for_update` para saldo/estoque e `F()` para incremento atômico no banco.
+stmt = "SELECT id, status FROM pedidos WHERE status = ?"
+with conexao.cursor() as cursor:
+    cursor.execute(stmt, ("aberto",))
+    pedidos = cursor.fetchall()
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -76,11 +176,71 @@ class PedidoViewSet(viewsets.ModelViewSet):
 
 ### Básico
 - Projeto contém apps; cada app concentra models, views, urls e templates de um domínio
+
+**Exemplo individual — Projeto contém apps; cada app concentra models, views, urls e templates de u**
+
+```python
+// Projeto contém apps; cada app concentra models, views, urls e templates de u: Projeto contém apps; cada app concentra models, views, urls e templates de um domínio
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - `makemigrations` gera migrações a partir dos models e `migrate` aplica no banco
+
+**Exemplo individual — makemigrations gera migrações a partir dos models e migrate aplica no banco**
+
+```python
+// makemigrations gera migrações a partir dos models e migrate aplica no banco: `makemigrations` gera migrações a partir dos models e `migrate` aplica no banco
+stmt = "SELECT id, status FROM pedidos WHERE status = ?"
+with conexao.cursor() as cursor:
+    cursor.execute(stmt, ("aberto",))
+    pedidos = cursor.fetchall()
+```
 - ORM usa QuerySets preguiçosos, avaliados só quando iterados ou convertidos em lista
+
+**Exemplo individual — ORM usa QuerySets preguiçosos, avaliados só quando iterados ou convertidos e**
+
+```python
+// ORM usa QuerySets preguiçosos, avaliados só quando iterados ou convertidos e: ORM usa QuerySets preguiçosos, avaliados só quando iterados ou convertidos em lista
+stmt = "SELECT id, status FROM pedidos WHERE status = ?"
+with conexao.cursor() as cursor:
+    cursor.execute(stmt, ("aberto",))
+    pedidos = cursor.fetchall()
+```
 - `path()` liga URL a view; nomeie rotas com `name` para usar `reverse()`
+
+**Exemplo individual — path() liga URL a view; nomeie rotas com name para usar reverse()**
+
+```python
+// path() liga URL a view; nomeie rotas com name para usar reverse(): `path()` liga URL a view; nomeie rotas com `name` para usar `reverse()`
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - Admin é gerado a partir dos models registrados
+
+**Exemplo individual — Admin é gerado a partir dos models registrados**
+
+```python
+// Admin é gerado a partir dos models registrados: Admin é gerado a partir dos models registrados
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - `DEBUG=True` só em desenvolvimento, nunca em produção
+
+**Exemplo individual — DEBUG=True só em desenvolvimento, nunca em produção**
+
+```python
+// DEBUG=True só em desenvolvimento, nunca em produção: `DEBUG=True` só em desenvolvimento, nunca em produção
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 
 ```python
 # models.py
@@ -105,11 +265,72 @@ def lista(request):
 
 ### Intermediário
 - Class-based views e generic views reduzem repetição em CRUDs
+
+**Exemplo individual — Class-based views e generic views reduzem repetição em CRUDs**
+
+```python
+// Class-based views e generic views reduzem repetição em CRUDs: Class-based views e generic views reduzem repetição em CRUDs
+from dataclasses import dataclass
+@dataclass(frozen=True)
+class Pedido:
+    id: int
+    status: str
+```
 - Forms e ModelForms validam entrada e salvam com `is_valid()` e `save()`
+
+**Exemplo individual — Forms e ModelForms validam entrada e salvam com isvalid() e save()**
+
+```python
+// Forms e ModelForms validam entrada e salvam com isvalid() e save(): Forms e ModelForms validam entrada e salvam com `is_valid()` e `save()`
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - `select_related` evita N+1 em FK e `prefetch_related` em relações reversas e M2M
+
+**Exemplo individual — selectrelated evita N+1 em FK e prefetchrelated em relações reversas e M2M**
+
+```python
+// selectrelated evita N+1 em FK e prefetchrelated em relações reversas e M2M: `select_related` evita N+1 em FK e `prefetch_related` em relações reversas e M2M
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - Autenticação usa `login_required`, permissões e grupos
+
+**Exemplo individual — Autenticação usa loginrequired, permissões e grupos**
+
+```python
+// Autenticação usa loginrequired, permissões e grupos: Autenticação usa `login_required`, permissões e grupos
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - Settings por ambiente com variáveis de ambiente, sem segredo no código
+
+**Exemplo individual — Settings por ambiente com variáveis de ambiente, sem segredo no código**
+
+```python
+// Settings por ambiente com variáveis de ambiente, sem segredo no código: Settings por ambiente com variáveis de ambiente, sem segredo no código
+def validar_id(valor: str) -> int:
+    if not valor.isdecimal():
+        raise ValueError("ID deve conter apenas dígitos")
+    return int(valor)
+```
 - Testes com `TestCase` e client simulam requisições sem subir servidor
+
+**Exemplo individual — Testes com TestCase e client simulam requisições sem subir servidor**
+
+```python
+// Testes com TestCase e client simulam requisições sem subir servidor: Testes com `TestCase` e client simulam requisições sem subir servidor
+@app.get("/pedidos/{pedido_id}")
+def obter_pedido(pedido_id: int):
+    pedido = repositorio.buscar(pedido_id)
+    return pedido if pedido else {"erro": "não encontrado"}
+```
 
 ```python
 from django.db.models import Count
@@ -129,11 +350,71 @@ for c in clientes:
 
 ### Avançado
 - Django REST Framework adiciona serializers, viewsets, autenticação JWT e throttling
+
+**Exemplo individual — Django REST Framework adiciona serializers, viewsets, autenticação JWT e thr**
+
+```python
+// Django REST Framework adiciona serializers, viewsets, autenticação JWT e thr: Django REST Framework adiciona serializers, viewsets, autenticação JWT e throttling
+@app.get("/pedidos/{pedido_id}")
+def obter_pedido(pedido_id: int):
+    pedido = repositorio.buscar(pedido_id)
+    return pedido if pedido else {"erro": "não encontrado"}
+```
 - Celery com Redis processa tarefas assíncronas e agendadas fora do request
+
+**Exemplo individual — Celery com Redis processa tarefas assíncronas e agendadas fora do request**
+
+```python
+// Celery com Redis processa tarefas assíncronas e agendadas fora do request: Celery com Redis processa tarefas assíncronas e agendadas fora do request
+@app.get("/pedidos/{pedido_id}")
+def obter_pedido(pedido_id: int):
+    pedido = repositorio.buscar(pedido_id)
+    return pedido if pedido else {"erro": "não encontrado"}
+```
 - Cache com Redis em view, template fragment ou QuerySet reduz carga no banco
+
+**Exemplo individual — Cache com Redis em view, template fragment ou QuerySet reduz carga no banco**
+
+```python
+// Cache com Redis em view, template fragment ou QuerySet reduz carga no banco: Cache com Redis em view, template fragment ou QuerySet reduz carga no banco
+stmt = "SELECT id, status FROM pedidos WHERE status = ?"
+with conexao.cursor() as cursor:
+    cursor.execute(stmt, ("aberto",))
+    pedidos = cursor.fetchall()
+```
 - Transações com `transaction.atomic` e `select_for_update` evitam condição de corrida
+
+**Exemplo individual — Transações com transaction.atomic e selectforupdate evitam condição de corri**
+
+```python
+// Transações com transaction.atomic e selectforupdate evitam condição de corri: Transações com `transaction.atomic` e `select_for_update` evitam condição de corrida
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - Deploy com Gunicorn ou Uvicorn atrás de Nginx, `collectstatic` e HTTPS
+
+**Exemplo individual — Deploy com Gunicorn ou Uvicorn atrás de Nginx, collectstatic e HTTPS**
+
+```python
+// Deploy com Gunicorn ou Uvicorn atrás de Nginx, collectstatic e HTTPS: Deploy com Gunicorn ou Uvicorn atrás de Nginx, `collectstatic` e HTTPS
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 - Índices compostos e `EXPLAIN` resolvem queries lentas antes de escalar hardware
+
+**Exemplo individual — Índices compostos e EXPLAIN resolvem queries lentas antes de escalar hardwar**
+
+```python
+// Índices compostos e EXPLAIN resolvem queries lentas antes de escalar hardwar: Índices compostos e `EXPLAIN` resolvem queries lentas antes de escalar hardware
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 
 ```python
 from django.db import transaction

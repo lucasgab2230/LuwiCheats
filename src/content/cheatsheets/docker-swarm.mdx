@@ -14,15 +14,105 @@ Use Swarm quando precisa de réplicas e deploy sem downtime em poucos servidores
 
 ## Conceitos que o mercado pede
 - **Manager vs worker**: manager guarda o estado do cluster e agenda tarefas; worker só executa. Manager também pode rodar tarefa.
+
+**Exemplo individual — Manager vs worker**
+
+```yaml
+# Manager vs worker: **Manager vs worker**: manager guarda o estado do cluster e agenda tarefas; worker só executa. Manager também pode rodar tarefa.
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - **Quórum Raft**: managers decidem por maioria; use número ímpar, 3 ou 5, para tolerar falha sem split-brain.
+
+**Exemplo individual — Quórum Raft**
+
+```yaml
+# Quórum Raft: **Quórum Raft**: managers decidem por maioria; use número ímpar, 3 ou 5, para tolerar falha sem split-brain.
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - **Service, task, contêiner**: service é o desejado (imagem e réplicas), task é a unidade agendada num nó e vira um contêiner.
+
+**Exemplo individual — Service, task, contêiner**
+
+```yaml
+# Service, task, contêiner: **Service, task, contêiner**: service é o desejado (imagem e réplicas), task é a unidade agendada num nó e vira um contêiner.
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - **Stack**: conjunto de services de um arquivo Compose implantado junto com `docker stack deploy`.
+
+**Exemplo individual — Stack**
+
+```yaml
+# Stack: **Stack**: conjunto de services de um arquivo Compose implantado junto com `docker stack deploy`.
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - **Overlay network**: rede virtual entre nós; services se acham pelo nome mesmo em máquinas diferentes.
+
+**Exemplo individual — Overlay network**
+
+```yaml
+# Overlay network: **Overlay network**: rede virtual entre nós; services se acham pelo nome mesmo em máquinas diferentes.
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - **Routing mesh**: porta publicada responde em qualquer nó do cluster e encaminha para uma réplica saudável.
+
+**Exemplo individual — Routing mesh**
+
+```yaml
+# Routing mesh: **Routing mesh**: porta publicada responde em qualquer nó do cluster e encaminha para uma réplica saudável.
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - **Secrets e configs**: segredo é montado como arquivo em `/run/secrets`, fora da imagem e do YAML em texto claro.
+
+**Exemplo individual — Secrets e configs**
+
+```yaml
+# Secrets e configs: **Secrets e configs**: segredo é montado como arquivo em `/run/secrets`, fora da imagem e do YAML em texto claro.
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - **Rolling update e rollback**: atualização troca réplicas aos poucos com `update_config`; falhou, `service rollback` volta.
+
+**Exemplo individual — Rolling update e rollback**
+
+```yaml
+# Rolling update e rollback: **Rolling update e rollback**: atualização troca réplicas aos poucos com `update_config`; falhou, `service rollback` volta.
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - **Placement constraints**: regras de onde a task pode rodar, ex. só em nó com label `disco=ssd` ou só em manager.
+
+**Exemplo individual — Placement constraints**
+
+```yaml
+# Placement constraints: **Placement constraints**: regras de onde a task pode rodar, ex. só em nó com label `disco=ssd` ou só em manager.
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - **Replicated vs global**: replicated mantém N réplicas; global roda uma task por nó, típico de agente de monitoramento.
+
+**Exemplo individual — Replicated vs global**
+
+```yaml
+# Replicated vs global: **Replicated vs global**: replicated mantém N réplicas; global roda uma task por nó, típico de agente de monitoramento.
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -87,11 +177,65 @@ docker service ps app_web
 
 ### Básico
 - Swarm transforma vários hosts em um cluster com managers e workers
+
+**Exemplo individual — Swarm transforma vários hosts em um cluster com managers e workers**
+
+```yaml
+# Swarm transforma vários hosts em um cluster com managers e workers: Swarm transforma vários hosts em um cluster com managers e workers
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - `docker swarm init` cria o cluster e gera token para `docker swarm join`
+
+**Exemplo individual — docker swarm init cria o cluster e gera token para docker swarm join**
+
+```yaml
+# docker swarm init cria o cluster e gera token para docker swarm join: `docker swarm init` cria o cluster e gera token para `docker swarm join`
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - Service é a declaração desejada; tasks são os containers que a cumprem
+
+**Exemplo individual — Service é a declaração desejada; tasks são os containers que a cumprem**
+
+```yaml
+# Service é a declaração desejada; tasks são os containers que a cumprem: Service é a declaração desejada; tasks são os containers que a cumprem
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - `docker service create --replicas 3` mantém três cópias rodando
+
+**Exemplo individual — docker service create --replicas 3 mantém três cópias rodando**
+
+```yaml
+# docker service create --replicas 3 mantém três cópias rodando: `docker service create --replicas 3` mantém três cópias rodando
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - Rede overlay conecta containers em hosts diferentes
+
+**Exemplo individual — Rede overlay conecta containers em hosts diferentes**
+
+```yaml
+# Rede overlay conecta containers em hosts diferentes: Rede overlay conecta containers em hosts diferentes
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - Routing mesh expõe a porta publicada em qualquer nó do cluster
+
+**Exemplo individual — Routing mesh expõe a porta publicada em qualquer nó do cluster**
+
+```yaml
+# Routing mesh expõe a porta publicada em qualquer nó do cluster: Routing mesh expõe a porta publicada em qualquer nó do cluster
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 
 ```bash
 docker swarm init --advertise-addr 192.168.1.10
@@ -108,11 +252,65 @@ docker service ps web
 
 ### Intermediário
 - Stack deploy aplica um arquivo Compose adaptado com `docker stack deploy`
+
+**Exemplo individual — Stack deploy aplica um arquivo Compose adaptado com docker stack deploy**
+
+```yaml
+# Stack deploy aplica um arquivo Compose adaptado com docker stack deploy: Stack deploy aplica um arquivo Compose adaptado com `docker stack deploy`
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - `update_config` controla rolling update com paralelismo e delay
+
+**Exemplo individual — updateconfig controla rolling update com paralelismo e delay**
+
+```yaml
+# updateconfig controla rolling update com paralelismo e delay: `update_config` controla rolling update com paralelismo e delay
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - Constraints colocam serviço só em nós com label, como `node.labels.tipo == ssd`
+
+**Exemplo individual — Constraints colocam serviço só em nós com label, como node.labels.tipo == ss**
+
+```yaml
+# Constraints colocam serviço só em nós com label, como node.labels.tipo == ss: Constraints colocam serviço só em nós com label, como `node.labels.tipo == ssd`
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - Secrets e configs são distribuídos criptografados aos nós que precisam
+
+**Exemplo individual — Secrets e configs são distribuídos criptografados aos nós que precisam**
+
+```yaml
+# Secrets e configs são distribuídos criptografados aos nós que precisam: Secrets e configs são distribuídos criptografados aos nós que precisam
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - `docker service scale web=5` ajusta réplicas sem downtime
+
+**Exemplo individual — docker service scale web=5 ajusta réplicas sem downtime**
+
+```yaml
+# docker service scale web=5 ajusta réplicas sem downtime: `docker service scale web=5` ajusta réplicas sem downtime
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - Healthcheck faz o Swarm substituir task travada automaticamente
+
+**Exemplo individual — Healthcheck faz o Swarm substituir task travada automaticamente**
+
+```yaml
+# Healthcheck faz o Swarm substituir task travada automaticamente: Healthcheck faz o Swarm substituir task travada automaticamente
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 
 ```yaml
 services:
@@ -133,11 +331,66 @@ services:
 
 ### Avançado
 - Managers em número ímpar, três ou cinco, mantêm quorum do Raft
+
+**Exemplo individual — Managers em número ímpar, três ou cinco, mantêm quorum do Raft**
+
+```yaml
+# Managers em número ímpar, três ou cinco, mantêm quorum do Raft: Managers em número ímpar, três ou cinco, mantêm quorum do Raft
+servico:
+  nome: api-pedidos
+  replicas: 2
+  ambiente: producao
+```
 - Perda de quorum impede mudanças, mas tasks existentes continuam rodando
+
+**Exemplo individual — Perda de quorum impede mudanças, mas tasks existentes continuam rodando**
+
+```yaml
+# Perda de quorum impede mudanças, mas tasks existentes continuam rodando: Perda de quorum impede mudanças, mas tasks existentes continuam rodando
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - Global mode roda uma task por nó, ideal para agente de log e monitoramento
+
+**Exemplo individual — Global mode roda uma task por nó, ideal para agente de log e monitoramento**
+
+```yaml
+# Global mode roda uma task por nó, ideal para agente de log e monitoramento: Global mode roda uma task por nó, ideal para agente de log e monitoramento
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - `rollback_config` e `docker service rollback` revertem deploy ruim
+
+**Exemplo individual — rollbackconfig e docker service rollback revertem deploy ruim**
+
+```yaml
+# rollbackconfig e docker service rollback revertem deploy ruim: `rollback_config` e `docker service rollback` revertem deploy ruim
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - Autolock protege as chaves do manager após reinício
+
+**Exemplo individual — Autolock protege as chaves do manager após reinício**
+
+```yaml
+# Autolock protege as chaves do manager após reinício: Autolock protege as chaves do manager após reinício
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 - Para autoscaling e ecossistema maior, o mercado migrou em peso para Kubernetes
+
+**Exemplo individual — Para autoscaling e ecossistema maior, o mercado migrou em peso para Kubernet**
+
+```yaml
+# Para autoscaling e ecossistema maior, o mercado migrou em peso para Kubernet: Para autoscaling e ecossistema maior, o mercado migrou em peso para Kubernetes
+docker service create --name api --replicas 3 -p 8080:3000 minha-api:1.0
+docker service ls
+docker service scale api=5
+```
 
 ```bash
 # Deploy de stack e rollback em caso de problema

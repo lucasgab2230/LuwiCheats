@@ -16,14 +16,112 @@ Mermaid descreve diagrama em texto dentro de bloco de código e o GitHub/GitLab 
 ## Conceitos que o mercado pede
 
 - **Flowchart**: flowchart TD ou LR com nós, decisão em losango e seta rotulada; subgraph agrupa por camada.
+
+
+**Exemplo individual — Flowchart**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
+
 - **Sequence diagram**: participant, seta de chamada, retorno tracejado, alt/opt/loop para condição e repetição.
+
+
+**Exemplo individual — Sequence diagram**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
+
 - **Class diagram**: Classes com atributos, métodos e relação de herança, composição e associação.
+
+
+**Exemplo individual — Class diagram**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
+
 - **ER diagram**: Entidade, atributos com PK/FK e cardinalidade como `||--o{` para um-para-muitos.
+
+
+**Exemplo individual — ER diagram**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
+
 - **State diagram**: stateDiagram-v2 modela status e transição, ótimo para pedido e pagamento.
+
+
+**Exemplo individual — State diagram**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
+
 - **Gantt e gitGraph**: Cronograma de tarefas e histórico de branches para planejamento e apresentação.
+
+
+**Exemplo individual — Gantt e gitGraph**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
+
 - **Tema e diretiva**: Comentário com init configura tema e fonte por diagrama.
+
+
+**Exemplo individual — Tema e diretiva**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
+
 - **Acessibilidade**: accTitle e accDescr dão título e descrição ao SVG para leitor de tela.
+
+
+**Exemplo individual — Acessibilidade**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
+
 - **Onde renderiza**: GitHub, GitLab, Notion e docs com plugin; fora disso, exporte SVG no build com mermaid-cli.
+
+
+**Exemplo individual — Onde renderiza**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -88,10 +186,64 @@ sequenceDiagram
 
 ### Básico
 - Diagrama como código: você escreve texto e o Mermaid renderiza SVG no navegador, GitHub, GitLab e Obsidian.
+
+
+**Exemplo individual — Diagrama como código**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
+
 - `flowchart TD` cria fluxograma de cima para baixo; `LR` vai da esquerda para a direita.
+
+
+**Exemplo individual — flowchart TD cria fluxograma de cima para baixo; LR vai da esquerda para a d**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
+
 - Nós com `A[Texto]` são retângulos, `B(Texto)` arredondados, `C{Decisão}` losango e `D((Círculo))` círculo.
+
+
+**Exemplo individual — Nós com A[Texto] são retângulos, B(Texto) arredondados, C&#123;Decisão&#125; losango e**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
+
 - Setas: `-->` com ponta, `---` sem ponta, `-.->` tracejada e `==>` grossa.
+
+
+**Exemplo individual — Setas**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
+
 - Rótulo na seta com `A -->|sim| B` e subgráficos com `subgraph`.
+
+
+**Exemplo individual — Rótulo na seta com A --&gt;|sim| B e subgráficos com subgraph.**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
 
 ```mermaid
 flowchart TD
@@ -104,10 +256,64 @@ flowchart TD
 
 ### Intermediário
 - `sequenceDiagram` modela chamadas entre serviços: `participant`, `->>` síncrono, `-->>` resposta e `activate`/`deactivate`.
+
+
+**Exemplo individual — sequenceDiagram modela chamadas entre serviços**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
+
 - `classDiagram` mostra classes, atributos, métodos e relações como herança `--|>` e composição `*--`.
+
+
+**Exemplo individual — classDiagram mostra classes, atributos, métodos e relações como herança --|&gt;**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
+
 - `erDiagram` documenta tabelas e cardinalidade, por exemplo `CLIENTE ||--o{ PEDIDO : faz`.
+
+
+**Exemplo individual — erDiagram documenta tabelas e cardinalidade, por exemplo CLIENTE ||--o&#123; PEDI**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
+
 - `stateDiagram-v2` descreve máquinas de estado com transições rotuladas por eventos.
+
+
+**Exemplo individual — stateDiagram-v2 descreve máquinas de estado com transições rotuladas por eve**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
+
 - Temas e estilo: diretiva `%%{init: ...}%%`, `classDef` e `class` para colorir nós por tipo.
+
+
+**Exemplo individual — Temas e estilo**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
 
 ```mermaid
 sequenceDiagram
@@ -124,10 +330,64 @@ sequenceDiagram
 
 ### Avançado
 - `gitGraph` documenta estratégia de branches, `gantt` cronograma e `journey` jornada do usuário.
+
+
+**Exemplo individual — gitGraph documenta estratégia de branches, gantt cronograma e journey jornad**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
+
 - `C4Context` e diagramas de arquitetura comunicam sistema, containers e componentes para stakeholders.
+
+
+**Exemplo individual — C4Context e diagramas de arquitetura comunicam sistema, containers e compone**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
+
 - Integração em docs-as-code: Mermaid CLI `mmdc` gera SVG/PNG no CI e falha se a sintaxe quebrar.
+
+
+**Exemplo individual — Integração em docs-as-code**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
+
 - Acessibilidade e manutenção: títulos com `accTitle`, ids estáveis e diagramas pequenos por contexto, não um monolito.
+
+
+**Exemplo individual — Acessibilidade e manutenção**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
+
 - Interatividade: `click A href "url"` em renderizações que permitem, e `linkStyle` para destacar caminhos críticos.
+
+
+**Exemplo individual — Interatividade**
+
+```mermaid
+flowchart TD
+  entrada[Entrada validada] --> processo[Processar]
+  processo -->|sucesso| saida[Retornar resultado]
+  processo -->|falha| erro[Tratar erro]
+```
 
 ```mermaid
 stateDiagram-v2

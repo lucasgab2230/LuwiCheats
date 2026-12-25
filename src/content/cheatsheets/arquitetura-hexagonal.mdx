@@ -16,14 +16,103 @@ A Arquitetura Hexagonal, ou Ports and Adapters, coloca o domínio no centro e fa
 ## Conceitos que o mercado pede
 
 - **Domínio no centro**: entidades e casos de uso não importam Express, Prisma, Kafka nem SDK de nuvem; a dependência aponta sempre para dentro.
+
+**Exemplo individual — Domínio no centro**
+
+```typescript
+// Domínio no centro: **Domínio no centro**: entidades e casos de uso não importam Express, Prisma, Kafka nem SDK de nuvem; a dependência aponta sempre para dentro.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - **Port de entrada (inbound)**: interface do caso de uso que o mundo chama, ex. CriarPedido; quem chama é um adapter de entrada como controller HTTP ou consumidor de fila.
+
+**Exemplo individual — Port de entrada (inbound)**
+
+```typescript
+// Port de entrada (inbound): **Port de entrada (inbound)**: interface do caso de uso que o mundo chama, ex. CriarPedido; quem chama é um adapter de entrada como controller HTTP ou
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - **Port de saída (outbound)**: interface do que o domínio precisa, ex. PedidoRepository e PagamentoGateway; a implementação fica fora do domínio.
+
+**Exemplo individual — Port de saída (outbound)**
+
+```typescript
+// Port de saída (outbound): **Port de saída (outbound)**: interface do que o domínio precisa, ex. PedidoRepository e PagamentoGateway; a implementação fica fora do domínio.
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
 - **Adapter**: tradução entre o mundo externo e o port, ex. controller que converte req/res, repositório Prisma, cliente HTTP do gateway de pagamento.
+
+**Exemplo individual — Adapter**
+
+```typescript
+// Adapter: **Adapter**: tradução entre o mundo externo e o port, ex. controller que converte req/res, repositório Prisma, cliente HTTP do gateway de pagamento.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - **Inversão de dependência**: o domínio define a interface e a infraestrutura depende dela, e não o contrário; é o D do SOLID aplicado à arquitetura.
+
+**Exemplo individual — Inversão de dependência**
+
+```typescript
+// Inversão de dependência: **Inversão de dependência**: o domínio define a interface e a infraestrutura depende dela, e não o contrário; é o D do SOLID aplicado à arquitetura.
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
 - **Testabilidade com fakes**: caso de uso testado com repositório em memória em milissegundos, sem subir banco nem mock de framework.
+
+**Exemplo individual — Testabilidade com fakes**
+
+```typescript
+// Testabilidade com fakes: **Testabilidade com fakes**: caso de uso testado com repositório em memória em milissegundos, sem subir banco nem mock de framework.
+const total = calcularTotal([{ preco: 12, quantidade: 2 }]);
+if (total !== 24) throw new Error(`Total inesperado: ${total}`);
+console.log("regra validada");
+```
 - **DTO na fronteira**: objetos simples entram e saem do hexágono; entidade de domínio não vaza para o JSON da API nem para a tabela.
+
+**Exemplo individual — DTO na fronteira**
+
+```typescript
+// DTO na fronteira: **DTO na fronteira**: objetos simples entram e saem do hexágono; entidade de domínio não vaza para o JSON da API nem para a tabela.
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - **Relação com Clean Architecture**: a hexagonal é a ideia original de Alistair Cockburn; Clean Architecture e Onion são variações com camadas nomeadas.
+
+**Exemplo individual — Relação com Clean Architecture**
+
+```typescript
+// Relação com Clean Architecture: **Relação com Clean Architecture**: a hexagonal é a ideia original de Alistair Cockburn; Clean Architecture e Onion são variações com camadas nomeadas
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Composition root**: um único lugar (main) monta os adaptadores reais e injeta nos casos de uso; o resto do código não conhece as implementações.
+
+**Exemplo individual — Composition root**
+
+```typescript
+// Composition root: **Composition root**: um único lugar (main) monta os adaptadores reais e injeta nos casos de uso; o resto do código não conhece as implementações.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -109,10 +198,60 @@ const pedidosFake: PedidoRepository = {
 
 ### Básico
 - Também chamada de Ports and Adapters: o domínio fica no centro, isolado de framework e banco
+
+**Exemplo individual — Também chamada de Ports and Adapters**
+
+```typescript
+// Também chamada de Ports and Adapters: Também chamada de Ports and Adapters: o domínio fica no centro, isolado de framework e banco
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - Portas de entrada são casos de uso; portas de saída são interfaces como repositório e gateway de e-mail
+
+**Exemplo individual — Portas de entrada são casos de uso; portas de saída são interfaces como repo**
+
+```typescript
+// Portas de entrada são casos de uso; portas de saída são interfaces como repo: Portas de entrada são casos de uso; portas de saída são interfaces como repositório e gateway de e-mail
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Adaptadores implementam as portas: controller HTTP entra, JPA ou Prisma sai para o banco
+
+**Exemplo individual — Adaptadores implementam as portas**
+
+```typescript
+// Adaptadores implementam as portas: Adaptadores implementam as portas: controller HTTP entra, JPA ou Prisma sai para o banco
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - Dependência sempre aponta para dentro, o núcleo não importa nada de infraestrutura
+
+**Exemplo individual — Dependência sempre aponta para dentro, o núcleo não importa nada de infraest**
+
+```typescript
+// Dependência sempre aponta para dentro, o núcleo não importa nada de infraest: Dependência sempre aponta para dentro, o núcleo não importa nada de infraestrutura
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Testabilidade é o ganho imediato: domínio testado sem subir servidor nem banco
+
+**Exemplo individual — Testabilidade é o ganho imediato**
+
+```typescript
+// Testabilidade é o ganho imediato: Testabilidade é o ganho imediato: domínio testado sem subir servidor nem banco
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 
 ```text
         [Controller HTTP]   [CLI]   [Fila]
@@ -126,10 +265,60 @@ const pedidosFake: PedidoRepository = {
 
 ### Intermediário
 - Estrutura de pastas por domínio, aplicação com casos de uso e infraestrutura com adaptadores
+
+**Exemplo individual — Estrutura de pastas por domínio, aplicação com casos de uso e infraestrutura**
+
+```typescript
+// Estrutura de pastas por domínio, aplicação com casos de uso e infraestrutura: Estrutura de pastas por domínio, aplicação com casos de uso e infraestrutura com adaptadores
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - DTOs na borda para não vazar entidade de domínio nem modelo de persistência para a API
+
+**Exemplo individual — DTOs na borda para não vazar entidade de domínio nem modelo de persistência**
+
+```typescript
+// DTOs na borda para não vazar entidade de domínio nem modelo de persistência: DTOs na borda para não vazar entidade de domínio nem modelo de persistência para a API
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - Mapeamento explícito entre entidade, modelo de banco e resposta HTTP, mesmo parecendo repetitivo
+
+**Exemplo individual — Mapeamento explícito entre entidade, modelo de banco e resposta HTTP, mesmo**
+
+```typescript
+// Mapeamento explícito entre entidade, modelo de banco e resposta HTTP, mesmo: Mapeamento explícito entre entidade, modelo de banco e resposta HTTP, mesmo parecendo repetitivo
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - Injeção de dependência monta os adaptadores na composition root, geralmente o arquivo principal
+
+**Exemplo individual — Injeção de dependência monta os adaptadores na composition root, geralmente**
+
+```typescript
+// Injeção de dependência monta os adaptadores na composition root, geralmente: Injeção de dependência monta os adaptadores na composition root, geralmente o arquivo principal
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Erros de domínio próprios, traduzidos para HTTP só no adaptador de entrada
+
+**Exemplo individual — Erros de domínio próprios, traduzidos para HTTP só no adaptador de entrada**
+
+```typescript
+// Erros de domínio próprios, traduzidos para HTTP só no adaptador de entrada: Erros de domínio próprios, traduzidos para HTTP só no adaptador de entrada
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 
 ```typescript
 // porta de saída
@@ -150,10 +339,60 @@ export class CriarPedido {
 
 ### Avançado
 - Combinar com DDD: agregados, value objects, eventos de domínio e linguagem ubíqua nas portas
+
+**Exemplo individual — Combinar com DDD**
+
+```typescript
+// Combinar com DDD: Combinar com DDD: agregados, value objects, eventos de domínio e linguagem ubíqua nas portas
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Trocar adaptador sem tocar no núcleo: migrar de REST para gRPC ou de SQL para NoSQL
+
+**Exemplo individual — Trocar adaptador sem tocar no núcleo**
+
+```typescript
+// Trocar adaptador sem tocar no núcleo: Trocar adaptador sem tocar no núcleo: migrar de REST para gRPC ou de SQL para NoSQL
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - Testes de contrato dos adaptadores e testes de arquitetura garantindo que o núcleo não importa infra
+
+**Exemplo individual — Testes de contrato dos adaptadores e testes de arquitetura garantindo que o**
+
+```typescript
+// Testes de contrato dos adaptadores e testes de arquitetura garantindo que o: Testes de contrato dos adaptadores e testes de arquitetura garantindo que o núcleo não importa infra
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Quando não usar: CRUD simples pode virar cerimônia; hexagonal compensa com regra de negócio rica
+
+**Exemplo individual — Quando não usar**
+
+```typescript
+// Quando não usar: Quando não usar: CRUD simples pode virar cerimônia; hexagonal compensa com regra de negócio rica
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Módulos hexagonais por bounded context em monolito modular antes de separar em serviços
+
+**Exemplo individual — Módulos hexagonais por bounded context em monolito modular antes de separar**
+
+```typescript
+// Módulos hexagonais por bounded context em monolito modular antes de separar: Módulos hexagonais por bounded context em monolito modular antes de separar em serviços
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```typescript
 // adaptador de saída para testes

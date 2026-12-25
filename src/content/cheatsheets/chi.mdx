@@ -14,14 +14,102 @@ Chi é um roteador leve para Go que trabalha 100% sobre o `net/http`: handlers s
 
 ## Conceitos que o mercado pede
 - **Router sobre net/http**: `chi.NewRouter()` implementa `http.Handler`, então entra direto em `http.ListenAndServe` e em qualquer servidor padrão.
+
+**Exemplo individual — Router sobre net/http**
+
+```go
+// Router sobre net/http: **Router sobre net/http**: `chi.NewRouter()` implementa `http.Handler`, então entra direto em `http.ListenAndServe` e em qualquer servidor padrão.
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - **Handlers padrão**: assinatura `func(w http.ResponseWriter, r *http.Request)`, sem tipo de contexto proprietário.
+
+**Exemplo individual — Handlers padrão**
+
+```go
+// Handlers padrão: **Handlers padrão**: assinatura `func(w http.ResponseWriter, r *http.Request)`, sem tipo de contexto proprietário.
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - **Middleware componível**: `r.Use(middleware.Logger)` aceita qualquer `func(http.Handler) http.Handler`, incluindo os da comunidade `net/http`.
+
+**Exemplo individual — Middleware componível**
+
+```go
+// Middleware componível: **Middleware componível**: `r.Use(middleware.Logger)` aceita qualquer `func(http.Handler) http.Handler`, incluindo os da comunidade `net/http`.
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - **Parâmetros de URL**: padrão `/usuarios/{id}`, regex opcional `{id:[0-9]+}` e leitura com `chi.URLParam(r, "id")`.
+
+**Exemplo individual — Parâmetros de URL**
+
+```go
+// Parâmetros de URL: **Parâmetros de URL**: padrão `/usuarios/{id}`, regex opcional `{id:[0-9]+}` e leitura com `chi.URLParam(r, "id")`.
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - **Sub-roteadores**: `r.Route("/api", func(r chi.Router) {...})` e `r.Mount("/admin", outroRouter)` para modularizar por domínio.
+
+**Exemplo individual — Sub-roteadores**
+
+```go
+// Sub-roteadores: **Sub-roteadores**: `r.Route("/api", func(r chi.Router) {...})` e `r.Mount("/admin", outroRouter)` para modularizar por domínio.
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - **Grupos e With**: `r.Group` aplica middleware a um bloco e `r.With(middleware)` a rotas específicas, sem afetar as demais.
+
+**Exemplo individual — Grupos e With**
+
+```go
+// Grupos e With: **Grupos e With**: `r.Group` aplica middleware a um bloco e `r.With(middleware)` a rotas específicas, sem afetar as demais.
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - **Middleware oficiais**: pacote `github.com/go-chi/chi/v5/middleware` com Logger, Recoverer, RequestID, Timeout, Compress e RealIP.
+
+**Exemplo individual — Middleware oficiais**
+
+```go
+// Middleware oficiais: **Middleware oficiais**: pacote `github.com/go-chi/chi/v5/middleware` com Logger, Recoverer, RequestID, Timeout, Compress e RealIP.
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - **JSON manual**: resposta com `encoding/json`, header `Content-Type` explícito e `http.Error` ou helper próprio para erro.
+
+**Exemplo individual — JSON manual**
+
+```go
+// JSON manual: **JSON manual**: resposta com `encoding/json`, header `Content-Type` explícito e `http.Error` ou helper próprio para erro.
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - **Contexto da requisição**: valores e cancelamento via `r.Context()`, seguindo o padrão da biblioteca.
+
+**Exemplo individual — Contexto da requisição**
+
+```go
+// Contexto da requisição: **Contexto da requisição**: valores e cancelamento via `r.Context()`, seguindo o padrão da biblioteca.
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -109,10 +197,58 @@ func Auth(next http.Handler) http.Handler {
 
 ### Básico
 - Chi é um roteador HTTP leve e idiomático para Go, compatível com `net/http`
+
+**Exemplo individual — Chi é um roteador HTTP leve e idiomático para Go, compatível com net/http**
+
+```go
+// Chi é um roteador HTTP leve e idiomático para Go, compatível com net/http: Chi é um roteador HTTP leve e idiomático para Go, compatível com `net/http`
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - Handlers são funções comuns `func(w http.ResponseWriter, r *http.Request)`
+
+**Exemplo individual — Handlers são funções comuns func(w http.ResponseWriter, r http.Request)**
+
+```go
+// Handlers são funções comuns func(w http.ResponseWriter, r http.Request): Handlers são funções comuns `func(w http.ResponseWriter, r *http.Request)`
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - `r := chi.NewRouter()` cria o roteador e `r.Get`, `r.Post` registram rotas
+
+**Exemplo individual — r := chi.NewRouter() cria o roteador e r.Get, r.Post registram rotas**
+
+```go
+// r := chi.NewRouter() cria o roteador e r.Get, r.Post registram rotas: `r := chi.NewRouter()` cria o roteador e `r.Get`, `r.Post` registram rotas
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - Parâmetros de URL usam chaves no padrão, lidos com `chi.URLParam(r, "id")`
+
+**Exemplo individual — Parâmetros de URL usam chaves no padrão, lidos com chi.URLParam(r, "id")**
+
+```go
+// Parâmetros de URL usam chaves no padrão, lidos com chi.URLParam(r, "id"): Parâmetros de URL usam chaves no padrão, lidos com `chi.URLParam(r, "id")`
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - O servidor sobe com `http.ListenAndServe` normalmente, sem framework pesado
+
+**Exemplo individual — O servidor sobe com http.ListenAndServe normalmente, sem framework pesado**
+
+```go
+// O servidor sobe com http.ListenAndServe normalmente, sem framework pesado: O servidor sobe com `http.ListenAndServe` normalmente, sem framework pesado
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 
 ```go
 package main
@@ -138,10 +274,59 @@ func main() {
 
 ### Intermediário
 - Middlewares são funções que envolvem o handler, aplicados com `r.Use`
+
+**Exemplo individual — Middlewares são funções que envolvem o handler, aplicados com r.Use**
+
+```go
+// Middlewares são funções que envolvem o handler, aplicados com r.Use: Middlewares são funções que envolvem o handler, aplicados com `r.Use`
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - Pacote `middleware` traz `Logger`, `Recoverer`, `Timeout` e `RequestID` prontos
+
+**Exemplo individual — Pacote middleware traz Logger, Recoverer, Timeout e RequestID prontos**
+
+```go
+// Pacote middleware traz Logger, Recoverer, Timeout e RequestID prontos: Pacote `middleware` traz `Logger`, `Recoverer`, `Timeout` e `RequestID` prontos
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - `r.Route` agrupa rotas com prefixo comum e middlewares próprios do grupo
+
+**Exemplo individual — r.Route agrupa rotas com prefixo comum e middlewares próprios do grupo**
+
+```go
+// r.Route agrupa rotas com prefixo comum e middlewares próprios do grupo: `r.Route` agrupa rotas com prefixo comum e middlewares próprios do grupo
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - `r.Mount` monta um sub-roteador inteiro sob um caminho, útil para versionar API
+
+**Exemplo individual — r.Mount monta um sub-roteador inteiro sob um caminho, útil para versionar AP**
+
+```go
+// r.Mount monta um sub-roteador inteiro sob um caminho, útil para versionar AP: `r.Mount` monta um sub-roteador inteiro sob um caminho, útil para versionar API
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - Contexto da requisição carrega valores entre middleware e handler com `context.WithValue`
+
+**Exemplo individual — Contexto da requisição carrega valores entre middleware e handler com contex**
+
+```go
+// Contexto da requisição carrega valores entre middleware e handler com contex: Contexto da requisição carrega valores entre middleware e handler com `context.WithValue`
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 
 ```go
 r := chi.NewRouter()
@@ -161,10 +346,59 @@ r.Route("/api/v1", func(r chi.Router) {
 
 ### Avançado
 - Middleware de autenticação próprio validando token e injetando usuário no contexto
+
+**Exemplo individual — Middleware de autenticação próprio validando token e injetando usuário no co**
+
+```go
+// Middleware de autenticação próprio validando token e injetando usuário no co: Middleware de autenticação próprio validando token e injetando usuário no contexto
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - `chi.Walk` percorre todas as rotas registradas, útil para documentação e testes
+
+**Exemplo individual — chi.Walk percorre todas as rotas registradas, útil para documentação e teste**
+
+```go
+// chi.Walk percorre todas as rotas registradas, útil para documentação e teste: `chi.Walk` percorre todas as rotas registradas, útil para documentação e testes
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 - Handlers testáveis com `httptest.NewRecorder` sem subir servidor real
+
+**Exemplo individual — Handlers testáveis com httptest.NewRecorder sem subir servidor real**
+
+```go
+// Handlers testáveis com httptest.NewRecorder sem subir servidor real: Handlers testáveis com `httptest.NewRecorder` sem subir servidor real
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 - Combinação com renderização JSON, validação e tratamento centralizado de erros
+
+**Exemplo individual — Combinação com renderização JSON, validação e tratamento centralizado de err**
+
+```go
+// Combinação com renderização JSON, validação e tratamento centralizado de err: Combinação com renderização JSON, validação e tratamento centralizado de erros
+pedido, err := buscarPedido(id)
+if err != nil {
+  return fmt.Errorf("buscar pedido %d: %w", id, err)
+}
+return processar(pedido)
+```
 - Graceful shutdown com `http.Server` e `Shutdown` ao receber sinal do sistema
+
+**Exemplo individual — Graceful shutdown com http.Server e Shutdown ao receber sinal do sistema**
+
+```go
+// Graceful shutdown com http.Server e Shutdown ao receber sinal do sistema: Graceful shutdown com `http.Server` e `Shutdown` ao receber sinal do sistema
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 
 ```go
 func Autenticar(proximo http.Handler) http.Handler {

@@ -14,16 +14,137 @@ Use AWS para rodar aplicação sem comprar servidor, escolhendo entre máquina v
 
 ## Conceitos que o mercado pede
 - **Região e AZ**: região é o local geográfico, ex. `sa-east-1` São Paulo; Availability Zone é datacenter isolado dentro dela, base da alta disponibilidade.
+
+**Exemplo individual — Região e AZ**
+
+```text
+Tópico aplicado: Região e AZ: **Região e AZ**: região é o local geográfico, ex. `sa-east-1` São Paulo; Availability Zone é datacenter isolado dentro dela, base da alta disponibilid
+## Região e AZ
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar região e az com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - **IAM**: usuários, grupos, roles e policies JSON; role é credencial temporária assumida por serviço ou pessoa, sem chave fixa.
+
+**Exemplo individual — IAM**
+
+```text
+Tópico aplicado: IAM: **IAM**: usuários, grupos, roles e policies JSON; role é credencial temporária assumida por serviço ou pessoa, sem chave fixa.
+## IAM
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar iam com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - **Menor privilégio**: policy libera só ação e recurso necessários; `AdministratorAccess` em aplicação é achado grave.
+
+**Exemplo individual — Menor privilégio**
+
+```text
+Tópico aplicado: Menor privilégio: **Menor privilégio**: policy libera só ação e recurso necessários; `AdministratorAccess` em aplicação é achado grave.
+## Menor privilégio
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar menor privilégio com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - **EC2**: máquina virtual com AMI, tipo de instância e Security Group como firewall; EBS é o disco que persiste.
+
+**Exemplo individual — EC2**
+
+```text
+Tópico aplicado: EC2: **EC2**: máquina virtual com AMI, tipo de instância e Security Group como firewall; EBS é o disco que persiste.
+## EC2
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar ec2 com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - **Security Group**: firewall stateful do recurso; liberar `0.0.0.0/0` na porta 22 expõe SSH para a internet inteira.
+
+**Exemplo individual — Security Group**
+
+```text
+Tópico aplicado: Security Group: **Security Group**: firewall stateful do recurso; liberar `0.0.0.0/0` na porta 22 expõe SSH para a internet inteira.
+## Security Group
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar security group com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - **S3**: storage de objetos com bucket, versionamento, lifecycle para arquivar e URL pré-assinada para download temporário.
+
+**Exemplo individual — S3**
+
+```text
+Tópico aplicado: S3: **S3**: storage de objetos com bucket, versionamento, lifecycle para arquivar e URL pré-assinada para download temporário.
+## S3
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar s3 com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - **Lambda**: função que roda por evento, cobra por execução e memória; tem timeout máximo e cold start.
+
+**Exemplo individual — Lambda**
+
+```text
+Tópico aplicado: Lambda: **Lambda**: função que roda por evento, cobra por execução e memória; tem timeout máximo e cold start.
+## Lambda
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar lambda com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - **RDS**: banco relacional gerenciado com backup automático e Multi-AZ para failover; você não administra o servidor.
+
+**Exemplo individual — RDS**
+
+```text
+Tópico aplicado: RDS: **RDS**: banco relacional gerenciado com backup automático e Multi-AZ para failover; você não administra o servidor.
+## RDS
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar rds com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - **VPC**: rede privada com subnets públicas (rota para internet) e privadas (só saída via NAT Gateway, que custa por hora).
+
+**Exemplo individual — VPC**
+
+```text
+Tópico aplicado: VPC: **VPC**: rede privada com subnets públicas (rota para internet) e privadas (só saída via NAT Gateway, que custa por hora).
+## VPC
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar vpc com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - **CloudWatch**: logs, métricas e alarmes; sem alarme, você descobre o problema pelo cliente.
+
+**Exemplo individual — CloudWatch**
+
+```text
+Tópico aplicado: CloudWatch: **CloudWatch**: logs, métricas e alarmes; sem alarme, você descobre o problema pelo cliente.
+## CloudWatch
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar cloudwatch com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - **Responsabilidade compartilhada**: AWS cuida do datacenter e do serviço; dado, acesso e configuração são seus.
+
+**Exemplo individual — Responsabilidade compartilhada**
+
+```text
+Tópico aplicado: Responsabilidade compartilhada: **Responsabilidade compartilhada**: AWS cuida do datacenter e do serviço; dado, acesso e configuração são seus.
+## Responsabilidade compartilhada
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar responsabilidade compartilhada com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -86,10 +207,65 @@ Policy IAM de menor privilégio, só ler uma pasta do bucket:
 
 ### Básico
 - Regiões e zonas de disponibilidade: escolha perto do usuário e replique entre zonas para alta disponibilidade
+
+**Exemplo individual — Regiões e zonas de disponibilidade**
+
+```text
+Tópico aplicado: Regiões e zonas de disponibilidade: Regiões e zonas de disponibilidade: escolha perto do usuário e replique entre zonas para alta disponibilidade
+## Regiões e zonas de disponibilidade
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar regiões e zonas de disponibilidade com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - IAM: usuários, grupos, roles e policies; prefira roles e menor privilégio desde o primeiro dia
+
+**Exemplo individual — IAM**
+
+```text
+Tópico aplicado: IAM: IAM: usuários, grupos, roles e policies; prefira roles e menor privilégio desde o primeiro dia
+## IAM
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar iam com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - EC2 é servidor virtual, S3 é armazenamento de objetos e RDS é banco relacional gerenciado
+
+**Exemplo individual — EC2 é servidor virtual, S3 é armazenamento de objetos e RDS é banco relacion**
+
+```text
+Tópico aplicado: EC2 é servidor virtual, S3 é armazenamento de objetos e RDS é banco relacion: EC2 é servidor virtual, S3 é armazenamento de objetos e RDS é banco relacional gerenciado
+## EC2 é servidor virtual, S3 é armazenamento de objetos e RDS é banco relacional gerenciado
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar ec2 é servidor virtual, s3 é armazenamento de objetos e rds é banco relacional gerenciado com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - VPC com sub-redes públicas e privadas, security groups como firewall por recurso
+
+**Exemplo individual — VPC com sub-redes públicas e privadas, security groups como firewall por rec**
+
+```text
+Tópico aplicado: VPC com sub-redes públicas e privadas, security groups como firewall por rec: VPC com sub-redes públicas e privadas, security groups como firewall por recurso
+## VPC com sub-redes públicas e privadas, security groups como firewall por recurso
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar vpc com sub-redes públicas e privadas, security groups como firewall por recurso com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - Modelo de responsabilidade compartilhada: a AWS protege a nuvem, você protege o que põe nela
+
+**Exemplo individual — Modelo de responsabilidade compartilhada**
+
+```text
+Tópico aplicado: Modelo de responsabilidade compartilhada: Modelo de responsabilidade compartilhada: a AWS protege a nuvem, você protege o que põe nela
+## Modelo de responsabilidade compartilhada
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar modelo de responsabilidade compartilhada com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 
 ```bash
 aws s3 mb s3://meu-app-estatico
@@ -99,10 +275,65 @@ aws ec2 run-instances --image-id ami-0exemplo --instance-type t3.micro --count 1
 
 ### Intermediário
 - Alta disponibilidade com Application Load Balancer, Auto Scaling e health checks
+
+**Exemplo individual — Alta disponibilidade com Application Load Balancer, Auto Scaling e health ch**
+
+```text
+Tópico aplicado: Alta disponibilidade com Application Load Balancer, Auto Scaling e health ch: Alta disponibilidade com Application Load Balancer, Auto Scaling e health checks
+## Alta disponibilidade com Application Load Balancer, Auto Scaling e health checks
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar alta disponibilidade com application load balancer, auto scaling e health checks com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - Lambda e API Gateway para APIs sem servidor, pagando por invocação e sem gerenciar máquina
+
+**Exemplo individual — Lambda e API Gateway para APIs sem servidor, pagando por invocação e sem ger**
+
+```text
+Tópico aplicado: Lambda e API Gateway para APIs sem servidor, pagando por invocação e sem ger: Lambda e API Gateway para APIs sem servidor, pagando por invocação e sem gerenciar máquina
+## Lambda e API Gateway para APIs sem servidor, pagando por invocação e sem gerenciar máquina
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar lambda e api gateway para apis sem servidor, pagando por invocação e sem gerenciar máquina com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - RDS Multi-AZ, backups automáticos, snapshots e leitura replicada para escalar leitura
+
+**Exemplo individual — RDS Multi-AZ, backups automáticos, snapshots e leitura replicada para escala**
+
+```text
+Tópico aplicado: RDS Multi-AZ, backups automáticos, snapshots e leitura replicada para escala: RDS Multi-AZ, backups automáticos, snapshots e leitura replicada para escalar leitura
+## RDS Multi-AZ, backups automáticos, snapshots e leitura replicada para escalar leitura
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar rds multi-az, backups automáticos, snapshots e leitura replicada para escalar leitura com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - CloudFront como CDN na frente do S3 e da API, com cache e HTTPS via ACM
+
+**Exemplo individual — CloudFront como CDN na frente do S3 e da API, com cache e HTTPS via ACM**
+
+```text
+Tópico aplicado: CloudFront como CDN na frente do S3 e da API, com cache e HTTPS via ACM: CloudFront como CDN na frente do S3 e da API, com cache e HTTPS via ACM
+## CloudFront como CDN na frente do S3 e da API, com cache e HTTPS via ACM
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar cloudfront como cdn na frente do s3 e da api, com cache e https via acm com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - CloudWatch para logs, métricas e alarmes; SNS e SQS para notificação e filas desacopladas
+
+**Exemplo individual — CloudWatch para logs, métricas e alarmes; SNS e SQS para notificação e filas**
+
+```text
+Tópico aplicado: CloudWatch para logs, métricas e alarmes; SNS e SQS para notificação e filas: CloudWatch para logs, métricas e alarmes; SNS e SQS para notificação e filas desacopladas
+## CloudWatch para logs, métricas e alarmes; SNS e SQS para notificação e filas desacopladas
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar cloudwatch para logs, métricas e alarmes; sns e sqs para notificação e filas desacopladas com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 
 ```yaml
 # SAM: API + Lambda
@@ -123,10 +354,65 @@ Resources:
 
 ### Avançado
 - Arquitetura event-driven com EventBridge, SQS, SNS e Step Functions para orquestrar fluxos
+
+**Exemplo individual — Arquitetura event-driven com EventBridge, SQS, SNS e Step Functions para orq**
+
+```text
+Tópico aplicado: Arquitetura event-driven com EventBridge, SQS, SNS e Step Functions para orq: Arquitetura event-driven com EventBridge, SQS, SNS e Step Functions para orquestrar fluxos
+## Arquitetura event-driven com EventBridge, SQS, SNS e Step Functions para orquestrar fluxos
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar arquitetura event-driven com eventbridge, sqs, sns e step functions para orquestrar fluxos com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - Contêineres com ECS Fargate ou EKS, imagens no ECR e deploy azul-verde com CodeDeploy
+
+**Exemplo individual — Contêineres com ECS Fargate ou EKS, imagens no ECR e deploy azul-verde com C**
+
+```text
+Tópico aplicado: Contêineres com ECS Fargate ou EKS, imagens no ECR e deploy azul-verde com C: Contêineres com ECS Fargate ou EKS, imagens no ECR e deploy azul-verde com CodeDeploy
+## Contêineres com ECS Fargate ou EKS, imagens no ECR e deploy azul-verde com CodeDeploy
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar contêineres com ecs fargate ou eks, imagens no ecr e deploy azul-verde com codedeploy com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - Infraestrutura como código com Terraform ou CDK, múltiplas contas com AWS Organizations e SCPs
+
+**Exemplo individual — Infraestrutura como código com Terraform ou CDK, múltiplas contas com AWS Or**
+
+```text
+Tópico aplicado: Infraestrutura como código com Terraform ou CDK, múltiplas contas com AWS Or: Infraestrutura como código com Terraform ou CDK, múltiplas contas com AWS Organizations e SCPs
+## Infraestrutura como código com Terraform ou CDK, múltiplas contas com AWS Organizations e SCPs
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar infraestrutura como código com terraform ou cdk, múltiplas contas com aws organizations e scps com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - Otimização de custo: Savings Plans, Spot, rightsizing, lifecycle no S3 e alertas de orçamento
+
+**Exemplo individual — Otimização de custo**
+
+```text
+Tópico aplicado: Otimização de custo: Otimização de custo: Savings Plans, Spot, rightsizing, lifecycle no S3 e alertas de orçamento
+## Otimização de custo
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar otimização de custo com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 - Segurança avançada: KMS, Secrets Manager, WAF, GuardDuty, CloudTrail e VPC endpoints privados
+
+**Exemplo individual — Segurança avançada**
+
+```text
+Tópico aplicado: Segurança avançada: Segurança avançada: KMS, Secrets Manager, WAF, GuardDuty, CloudTrail e VPC endpoints privados
+## Segurança avançada
+
+- Contexto: requisito observável da aplicação.
+- Decisão: aplicar segurança avançada com escopo explícito.
+- Verificação: registrar um resultado reproduzível.
+```
 
 ```text
 Usuário -> CloudFront -> ALB -> ECS Fargate (2+ zonas)

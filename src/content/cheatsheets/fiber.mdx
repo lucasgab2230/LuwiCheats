@@ -14,14 +14,109 @@ Fiber é um framework web Go inspirado no Express, construído sobre a bibliotec
 
 ## Conceitos que o mercado pede
 - **Base fasthttp**: Fiber não usa `net/http`; request e response são tipos do fasthttp, com reuso de objetos e buffers por pool.
+
+
+**Exemplo individual — Base fasthttp**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - **Contexto `*fiber.Ctx`**: concentra `Params`, `Query`, `BodyParser`, `JSON`, `Status` e `Locals` para valores por requisição.
+
+
+**Exemplo individual — Contexto fiber.Ctx**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - **Incompatibilidade com net/http**: middleware padrão como o de autenticação de terceiros não encaixa direto; existe o pacote adaptor para converter, com custo.
+
+
+**Exemplo individual — Incompatibilidade com net/http**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - **Rotas e grupos**: `app.Get`, `app.Post`, parâmetros `:id`, opcionais `:id?` e `app.Group("/api")`.
+
+
+**Exemplo individual — Rotas e grupos**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - **Parsing de corpo**: `c.BodyParser(&dto)` para JSON, form e XML conforme o content-type; validação fica por conta do go-playground/validator.
+
+
+**Exemplo individual — Parsing de corpo**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - **Middleware contrib**: pacotes oficiais em `github.com/gofiber/contrib` e middleware embutidos como logger, recover, cors e limiter.
+
+
+**Exemplo individual — Middleware contrib**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - **Error handler central**: `fiber.Config{ErrorHandler: ...}` padroniza `fiber.NewError(status, mensagem)`.
+
+
+**Exemplo individual — Error handler central**
+
+```go
+pedido, err := buscarPedido(id)
+if err != nil {
+  return fmt.Errorf("buscar pedido %d: %w", id, err)
+}
+return processar(pedido)
+```
+
 - **Prefork**: opção que sobe vários processos filhos reusando a porta; complica estado em memória e logs, usar com consciência.
+
+
+**Exemplo individual — Prefork**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - **Valores mutáveis**: strings e slices retornados podem apontar para buffers reutilizados; copie com `utils.CopyString` se for guardar além do handler.
+
+
+**Exemplo individual — Valores mutáveis**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -116,10 +211,63 @@ func Auth() fiber.Handler {
 
 ### Básico
 - Fiber é framework web em Go inspirado no Express, construído sobre `fasthttp`.
+
+
+**Exemplo individual — Fiber é framework web em Go inspirado no Express, construído sobre fasthttp.**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - `fiber.New()` cria a app e `app.Listen(':3000')` sobe o servidor.
+
+
+**Exemplo individual — fiber.New() cria a app e app.Listen(':3000') sobe o servidor.**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - Handler recebe `*fiber.Ctx` e retorna `error`; `c.JSON(...)` responde JSON.
+
+
+**Exemplo individual — Handler recebe fiber.Ctx e retorna error; c.JSON(...) responde JSON.**
+
+```go
+pedido, err := buscarPedido(id)
+if err != nil {
+  return fmt.Errorf("buscar pedido %d: %w", id, err)
+}
+return processar(pedido)
+```
+
 - `c.Params('id')` lê parâmetro de rota, `c.Query('q')` lê query e `c.BodyParser` lê o corpo.
+
+
+**Exemplo individual — c.Params('id') lê parâmetro de rota, c.Query('q') lê query e c.BodyParser lê**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - `fiber.Map` é atalho para mapa de resposta sem definir struct.
+
+
+**Exemplo individual — fiber.Map é atalho para mapa de resposta sem definir struct.**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 
 ```go
 package main
@@ -135,10 +283,62 @@ func main() {
 
 ### Intermediário
 - `app.Group('/api')` agrupa rotas e aplica middleware só naquele grupo.
+
+
+**Exemplo individual — app.Group('/api') agrupa rotas e aplica middleware só naquele grupo.**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - Middlewares oficiais em `github.com/gofiber/fiber/v2/middleware/...`: `logger`, `recover`, `cors`, `limiter`.
+
+
+**Exemplo individual — Middlewares oficiais em github.com/gofiber/fiber/v2/middleware/...**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - Structs com tags `json` e `validate` mais biblioteca de validação para entrada.
+
+
+**Exemplo individual — Structs com tags json e validate mais biblioteca de validação para entrada.**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - `c.Locals('user', valor)` compartilha dados entre middleware e handler da mesma requisição.
+
+
+**Exemplo individual — c.Locals('user', valor) compartilha dados entre middleware e handler da mesm**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - Erros centralizados com `ErrorHandler` na config e `fiber.NewError(404, 'não encontrado')`.
+
+
+**Exemplo individual — Erros centralizados com ErrorHandler na config e fiber.NewError(404, 'não en**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 
 ```go
 api := app.Group("/api", logger.New(), recover.New())
@@ -156,10 +356,62 @@ api.Post("/usuarios", func(c *fiber.Ctx) error {
 
 ### Avançado
 - Cuidado com `fasthttp`: slices de `c.Body()` e `c.Params` podem ser reutilizadas; copie se guardar fora do handler.
+
+
+**Exemplo individual — Cuidado com fasthttp**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - JWT com middleware `jwtware`, guardando claims em `c.Locals` para autorização por papel.
+
+
+**Exemplo individual — JWT com middleware jwtware, guardando claims em c.Locals para autorização po**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - Upload com `c.FormFile`, arquivos estáticos com `app.Static` e compressão via middleware `compress`.
+
+
+**Exemplo individual — Upload com c.FormFile, arquivos estáticos com app.Static e compressão via mi**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - Testes sem rede com `app.Test(req)` usando `httptest.NewRequest`.
+
+
+**Exemplo individual — Testes sem rede com app.Test(req) usando httptest.NewRequest.**
+
+```go
+func TestSomarItens(t *testing.T) {
+  got := somar([]int{10, 15})
+  if got != 25 { t.Fatalf("got %d, want 25", got) }
+}
+```
+
 - Produção: `Prefork` com cautela, timeouts na config, shutdown gracioso com `app.ShutdownWithContext`.
+
+
+**Exemplo individual — Produção**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 
 ```go
 import ("net/http/httptest"; "io"; "fmt")

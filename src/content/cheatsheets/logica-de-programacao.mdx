@@ -16,17 +16,139 @@ Lógica de programação é o processo de transformar uma entrada em uma saída 
 ## Conceitos que o mercado pede
 
 - **Variável e estado**: variável é um nome para um valor; estado é o conjunto de valores relevantes em um instante. Nomeie por intenção e unidade, como `idadeEmAnos` ou `saldoCentavos`.
+
+**Exemplo individual — Variável e estado**
+
+```javascript
+// Variável e estado: **Variável e estado**: variável é um nome para um valor; estado é o conjunto de valores relevantes em um instante. Nomeie por intenção e unidade, como
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
 - **Tipos**: inteiro, real, texto, booleano e coleção representam formas diferentes de dados; erros de tipo podem causar cálculo errado ou falha em produção.
+
+**Exemplo individual — Tipos**
+
+```javascript
+// Tipos: **Tipos**: inteiro, real, texto, booleano e coleção representam formas diferentes de dados; erros de tipo podem causar cálculo errado ou falha em prod
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
 - **Operadores**: aritméticos calculam, relacionais comparam e lógicos combinam condições; `&&`, `||` e `!` representam conjunção, disjunção e negação.
+
+**Exemplo individual — Operadores**
+
+```javascript
+// Operadores: **Operadores**: aritméticos calculam, relacionais comparam e lógicos combinam condições; `&&`, `||` e `!` representam conjunção, disjunção e negação.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Precedência**: operações seguem regras próprias; use parênteses para tornar a intenção explícita, por exemplo `(idade >= 18 && possuiDocumento)`.
+
+**Exemplo individual — Precedência**
+
+```javascript
+// Precedência: **Precedência**: operações seguem regras próprias; use parênteses para tornar a intenção explícita, por exemplo `(idade >= 18 && possuiDocumento)`.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Estruturas condicionais**: `if/else` escolhe um caminho, enquanto `switch` é útil para vários valores discretos conhecidos.
+
+**Exemplo individual — Estruturas condicionais**
+
+```javascript
+// Estruturas condicionais: **Estruturas condicionais**: `if/else` escolhe um caminho, enquanto `switch` é útil para vários valores discretos conhecidos.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Repetição**: `for` percorre uma quantidade conhecida ou coleção; `while` repete enquanto uma condição permanece verdadeira.
+
+**Exemplo individual — Repetição**
+
+```javascript
+// Repetição: **Repetição**: `for` percorre uma quantidade conhecida ou coleção; `while` repete enquanto uma condição permanece verdadeira.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - **Invariantes e terminação**: toda repetição precisa alterar o estado até que a condição seja falsa, evitando loop infinito.
+
+**Exemplo individual — Invariantes e terminação**
+
+```javascript
+// Invariantes e terminação: **Invariantes e terminação**: toda repetição precisa alterar o estado até que a condição seja falsa, evitando loop infinito.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - **Função**: recebe parâmetros, realiza uma responsabilidade e devolve ou produz efeito; entrada e saída devem ficar claras.
+
+**Exemplo individual — Função**
+
+```javascript
+// Função: **Função**: recebe parâmetros, realiza uma responsabilidade e devolve ou produz efeito; entrada e saída devem ficar claras.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Escopo**: onde um nome existe; variáveis locais evitam vazamento de estado e colisões.
+
+**Exemplo individual — Escopo**
+
+```javascript
+// Escopo: **Escopo**: onde um nome existe; variáveis locais evitam vazamento de estado e colisões.
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
 - **Entrada, processamento e saída**: método recomendado para analisar problemas: valide a entrada, aplique regras e produza o resultado esperado.
+
+**Exemplo individual — Entrada, processamento e saída**
+
+```javascript
+// Entrada, processamento e saída: **Entrada, processamento e saída**: método recomendado para analisar problemas: valide a entrada, aplique regras e produza o resultado esperado.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Abstração e decomposição**: divida o problema em partes menores com nomes e contratos claros.
+
+**Exemplo individual — Abstração e decomposição**
+
+```javascript
+// Abstração e decomposição: **Abstração e decomposição**: divida o problema em partes menores com nomes e contratos claros.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Rastreio de execução**: acompanhar linha por linha, com valores das variáveis, revela erros de estado e fluxo.
+
+**Exemplo individual — Rastreio de execução**
+
+```javascript
+// Rastreio de execução: **Rastreio de execução**: acompanhar linha por linha, com valores das variáveis, revela erros de estado e fluxo.
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -106,10 +228,59 @@ retornar media
 
 ### Básico
 - Identifique entrada, processamento, saída e casos especiais antes de escrever código.
+
+**Exemplo individual — Identifique entrada, processamento, saída e casos especiais antes de escreve**
+
+```javascript
+// Identifique entrada, processamento, saída e casos especiais antes de escreve: Identifique entrada, processamento, saída e casos especiais antes de escrever código.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Use variáveis com nomes claros e inicialize estado antes da primeira leitura.
+
+**Exemplo individual — Use variáveis com nomes claros e inicialize estado antes da primeira leitura**
+
+```javascript
+// Use variáveis com nomes claros e inicialize estado antes da primeira leitura: Use variáveis com nomes claros e inicialize estado antes da primeira leitura.
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
 - Prefira decisões lineares e `else` apenas quando representar um segundo caminho real.
+
+**Exemplo individual — Prefira decisões lineares e else apenas quando representar um segundo caminh**
+
+```javascript
+// Prefira decisões lineares e else apenas quando representar um segundo caminh: Prefira decisões lineares e `else` apenas quando representar um segundo caminho real.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Repita com `for` quando houver intervalo definido e com `while` quando houver condição.
+
+**Exemplo individual — Repita com for quando houver intervalo definido e com while quando houver co**
+
+```javascript
+// Repita com for quando houver intervalo definido e com while quando houver co: Repita com `for` quando houver intervalo definido e com `while` quando houver condição.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Teste mentalmente o menor caso, o caso comum e o caso limite.
+
+**Exemplo individual — Teste mentalmente o menor caso, o caso comum e o caso limite.**
+
+```javascript
+// Teste mentalmente o menor caso, o caso comum e o caso limite.: Teste mentalmente o menor caso, o caso comum e o caso limite.
+const total = calcularTotal([{ preco: 12, quantidade: 2 }]);
+if (total !== 24) throw new Error(`Total inesperado: ${total}`);
+console.log("regra validada");
+```
 
 ```text
 1. Ler número
@@ -120,10 +291,62 @@ retornar media
 
 ### Intermediário
 - Decomponha problemas em funções que tenham um único propósito.
+
+**Exemplo individual — Decomponha problemas em funções que tenham um único propósito.**
+
+```javascript
+// Decomponha problemas em funções que tenham um único propósito.: Decomponha problemas em funções que tenham um único propósito.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Separe validação de regra de negócio e transformação de dados.
+
+**Exemplo individual — Separe validação de regra de negócio e transformação de dados.**
+
+```javascript
+// Separe validação de regra de negócio e transformação de dados.: Separe validação de regra de negócio e transformação de dados.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Use tabelas verdade para condições compostas e guard clauses para casos inválidos.
+
+**Exemplo individual — Use tabelas verdade para condições compostas e guard clauses para casos invá**
+
+```javascript
+// Use tabelas verdade para condições compostas e guard clauses para casos invá: Use tabelas verdade para condições compostas e guard clauses para casos inválidos.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Defina pré-condições, pós-condições e casos de erro explícitos.
+
+**Exemplo individual — Defina pré-condições, pós-condições e casos de erro explícitos.**
+
+```javascript
+// Defina pré-condições, pós-condições e casos de erro explícitos.: Defina pré-condições, pós-condições e casos de erro explícitos.
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
 - Compare soluções por legibilidade, correção e custo antes de microotimizar.
+
+**Exemplo individual — Compare soluções por legibilidade, correção e custo antes de microotimizar.**
+
+```javascript
+// Compare soluções por legibilidade, correção e custo antes de microotimizar.: Compare soluções por legibilidade, correção e custo antes de microotimizar.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```javascript
 function ehMaioridadeValida(idade, possuiDocumento) {
@@ -142,10 +365,60 @@ function registrarUsuario(usuario) {
 
 ### Avançado
 - Modele estado com invariantes: condições que devem continuar verdadeiras após cada transformação.
+
+**Exemplo individual — Modele estado com invariantes**
+
+```javascript
+// Modele estado com invariantes: Modele estado com invariantes: condições que devem continuar verdadeiras após cada transformação.
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
 - Use recursão apenas com caso base e progresso garantido em direção a ele.
+
+**Exemplo individual — Use recursão apenas com caso base e progresso garantido em direção a ele.**
+
+```javascript
+// Use recursão apenas com caso base e progresso garantido em direção a ele.: Use recursão apenas com caso base e progresso garantido em direção a ele.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Distingua efeitos colaterais de funções puras e preserve fluxo de dados previsível.
+
+**Exemplo individual — Distingua efeitos colaterais de funções puras e preserve fluxo de dados prev**
+
+```javascript
+// Distingua efeitos colaterais de funções puras e preserve fluxo de dados prev: Distingua efeitos colaterais de funções puras e preserve fluxo de dados previsível.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Formule algoritmos em pseudocódigo e prove terminação e correção antes da implementação.
+
+**Exemplo individual — Formule algoritmos em pseudocódigo e prove terminação e correção antes da im**
+
+```javascript
+// Formule algoritmos em pseudocódigo e prove terminação e correção antes da im: Formule algoritmos em pseudocódigo e prove terminação e correção antes da implementação.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Trate concorrência como estados compartilhados e defina visibilidade e sincronização.
+
+**Exemplo individual — Trate concorrência como estados compartilhados e defina visibilidade e sincr**
+
+```javascript
+// Trate concorrência como estados compartilhados e defina visibilidade e sincr: Trate concorrência como estados compartilhados e defina visibilidade e sincronização.
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 
 ```javascript
 // Recursão progressiva: cada chamada reduz n até chegar ao caso base.

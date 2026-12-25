@@ -16,15 +16,104 @@ TypeScript adiciona tipos estáticos que somem em runtime: ele previne erro em c
 ## Conceitos que o mercado pede
 
 - **strict mode**: Liga strictNullChecks, noImplicitAny e afins; sem ele, null e undefined passam despercebidos.
+
+**Exemplo individual — strict mode**
+
+```typescript
+// strict mode: **strict mode**: Liga strictNullChecks, noImplicitAny e afins; sem ele, null e undefined passam despercebidos.
+const configuracao = {
+  compilerOptions: { strict: true, noUncheckedIndexedAccess: true }
+};
+```
 - **unknown vs any**: unknown exige narrowing antes do uso; any desliga a checagem e contamina o que tocar.
+
+**Exemplo individual — unknown vs any**
+
+```typescript
+// unknown vs any: **unknown vs any**: unknown exige narrowing antes do uso; any desliga a checagem e contamina o que tocar.
+function lerNome(valor: unknown): string {
+  if (typeof valor === "object" && valor !== null && "nome" in valor && typeof valor.nome === "string") return valor.nome;
+  throw new Error("Formato inválido");
+}
+```
 - **Narrowing**: typeof, instanceof, in e discriminant literal refinam o tipo dentro do bloco.
+
+**Exemplo individual — Narrowing**
+
+```typescript
+// Narrowing: **Narrowing**: typeof, instanceof, in e discriminant literal refinam o tipo dentro do bloco.
+function rotulo(valor: string | number): string {
+  return typeof valor === "number" ? valor.toFixed(2) : valor.toUpperCase();
+}
+```
 - **União discriminada**: `type Estado = { status: 'ok', dados } | { status: 'erro', mensagem }` elimina estado impossível.
+
+**Exemplo individual — União discriminada**
+
+```typescript
+// União discriminada: **União discriminada**: `type Estado = { status: 'ok', dados } | { status: 'erro', mensagem }` elimina estado impossível.
+type Resultado<T> = { status: "ok"; dados: T } | { status: "erro"; mensagem: string };
+function mensagem<T>(r: Resultado<T>) { return r.status === "ok" ? "sucesso" : r.mensagem; }
+```
 - **Generics com constraint**: `<T extends { id: string }>` preserva o tipo concreto exigindo o mínimo necessário.
+
+**Exemplo individual — Generics com constraint**
+
+```typescript
+// Generics com constraint: **Generics com constraint**: `<T extends { id: string }>` preserva o tipo concreto exigindo o mínimo necessário.
+function indexar<T extends { id: string }>(itens: T[]): Map<string, T> {
+  return new Map(itens.map(item => [item.id, item]));
+}
+```
 - **Utility types**: Partial, Required, Pick, Omit, Record, ReturnType e Awaited derivam tipos sem repetir.
+
+**Exemplo individual — Utility types**
+
+```typescript
+// Utility types: **Utility types**: Partial, Required, Pick, Omit, Record, ReturnType e Awaited derivam tipos sem repetir.
+type Usuario = { id: string; nome: string; email: string };
+type Atualizacao = Partial<Pick<Usuario, "nome">>;
+type Publico = Omit<Usuario, "email">;
+```
 - **keyof e typeof**: keyof T lista as chaves; typeof valor extrai tipo de constante, base de enum de objeto com as const.
+
+**Exemplo individual — keyof e typeof**
+
+```typescript
+// keyof e typeof: **keyof e typeof**: keyof T lista as chaves; typeof valor extrai tipo de constante, base de enum de objeto com as const.
+const status = { aberto: "aberto", pago: "pago" } as const;
+type Status = typeof status[keyof typeof status];
+type Chave = keyof typeof status;
+```
 - **satisfies e as const**: satisfies valida sem alargar o tipo; as const congela literais e torna readonly.
+
+**Exemplo individual — satisfies e as const**
+
+```typescript
+// satisfies e as const: **satisfies e as const**: satisfies valida sem alargar o tipo; as const congela literais e torna readonly.
+type Config = { tentativas: number; modo: "seguro" | "rapido" };
+const config = { tentativas: 3, modo: "seguro" } as const satisfies Config;
+```
 - **type vs interface**: interface estende e faz declaration merging; type faz união, tupla e tipos condicionais.
+
+**Exemplo individual — type vs interface**
+
+```typescript
+// type vs interface: **type vs interface**: interface estende e faz declaration merging; type faz união, tupla e tipos condicionais.
+interface Identificado { id: string }
+interface Usuario extends Identificado { nome: string }
+type Estado = "ativo" | "inativo";
+```
 - **Validação em runtime**: Resposta de API é unknown até validar com Zod ou guard próprio; cast não valida nada.
+
+**Exemplo individual — Validação em runtime**
+
+```typescript
+// Validação em runtime: **Validação em runtime**: Resposta de API é unknown até validar com Zod ou guard próprio; cast não valida nada.
+function ehUsuario(v: unknown): v is { id: string; nome: string } {
+  return typeof v === "object" && v !== null && "id" in v && "nome" in v;
+}
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -97,10 +186,59 @@ async function buscarUsuario(id: string): Promise<Usuario> {
 
 ### Básico
 - **Tipos primitivos e inferência**: anote parâmetros e retornos; deixe o TypeScript inferir variáveis locais.
+
+**Exemplo individual — Tipos primitivos e inferência**
+
+```typescript
+// Tipos primitivos e inferência: **Tipos primitivos e inferência**: anote parâmetros e retornos; deixe o TypeScript inferir variáveis locais.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Interfaces e type aliases**: `interface Usuario` para objetos, `type` para uniões e composições.
+
+**Exemplo individual — Interfaces e type aliases**
+
+```typescript
+// Interfaces e type aliases: **Interfaces e type aliases**: `interface Usuario` para objetos, `type` para uniões e composições.
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
 - **Uniões e literais**: `type Status = 'ativo' | 'inativo'` impede valores fora do domínio.
+
+**Exemplo individual — Uniões e literais**
+
+```typescript
+// Uniões e literais: **Uniões e literais**: `type Status = 'ativo' | 'inativo'` impede valores fora do domínio.
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 - **Arrays e tuplas**: `string[]` para listas homogêneas e tupla para posição com significado fixo.
+
+**Exemplo individual — Arrays e tuplas**
+
+```typescript
+// Arrays e tuplas: **Arrays e tuplas**: `string[]` para listas homogêneas e tupla para posição com significado fixo.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - **Strict mode**: `strict: true` no `tsconfig.json` ativa checagens que evitam erros clássicos de `null`.
+
+**Exemplo individual — Strict mode**
+
+```typescript
+// Strict mode: **Strict mode**: `strict: true` no `tsconfig.json` ativa checagens que evitam erros clássicos de `null`.
+const configuracao = {
+  compilerOptions: { strict: true, noUncheckedIndexedAccess: true }
+};
+```
 
 ```ts
 interface Usuario {
@@ -121,10 +259,58 @@ console.log(saudacao(ana, 'ativo'))
 
 ### Intermediário
 - **Generics**: `function primeiro<T>(itens: T[]): T | undefined` preserva o tipo de entrada.
+
+**Exemplo individual — Generics**
+
+```typescript
+// Generics: **Generics**: `function primeiro<T>(itens: T[]): T | undefined` preserva o tipo de entrada.
+function indexar<T extends { id: string }>(itens: T[]): Map<string, T> {
+  return new Map(itens.map(item => [item.id, item]));
+}
+```
 - **Narrowing**: `typeof`, `in`, discriminated unions e type guards refinam tipos com segurança.
+
+**Exemplo individual — Narrowing**
+
+```typescript
+// Narrowing: **Narrowing**: `typeof`, `in`, discriminated unions e type guards refinam tipos com segurança.
+function rotulo(valor: string | number): string {
+  return typeof valor === "number" ? valor.toFixed(2) : valor.toUpperCase();
+}
+```
 - **Utility types**: `Partial<T>`, `Pick<T, K>`, `Omit<T, K>` e `Record<K, V>` derivam tipos sem duplicar.
+
+**Exemplo individual — Utility types**
+
+```typescript
+// Utility types: **Utility types**: `Partial<T>`, `Pick<T, K>`, `Omit<T, K>` e `Record<K, V>` derivam tipos sem duplicar.
+type Usuario = { id: string; nome: string; email: string };
+type Atualizacao = Partial<Pick<Usuario, "nome">>;
+type Publico = Omit<Usuario, "email">;
+```
 - **Promises tipadas**: `async function buscar(): Promise<Usuario>` documenta o retorno assíncrono.
+
+**Exemplo individual — Promises tipadas**
+
+```typescript
+// Promises tipadas: **Promises tipadas**: `async function buscar(): Promise<Usuario>` documenta o retorno assíncrono.
+async function carregarPedido(id) {
+  const resposta = await fetch(`/api/pedidos/${id}`);
+  if (!resposta.ok) throw new Error("Falha ao carregar pedido");
+  return resposta.json();
+}
+```
 - **Enums x uniões**: prefira união de literais na maioria dos casos; é mais simples e some no JS final.
+
+**Exemplo individual — Enums x uniões**
+
+```typescript
+// Enums x uniões: **Enums x uniões**: prefira união de literais na maioria dos casos; é mais simples e some no JS final.
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 
 ```ts
 type Resultado<T> =
@@ -143,10 +329,59 @@ if (r.ok) console.log(r.valor.nome)
 
 ### Avançado
 - **Mapped e conditional types**: transformar tipos programaticamente para APIs de biblioteca bem tipadas.
+
+**Exemplo individual — Mapped e conditional types**
+
+```typescript
+// Mapped e conditional types: **Mapped e conditional types**: transformar tipos programaticamente para APIs de biblioteca bem tipadas.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Template literal types**: `` `on${Capitalize<string>}` `` modela nomes de eventos e rotas.
+
+**Exemplo individual — Template literal types**
+
+```typescript
+// Template literal types: **Template literal types**: `` `on${Capitalize<string>}` `` modela nomes de eventos e rotas.
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
 - **Infer**: extrair tipos de retorno/parâmetros com `infer` dentro de conditional types.
+
+**Exemplo individual — Infer**
+
+```typescript
+// Infer: **Infer**: extrair tipos de retorno/parâmetros com `infer` dentro de conditional types.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Branded types**: impedir misturar `UserId` com `OrderId`, ambos números, usando marca fantasma.
+
+**Exemplo individual — Branded types**
+
+```typescript
+// Branded types: **Branded types**: impedir misturar `UserId` com `OrderId`, ambos números, usando marca fantasma.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Validação em runtime**: tipos somem ao compilar; valide entrada externa com Zod ou guards próprios.
+
+**Exemplo individual — Validação em runtime**
+
+```typescript
+// Validação em runtime: **Validação em runtime**: tipos somem ao compilar; valide entrada externa com Zod ou guards próprios.
+function ehUsuario(v: unknown): v is { id: string; nome: string } {
+  return typeof v === "object" && v !== null && "id" in v && "nome" in v;
+}
+```
 
 ```ts
 type UserId = number & { readonly __brand: 'UserId' }

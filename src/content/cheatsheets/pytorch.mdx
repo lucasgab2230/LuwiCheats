@@ -14,15 +14,101 @@ PyTorch é o padrão de pesquisa e muito de produção em DL pelo modo eager, au
 
 ## Conceitos que o mercado pede
 - **Tensor e device**: `torch.tensor`, `dtype`, `shape`, `.to("cuda")`; CPU/GPU misturados geram erro de device.
+
+**Exemplo individual — Tensor e device**
+
+```python
+// Tensor e device: **Tensor e device**: `torch.tensor`, `dtype`, `shape`, `.to("cuda")`; CPU/GPU misturados geram erro de device.
+torch.save(modelo.state_dict(), "modelo.pt")
+modelo.load_state_dict(torch.load("modelo.pt", weights_only=True))
+```
 - **Autograd**: `requires_grad`, `loss.backward()`, gradiente acumula até `optimizer.zero_grad()`.
+
+**Exemplo individual — Autograd**
+
+```python
+// Autograd: **Autograd**: `requires_grad`, `loss.backward()`, gradiente acumula até `optimizer.zero_grad()`.
+otimizador.zero_grad()
+perda = criterio(modelo(entrada), rotulo)
+perda.backward(); otimizador.step()
+```
 - **nn.Module**: camadas em `__init__`, fluxo em `forward`; `model.train()` vs `model.eval()` muda Dropout/BatchNorm.
+
+**Exemplo individual — nn.Module**
+
+```python
+// nn.Module: **nn.Module**: camadas em `__init__`, fluxo em `forward`; `model.train()` vs `model.eval()` muda Dropout/BatchNorm.
+otimizador.zero_grad()
+perda = criterio(modelo(entrada), rotulo)
+perda.backward(); otimizador.step()
+```
 - **Dataset/DataLoader**: `batch_size`, `shuffle` no treino, `num_workers`, `pin_memory` e collate customizado.
+
+**Exemplo individual — Dataset/DataLoader**
+
+```python
+// Dataset/DataLoader: **Dataset/DataLoader**: `batch_size`, `shuffle` no treino, `num_workers`, `pin_memory` e collate customizado.
+loader = DataLoader(TensorDataset(x, y), batch_size=32, shuffle=True)
+for lote_x, lote_y in loader:
+    treinar(lote_x, lote_y)
+```
 - **Loss e otimizador**: CrossEntropy já inclui log-softmax, AdamW com weight decay, scheduler e gradient clipping.
+
+**Exemplo individual — Loss e otimizador**
+
+```python
+// Loss e otimizador: **Loss e otimizador**: CrossEntropy já inclui log-softmax, AdamW com weight decay, scheduler e gradient clipping.
+otimizador.zero_grad()
+perda = criterio(modelo(entrada), rotulo)
+perda.backward(); otimizador.step()
+```
 - **Mixed precision**: `torch.autocast` + `GradScaler` em CUDA acelera e reduz memória.
+
+**Exemplo individual — Mixed precision**
+
+```python
+// Mixed precision: **Mixed precision**: `torch.autocast` + `GradScaler` em CUDA acelera e reduz memória.
+torch.save(modelo.state_dict(), "modelo.pt")
+modelo.load_state_dict(torch.load("modelo.pt", weights_only=True))
+```
 - **Checkpoint**: salve `state_dict`, otimizador, época e config; `torch.load(weights_only=True)` por segurança.
+
+**Exemplo individual — Checkpoint**
+
+```python
+// Checkpoint: **Checkpoint**: salve `state_dict`, otimizador, época e config; `torch.load(weights_only=True)` por segurança.
+torch.save(modelo.state_dict(), "modelo.pt")
+modelo.load_state_dict(torch.load("modelo.pt", weights_only=True))
+```
 - **Transfer learning**: backbone pré-treinado, congelar camadas, trocar head e fine-tune com LR menor.
+
+**Exemplo individual — Transfer learning**
+
+```python
+// Transfer learning: **Transfer learning**: backbone pré-treinado, congelar camadas, trocar head e fine-tune com LR menor.
+otimizador.zero_grad()
+perda = criterio(modelo(entrada), rotulo)
+perda.backward(); otimizador.step()
+```
 - **torch.compile**: pode acelerar treino/inferência, mas compile time e fallback precisam ser medidos.
+
+**Exemplo individual — torch.compile**
+
+```python
+// torch.compile: **torch.compile**: pode acelerar treino/inferência, mas compile time e fallback precisam ser medidos.
+otimizador.zero_grad()
+perda = criterio(modelo(entrada), rotulo)
+perda.backward(); otimizador.step()
+```
 - **Exportação**: `torch.onnx.export`/`torch.export`, shapes dinâmicos e validação numérica contra o modelo original.
+
+**Exemplo individual — Exportação**
+
+```python
+// Exportação: **Exportação**: `torch.onnx.export`/`torch.export`, shapes dinâmicos e validação numérica contra o modelo original.
+torch.save(modelo.state_dict(), "modelo.pt")
+modelo.load_state_dict(torch.load("modelo.pt", weights_only=True))
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -75,11 +161,61 @@ for x, y in train_loader:
 
 ### Básico
 - Tensor é o array central, com `shape`, `dtype` e dispositivo em `device`
+
+**Exemplo individual — Tensor é o array central, com shape, dtype e dispositivo em device**
+
+```python
+// Tensor é o array central, com shape, dtype e dispositivo em device: Tensor é o array central, com `shape`, `dtype` e dispositivo em `device`
+torch.save(modelo.state_dict(), "modelo.pt")
+modelo.load_state_dict(torch.load("modelo.pt", weights_only=True))
+```
 - Operações são vetorizadas e rodam em CPU ou GPU com `.to("cuda")`
+
+**Exemplo individual — Operações são vetorizadas e rodam em CPU ou GPU com .to("cuda")**
+
+```python
+// Operações são vetorizadas e rodam em CPU ou GPU com .to("cuda"): Operações são vetorizadas e rodam em CPU ou GPU com `.to("cuda")`
+torch.save(modelo.state_dict(), "modelo.pt")
+modelo.load_state_dict(torch.load("modelo.pt", weights_only=True))
+```
 - `requires_grad=True` liga o rastreio para calcular gradientes
+
+**Exemplo individual — requiresgrad=True liga o rastreio para calcular gradientes**
+
+```python
+// requiresgrad=True liga o rastreio para calcular gradientes: `requires_grad=True` liga o rastreio para calcular gradientes
+otimizador.zero_grad()
+perda = criterio(modelo(entrada), rotulo)
+perda.backward(); otimizador.step()
+```
 - Autograd registra operações e `backward` preenche o atributo `.grad`
+
+**Exemplo individual — Autograd registra operações e backward preenche o atributo .grad**
+
+```python
+// Autograd registra operações e backward preenche o atributo .grad: Autograd registra operações e `backward` preenche o atributo `.grad`
+torch.save(modelo.state_dict(), "modelo.pt")
+modelo.load_state_dict(torch.load("modelo.pt", weights_only=True))
+```
 - `nn.Module` organiza camadas; `forward` define o caminho dos dados
+
+**Exemplo individual — nn.Module organiza camadas; forward define o caminho dos dados**
+
+```python
+// nn.Module organiza camadas; forward define o caminho dos dados: `nn.Module` organiza camadas; `forward` define o caminho dos dados
+torch.save(modelo.state_dict(), "modelo.pt")
+modelo.load_state_dict(torch.load("modelo.pt", weights_only=True))
+```
 - Otimizador como `SGD` ou `Adam` atualiza pesos a partir dos gradientes
+
+**Exemplo individual — Otimizador como SGD ou Adam atualiza pesos a partir dos gradientes**
+
+```python
+// Otimizador como SGD ou Adam atualiza pesos a partir dos gradientes: Otimizador como `SGD` ou `Adam` atualiza pesos a partir dos gradientes
+otimizador.zero_grad()
+perda = criterio(modelo(entrada), rotulo)
+perda.backward(); otimizador.step()
+```
 
 ```python
 import torch
@@ -92,11 +228,62 @@ print(y.item(), x.grad.item())
 
 ### Intermediário
 - `Dataset` e `DataLoader` entregam lotes embaralhados e em paralelo
+
+**Exemplo individual — Dataset e DataLoader entregam lotes embaralhados e em paralelo**
+
+```python
+// Dataset e DataLoader entregam lotes embaralhados e em paralelo: `Dataset` e `DataLoader` entregam lotes embaralhados e em paralelo
+loader = DataLoader(TensorDataset(x, y), batch_size=32, shuffle=True)
+for lote_x, lote_y in loader:
+    treinar(lote_x, lote_y)
+```
 - Loop de treino: zerar gradiente, forward, loss, `backward` e `step`
+
+**Exemplo individual — Loop de treino**
+
+```python
+// Loop de treino: Loop de treino: zerar gradiente, forward, loss, `backward` e `step`
+otimizador.zero_grad()
+perda = criterio(modelo(entrada), rotulo)
+perda.backward(); otimizador.step()
+```
 - `model.train()` e `model.eval()` alternam dropout e batch norm
+
+**Exemplo individual — model.train() e model.eval() alternam dropout e batch norm**
+
+```python
+// model.train() e model.eval() alternam dropout e batch norm: `model.train()` e `model.eval()` alternam dropout e batch norm
+otimizador.zero_grad()
+perda = criterio(modelo(entrada), rotulo)
+perda.backward(); otimizador.step()
+```
 - Salvar e carregar pesos com `state_dict` e `torch.save`
+
+**Exemplo individual — Salvar e carregar pesos com statedict e torch.save**
+
+```python
+// Salvar e carregar pesos com statedict e torch.save: Salvar e carregar pesos com `state_dict` e `torch.save`
+torch.save(modelo.state_dict(), "modelo.pt")
+modelo.load_state_dict(torch.load("modelo.pt", weights_only=True))
+```
 - Funções de perda prontas como `CrossEntropyLoss` e `MSELoss`
+
+**Exemplo individual — Funções de perda prontas como CrossEntropyLoss e MSELoss**
+
+```python
+// Funções de perda prontas como CrossEntropyLoss e MSELoss: Funções de perda prontas como `CrossEntropyLoss` e `MSELoss`
+torch.save(modelo.state_dict(), "modelo.pt")
+modelo.load_state_dict(torch.load("modelo.pt", weights_only=True))
+```
 - Aumento de dados com transforms melhora generalização em imagens
+
+**Exemplo individual — Aumento de dados com transforms melhora generalização em imagens**
+
+```python
+// Aumento de dados com transforms melhora generalização em imagens: Aumento de dados com transforms melhora generalização em imagens
+torch.save(modelo.state_dict(), "modelo.pt")
+modelo.load_state_dict(torch.load("modelo.pt", weights_only=True))
+```
 
 ```python
 import torch
@@ -115,11 +302,62 @@ print(perda.item())
 
 ### Avançado
 - Precisão mista com `autocast` acelera treino em GPU sem perder estabilidade
+
+**Exemplo individual — Precisão mista com autocast acelera treino em GPU sem perder estabilidade**
+
+```python
+// Precisão mista com autocast acelera treino em GPU sem perder estabilidade: Precisão mista com `autocast` acelera treino em GPU sem perder estabilidade
+otimizador.zero_grad()
+perda = criterio(modelo(entrada), rotulo)
+perda.backward(); otimizador.step()
+```
 - Treino distribuído com `DistributedDataParallel` em várias GPUs e nós
+
+**Exemplo individual — Treino distribuído com DistributedDataParallel em várias GPUs e nós**
+
+```python
+// Treino distribuído com DistributedDataParallel em várias GPUs e nós: Treino distribuído com `DistributedDataParallel` em várias GPUs e nós
+loader = DataLoader(TensorDataset(x, y), batch_size=32, shuffle=True)
+for lote_x, lote_y in loader:
+    treinar(lote_x, lote_y)
+```
 - `torch.compile` funde operações e reduz overhead do Python
+
+**Exemplo individual — torch.compile funde operações e reduz overhead do Python**
+
+```python
+// torch.compile funde operações e reduz overhead do Python: `torch.compile` funde operações e reduz overhead do Python
+torch.save(modelo.state_dict(), "modelo.pt")
+modelo.load_state_dict(torch.load("modelo.pt", weights_only=True))
+```
 - Quantização e exportação para ONNX ou TorchScript para servir o modelo
+
+**Exemplo individual — Quantização e exportação para ONNX ou TorchScript para servir o modelo**
+
+```python
+// Quantização e exportação para ONNX ou TorchScript para servir o modelo: Quantização e exportação para ONNX ou TorchScript para servir o modelo
+torch.save(modelo.state_dict(), "modelo.pt")
+modelo.load_state_dict(torch.load("modelo.pt", weights_only=True))
+```
 - Gradient checkpointing troca computação por memória em modelos grandes
+
+**Exemplo individual — Gradient checkpointing troca computação por memória em modelos grandes**
+
+```python
+// Gradient checkpointing troca computação por memória em modelos grandes: Gradient checkpointing troca computação por memória em modelos grandes
+otimizador.zero_grad()
+perda = criterio(modelo(entrada), rotulo)
+perda.backward(); otimizador.step()
+```
 - Profiling com `torch.profiler` encontra gargalo de CPU, GPU e dados
+
+**Exemplo individual — Profiling com torch.profiler encontra gargalo de CPU, GPU e dados**
+
+```python
+// Profiling com torch.profiler encontra gargalo de CPU, GPU e dados: Profiling com `torch.profiler` encontra gargalo de CPU, GPU e dados
+torch.save(modelo.state_dict(), "modelo.pt")
+modelo.load_state_dict(torch.load("modelo.pt", weights_only=True))
+```
 
 ```python
 import torch

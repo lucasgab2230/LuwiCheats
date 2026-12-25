@@ -14,16 +14,166 @@ Use GitHub Actions para rodar testes, lint, build e deploy a cada push ou PR, se
 
 ## Conceitos que o mercado pede
 - **Workflow, job, step**: workflow é o arquivo YAML; jobs rodam em paralelo por padrão em máquinas separadas; steps rodam em sequência no mesmo job.
+
+**Exemplo individual — Workflow, job, step**
+
+```yaml
+# Workflow, job, step: **Workflow, job, step**: workflow é o arquivo YAML; jobs rodam em paralelo por padrão em máquinas separadas; steps rodam em sequência no mesmo job.
+name: CI
+on: [push, pull_request]
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npm test
+```
 - **Eventos (on)**: `push`, `pull_request`, `workflow_dispatch` (manual), `schedule` (cron) e `release` são os gatilhos comuns.
+
+**Exemplo individual — Eventos (on)**
+
+```yaml
+# Eventos (on): **Eventos (on)**: `push`, `pull_request`, `workflow_dispatch` (manual), `schedule` (cron) e `release` são os gatilhos comuns.
+on:
+  push:
+    tags: ["v*.*.*"]
+jobs:
+  publicar:
+    permissions: { contents: write }
+    steps:
+      - run: echo "Publicando $GITHUB_REF_NAME"
+```
 - **Runner**: máquina que executa o job, hospedada pelo GitHub (`ubuntu-latest`) ou self-hosted na sua rede.
+
+**Exemplo individual — Runner**
+
+```yaml
+# Runner: **Runner**: máquina que executa o job, hospedada pelo GitHub (`ubuntu-latest`) ou self-hosted na sua rede.
+name: CI
+on: [push, pull_request]
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npm test
+```
 - **Matrix**: gera um job por combinação, ex. Node 20 e 22 em dois sistemas, sem duplicar YAML.
+
+**Exemplo individual — Matrix**
+
+```yaml
+# Matrix: **Matrix**: gera um job por combinação, ex. Node 20 e 22 em dois sistemas, sem duplicar YAML.
+strategy:
+  matrix: { node: [20, 22] }
+steps:
+  - uses: actions/setup-node@v4
+    with:
+      node-version: ${{ matrix.node }}
+  - run: npm test
+```
 - **Cache**: `actions/cache` ou cache embutido do setup-node guarda dependências entre execuções, chaveado pelo lockfile.
+
+**Exemplo individual — Cache**
+
+```yaml
+# Cache: **Cache**: `actions/cache` ou cache embutido do setup-node guarda dependências entre execuções, chaveado pelo lockfile.
+steps:
+  - uses: actions/cache@v4
+    with:
+      path: ~/.npm
+      key: npm-${{ runner.os }}-${{ hashFiles("package-lock.json") }}
+```
 - **Artifacts**: arquivos que um job produz para outro job ou para download, ex. build ou relatório de cobertura.
+
+**Exemplo individual — Artifacts**
+
+```yaml
+# Artifacts: **Artifacts**: arquivos que um job produz para outro job ou para download, ex. build ou relatório de cobertura.
+steps:
+  - uses: actions/cache@v4
+    with:
+      path: ~/.npm
+      key: npm-${{ runner.os }}-${{ hashFiles("package-lock.json") }}
+```
 - **Secrets vs variables**: secrets são mascarados no log e servem para credencial; variables (`vars`) são texto comum de configuração.
+
+**Exemplo individual — Secrets vs variables**
+
+```yaml
+# Secrets vs variables: **Secrets vs variables**: secrets são mascarados no log e servem para credencial; variables (`vars`) são texto comum de configuração.
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy.sh
+        env:
+          TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+```
 - **Environments**: agrupam secrets por ambiente (staging/production) e permitem exigir aprovação manual antes do deploy.
+
+**Exemplo individual — Environments**
+
+```yaml
+# Environments: **Environments**: agrupam secrets por ambiente (staging/production) e permitem exigir aprovação manual antes do deploy.
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy.sh
+        env:
+          TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+```
 - **GITHUB_TOKEN e permissions**: token automático do job; declare `permissions` mínimas, ex. só `contents: read` em CI.
+
+**Exemplo individual — GITHUBTOKEN e permissions**
+
+```yaml
+# GITHUBTOKEN e permissions: **GITHUB_TOKEN e permissions**: token automático do job; declare `permissions` mínimas, ex. só `contents: read` em CI.
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy.sh
+        env:
+          TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+```
 - **Concurrency**: cancela execução antiga do mesmo PR quando chega push novo, economizando minutos.
+
+**Exemplo individual — Concurrency**
+
+```yaml
+# Concurrency: **Concurrency**: cancela execução antiga do mesmo PR quando chega push novo, economizando minutos.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - run: npm test
+```
 - **Reusable workflows e composite actions**: reaproveitam pipeline entre repos sem copiar e colar YAML.
+
+**Exemplo individual — Reusable workflows e composite actions**
+
+```yaml
+# Reusable workflows e composite actions: **Reusable workflows e composite actions**: reaproveitam pipeline entre repos sem copiar e colar YAML.
+name: CI
+on: [push, pull_request]
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npm test
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -96,11 +246,96 @@ Deploy só na main, com ambiente protegido e secret:
 
 ### Básico
 - Workflow é um arquivo YAML em `.github/workflows/` disparado por eventos como `push` e `pull_request`.
+
+**Exemplo individual — Workflow é um arquivo YAML em .github/workflows/ disparado por eventos como**
+
+```yaml
+# Workflow é um arquivo YAML em .github/workflows/ disparado por eventos como: Workflow é um arquivo YAML em `.github/workflows/` disparado por eventos como `push` e `pull_request`.
+name: CI
+on: [push, pull_request]
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npm test
+```
 - Cada workflow tem `jobs`; cada job roda em uma máquina virtual definida por `runs-on`, como `ubuntu-latest`.
+
+**Exemplo individual — Cada workflow tem jobs; cada job roda em uma máquina virtual definida por ru**
+
+```yaml
+# Cada workflow tem jobs; cada job roda em uma máquina virtual definida por ru: Cada workflow tem `jobs`; cada job roda em uma máquina virtual definida por `runs-on`, como `ubuntu-latest`.
+name: CI
+on: [push, pull_request]
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npm test
+```
 - Steps executam comandos com `run:` ou actions prontas com `uses:`, por exemplo `actions/checkout@v4`.
+
+**Exemplo individual — Steps executam comandos com run: ou actions prontas com uses:, por exemplo a**
+
+```yaml
+# Steps executam comandos com run: ou actions prontas com uses:, por exemplo a: Steps executam comandos com `run:` ou actions prontas com `uses:`, por exemplo `actions/checkout@v4`.
+name: CI
+on: [push, pull_request]
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npm test
+```
 - `on:` define gatilhos e filtros de branch e caminho com `branches:` e `paths:`.
+
+**Exemplo individual — on: define gatilhos e filtros de branch e caminho com branches: e paths:.**
+
+```yaml
+# on: define gatilhos e filtros de branch e caminho com branches: e paths:.: `on:` define gatilhos e filtros de branch e caminho com `branches:` e `paths:`.
+name: CI
+on: [push, pull_request]
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npm test
+```
 - Variáveis de ambiente vão em `env:`; segredos ficam em Settings e são lidos via contexto de secrets.
+
+**Exemplo individual — Variáveis de ambiente vão em env:; segredos ficam em Settings e são lidos vi**
+
+```yaml
+# Variáveis de ambiente vão em env:; segredos ficam em Settings e são lidos vi: Variáveis de ambiente vão em `env:`; segredos ficam em Settings e são lidos via contexto de secrets.
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy.sh
+        env:
+          TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+```
 - Logs, reexecução e artefatos ficam na aba Actions do repositório.
+
+**Exemplo individual — Logs, reexecução e artefatos ficam na aba Actions do repositório.**
+
+```yaml
+# Logs, reexecução e artefatos ficam na aba Actions do repositório.: Logs, reexecução e artefatos ficam na aba Actions do repositório.
+name: CI
+on: [push, pull_request]
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npm test
+```
 
 ```yaml
 name: CI
@@ -123,11 +358,86 @@ jobs:
 
 ### Intermediário
 - Matrix testa combinações de versões e sistemas com `strategy.matrix` e `fail-fast: false`.
+
+**Exemplo individual — Matrix testa combinações de versões e sistemas com strategy.matrix e fail-fa**
+
+```yaml
+# Matrix testa combinações de versões e sistemas com strategy.matrix e fail-fa: Matrix testa combinações de versões e sistemas com `strategy.matrix` e `fail-fast: false`.
+servico:
+  nome: api-pedidos
+  replicas: 2
+  ambiente: producao
+```
 - Cache de dependências com `actions/cache` ou cache embutido nas actions de setup acelera builds.
+
+**Exemplo individual — Cache de dependências com actions/cache ou cache embutido nas actions de set**
+
+```yaml
+# Cache de dependências com actions/cache ou cache embutido nas actions de set: Cache de dependências com `actions/cache` ou cache embutido nas actions de setup acelera builds.
+steps:
+  - uses: actions/cache@v4
+    with:
+      path: ~/.npm
+      key: npm-${{ runner.os }}-${{ hashFiles("package-lock.json") }}
+```
 - `needs:` cria dependência entre jobs; `if:` condiciona job ou step a branch, evento ou resultado anterior.
+
+**Exemplo individual — needs: cria dependência entre jobs; if: condiciona job ou step a branch, eve**
+
+```yaml
+# needs: cria dependência entre jobs; if: condiciona job ou step a branch, eve: `needs:` cria dependência entre jobs; `if:` condiciona job ou step a branch, evento ou resultado anterior.
+name: CI
+on: [push, pull_request]
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npm test
+```
 - Artefatos com `actions/upload-artifact` e `download-artifact` passam arquivos entre jobs.
+
+**Exemplo individual — Artefatos com actions/upload-artifact e download-artifact passam arquivos en**
+
+```yaml
+# Artefatos com actions/upload-artifact e download-artifact passam arquivos en: Artefatos com `actions/upload-artifact` e `download-artifact` passam arquivos entre jobs.
+steps:
+  - uses: actions/cache@v4
+    with:
+      path: ~/.npm
+      key: npm-${{ runner.os }}-${{ hashFiles("package-lock.json") }}
+```
 - Ambientes com `environment:` permitem aprovação manual e segredos por ambiente, como staging e produção.
+
+**Exemplo individual — Ambientes com environment: permitem aprovação manual e segredos por ambiente**
+
+```yaml
+# Ambientes com environment: permitem aprovação manual e segredos por ambiente: Ambientes com `environment:` permitem aprovação manual e segredos por ambiente, como staging e produção.
+on:
+  push:
+    tags: ["v*.*.*"]
+jobs:
+  publicar:
+    permissions: { contents: write }
+    steps:
+      - run: echo "Publicando $GITHUB_REF_NAME"
+```
 - Permissões mínimas com `permissions:` reduzem risco do token automático do workflow.
+
+**Exemplo individual — Permissões mínimas com permissions: reduzem risco do token automático do wor**
+
+```yaml
+# Permissões mínimas com permissions: reduzem risco do token automático do wor: Permissões mínimas com `permissions:` reduzem risco do token automático do workflow.
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./deploy.sh
+        env:
+          TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+```
 
 ```yaml
 jobs:
@@ -155,11 +465,91 @@ jobs:
 
 ### Avançado
 - Workflows reutilizáveis com `workflow_call` e composite actions evitam duplicação entre repositórios.
+
+**Exemplo individual — Workflows reutilizáveis com workflowcall e composite actions evitam duplicaç**
+
+```yaml
+# Workflows reutilizáveis com workflowcall e composite actions evitam duplicaç: Workflows reutilizáveis com `workflow_call` e composite actions evitam duplicação entre repositórios.
+servico:
+  nome: api-pedidos
+  replicas: 2
+  ambiente: producao
+```
 - OIDC com `id-token: write` autentica em AWS, GCP e Azure sem guardar chaves longas como segredo.
+
+**Exemplo individual — OIDC com id-token**
+
+```yaml
+# OIDC com id-token: OIDC com `id-token: write` autentica em AWS, GCP e Azure sem guardar chaves longas como segredo.
+name: CI
+on: [push, pull_request]
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npm test
+```
 - Concorrência com `concurrency:` cancela execuções antigas do mesmo PR e protege deploys simultâneos.
+
+**Exemplo individual — Concorrência com concurrency: cancela execuções antigas do mesmo PR e proteg**
+
+```yaml
+# Concorrência com concurrency: cancela execuções antigas do mesmo PR e proteg: Concorrência com `concurrency:` cancela execuções antigas do mesmo PR e protege deploys simultâneos.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - run: npm test
+```
 - Runners self-hosted atendem rede privada e hardware específico, exigindo isolamento e atualização constantes.
+
+**Exemplo individual — Runners self-hosted atendem rede privada e hardware específico, exigindo iso**
+
+```yaml
+# Runners self-hosted atendem rede privada e hardware específico, exigindo iso: Runners self-hosted atendem rede privada e hardware específico, exigindo isolamento e atualização constantes.
+name: CI
+on: [push, pull_request]
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npm test
+```
 - `workflow_dispatch` com inputs cria pipelines manuais parametrizados para release e rollback.
+
+**Exemplo individual — workflowdispatch com inputs cria pipelines manuais parametrizados para relea**
+
+```yaml
+# workflowdispatch com inputs cria pipelines manuais parametrizados para relea: `workflow_dispatch` com inputs cria pipelines manuais parametrizados para release e rollback.
+on:
+  push:
+    tags: ["v*.*.*"]
+jobs:
+  publicar:
+    permissions: { contents: write }
+    steps:
+      - run: echo "Publicando $GITHUB_REF_NAME"
+```
 - Fixar actions por SHA completo e revisar dependências protege contra comprometimento da cadeia de suprimentos.
+
+**Exemplo individual — Fixar actions por SHA completo e revisar dependências protege contra comprom**
+
+```yaml
+# Fixar actions por SHA completo e revisar dependências protege contra comprom: Fixar actions por SHA completo e revisar dependências protege contra comprometimento da cadeia de suprimentos.
+name: CI
+on: [push, pull_request]
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci && npm test
+```
 
 ```yaml
 name: Deploy

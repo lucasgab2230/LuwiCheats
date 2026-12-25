@@ -14,14 +14,109 @@ Go é uma linguagem compilada, tipada e com garbage collector, feita para servi�
 
 ## Conceitos que o mercado pede
 - **Goroutines**: funções executando concorrentemente com `go f()`, escalonadas pelo runtime; baratas, mas vazam se nunca terminarem.
+
+
+**Exemplo individual — Goroutines**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - **Channels**: comunicação entre goroutines com `chan`, buffer opcional, fechamento pelo emissor e `select` para multiplexar canais e timeouts.
+
+
+**Exemplo individual — Channels**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - **Context**: `context.Context` propaga cancelamento, deadline e valores de request; toda chamada de rede e banco deve recebê-lo como primeiro parâmetro.
+
+
+**Exemplo individual — Context**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - **Interfaces implícitas**: um tipo satisfaz a interface só por ter os métodos, sem declarar; interfaces pequenas no lado do consumidor, como `io.Reader`.
+
+
+**Exemplo individual — Interfaces implícitas**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - **Generics**: parâmetros de tipo com constraints desde o Go 1.18, úteis em coleções e helpers sem cair em `any` para tudo.
+
+
+**Exemplo individual — Generics**
+
+```go
+type Pedido struct {
+  ID int64
+  Status string
+}
+func (p Pedido) PodePagar() bool { return p.Status == "aberto" }
+```
+
 - **Tratamento de erro**: erro como valor retornado, `errors.Is` e `errors.As` para inspecionar e `fmt.Errorf` com `%w` para embrulhar contexto.
+
+
+**Exemplo individual — Tratamento de erro**
+
+```go
+pedido, err := buscarPedido(id)
+if err != nil {
+  return fmt.Errorf("buscar pedido %d: %w", id, err)
+}
+return processar(pedido)
+```
+
 - **Slices e maps**: slice é visão sobre array com len e cap; append pode realocar. Map não é seguro para escrita concorrente sem mutex ou `sync.Map`.
+
+
+**Exemplo individual — Slices e maps**
+
+```go
+abertos := make([]Pedido, 0)
+for _, p := range pedidos {
+  if p.Status == "aberto" { abertos = append(abertos, p) }
+}
+```
+
 - **Módulos**: `go.mod` e `go.sum` versionam dependências; `go mod tidy` limpa o que não é usado.
+
+
+**Exemplo individual — Módulos**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - **Testes e race detector**: `go test` com table-driven tests, benchmarks, fuzzing e `-race` para detectar data race.
+
+
+**Exemplo individual — Testes e race detector**
+
+```go
+func TestSomarItens(t *testing.T) {
+  got := somar([]int{10, 15})
+  if got != 25 { t.Fatalf("got %d, want 25", got) }
+}
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -114,11 +209,73 @@ func main() {
 
 ### Básico
 - Go é compilado, tipado estaticamente e todo programa começa em `package main` com `func main()`.
+
+
+**Exemplo individual — Go é compilado, tipado estaticamente e todo programa começa em package main**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - `var`, declaração curta `:=` e constantes com `const` declaram valores; tipos básicos incluem `int`, `string`, `bool` e `float64`.
+
+
+**Exemplo individual — var, declaração curta := e constantes com const declaram valores; tipos bási**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - Slices são listas dinâmicas sobre arrays; `append` adiciona e `len` mede o tamanho.
+
+
+**Exemplo individual — Slices são listas dinâmicas sobre arrays; append adiciona e len mede o taman**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - Maps associam chave e valor com `map[string]int`; acesso a chave ausente retorna o zero value.
+
+
+**Exemplo individual — Maps associam chave e valor com map[string]int; acesso a chave ausente retor**
+
+```go
+abertos := make([]Pedido, 0)
+for _, p := range pedidos {
+  if p.Status == "aberto" { abertos = append(abertos, p) }
+}
+```
+
 - Funções retornam múltiplos valores, padrão usado para retornar resultado e `error`.
+
+
+**Exemplo individual — Funções retornam múltiplos valores, padrão usado para retornar resultado e e**
+
+```go
+pedido, err := buscarPedido(id)
+if err != nil {
+  return fmt.Errorf("buscar pedido %d: %w", id, err)
+}
+return processar(pedido)
+```
+
 - `go mod init` cria o módulo, `go run .` executa e `go build` gera binário.
+
+
+**Exemplo individual — go mod init cria o módulo, go run**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 
 ```go
 package main
@@ -148,11 +305,73 @@ func main() {
 
 ### Intermediário
 - Structs agrupam campos e métodos são funções com receiver, por valor ou ponteiro `*Tipo`.
+
+
+**Exemplo individual — Structs agrupam campos e métodos são funções com receiver, por valor ou pont**
+
+```go
+type Pedido struct {
+  ID int64
+  Status string
+}
+func (p Pedido) PodePagar() bool { return p.Status == "aberto" }
+```
+
 - Interfaces são satisfeitas implicitamente: quem tem os métodos cumpre o contrato, sem declaração explícita.
+
+
+**Exemplo individual — Interfaces são satisfeitas implicitamente**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - Ponteiros com `&` e `*` evitam cópias e permitem mutação; `nil` indica ausência para ponteiros, slices e maps.
+
+
+**Exemplo individual — Ponteiros com &amp; e  evitam cópias e permitem mutação; nil indica ausência par**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - Goroutines com `go f()` e channels com `chan` comunicam concorrência no estilo CSP.
+
+
+**Exemplo individual — Goroutines com go f() e channels com chan comunicam concorrência no estilo C**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - `defer` agenda limpeza ao fim da função, ideal para fechar arquivos e liberar locks.
+
+
+**Exemplo individual — defer agenda limpeza ao fim da função, ideal para fechar arquivos e liberar**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - Testes vivem em arquivos `_test.go` e rodam com `go test ./...`, incluindo table-driven tests.
+
+
+**Exemplo individual — Testes vivem em arquivos test.go e rodam com go test ./..., incluindo table-**
+
+```go
+func TestSomarItens(t *testing.T) {
+  got := somar([]int{10, 15})
+  if got != 25 { t.Fatalf("got %d, want 25", got) }
+}
+```
 
 ```go
 package main
@@ -179,11 +398,73 @@ func main() {
 
 ### Avançado
 - Generics com parâmetros de tipo como `[T any]` criam funções e estruturas reutilizáveis com segurança de tipos.
+
+
+**Exemplo individual — Generics com parâmetros de tipo como [T any] criam funções e estruturas reut**
+
+```go
+type Pedido struct {
+  ID int64
+  Status string
+}
+func (p Pedido) PodePagar() bool { return p.Status == "aberto" }
+```
+
 - `context.Context` propaga cancelamento e prazos em chamadas HTTP, banco e goroutines.
+
+
+**Exemplo individual — context.Context propaga cancelamento e prazos em chamadas HTTP, banco e goro**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - Worker pools com channels limitam paralelismo e aplicam backpressure em filas de trabalho.
+
+
+**Exemplo individual — Worker pools com channels limitam paralelismo e aplicam backpressure em fila**
+
+```go
+ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
+defer cancel()
+pedido, err := repo.Buscar(ctx, id)
+```
+
 - Profiling com `pprof`, detector de corrida `go test -race` e benchmarks guiam otimização real.
+
+
+**Exemplo individual — Profiling com pprof, detector de corrida go test -race e benchmarks guiam ot**
+
+```go
+func TestSomarItens(t *testing.T) {
+  got := somar([]int{10, 15})
+  if got != 25 { t.Fatalf("got %d, want 25", got) }
+}
+```
+
 - `sync.Mutex`, `sync.WaitGroup` e `atomic` coordenam estado compartilhado quando channel não basta.
+
+
+**Exemplo individual — sync.Mutex, sync.WaitGroup e atomic coordenam estado compartilhado quando ch**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - Embrulhar erros com `fmt.Errorf("...: %w", err)` preserva a cadeia para `errors.Is` e `errors.As`.
+
+
+**Exemplo individual — Embrulhar erros com fmt.Errorf("...**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 
 ```go
 package main

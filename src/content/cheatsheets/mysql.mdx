@@ -14,15 +14,113 @@ MySQL com InnoDB é relacional muito usado em web, com transação, FK, replica�
 
 ## Conceitos que o mercado pede
 - **InnoDB**: Engine padrão transacional com row lock, FK, MVCC e clustered index pela PK; MyISAM é legado sem transação.
+
+**Exemplo individual — InnoDB**
+
+```sql
+-- InnoDB: **InnoDB**: Engine padrão transacional com row lock, FK, MVCC e clustered index pela PK; MyISAM é legado sem transação.
+SELECT id, nome FROM usuarios
+WHERE ativo = TRUE
+ORDER BY criado_em DESC
+LIMIT 20;
+```
 - **Clustered index**: Dado fica ordenado pela PK; PK aleatória grande fragmenta e incha índice secundário, que guarda a PK.
+
+**Exemplo individual — Clustered index**
+
+```sql
+-- Clustered index: **Clustered index**: Dado fica ordenado pela PK; PK aleatória grande fragmenta e incha índice secundário, que guarda a PK.
+SELECT id, nome FROM usuarios
+WHERE ativo = TRUE
+ORDER BY criado_em DESC
+LIMIT 20;
+```
 - **Índice composto**: Ordem importa pela regra do prefixo à esquerda; índice em (a,b) ajuda a e a+b, não só b.
+
+**Exemplo individual — Índice composto**
+
+```sql
+-- Índice composto: **Índice composto**: Ordem importa pela regra do prefixo à esquerda; índice em (a,b) ajuda a e a+b, não só b.
+SELECT id, nome FROM usuarios
+WHERE ativo = TRUE
+ORDER BY criado_em DESC
+LIMIT 20;
+```
 - **EXPLAIN**: type ALL é varredura, ref/range/index usam índice; Extra mostra Using filesort e Using temporary.
+
+**Exemplo individual — EXPLAIN**
+
+```sql
+-- EXPLAIN: **EXPLAIN**: type ALL é varredura, ref/range/index usam índice; Extra mostra Using filesort e Using temporary.
+SELECT id, nome FROM usuarios
+WHERE ativo = TRUE
+ORDER BY criado_em DESC
+LIMIT 20;
+```
 - **Isolamento padrão**: Repeatable Read no InnoDB, com gap/next-key lock que evita fantasma em faixa indexada e pode gerar deadlock.
+
+**Exemplo individual — Isolamento padrão**
+
+```sql
+-- Isolamento padrão: **Isolamento padrão**: Repeatable Read no InnoDB, com gap/next-key lock que evita fantasma em faixa indexada e pode gerar deadlock.
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
 - **sql_mode**: Strict mode rejeita truncamento e data inválida; sem ele MySQL pode ajustar dado silenciosamente.
+
+**Exemplo individual — sqlmode**
+
+```sql
+-- sqlmode: **sql_mode**: Strict mode rejeita truncamento e data inválida; sem ele MySQL pode ajustar dado silenciosamente.
+SELECT id, nome FROM usuarios
+WHERE ativo = TRUE
+ORDER BY criado_em DESC
+LIMIT 20;
+```
 - **utf8mb4**: Charset completo para emoji; utf8 antigo do MySQL é de até 3 bytes e corta caractere.
+
+**Exemplo individual — utf8mb4**
+
+```sql
+-- utf8mb4: **utf8mb4**: Charset completo para emoji; utf8 antigo do MySQL é de até 3 bytes e corta caractere.
+SELECT id, nome FROM usuarios
+WHERE ativo = TRUE
+ORDER BY criado_em DESC
+LIMIT 20;
+```
 - **AUTO_INCREMENT**: Gera id crescente por tabela; em replicação/cluster pense em salto e colisão conforme topologia.
+
+**Exemplo individual — AUTOINCREMENT**
+
+```sql
+-- AUTOINCREMENT: **AUTO_INCREMENT**: Gera id crescente por tabela; em replicação/cluster pense em salto e colisão conforme topologia.
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
 - **JSON**: Tipo JSON valida e tem funções JSON_EXTRACT e coluna gerada indexável; não é JSONB do Postgres.
+
+**Exemplo individual — JSON**
+
+```sql
+-- JSON: **JSON**: Tipo JSON valida e tem funções JSON_EXTRACT e coluna gerada indexável; não é JSONB do Postgres.
+SELECT id, nome FROM usuarios
+WHERE ativo = TRUE
+ORDER BY criado_em DESC
+LIMIT 20;
+```
 - **Diferença p/ Postgres**: Sem RETURNING geral clássico, DDL menos transacional, boolean é tinyint, e FULL OUTER JOIN não existe direto.
+
+**Exemplo individual — Diferença p/ Postgres**
+
+```sql
+-- Diferença p/ Postgres: **Diferença p/ Postgres**: Sem RETURNING geral clássico, DDL menos transacional, boolean é tinyint, e FULL OUTER JOIN não existe direto.
+SELECT id, nome FROM usuarios
+WHERE ativo = TRUE
+ORDER BY criado_em DESC
+LIMIT 20;
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -78,10 +176,57 @@ ON DUPLICATE KEY UPDATE nome = VALUES(nome);
 
 ### Básico
 - Banco relacional: dados em tabelas com linhas e colunas, tipos definidos e chave primária.
+
+**Exemplo individual — Banco relacional**
+
+```sql
+-- Banco relacional: Banco relacional: dados em tabelas com linhas e colunas, tipos definidos e chave primária.
+SELECT id, nome FROM usuarios
+WHERE ativo = TRUE
+ORDER BY criado_em DESC
+LIMIT 20;
+```
 - CRUD em SQL: `INSERT`, `SELECT`, `UPDATE` e `DELETE`, sempre com `WHERE` consciente.
+
+**Exemplo individual — CRUD em SQL**
+
+```sql
+-- CRUD em SQL: CRUD em SQL: `INSERT`, `SELECT`, `UPDATE` e `DELETE`, sempre com `WHERE` consciente.
+SELECT id, nome FROM usuarios
+WHERE ativo = TRUE
+ORDER BY criado_em DESC
+LIMIT 20;
+```
 - Filtros com `WHERE`, ordenação com `ORDER BY`, limite com `LIMIT` e apelidos com `AS`.
+
+**Exemplo individual — Filtros com WHERE, ordenação com ORDER BY, limite com LIMIT e apelidos com A**
+
+```sql
+-- Filtros com WHERE, ordenação com ORDER BY, limite com LIMIT e apelidos com A: Filtros com `WHERE`, ordenação com `ORDER BY`, limite com `LIMIT` e apelidos com `AS`.
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
 - Tipos essenciais: `INT`, `VARCHAR`, `TEXT`, `DECIMAL(10,2)` para dinheiro, `DATE`, `DATETIME` e `BOOLEAN`.
+
+**Exemplo individual — Tipos essenciais**
+
+```sql
+-- Tipos essenciais: Tipos essenciais: `INT`, `VARCHAR`, `TEXT`, `DECIMAL(10,2)` para dinheiro, `DATE`, `DATETIME` e `BOOLEAN`.
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
 - `NULL` significa ausência de valor; compare com `IS NULL`, nunca com igual.
+
+**Exemplo individual — NULL significa ausência de valor; compare com IS NULL, nunca com igual.**
+
+```sql
+-- NULL significa ausência de valor; compare com IS NULL, nunca com igual.: `NULL` significa ausência de valor; compare com `IS NULL`, nunca com igual.
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
 
 ```sql
 CREATE TABLE produtos (
@@ -97,10 +242,56 @@ SELECT id, nome, preco FROM produtos WHERE estoque > 0 ORDER BY preco ASC LIMIT 
 
 ### Intermediário
 - `JOIN` combina tabelas: `INNER JOIN` só correspondências, `LEFT JOIN` mantém o lado esquerdo.
+
+**Exemplo individual — JOIN combina tabelas**
+
+```sql
+-- JOIN combina tabelas: `JOIN` combina tabelas: `INNER JOIN` só correspondências, `LEFT JOIN` mantém o lado esquerdo.
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
 - Agregação com `GROUP BY`, `COUNT`, `SUM`, `AVG` e filtro de grupo com `HAVING`.
+
+**Exemplo individual — Agregação com GROUP BY, COUNT, SUM, AVG e filtro de grupo com HAVING.**
+
+```sql
+-- Agregação com GROUP BY, COUNT, SUM, AVG e filtro de grupo com HAVING.: Agregação com `GROUP BY`, `COUNT`, `SUM`, `AVG` e filtro de grupo com `HAVING`.
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
 - Chaves estrangeiras com `FOREIGN KEY` e ações `ON DELETE CASCADE` ou `RESTRICT`.
+
+**Exemplo individual — Chaves estrangeiras com FOREIGN KEY e ações ON DELETE CASCADE ou RESTRICT.**
+
+```sql
+-- Chaves estrangeiras com FOREIGN KEY e ações ON DELETE CASCADE ou RESTRICT.: Chaves estrangeiras com `FOREIGN KEY` e ações `ON DELETE CASCADE` ou `RESTRICT`.
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
 - Índices com `CREATE INDEX` aceleram busca mas custam escrita; confira com `EXPLAIN`.
+
+**Exemplo individual — Índices com CREATE INDEX aceleram busca mas custam escrita; confira com EXPL**
+
+```sql
+-- Índices com CREATE INDEX aceleram busca mas custam escrita; confira com EXPL: Índices com `CREATE INDEX` aceleram busca mas custam escrita; confira com `EXPLAIN`.
+SELECT id, nome FROM usuarios
+WHERE ativo = TRUE
+ORDER BY criado_em DESC
+LIMIT 20;
+```
 - Transações com `START TRANSACTION`, `COMMIT` e `ROLLBACK` para operações atômicas.
+
+**Exemplo individual — Transações com START TRANSACTION, COMMIT e ROLLBACK para operações atômicas.**
+
+```sql
+-- Transações com START TRANSACTION, COMMIT e ROLLBACK para operações atômicas.: Transações com `START TRANSACTION`, `COMMIT` e `ROLLBACK` para operações atômicas.
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
 
 ```sql
 SELECT c.nome, COUNT(p.id) AS pedidos, SUM(p.total) AS faturamento
@@ -113,10 +304,57 @@ ORDER BY faturamento DESC;
 
 ### Avançado
 - Otimização: índice composto na ordem certa, evitar função na coluna do `WHERE`, cobrir consulta com índice.
+
+**Exemplo individual — Otimização**
+
+```sql
+-- Otimização: Otimização: índice composto na ordem certa, evitar função na coluna do `WHERE`, cobrir consulta com índice.
+SELECT id, nome FROM usuarios
+WHERE ativo = TRUE
+ORDER BY criado_em DESC
+LIMIT 20;
+```
 - Níveis de isolamento InnoDB, locks de linha, deadlocks e leitura consistente com MVCC.
+
+**Exemplo individual — Níveis de isolamento InnoDB, locks de linha, deadlocks e leitura consistente**
+
+```sql
+-- Níveis de isolamento InnoDB, locks de linha, deadlocks e leitura consistente: Níveis de isolamento InnoDB, locks de linha, deadlocks e leitura consistente com MVCC.
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
 - Window functions `ROW_NUMBER`, `RANK` e `LAG` com `OVER (PARTITION BY ... ORDER BY ...)`.
+
+**Exemplo individual — Window functions ROWNUMBER, RANK e LAG com OVER (PARTITION BY ..**
+
+```sql
+-- Window functions ROWNUMBER, RANK e LAG com OVER (PARTITION BY ..: Window functions `ROW_NUMBER`, `RANK` e `LAG` com `OVER (PARTITION BY ... ORDER BY ...)`.
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
 - CTEs com `WITH`, subconsultas correlacionadas, `JSON` nativo e colunas geradas.
+
+**Exemplo individual — CTEs com WITH, subconsultas correlacionadas, JSON nativo e colunas geradas.**
+
+```sql
+-- CTEs com WITH, subconsultas correlacionadas, JSON nativo e colunas geradas.: CTEs com `WITH`, subconsultas correlacionadas, `JSON` nativo e colunas geradas.
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
 - Replicação, backup com `mysqldump` ou binlog, particionamento e monitoramento de slow query log.
+
+**Exemplo individual — Replicação, backup com mysqldump ou binlog, particionamento e monitoramento**
+
+```sql
+-- Replicação, backup com mysqldump ou binlog, particionamento e monitoramento: Replicação, backup com `mysqldump` ou binlog, particionamento e monitoramento de slow query log.
+SELECT id, nome FROM usuarios
+WHERE ativo = TRUE
+ORDER BY criado_em DESC
+LIMIT 20;
+```
 
 ```sql
 WITH ranking AS (

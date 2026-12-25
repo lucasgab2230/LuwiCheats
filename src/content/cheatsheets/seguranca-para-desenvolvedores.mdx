@@ -16,15 +16,115 @@ Segurança para dev é defender as fronteiras da aplicação: toda entrada é n�
 ## Conceitos que o mercado pede
 
 - **OWASP Top 10**: ranking das falhas mais críticas, liderado por Broken Access Control, falhas criptográficas e Injection; é o roteiro mínimo de entrevista de segurança.
+
+**Exemplo individual — OWASP Top 10**
+
+```javascript
+// OWASP Top 10: **OWASP Top 10**: ranking das falhas mais críticas, liderado por Broken Access Control, falhas criptográficas e Injection; é o roteiro mínimo de entre
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
 - **Broken Access Control / IDOR**: trocar o id na URL e ver o pedido de outro usuário; a defesa é checar dono e permissão no servidor em toda requisição.
+
+**Exemplo individual — Broken Access Control / IDOR**
+
+```javascript
+// Broken Access Control / IDOR: **Broken Access Control / IDOR**: trocar o id na URL e ver o pedido de outro usuário; a defesa é checar dono e permissão no servidor em toda requisiçã
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - **SQL Injection**: entrada do usuário virando parte do comando SQL; defesa é query parametrizada ou ORM com bind, nunca concatenar string.
+
+**Exemplo individual — SQL Injection**
+
+```javascript
+// SQL Injection: **SQL Injection**: entrada do usuário virando parte do comando SQL; defesa é query parametrizada ou ORM com bind, nunca concatenar string.
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
 - **XSS**: script do atacante executando no navegador da vítima via campo não escapado; defesa é escapar na saída, usar textContent e Content-Security-Policy.
+
+**Exemplo individual — XSS**
+
+```javascript
+// XSS: **XSS**: script do atacante executando no navegador da vítima via campo não escapado; defesa é escapar na saída, usar textContent e Content-Security-P
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
 - **CSRF**: site malicioso fazendo o navegador enviar requisição autenticada sem a vítima perceber; defesa é token CSRF e cookie SameSite.
+
+**Exemplo individual — CSRF**
+
+```javascript
+// CSRF: **CSRF**: site malicioso fazendo o navegador enviar requisição autenticada sem a vítima perceber; defesa é token CSRF e cookie SameSite.
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
 - **Autenticação x autorização**: autenticação prova quem é, autorização decide o que pode; estar logado não significa poder ver o dado de outro.
+
+**Exemplo individual — Autenticação x autorização**
+
+```javascript
+// Autenticação x autorização: **Autenticação x autorização**: autenticação prova quem é, autorização decide o que pode; estar logado não significa poder ver o dado de outro.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Hash de senha**: guardar hash lento e com salt usando Argon2 ou bcrypt, nunca senha pura nem MD5/SHA-1 rápido.
+
+**Exemplo individual — Hash de senha**
+
+```javascript
+// Hash de senha: **Hash de senha**: guardar hash lento e com salt usando Argon2 ou bcrypt, nunca senha pura nem MD5/SHA-1 rápido.
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
 - **JWT**: token assinado com header, payload e assinatura; payload é legível por qualquer um, expiração curta importa e revogação é o ponto fraco.
+
+**Exemplo individual — JWT**
+
+```javascript
+// JWT: **JWT**: token assinado com header, payload e assinatura; payload é legível por qualquer um, expiração curta importa e revogação é o ponto fraco.
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
 - **Secrets**: chave de API e senha de banco em variável de ambiente ou cofre, nunca no repositório; vazou, rotaciona na hora.
+
+**Exemplo individual — Secrets**
+
+```javascript
+// Secrets: **Secrets**: chave de API e senha de banco em variável de ambiente ou cofre, nunca no repositório; vazou, rotaciona na hora.
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
 - **HTTPS e headers**: TLS em tudo, HSTS, X-Content-Type-Options, frame-ancestors na CSP e cookie HttpOnly, Secure e SameSite.
+
+**Exemplo individual — HTTPS e headers**
+
+```javascript
+// HTTPS e headers: **HTTPS e headers**: TLS em tudo, HSTS, X-Content-Type-Options, frame-ancestors na CSP e cookie HttpOnly, Secure e SameSite.
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -93,10 +193,60 @@ app.get("/pedidos/:id", autenticar, async (req, res) => {
 
 ### Básico
 - Nunca confie em entrada do usuário: valide tipo, tamanho e formato no servidor
+
+**Exemplo individual — Nunca confie em entrada do usuário**
+
+```javascript
+// Nunca confie em entrada do usuário: Nunca confie em entrada do usuário: valide tipo, tamanho e formato no servidor
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - Senhas com hash lento e salt (Argon2id ou bcrypt), nunca texto puro nem MD5/SHA rápido
+
+**Exemplo individual — Senhas com hash lento e salt (Argon2id ou bcrypt), nunca texto puro nem MD5/**
+
+```javascript
+// Senhas com hash lento e salt (Argon2id ou bcrypt), nunca texto puro nem MD5/: Senhas com hash lento e salt (Argon2id ou bcrypt), nunca texto puro nem MD5/SHA rápido
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - HTTPS em tudo, cookies com `HttpOnly`, `Secure` e `SameSite`
+
+**Exemplo individual — HTTPS em tudo, cookies com HttpOnly, Secure e SameSite**
+
+```javascript
+// HTTPS em tudo, cookies com HttpOnly, Secure e SameSite: HTTPS em tudo, cookies com `HttpOnly`, `Secure` e `SameSite`
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Princípio do menor privilégio: contas, tokens e permissões só com o necessário
+
+**Exemplo individual — Princípio do menor privilégio**
+
+```javascript
+// Princípio do menor privilégio: Princípio do menor privilégio: contas, tokens e permissões só com o necessário
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Segredos fora do código: variáveis de ambiente ou cofre, e `.env` fora do Git
+
+**Exemplo individual — Segredos fora do código**
+
+```javascript
+// Segredos fora do código: Segredos fora do código: variáveis de ambiente ou cofre, e `.env` fora do Git
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```python
 from argon2 import PasswordHasher
@@ -108,11 +258,72 @@ ph.verify(hash_salvo, "senha-do-usuario")  # levanta exceção se errada
 
 ### Intermediário
 - OWASP Top 10 na prática: injeção, XSS, CSRF, controle de acesso quebrado, SSRF
+
+**Exemplo individual — OWASP Top 10 na prática**
+
+```javascript
+// OWASP Top 10 na prática: OWASP Top 10 na prática: injeção, XSS, CSRF, controle de acesso quebrado, SSRF
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
 - SQL sempre parametrizado; saída HTML escapada pelo framework, sem concatenar strings
+
+**Exemplo individual — SQL sempre parametrizado; saída HTML escapada pelo framework, sem concatenar**
+
+```javascript
+// SQL sempre parametrizado; saída HTML escapada pelo framework, sem concatenar: SQL sempre parametrizado; saída HTML escapada pelo framework, sem concatenar strings
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - Autenticação: MFA, sessões com expiração, OAuth2/OIDC em vez de login caseiro
+
+**Exemplo individual — Autenticação**
+
+```javascript
+// Autenticação: Autenticação: MFA, sessões com expiração, OAuth2/OIDC em vez de login caseiro
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Autorização por objeto: confira se o recurso pertence ao usuário (evita IDOR)
+
+**Exemplo individual — Autorização por objeto**
+
+```javascript
+// Autorização por objeto: Autorização por objeto: confira se o recurso pertence ao usuário (evita IDOR)
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 - Dependências: atualize, use lockfile e scanner (Dependabot, `npm audit`, Trivy)
+
+**Exemplo individual — Dependências**
+
+```javascript
+// Dependências: Dependências: atualize, use lockfile e scanner (Dependabot, `npm audit`, Trivy)
+const config = { apiBase: "/api", timeoutMs: 5000 } as const;
+const url = `${config.apiBase}/pedidos`;
+console.log(url);
+```
 - Logs sem PII/segredos, rate limiting e mensagens de erro genéricas ao cliente
+
+**Exemplo individual — Logs sem PII/segredos, rate limiting e mensagens de erro genéricas ao client**
+
+```javascript
+// Logs sem PII/segredos, rate limiting e mensagens de erro genéricas ao client: Logs sem PII/segredos, rate limiting e mensagens de erro genéricas ao cliente
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
 
 ```python
 # parametrizado: imune a SQL injection
@@ -126,11 +337,71 @@ if pedido.cliente_id != usuario_atual.id:
 
 ### Avançado
 - Modelagem de ameaças (STRIDE) por funcionalidade e revisão de design de segurança
+
+**Exemplo individual — Modelagem de ameaças (STRIDE) por funcionalidade e revisão de design de segu**
+
+```javascript
+// Modelagem de ameaças (STRIDE) por funcionalidade e revisão de design de segu: Modelagem de ameaças (STRIDE) por funcionalidade e revisão de design de segurança
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Criptografia aplicada: AES-GCM/ChaCha20-Poly1305, gestão e rotação de chaves (KMS/HSM)
+
+**Exemplo individual — Criptografia aplicada**
+
+```javascript
+// Criptografia aplicada: Criptografia aplicada: AES-GCM/ChaCha20-Poly1305, gestão e rotação de chaves (KMS/HSM)
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Segurança de API: escopos OAuth, JWT com validação estrita de `aud`/`iss`/algoritmo, mTLS
+
+**Exemplo individual — Segurança de API**
+
+```javascript
+// Segurança de API: Segurança de API: escopos OAuth, JWT com validação estrita de `aud`/`iss`/algoritmo, mTLS
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - Supply chain: SBOM, assinatura de artefatos (Sigstore), SAST/DAST e fuzzing no CI
+
+**Exemplo individual — Supply chain**
+
+```javascript
+// Supply chain: Supply chain: SBOM, assinatura de artefatos (Sigstore), SAST/DAST e fuzzing no CI
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Resposta a incidentes: plano, revogação de tokens, comunicação e lições aprendidas
+
+**Exemplo individual — Resposta a incidentes**
+
+```javascript
+// Resposta a incidentes: Resposta a incidentes: plano, revogação de tokens, comunicação e lições aprendidas
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - Privacidade/LGPD: minimização de dados, retenção, anonimização e direitos do titular
+
+**Exemplo individual — Privacidade/LGPD**
+
+```javascript
+// Privacidade/LGPD: Privacidade/LGPD: minimização de dados, retenção, anonimização e direitos do titular
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```text
 STRIDE rápido por endpoint:

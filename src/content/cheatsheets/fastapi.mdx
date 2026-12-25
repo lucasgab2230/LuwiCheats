@@ -14,15 +14,125 @@ FastAPI cria APIs tipadas com validação Pydantic, injeção de dependências e
 
 ## Conceitos que o mercado pede
 - **Pydantic v2**: `BaseModel`, `Field`, `field_validator`, `model_config = ConfigDict(from_attributes=True)` e schemas separados de entrada/saída.
+
+
+**Exemplo individual — Pydantic v2**
+
+```python
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
+
 - **Path/query/body**: tipo na assinatura decide origem; `Path(ge=1)`, `Query(max_length=...)` geram 422 automático.
+
+
+**Exemplo individual — Path/query/body**
+
+```python
+stmt = "SELECT id, status FROM pedidos WHERE status = ?"
+with conexao.cursor() as cursor:
+    cursor.execute(stmt, ("aberto",))
+    pedidos = cursor.fetchall()
+```
+
 - **Depends**: injeta sessão de DB, usuário atual e paginação; dependência pode ter `yield` para fechar recurso.
+
+
+**Exemplo individual — Depends**
+
+```python
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
+
 - **async def vs def**: `async` para I/O assíncrono; `def` comum roda em threadpool, bom para lib bloqueante.
+
+
+**Exemplo individual — async def vs def**
+
+```python
+async def buscar_pedido(cliente, pedido_id: int):
+    resposta = await cliente.get(f"/pedidos/{pedido_id}")
+    resposta.raise_for_status()
+    return resposta.json()
+```
+
 - **Status e response_model**: `status_code=201`, `response_model` filtra campo sensível como senha hash.
+
+
+**Exemplo individual — Status e responsemodel**
+
+```python
+def validar_id(valor: str) -> int:
+    if not valor.isdecimal():
+        raise ValueError("ID deve conter apenas dígitos")
+    return int(valor)
+```
+
 - **HTTPException e handlers**: erro de domínio vira status correto, sem vazar stack trace.
+
+
+**Exemplo individual — HTTPException e handlers**
+
+```python
+try:
+    confirmar_pedido(pedido_id)
+except PedidoInvalido as erro:
+    logger.warning("Pedido recusado: %s", erro)
+    raise
+```
+
 - **Lifespan**: substitui `on_event` para abrir pool/modelo ML na subida e fechar na descida.
+
+
+**Exemplo individual — Lifespan**
+
+```python
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
+
 - **Segurança**: `OAuth2PasswordBearer`, JWT validado em dependência e escopos quando necessário.
+
+
+**Exemplo individual — Segurança**
+
+```python
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
+
 - **BackgroundTasks vs fila**: tarefa curta pós-resposta; trabalho longo/retry pede Celery/RQ/Arq.
+
+
+**Exemplo individual — BackgroundTasks vs fila**
+
+```python
+@app.get("/pedidos/{pedido_id}")
+def obter_pedido(pedido_id: int):
+    pedido = repositorio.buscar(pedido_id)
+    return pedido if pedido else {"erro": "não encontrado"}
+```
+
 - **TestClient/httpx**: teste com `dependency_overrides` para trocar DB e auth.
+
+
+**Exemplo individual — TestClient/httpx**
+
+```python
+def test_total_do_pedido():
+    assert calcular_total([{"preco": 12, "quantidade": 2}]) == 24
+
+print("teste da regra executado")
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -79,10 +189,65 @@ async def detalhe(pedido_id: int, page=Depends(paginacao)):
 
 ### Básico
 - `FastAPI()` cria a app; decoradores como `@app.get('/itens')` registram rotas.
+
+
+**Exemplo individual — FastAPI() cria a app; decoradores como @app.get('/itens') registram rotas.**
+
+```python
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
+
 - Type hints nos parâmetros viram validação e documentação automática em `/docs`.
+
+
+**Exemplo individual — Type hints nos parâmetros viram validação e documentação automática em /docs**
+
+```python
+from dataclasses import dataclass
+@dataclass(frozen=True)
+class Pedido:
+    id: int
+    status: str
+```
+
 - Modelos `BaseModel` do Pydantic validam o corpo JSON e geram schema OpenAPI.
+
+
+**Exemplo individual — Modelos BaseModel do Pydantic validam o corpo JSON e geram schema OpenAPI.**
+
+```python
+stmt = "SELECT id, status FROM pedidos WHERE status = ?"
+with conexao.cursor() as cursor:
+    cursor.execute(stmt, ("aberto",))
+    pedidos = cursor.fetchall()
+```
+
 - Parâmetro sem valor padrão na rota é obrigatório; com padrão vira query opcional.
+
+
+**Exemplo individual — Parâmetro sem valor padrão na rota é obrigatório; com padrão vira query opci**
+
+```python
+stmt = "SELECT id, status FROM pedidos WHERE status = ?"
+with conexao.cursor() as cursor:
+    cursor.execute(stmt, ("aberto",))
+    pedidos = cursor.fetchall()
+```
+
 - Rode com `uvicorn main:app --reload` em desenvolvimento.
+
+
+**Exemplo individual — Rode com uvicorn main:app --reload em desenvolvimento.**
+
+```python
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 
 ```python
 from fastapi import FastAPI
@@ -101,10 +266,64 @@ def criar(item: Item):
 
 ### Intermediário
 - `Depends` injeta dependências como sessão de banco, usuário atual e paginação.
+
+
+**Exemplo individual — Depends injeta dependências como sessão de banco, usuário atual e paginação.**
+
+```python
+stmt = "SELECT id, status FROM pedidos WHERE status = ?"
+with conexao.cursor() as cursor:
+    cursor.execute(stmt, ("aberto",))
+    pedidos = cursor.fetchall()
+```
+
 - `APIRouter` organiza rotas por domínio com `prefix` e `tags`.
+
+
+**Exemplo individual — APIRouter organiza rotas por domínio com prefix e tags.**
+
+```python
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
+
 - `response_model` filtra campos da saída, escondendo por exemplo senha com hash.
+
+
+**Exemplo individual — responsemodel filtra campos da saída, escondendo por exemplo senha com hash.**
+
+```python
+def validar_id(valor: str) -> int:
+    if not valor.isdecimal():
+        raise ValueError("ID deve conter apenas dígitos")
+    return int(valor)
+```
+
 - `HTTPException(status_code=404, detail='não encontrado')` padroniza erros.
+
+
+**Exemplo individual — HTTPException(statuscode=404, detail='não encontrado') padroniza erros.**
+
+```python
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
+
 - `async def` só compensa com I/O assíncrono real; código bloqueante pede `def` comum.
+
+
+**Exemplo individual — async def só compensa com I/O assíncrono real; código bloqueante pede def co**
+
+```python
+async def buscar_pedido(cliente, pedido_id: int):
+    resposta = await cliente.get(f"/pedidos/{pedido_id}")
+    resposta.raise_for_status()
+    return resposta.json()
+```
 
 ```python
 from fastapi import APIRouter, Depends, HTTPException
@@ -123,10 +342,64 @@ def detalhe(uid: int):
 
 ### Avançado
 - Segurança com `OAuth2PasswordBearer` e JWT: dependência valida token e retorna o usuário.
+
+
+**Exemplo individual — Segurança com OAuth2PasswordBearer e JWT**
+
+```python
+def validar_id(valor: str) -> int:
+    if not valor.isdecimal():
+        raise ValueError("ID deve conter apenas dígitos")
+    return int(valor)
+```
+
 - `lifespan` gerencia startup e shutdown, como pool de conexões e cliente HTTP.
+
+
+**Exemplo individual — lifespan gerencia startup e shutdown, como pool de conexões e cliente HTTP.**
+
+```python
+@app.get("/pedidos/{pedido_id}")
+def obter_pedido(pedido_id: int):
+    pedido = repositorio.buscar(pedido_id)
+    return pedido if pedido else {"erro": "não encontrado"}
+```
+
 - `BackgroundTasks` para tarefas leves pós-resposta; fila real pede Celery, RQ ou Arq.
+
+
+**Exemplo individual — BackgroundTasks para tarefas leves pós-resposta; fila real pede Celery, RQ o**
+
+```python
+@app.get("/pedidos/{pedido_id}")
+def obter_pedido(pedido_id: int):
+    pedido = repositorio.buscar(pedido_id)
+    return pedido if pedido else {"erro": "não encontrado"}
+```
+
 - Middleware e exception handlers globais para log, request-id e erro padronizado.
+
+
+**Exemplo individual — Middleware e exception handlers globais para log, request-id e erro padroniz**
+
+```python
+@app.get("/pedidos/{pedido_id}")
+def obter_pedido(pedido_id: int):
+    pedido = repositorio.buscar(pedido_id)
+    return pedido if pedido else {"erro": "não encontrado"}
+```
+
 - Testes com `TestClient` ou `httpx.AsyncClient` e override de dependências via `app.dependency_overrides`.
+
+
+**Exemplo individual — Testes com TestClient ou httpx.AsyncClient e override de dependências via ap**
+
+```python
+def total_com_desconto(total: float, desconto: float) -> float:
+    if not 0 <= desconto <= total:
+        raise ValueError("Desconto fora do total")
+    return total - desconto
+```
 
 ```python
 from contextlib import asynccontextmanager

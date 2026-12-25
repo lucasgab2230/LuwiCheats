@@ -16,14 +16,95 @@ Conventional Commits define um formato pequeno e consistente para mensagens de c
 ## Conceitos que o mercado pede
 
 - **Cabeçalho**: `tipo(escopo opcional)!: descrição`; o escopo e `!` são opcionais.
+
+**Exemplo individual — Cabeçalho**
+
+```text
+Tópico aplicado: Cabeçalho: **Cabeçalho**: `tipo(escopo opcional)!: descrição`; o escopo e `!` são opcionais.
+feat(api): validar dados antes de criar pedido
+
+O escopo identifica a área alterada; o assunto descreve a mudança no imperativo.
+```
 - **Tipos comuns**: `feat` para funcionalidade, `fix` para correção, `docs`, `test`, `refactor`, `perf`, `build`, `ci` e `chore` para outras intenções.
+
+**Exemplo individual — Tipos comuns**
+
+```text
+Tópico aplicado: Tipos comuns: **Tipos comuns**: `feat` para funcionalidade, `fix` para correção, `docs`, `test`, `refactor`, `perf`, `build`, `ci` e `chore` para outras intenções.
+feat(api): validar dados antes de criar pedido
+
+O escopo identifica a área alterada; o assunto descreve a mudança no imperativo.
+```
 - **Escopo**: área afetada, como `auth`, `api` ou `checkout`; use a convenção do repositório.
+
+**Exemplo individual — Escopo**
+
+```text
+Tópico aplicado: Escopo: **Escopo**: área afetada, como `auth`, `api` ou `checkout`; use a convenção do repositório.
+feat(api): validar dados antes de criar pedido
+
+O escopo identifica a área alterada; o assunto descreve a mudança no imperativo.
+```
 - **Corpo**: contexto adicional separado do cabeçalho por uma linha em branco.
+
+**Exemplo individual — Corpo**
+
+```text
+Tópico aplicado: Corpo: **Corpo**: contexto adicional separado do cabeçalho por uma linha em branco.
+feat(api): validar dados antes de criar pedido
+
+O escopo identifica a área alterada; o assunto descreve a mudança no imperativo.
+```
 - **Rodapés**: metadados como `Closes #42` ou `BREAKING CHANGE: ...`.
+
+**Exemplo individual — Rodapés**
+
+```text
+Tópico aplicado: Rodapés: **Rodapés**: metadados como `Closes #42` ou `BREAKING CHANGE: ...`.
+feat(api): validar dados antes de criar pedido
+
+O escopo identifica a área alterada; o assunto descreve a mudança no imperativo.
+```
 - **Breaking change**: `!` no cabeçalho ou rodapé `BREAKING CHANGE:` comunica incompatibilidade; o release tooling determina como isso afeta a versão.
+
+**Exemplo individual — Breaking change**
+
+```text
+Tópico aplicado: Breaking change: **Breaking change**: `!` no cabeçalho ou rodapé `BREAKING CHANGE:` comunica incompatibilidade; o release tooling determina como isso afeta a versão.
+feat(api): validar dados antes de criar pedido
+
+O escopo identifica a área alterada; o assunto descreve a mudança no imperativo.
+```
 - **SemVer**: em automação convencional, `fix` costuma indicar patch, `feat` minor e breaking change major, respeitando a política do projeto.
+
+**Exemplo individual — SemVer**
+
+```text
+Tópico aplicado: SemVer: **SemVer**: em automação convencional, `fix` costuma indicar patch, `feat` minor e breaking change major, respeitando a política do projeto.
+feat(api): validar dados antes de criar pedido
+
+O escopo identifica a área alterada; o assunto descreve a mudança no imperativo.
+```
 - **Validação**: Commitlint, hook `commit-msg` e CI podem impor a convenção; não presuma que todo commit já foi validado.
+
+**Exemplo individual — Validação**
+
+```text
+Tópico aplicado: Validação: **Validação**: Commitlint, hook `commit-msg` e CI podem impor a convenção; não presuma que todo commit já foi validado.
+feat(api): validar dados antes de criar pedido
+
+O escopo identifica a área alterada; o assunto descreve a mudança no imperativo.
+```
 - **Histórico útil**: descreva o efeito para quem lê o log, não apenas o nome do arquivo editado.
+
+**Exemplo individual — Histórico útil**
+
+```text
+Tópico aplicado: Histórico útil: **Histórico útil**: descreva o efeito para quem lê o log, não apenas o nome do arquivo editado.
+feat(api): validar dados antes de criar pedido
+
+O escopo identifica a área alterada; o assunto descreve a mudança no imperativo.
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -69,9 +150,45 @@ BREAKING CHANGE: o endpoint agora retorna { data, nextCursor } em vez de um arra
 ### Básico
 
 - Use `tipo: descrição` e escreva a descrição como uma ação curta.
+
+**Exemplo individual — Use tipo**
+
+```text
+Tópico aplicado: Use tipo: Use `tipo: descrição` e escreva a descrição como uma ação curta.
+feat(api): validar dados antes de criar pedido
+
+O escopo identifica a área alterada; o assunto descreve a mudança no imperativo.
+```
 - `feat` comunica capacidade nova e `fix` comunica defeito corrigido.
+
+**Exemplo individual — feat comunica capacidade nova e fix comunica defeito corrigido.**
+
+```text
+Tópico aplicado: feat comunica capacidade nova e fix comunica defeito corrigido.: `feat` comunica capacidade nova e `fix` comunica defeito corrigido.
+feat(api): validar dados antes de criar pedido
+
+O escopo identifica a área alterada; o assunto descreve a mudança no imperativo.
+```
 - O escopo opcional ajuda a filtrar histórico em projetos com várias áreas.
+
+**Exemplo individual — O escopo opcional ajuda a filtrar histórico em projetos com várias áreas.**
+
+```text
+Tópico aplicado: O escopo opcional ajuda a filtrar histórico em projetos com várias áreas.: O escopo opcional ajuda a filtrar histórico em projetos com várias áreas.
+feat(api): validar dados antes de criar pedido
+
+O escopo identifica a área alterada; o assunto descreve a mudança no imperativo.
+```
 - Uma mensagem deve explicar uma unidade coerente de mudança.
+
+**Exemplo individual — Uma mensagem deve explicar uma unidade coerente de mudança.**
+
+```text
+Tópico aplicado: Uma mensagem deve explicar uma unidade coerente de mudança.: Uma mensagem deve explicar uma unidade coerente de mudança.
+feat(api): validar dados antes de criar pedido
+
+O escopo identifica a área alterada; o assunto descreve a mudança no imperativo.
+```
 
 ```text
 docs(readme): explica como iniciar o projeto
@@ -81,9 +198,45 @@ test(auth): cobre token expirado
 ### Intermediário
 
 - Inclua corpo quando o motivo ou trade-off não couber no cabeçalho.
+
+**Exemplo individual — Inclua corpo quando o motivo ou trade-off não couber no cabeçalho.**
+
+```text
+Tópico aplicado: Inclua corpo quando o motivo ou trade-off não couber no cabeçalho.: Inclua corpo quando o motivo ou trade-off não couber no cabeçalho.
+feat(api): validar dados antes de criar pedido
+
+O escopo identifica a área alterada; o assunto descreve a mudança no imperativo.
+```
 - Use rodapés para ligar issues e declarar breaking changes.
+
+**Exemplo individual — Use rodapés para ligar issues e declarar breaking changes.**
+
+```text
+Tópico aplicado: Use rodapés para ligar issues e declarar breaking changes.: Use rodapés para ligar issues e declarar breaking changes.
+feat(api): validar dados antes de criar pedido
+
+O escopo identifica a área alterada; o assunto descreve a mudança no imperativo.
+```
 - Combine nomes de tipos, escopos, idioma e limite de cabeçalho em CONTRIBUTING.
+
+**Exemplo individual — Combine nomes de tipos, escopos, idioma e limite de cabeçalho em CONTRIBUTIN**
+
+```text
+Tópico aplicado: Combine nomes de tipos, escopos, idioma e limite de cabeçalho em CONTRIBUTIN: Combine nomes de tipos, escopos, idioma e limite de cabeçalho em CONTRIBUTING.
+feat(api): validar dados antes de criar pedido
+
+O escopo identifica a área alterada; o assunto descreve a mudança no imperativo.
+```
 - Valide localmente com Commitlint e no CI para cobrir commits feitos pela web ou com hooks desabilitados.
+
+**Exemplo individual — Valide localmente com Commitlint e no CI para cobrir commits feitos pela web**
+
+```text
+Tópico aplicado: Valide localmente com Commitlint e no CI para cobrir commits feitos pela web: Valide localmente com Commitlint e no CI para cobrir commits feitos pela web ou com hooks desabilitados.
+feat(api): validar dados antes de criar pedido
+
+O escopo identifica a área alterada; o assunto descreve a mudança no imperativo.
+```
 
 ```js
 // commitlint.config.js
@@ -98,9 +251,45 @@ export default {
 ### Avançado
 
 - Ferramentas como release-please ou semantic-release interpretam commits, mas cada projeto deve revisar regras de versão e canais de release.
+
+**Exemplo individual — Ferramentas como release-please ou semantic-release interpretam commits, mas**
+
+```text
+Tópico aplicado: Ferramentas como release-please ou semantic-release interpretam commits, mas: Ferramentas como release-please ou semantic-release interpretam commits, mas cada projeto deve revisar regras de versão e canais de release.
+feat(api): validar dados antes de criar pedido
+
+O escopo identifica a área alterada; o assunto descreve a mudança no imperativo.
+```
 - Em monorepo, padronize escopos por pacote ou área e evite uma lista de escopos que envelhece sem manutenção.
+
+**Exemplo individual — Em monorepo, padronize escopos por pacote ou área e evite uma lista de escop**
+
+```text
+Tópico aplicado: Em monorepo, padronize escopos por pacote ou área e evite uma lista de escop: Em monorepo, padronize escopos por pacote ou área e evite uma lista de escopos que envelhece sem manutenção.
+feat(api): validar dados antes de criar pedido
+
+O escopo identifica a área alterada; o assunto descreve a mudança no imperativo.
+```
 - Squash merge pode substituir mensagens individuais; configure o título e o corpo do PR para manter o histórico útil.
+
+**Exemplo individual — Squash merge pode substituir mensagens individuais; configure o título e o c**
+
+```text
+Tópico aplicado: Squash merge pode substituir mensagens individuais; configure o título e o c: Squash merge pode substituir mensagens individuais; configure o título e o corpo do PR para manter o histórico útil.
+feat(api): validar dados antes de criar pedido
+
+O escopo identifica a área alterada; o assunto descreve a mudança no imperativo.
+```
 - A validação deve considerar commits do PR e os casos de merge/rebase escolhidos pelo fluxo da equipe.
+
+**Exemplo individual — A validação deve considerar commits do PR e os casos de merge/rebase escolhi**
+
+```text
+Tópico aplicado: A validação deve considerar commits do PR e os casos de merge/rebase escolhi: A validação deve considerar commits do PR e os casos de merge/rebase escolhidos pelo fluxo da equipe.
+feat(api): validar dados antes de criar pedido
+
+O escopo identifica a área alterada; o assunto descreve a mudança no imperativo.
+```
 
 ## Checklist de produção e entrevista
 

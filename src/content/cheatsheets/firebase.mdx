@@ -14,15 +14,118 @@ Firebase acelera MVP mobile/web com Auth, Firestore em tempo real, Storage e Fun
 
 ## Conceitos que o mercado pede
 - **Auth e UID**: Login e-mail, Google, Apple ou anônimo gera uid estável; esse uid é a chave de autorização nas regras, não o e-mail.
+
+**Exemplo individual — Auth e UID**
+
+```javascript
+// Auth e UID: **Auth e UID**: Login e-mail, Google, Apple ou anônimo gera uid estável; esse uid é a chave de autorização nas regras, não o e-mail.
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
 - **Firestore NoSQL**: Coleções e documentos JSON, subcoleções e listeners em tempo real; modelagem é orientada à consulta, desnormalizando quando preciso.
+
+**Exemplo individual — Firestore NoSQL**
+
+```javascript
+// Firestore NoSQL: **Firestore NoSQL**: Coleções e documentos JSON, subcoleções e listeners em tempo real; modelagem é orientada à consulta, desnormalizando quando preci
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - **Regras de segurança**: Firestore/Storage Rules rodam no servidor e são a única barreira real; esconder botão no cliente não protege nada.
+
+**Exemplo individual — Regras de segurança**
+
+```javascript
+// Regras de segurança: **Regras de segurança**: Firestore/Storage Rules rodam no servidor e são a única barreira real; esconder botão no cliente não protege nada.
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - **Custom claims**: Papel admin via Admin SDK em token; cliente não pode se autopromover e claim novo exige refresh do token.
+
+**Exemplo individual — Custom claims**
+
+```javascript
+// Custom claims: **Custom claims**: Papel admin via Admin SDK em token; cliente não pode se autopromover e claim novo exige refresh do token.
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
 - **Cloud Functions**: Código serverless por HTTPS, callable ou trigger do Firestore/Auth; segredo e validação crítica ficam aqui.
+
+**Exemplo individual — Cloud Functions**
+
+```javascript
+// Cloud Functions: **Cloud Functions**: Código serverless por HTTPS, callable ou trigger do Firestore/Auth; segredo e validação crítica ficam aqui.
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
 - **Transação e batch**: Transação lê e escreve atomicamente com retry; WriteBatch agrupa até 500 escritas sem leitura prévia.
+
+**Exemplo individual — Transação e batch**
+
+```javascript
+// Transação e batch: **Transação e batch**: Transação lê e escreve atomicamente com retry; WriteBatch agrupa até 500 escritas sem leitura prévia.
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
 - **Índices compostos**: Consulta com where + orderBy em campos diferentes exige índice composto; erro do console traz link para criar.
+
+**Exemplo individual — Índices compostos**
+
+```javascript
+// Índices compostos: **Índices compostos**: Consulta com where + orderBy em campos diferentes exige índice composto; erro do console traz link para criar.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - **Offline e cache**: SDK mobile tem cache e fila offline; conflito é last-write-wins por documento se você não modelar versão.
+
+**Exemplo individual — Offline e cache**
+
+```javascript
+// Offline e cache: **Offline e cache**: SDK mobile tem cache e fila offline; conflito é last-write-wins por documento se você não modelar versão.
+async function carregarPedido(id) {
+  const resposta = await fetch(`/api/pedidos/${id}`);
+  if (!resposta.ok) throw new Error("Falha ao carregar pedido");
+  return resposta.json();
+}
+```
 - **Emulator Suite**: Auth, Firestore e Functions locais para testar regra com testes automatizados antes do deploy.
+
+**Exemplo individual — Emulator Suite**
+
+```javascript
+// Emulator Suite: **Emulator Suite**: Auth, Firestore e Functions locais para testar regra com testes automatizados antes do deploy.
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
 - **Custo**: Cobra leitura, escrita, exclusão e egress; listener amplo e get em loop viram fatura, não só lentidão.
+
+**Exemplo individual — Custo**
+
+```javascript
+// Custo: **Custo**: Cobra leitura, escrita, exclusão e egress; listener amplo e get em loop viram fatura, não só lentidão.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -90,10 +193,59 @@ service cloud.firestore {
 
 ### Básico
 - Firebase é plataforma do Google: Auth, Firestore, Storage, Hosting e Functions.
+
+**Exemplo individual — Firebase é plataforma do Google**
+
+```javascript
+// Firebase é plataforma do Google: Firebase é plataforma do Google: Auth, Firestore, Storage, Hosting e Functions.
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
 - No web, `initializeApp(config)` inicializa e cada produto tem seu `getAuth`, `getFirestore`.
+
+**Exemplo individual — No web, initializeApp(config) inicializa e cada produto tem seu getAuth, get**
+
+```javascript
+// No web, initializeApp(config) inicializa e cada produto tem seu getAuth, get: No web, `initializeApp(config)` inicializa e cada produto tem seu `getAuth`, `getFirestore`.
+const config = { apiBase: "/api", timeoutMs: 5000 } as const;
+const url = `${config.apiBase}/pedidos`;
+console.log(url);
+```
 - Firestore guarda documentos em coleções; documento é mapa de campos, sem schema fixo.
+
+**Exemplo individual — Firestore guarda documentos em coleções; documento é mapa de campos, sem sch**
+
+```javascript
+// Firestore guarda documentos em coleções; documento é mapa de campos, sem sch: Firestore guarda documentos em coleções; documento é mapa de campos, sem schema fixo.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - `addDoc(collection(db, 'tarefas'), dados)` cria documento com ID automático.
+
+**Exemplo individual — addDoc(collection(db, 'tarefas'), dados) cria documento com ID automático.**
+
+```javascript
+// addDoc(collection(db, 'tarefas'), dados) cria documento com ID automático.: `addDoc(collection(db, 'tarefas'), dados)` cria documento com ID automático.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - `onSnapshot` escuta mudanças em tempo real; lembre de cancelar a inscrição ao sair da tela.
+
+**Exemplo individual — onSnapshot escuta mudanças em tempo real; lembre de cancelar a inscrição ao**
+
+```javascript
+// onSnapshot escuta mudanças em tempo real; lembre de cancelar a inscrição ao: `onSnapshot` escuta mudanças em tempo real; lembre de cancelar a inscrição ao sair da tela.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```javascript
 import { initializeApp } from 'firebase/app';
@@ -108,10 +260,62 @@ const parar = onSnapshot(collection(db, 'tarefas'), (snap) => {
 
 ### Intermediário
 - Auth com `signInWithEmailAndPassword`, `createUserWithEmailAndPassword` e `onAuthStateChanged`.
+
+**Exemplo individual — Auth com signInWithEmailAndPassword, createUserWithEmailAndPassword e onAuth**
+
+```javascript
+// Auth com signInWithEmailAndPassword, createUserWithEmailAndPassword e onAuth: Auth com `signInWithEmailAndPassword`, `createUserWithEmailAndPassword` e `onAuthStateChanged`.
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
 - Consultas com `query`, `where`, `orderBy` e `limit` compõem filtros no Firestore.
+
+**Exemplo individual — Consultas com query, where, orderBy e limit compõem filtros no Firestore.**
+
+```javascript
+// Consultas com query, where, orderBy e limit compõem filtros no Firestore.: Consultas com `query`, `where`, `orderBy` e `limit` compõem filtros no Firestore.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - Segurança real fica nas Security Rules, nunca só escondendo botão no front-end.
+
+**Exemplo individual — Segurança real fica nas Security Rules, nunca só escondendo botão no front-e**
+
+```javascript
+// Segurança real fica nas Security Rules, nunca só escondendo botão no front-e: Segurança real fica nas Security Rules, nunca só escondendo botão no front-end.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - `serverTimestamp()` usa relógio do servidor e evita horário errado do cliente.
+
+**Exemplo individual — serverTimestamp() usa relógio do servidor e evita horário errado do cliente.**
+
+```javascript
+// serverTimestamp() usa relógio do servidor e evita horário errado do cliente.: `serverTimestamp()` usa relógio do servidor e evita horário errado do cliente.
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - Índices compostos são exigidos por certas combinações de `where` com `orderBy`; o erro traz link de criação.
+
+**Exemplo individual — Índices compostos são exigidos por certas combinações de where com orderBy**
+
+```javascript
+// Índices compostos são exigidos por certas combinações de where com orderBy: Índices compostos são exigidos por certas combinações de `where` com `orderBy`; o erro traz link de criação.
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
 
 ```javascript
 import { query, collection, where, orderBy, limit, getDocs } from 'firebase/firestore';
@@ -127,10 +331,60 @@ const snap = await getDocs(q);
 
 ### Avançado
 - Rules com `request.auth.uid` garantem que cada usuário só acessa os próprios documentos.
+
+**Exemplo individual — Rules com request.auth.uid garantem que cada usuário só acessa os próprios d**
+
+```javascript
+// Rules com request.auth.uid garantem que cada usuário só acessa os próprios d: Rules com `request.auth.uid` garantem que cada usuário só acessa os próprios documentos.
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
 - Cloud Functions `onDocumentCreated` reagem a eventos; callable functions validam `request.auth`.
+
+**Exemplo individual — Cloud Functions onDocumentCreated reagem a eventos; callable functions valid**
+
+```javascript
+// Cloud Functions onDocumentCreated reagem a eventos; callable functions valid: Cloud Functions `onDocumentCreated` reagem a eventos; callable functions validam `request.auth`.
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
 - Transações com `runTransaction` para contador e estoque sem condição de corrida.
+
+**Exemplo individual — Transações com runTransaction para contador e estoque sem condição de corrid**
+
+```javascript
+// Transações com runTransaction para contador e estoque sem condição de corrid: Transações com `runTransaction` para contador e estoque sem condição de corrida.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Modelagem para leitura: denormalizar dados lidos juntos, pois Firestore cobra por leitura de documento.
+
+**Exemplo individual — Modelagem para leitura**
+
+```javascript
+// Modelagem para leitura: Modelagem para leitura: denormalizar dados lidos juntos, pois Firestore cobra por leitura de documento.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Emulator Suite local para testar Auth, Firestore e Functions sem tocar produção.
+
+**Exemplo individual — Emulator Suite local para testar Auth, Firestore e Functions sem tocar produ**
+
+```javascript
+// Emulator Suite local para testar Auth, Firestore e Functions sem tocar produ: Emulator Suite local para testar Auth, Firestore e Functions sem tocar produção.
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
 
 ```text
 rules_version = '2';

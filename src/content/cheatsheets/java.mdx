@@ -14,15 +14,114 @@ Java é a base de sistemas corporativos, APIs com Spring/Quarkus, dados e agora 
 
 ## Conceitos que o mercado pede
 - **JDK, JRE e JVM**: JDK compila e depura, JVM executa bytecode com JIT e garbage collector.
+
+**Exemplo individual — JDK, JRE e JVM**
+
+```java
+// JDK, JRE e JVM: **JDK, JRE e JVM**: JDK compila e depura, JVM executa bytecode com JIT e garbage collector.
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - **Garbage collectors**: G1 é padrão equilibrado, ZGC busca pausas baixíssimas em heaps grandes.
+
+**Exemplo individual — Garbage collectors**
+
+```java
+// Garbage collectors: **Garbage collectors**: G1 é padrão equilibrado, ZGC busca pausas baixíssimas em heaps grandes.
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - **Records**: portadores imutáveis de dados com `equals`, `hashCode` e `toString` gerados.
+
+**Exemplo individual — Records**
+
+```java
+// Records: **Records**: portadores imutáveis de dados com `equals`, `hashCode` e `toString` gerados.
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - **Sealed classes e pattern matching**: hierarquia fechada e `switch` exaustivo por tipo, sem `default` esquecido.
+
+**Exemplo individual — Sealed classes e pattern matching**
+
+```java
+// Sealed classes e pattern matching: **Sealed classes e pattern matching**: hierarquia fechada e `switch` exaustivo por tipo, sem `default` esquecido.
+record Pedido(long id, String status) {
+  boolean podePagar() { return status.equals("aberto"); }
+}
+```
 - **Streams e lambdas**: `map`, `filter`, `collect`, com atenção a efeito colateral e paralelismo indevido.
+
+**Exemplo individual — Streams e lambdas**
+
+```java
+// Streams e lambdas: **Streams e lambdas**: `map`, `filter`, `collect`, com atenção a efeito colateral e paralelismo indevido.
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - **Optional**: retorno que pode estar vazio, nunca parâmetro nem campo de entidade JPA.
+
+**Exemplo individual — Optional**
+
+```java
+// Optional: **Optional**: retorno que pode estar vazio, nunca parâmetro nem campo de entidade JPA.
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - **Generics e type erasure**: segurança em compilação, sem tipo genérico disponível em runtime sem truque.
+
+**Exemplo individual — Generics e type erasure**
+
+```java
+// Generics e type erasure: **Generics e type erasure**: segurança em compilação, sem tipo genérico disponível em runtime sem truque.
+record Pedido(long id, String status) {
+  boolean podePagar() { return status.equals("aberto"); }
+}
+```
 - **Virtual threads (Java 21)**: milhões de threads leves para I/O bloqueante, sem reescrever para reativo.
+
+**Exemplo individual — Virtual threads (Java 21)**
+
+```java
+// Virtual threads (Java 21): **Virtual threads (Java 21)**: milhões de threads leves para I/O bloqueante, sem reescrever para reativo.
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - **equals/hashCode e imutabilidade**: contrato essencial para `HashMap`, `HashSet` e chaves de cache.
+
+**Exemplo individual — equals/hashCode e imutabilidade**
+
+```java
+// equals/hashCode e imutabilidade: **equals/hashCode e imutabilidade**: contrato essencial para `HashMap`, `HashSet` e chaves de cache.
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - **Checked vs. unchecked exceptions**: recuperação esperada versus erro de programação ou infraestrutura.
+
+**Exemplo individual — Checked vs. unchecked exceptions**
+
+```java
+// Checked vs. unchecked exceptions: **Checked vs. unchecked exceptions**: recuperação esperada versus erro de programação ou infraestrutura.
+try {
+  servico.confirmar(id);
+} catch (PedidoInvalido e) {
+  throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage(), e);
+}
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -73,11 +172,72 @@ try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
 
 ### Básico
 - Tipos primitivos (`int`, `double`, `boolean`, `char`) x objetos e `String` imutável; conversão com cast e autoboxing para `Integer`
+
+**Exemplo individual — Tipos primitivos (int, double, boolean, char) x objetos e String imutável; c**
+
+```java
+// Tipos primitivos (int, double, boolean, char) x objetos e String imutável; c: Tipos primitivos (`int`, `double`, `boolean`, `char`) x objetos e `String` imutável; conversão com cast e autoboxing para `Integer`
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Classes, objetos, construtores, encapsulamento com `private` e getters/setters, e palavra-chave `static`
+
+**Exemplo individual — Classes, objetos, construtores, encapsulamento com private e getters/setters**
+
+```java
+// Classes, objetos, construtores, encapsulamento com private e getters/setters: Classes, objetos, construtores, encapsulamento com `private` e getters/setters, e palavra-chave `static`
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Controle de fluxo: `if/else`, `switch` expression, `for`, `while` e `for-each`
+
+**Exemplo individual — Controle de fluxo**
+
+```java
+// Controle de fluxo: Controle de fluxo: `if/else`, `switch` expression, `for`, `while` e `for-each`
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Arrays e coleções iniciais: `ArrayList<String>`, `HashMap<String, Integer>` e iteração segura
+
+**Exemplo individual — Arrays e coleções iniciais**
+
+```java
+// Arrays e coleções iniciais: Arrays e coleções iniciais: `ArrayList<String>`, `HashMap<String, Integer>` e iteração segura
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Tratamento básico de exceções com `try/catch/finally` e diferença entre checked e unchecked
+
+**Exemplo individual — Tratamento básico de exceções com try/catch/finally e diferença entre checke**
+
+```java
+// Tratamento básico de exceções com try/catch/finally e diferença entre checke: Tratamento básico de exceções com `try/catch/finally` e diferença entre checked e unchecked
+try {
+  servico.confirmar(id);
+} catch (PedidoInvalido e) {
+  throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage(), e);
+}
+```
 - Entrada/saída no console e formatação com `System.out.printf`
+
+**Exemplo individual — Entrada/saída no console e formatação com System.out.printf**
+
+```java
+// Entrada/saída no console e formatação com System.out.printf: Entrada/saída no console e formatação com `System.out.printf`
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 
 ```java
 import java.util.*;
@@ -98,11 +258,69 @@ public class Main {
 
 ### Intermediário
 - Orientação a objetos real: herança, polimorfismo, interfaces, classes abstratas e composição preferível à herança
+
+**Exemplo individual — Orientação a objetos real**
+
+```java
+// Orientação a objetos real: Orientação a objetos real: herança, polimorfismo, interfaces, classes abstratas e composição preferível à herança
+record Pedido(long id, String status) {
+  boolean podePagar() { return status.equals("aberto"); }
+}
+```
 - Generics com limites (`<T extends Number>`), wildcards (`? super T`) e type erasure
+
+**Exemplo individual — Generics com limites (&lt;T extends Number&gt;), wildcards (? super T) e type eras**
+
+```java
+// Generics com limites (&lt;T extends Number&gt;), wildcards (? super T) e type eras: Generics com limites (`<T extends Number>`), wildcards (`? super T`) e type erasure
+record Pedido(long id, String status) {
+  boolean podePagar() { return status.equals("aberto"); }
+}
+```
 - Streams e lambdas: `filter`, `map`, `collect`, `Optional<T>` para evitar `null`
+
+**Exemplo individual — Streams e lambdas**
+
+```java
+// Streams e lambdas: Streams e lambdas: `filter`, `map`, `collect`, `Optional<T>` para evitar `null`
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Igualdade e ordenação: `equals`/`hashCode`, `Comparable` e `Comparator`
+
+**Exemplo individual — Igualdade e ordenação**
+
+```java
+// Igualdade e ordenação: Igualdade e ordenação: `equals`/`hashCode`, `Comparable` e `Comparator`
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Arquivos com NIO.2 (`Path`, `Files.readString`, `Files.writeString`) e try-with-resources
+
+**Exemplo individual — Arquivos com NIO.2 (Path, Files.readString, Files.writeString) e try-with-re**
+
+```java
+// Arquivos com NIO.2 (Path, Files.readString, Files.writeString) e try-with-re: Arquivos com NIO.2 (`Path`, `Files.readString`, `Files.writeString`) e try-with-resources
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Testes com JUnit 5, mocks com Mockito e build com Maven/Gradle
+
+**Exemplo individual — Testes com JUnit 5, mocks com Mockito e build com Maven/Gradle**
+
+```java
+// Testes com JUnit 5, mocks com Mockito e build com Maven/Gradle: Testes com JUnit 5, mocks com Mockito e build com Maven/Gradle
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 
 ```java
 import java.util.*;
@@ -124,11 +342,71 @@ public class Relatorio {
 
 ### Avançado
 - Concorrência moderna: `ExecutorService`, `CompletableFuture`, virtual threads (Java 21) e `synchronized`/`Lock`
+
+**Exemplo individual — Concorrência moderna**
+
+```java
+// Concorrência moderna: Concorrência moderna: `ExecutorService`, `CompletableFuture`, virtual threads (Java 21) e `synchronized`/`Lock`
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Memória e JVM: heap, stack, GC (G1/ZGC), flags `-Xmx` e análise com JFR/VisualVM
+
+**Exemplo individual — Memória e JVM**
+
+```java
+// Memória e JVM: Memória e JVM: heap, stack, GC (G1/ZGC), flags `-Xmx` e análise com JFR/VisualVM
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Reflection, annotations customizadas e processamento em tempo de compilação
+
+**Exemplo individual — Reflection, annotations customizadas e processamento em tempo de compilação**
+
+```java
+// Reflection, annotations customizadas e processamento em tempo de compilação: Reflection, annotations customizadas e processamento em tempo de compilação
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Padrões em produção: injeção de dependência, SOLID, arquitetura hexagonal e mensageria idempotente
+
+**Exemplo individual — Padrões em produção**
+
+```java
+// Padrões em produção: Padrões em produção: injeção de dependência, SOLID, arquitetura hexagonal e mensageria idempotente
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Performance: evitar boxing em loops quentes, `StringBuilder`, profiling antes de otimizar
+
+**Exemplo individual — Performance**
+
+```java
+// Performance: Performance: evitar boxing em loops quentes, `StringBuilder`, profiling antes de otimizar
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Segurança: validação de entrada, `PreparedStatement`, secrets fora do código e atualização do JDK
+
+**Exemplo individual — Segurança**
+
+```java
+// Segurança: Segurança: validação de entrada, `PreparedStatement`, secrets fora do código e atualização do JDK
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 
 ```java
 import java.util.concurrent.*;

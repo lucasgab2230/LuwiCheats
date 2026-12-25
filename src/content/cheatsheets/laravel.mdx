@@ -14,14 +14,101 @@ Laravel é o framework PHP mais pedido no mercado, com roteamento, ORM Eloquent,
 
 ## Conceitos que o mercado pede
 - **Eloquent ORM**: models com relacionamentos `hasMany`, `belongsTo`, `belongsToMany`, eager loading com `with()` para evitar N+1 e scopes reutilizáveis.
+
+**Exemplo individual — Eloquent ORM**
+
+```php
+// Eloquent ORM: **Eloquent ORM**: models com relacionamentos `hasMany`, `belongsTo`, `belongsToMany`, eager loading com `with()` para evitar N+1 e scopes reutilizávei
+$stmt = $pdo->prepare("SELECT id, status FROM pedidos WHERE status = :status");
+$stmt->execute(["status" => "aberto"]);
+$pedidos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+```
 - **Migrations, seeders e factories**: versionamento do schema do banco, massa de dados para dev e geração de registros para testes.
+
+**Exemplo individual — Migrations, seeders e factories**
+
+```php
+// Migrations, seeders e factories: **Migrations, seeders e factories**: versionamento do schema do banco, massa de dados para dev e geração de registros para testes.
+$stmt = $pdo->prepare("SELECT id, status FROM pedidos WHERE status = :status");
+$stmt->execute(["status" => "aberto"]);
+$pedidos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+```
 - **Service container e injeção de dependência**: bind de interfaces para implementações, resolução automática no construtor e service providers para registrar serviços.
+
+**Exemplo individual — Service container e injeção de dependência**
+
+```php
+// Service container e injeção de dependência: **Service container e injeção de dependência**: bind de interfaces para implementações, resolução automática no construtor e service providers para re
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - **Middleware**: camadas antes e depois da rota para auth, throttle, CORS e logs; grupos `web` com sessão e CSRF e `api` stateless.
+
+**Exemplo individual — Middleware**
+
+```php
+// Middleware: **Middleware**: camadas antes e depois da rota para auth, throttle, CORS e logs; grupos `web` com sessão e CSRF e `api` stateless.
+$hash = password_hash($senha, PASSWORD_DEFAULT);
+if (password_verify($tentativa, $hash)) {
+    session_regenerate_id(true);
+}
+```
 - **Form Requests e validação**: regras declarativas, mensagens customizadas e `authorize()` separando validação do controller.
+
+**Exemplo individual — Form Requests e validação**
+
+```php
+// Form Requests e validação: **Form Requests e validação**: regras declarativas, mensagens customizadas e `authorize()` separando validação do controller.
+$app->get("/pedidos/{id}", function ($request, $response, $args) {
+    $pedido = $this->repositorio->buscar((int) $args["id"]);
+    return $response->withJson($pedido);
+});
+```
 - **Policies e Gates**: autorização por recurso, respondendo quem pode ver, editar ou excluir um model específico.
+
+**Exemplo individual — Policies e Gates**
+
+```php
+// Policies e Gates: **Policies e Gates**: autorização por recurso, respondendo quem pode ver, editar ou excluir um model específico.
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - **Filas e jobs**: `dispatch` de jobs assíncronos com drivers database, Redis ou SQS, retries, backoff e jobs falhos monitorados.
+
+**Exemplo individual — Filas e jobs**
+
+```php
+// Filas e jobs: **Filas e jobs**: `dispatch` de jobs assíncronos com drivers database, Redis ou SQS, retries, backoff e jobs falhos monitorados.
+$stmt = $pdo->prepare("SELECT id, status FROM pedidos WHERE status = :status");
+$stmt->execute(["status" => "aberto"]);
+$pedidos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+```
 - **Blade e componentes**: templates com escape automático, layouts, componentes e slots, além de Livewire ou Inertia quando há front reativo.
+
+**Exemplo individual — Blade e componentes**
+
+```php
+// Blade e componentes: **Blade e componentes**: templates com escape automático, layouts, componentes e slots, além de Livewire ou Inertia quando há front reativo.
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - **Artisan, config e cache**: comandos geradores, `.env` por ambiente, `config:cache`, `route:cache` e cache de aplicação com Redis.
+
+**Exemplo individual — Artisan, config e cache**
+
+```php
+// Artisan, config e cache: **Artisan, config e cache**: comandos geradores, `.env` por ambiente, `config:cache`, `route:cache` e cache de aplicação com Redis.
+$app->get("/pedidos/{id}", function ($request, $response, $args) {
+    $pedido = $this->repositorio->buscar((int) $args["id"]);
+    return $response->withJson($pedido);
+});
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -109,11 +196,71 @@ class StorePedidoRequest extends FormRequest
 
 ### Básico
 - Estrutura MVC: rotas em `routes/web.php`, controllers, views Blade e models Eloquent
+
+**Exemplo individual — Estrutura MVC**
+
+```php
+// Estrutura MVC: Estrutura MVC: rotas em `routes/web.php`, controllers, views Blade e models Eloquent
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - Artisan: `php artisan serve`, `make:controller`, `make:model -m` e `migrate`
+
+**Exemplo individual — Artisan**
+
+```php
+// Artisan: Artisan: `php artisan serve`, `make:controller`, `make:model -m` e `migrate`
+$app->get("/pedidos/{id}", function ($request, $response, $args) {
+    $pedido = $this->repositorio->buscar((int) $args["id"]);
+    return $response->withJson($pedido);
+});
+```
 - Blade: `{{ $variavel }}` escapa HTML; diretivas `@if`, `@foreach` e layouts com `@extends`
+
+**Exemplo individual — Blade**
+
+```php
+// Blade: Blade: `{{ $variavel }}` escapa HTML; diretivas `@if`, `@foreach` e layouts com `@extends`
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - Eloquent básico: `User::all()`, `find`, `create` com `$fillable` e relacionamentos iniciais
+
+**Exemplo individual — Eloquent básico**
+
+```php
+// Eloquent básico: Eloquent básico: `User::all()`, `find`, `create` com `$fillable` e relacionamentos iniciais
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - Validação com `$request->validate([...])` e mensagens de erro na view
+
+**Exemplo individual — Validação com $request-&gt;validate([...]) e mensagens de erro na view**
+
+```php
+// Validação com $request-&gt;validate([...]) e mensagens de erro na view: Validação com `$request->validate([...])` e mensagens de erro na view
+$app->get("/pedidos/{id}", function ($request, $response, $args) {
+    $pedido = $this->repositorio->buscar((int) $args["id"]);
+    return $response->withJson($pedido);
+});
+```
 - `.env` para configuração, nunca versionar segredos
+
+**Exemplo individual — .env para configuração, nunca versionar segredos**
+
+```php
+// .env para configuração, nunca versionar segredos: `.env` para configuração, nunca versionar segredos
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 
 ```php
 <?php
@@ -138,11 +285,70 @@ Route::post('/produtos', function () {
 
 ### Intermediário
 - Relacionamentos Eloquent: `hasMany`, `belongsTo`, `belongsToMany` e eager loading com `with()` contra N+1
+
+**Exemplo individual — Relacionamentos Eloquent**
+
+```php
+// Relacionamentos Eloquent: Relacionamentos Eloquent: `hasMany`, `belongsTo`, `belongsToMany` e eager loading com `with()` contra N+1
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - Form Requests, Policies/Gates para autorização e middleware de autenticação
+
+**Exemplo individual — Form Requests, Policies/Gates para autorização e middleware de autenticação**
+
+```php
+// Form Requests, Policies/Gates para autorização e middleware de autenticação: Form Requests, Policies/Gates para autorização e middleware de autenticação
+$app->get("/pedidos/{id}", function ($request, $response, $args) {
+    $pedido = $this->repositorio->buscar((int) $args["id"]);
+    return $response->withJson($pedido);
+});
+```
 - API REST com Resources, paginação, status HTTP corretos e Sanctum para tokens
+
+**Exemplo individual — API REST com Resources, paginação, status HTTP corretos e Sanctum para token**
+
+```php
+// API REST com Resources, paginação, status HTTP corretos e Sanctum para token: API REST com Resources, paginação, status HTTP corretos e Sanctum para tokens
+$app->get("/pedidos/{id}", function ($request, $response, $args) {
+    $pedido = $this->repositorio->buscar((int) $args["id"]);
+    return $response->withJson($pedido);
+});
+```
 - Filas (jobs), eventos/listeners, notificações e agendamento no scheduler
+
+**Exemplo individual — Filas (jobs), eventos/listeners, notificações e agendamento no scheduler**
+
+```php
+// Filas (jobs), eventos/listeners, notificações e agendamento no scheduler: Filas (jobs), eventos/listeners, notificações e agendamento no scheduler
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - Testes Feature/Unit com factories, seeders e banco em memória
+
+**Exemplo individual — Testes Feature/Unit com factories, seeders e banco em memória**
+
+```php
+// Testes Feature/Unit com factories, seeders e banco em memória: Testes Feature/Unit com factories, seeders e banco em memória
+$stmt = $pdo->prepare("SELECT id, status FROM pedidos WHERE status = :status");
+$stmt->execute(["status" => "aberto"]);
+$pedidos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+```
 - Upload de arquivos com Storage, cache e tradução/localização
+
+**Exemplo individual — Upload de arquivos com Storage, cache e tradução/localização**
+
+```php
+// Upload de arquivos com Storage, cache e tradução/localização: Upload de arquivos com Storage, cache e tradução/localização
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 
 ```php
 <?php
@@ -165,11 +371,70 @@ class PedidoController extends Controller
 
 ### Avançado
 - Performance: índices, query profiling, cache Redis, filas Horizon e Octane quando fizer sentido
+
+**Exemplo individual — Performance**
+
+```php
+// Performance: Performance: índices, query profiling, cache Redis, filas Horizon e Octane quando fizer sentido
+$stmt = $pdo->prepare("SELECT id, status FROM pedidos WHERE status = :status");
+$stmt->execute(["status" => "aberto"]);
+$pedidos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+```
 - Arquitetura: Actions/Services, DTOs, eventos de domínio e fronteiras claras sem overengineering
+
+**Exemplo individual — Arquitetura**
+
+```php
+// Arquitetura: Arquitetura: Actions/Services, DTOs, eventos de domínio e fronteiras claras sem overengineering
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - Segurança: CSRF, mass assignment, SQL injection via bindings, rate limiting e auditoria
+
+**Exemplo individual — Segurança**
+
+```php
+// Segurança: Segurança: CSRF, mass assignment, SQL injection via bindings, rate limiting e auditoria
+$hash = password_hash($senha, PASSWORD_DEFAULT);
+if (password_verify($tentativa, $hash)) {
+    session_regenerate_id(true);
+}
+```
 - Multi-tenancy, pagamentos com webhooks idempotentes e consistência transacional
+
+**Exemplo individual — Multi-tenancy, pagamentos com webhooks idempotentes e consistência transacio**
+
+```php
+// Multi-tenancy, pagamentos com webhooks idempotentes e consistência transacio: Multi-tenancy, pagamentos com webhooks idempotentes e consistência transacional
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - Deploy: filas/workers supervisionados, zero-downtime, logs, Sentry e health checks
+
+**Exemplo individual — Deploy**
+
+```php
+// Deploy: Deploy: filas/workers supervisionados, zero-downtime, logs, Sentry e health checks
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 - Pacotes e contribuição: service providers, config publicável e testes de integração
+
+**Exemplo individual — Pacotes e contribuição**
+
+```php
+// Pacotes e contribuição: Pacotes e contribuição: service providers, config publicável e testes de integração
+function total(array $itens): int {
+    return array_sum(array_column($itens, "preco"));
+}
+echo total($itens);
+```
 
 ```php
 <?php

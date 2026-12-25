@@ -14,15 +14,95 @@ TensorFlow com Keras cobre treino, `tf.data`, serving SavedModel e TFLite para m
 
 ## Conceitos que o mercado pede
 - **Keras Sequential/Functional/Subclassing**: Functional para múltiplas entradas/saídas, subclassing para loop customizado.
+
+**Exemplo individual — Keras Sequential/Functional/Subclassing**
+
+```python
+// Keras Sequential/Functional/Subclassing: **Keras Sequential/Functional/Subclassing**: Functional para múltiplas entradas/saídas, subclassing para loop customizado.
+probabilidades = model.predict(lote_validacao)
+classes = tf.argmax(probabilidades, axis=1)
+```
 - **tf.data**: `from_tensor_slices`, `shuffle`, `batch`, `prefetch(AUTOTUNE)`, `cache` e map com `num_parallel_calls`.
+
+**Exemplo individual — tf.data**
+
+```python
+// tf.data: **tf.data**: `from_tensor_slices`, `shuffle`, `batch`, `prefetch(AUTOTUNE)`, `cache` e map com `num_parallel_calls`.
+probabilidades = model.predict(lote_validacao)
+classes = tf.argmax(probabilidades, axis=1)
+```
 - **Eager e tf.function**: eager depura fácil; `@tf.function` compila grafo e exige cuidado com Python side-effect.
+
+**Exemplo individual — Eager e tf.function**
+
+```python
+// Eager e tf.function: **Eager e tf.function**: eager depura fácil; `@tf.function` compila grafo e exige cuidado com Python side-effect.
+probabilidades = model.predict(lote_validacao)
+classes = tf.argmax(probabilidades, axis=1)
+```
 - **GradientTape**: treino customizado, GAN e loss própria; variáveis observadas automaticamente.
+
+**Exemplo individual — GradientTape**
+
+```python
+// GradientTape: **GradientTape**: treino customizado, GAN e loss própria; variáveis observadas automaticamente.
+probabilidades = model.predict(lote_validacao)
+classes = tf.argmax(probabilidades, axis=1)
+```
 - **Callbacks**: EarlyStopping, ModelCheckpoint, ReduceLROnPlateau e TensorBoard.
+
+**Exemplo individual — Callbacks**
+
+```python
+// Callbacks: **Callbacks**: EarlyStopping, ModelCheckpoint, ReduceLROnPlateau e TensorBoard.
+checkpoint = tf.train.Checkpoint(model=model, optimizer=optimizer)
+checkpoint.save("./checkpoints/epoca")
+```
 - **Pré-processamento em camada**: `Rescaling`, `Normalization.adapt`, augmentação dentro do modelo evita divergência treino/serving.
+
+**Exemplo individual — Pré-processamento em camada**
+
+```python
+// Pré-processamento em camada: **Pré-processamento em camada**: `Rescaling`, `Normalization.adapt`, augmentação dentro do modelo evita divergência treino/serving.
+model = tf.keras.Sequential([tf.keras.layers.Dense(64, activation="relu"), tf.keras.layers.Dense(10)])
+model.compile(optimizer="adam", loss="sparse_categorical_crossentropy")
+```
 - **Mixed precision**: `mixed_float16` em GPU compatível, loss scaling automático no Keras.
+
+**Exemplo individual — Mixed precision**
+
+```python
+// Mixed precision: **Mixed precision**: `mixed_float16` em GPU compatível, loss scaling automático no Keras.
+probabilidades = model.predict(lote_validacao)
+classes = tf.argmax(probabilidades, axis=1)
+```
 - **SavedModel e signatures**: `model.export`/`tf.saved_model.save`, assinatura `serving_default` com nomes e shapes.
+
+**Exemplo individual — SavedModel e signatures**
+
+```python
+// SavedModel e signatures: **SavedModel e signatures**: `model.export`/`tf.saved_model.save`, assinatura `serving_default` com nomes e shapes.
+checkpoint = tf.train.Checkpoint(model=model, optimizer=optimizer)
+checkpoint.save("./checkpoints/epoca")
+```
 - **TFLite**: conversão, quantização float16/int8 com dataset representativo e teste de latência no aparelho.
+
+**Exemplo individual — TFLite**
+
+```python
+// TFLite: **TFLite**: conversão, quantização float16/int8 com dataset representativo e teste de latência no aparelho.
+dataset = tf.data.Dataset.from_tensor_slices((imagens, rotulos))
+dataset = dataset.shuffle(1000).batch(32).prefetch(tf.data.AUTOTUNE)
+```
 - **DistributionStrategy**: MirroredStrategy multi-GPU e ajuste global de batch/LR.
+
+**Exemplo individual — DistributionStrategy**
+
+```python
+// DistributionStrategy: **DistributionStrategy**: MirroredStrategy multi-GPU e ajuste global de batch/LR.
+probabilidades = model.predict(lote_validacao)
+classes = tf.argmax(probabilidades, axis=1)
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -76,10 +156,50 @@ def passo(x, y):
 
 ### Básico
 - **Tensores**: arrays multidimensionais com `shape` e `dtype`; operações seguem broadcasting como no NumPy.
+
+**Exemplo individual — Tensores**
+
+```python
+// Tensores: **Tensores**: arrays multidimensionais com `shape` e `dtype`; operações seguem broadcasting como no NumPy.
+probabilidades = model.predict(lote_validacao)
+classes = tf.argmax(probabilidades, axis=1)
+```
 - **Keras Sequential**: empilhar camadas `Dense`, `Flatten` e ativações para modelos simples.
+
+**Exemplo individual — Keras Sequential**
+
+```python
+// Keras Sequential: **Keras Sequential**: empilhar camadas `Dense`, `Flatten` e ativações para modelos simples.
+model = tf.keras.Sequential([tf.keras.layers.Dense(64, activation="relu"), tf.keras.layers.Dense(10)])
+model.compile(optimizer="adam", loss="sparse_categorical_crossentropy")
+```
 - **Compilação**: escolher `optimizer`, `loss` e `metrics` conforme classificação ou regressão.
+
+**Exemplo individual — Compilação**
+
+```python
+// Compilação: **Compilação**: escolher `optimizer`, `loss` e `metrics` conforme classificação ou regressão.
+probabilidades = model.predict(lote_validacao)
+classes = tf.argmax(probabilidades, axis=1)
+```
 - **Treino**: `model.fit` com épocas, `batch_size` e conjunto de validação para acompanhar generalização.
+
+**Exemplo individual — Treino**
+
+```python
+// Treino: **Treino**: `model.fit` com épocas, `batch_size` e conjunto de validação para acompanhar generalização.
+model = tf.keras.Sequential([tf.keras.layers.Dense(64, activation="relu"), tf.keras.layers.Dense(10)])
+model.compile(optimizer="adam", loss="sparse_categorical_crossentropy")
+```
 - **Avaliação**: `model.evaluate` e `model.predict` em dados nunca vistos no treino.
+
+**Exemplo individual — Avaliação**
+
+```python
+// Avaliação: **Avaliação**: `model.evaluate` e `model.predict` em dados nunca vistos no treino.
+model = tf.keras.Sequential([tf.keras.layers.Dense(64, activation="relu"), tf.keras.layers.Dense(10)])
+model.compile(optimizer="adam", loss="sparse_categorical_crossentropy")
+```
 
 ```python
 import tensorflow as tf
@@ -103,10 +223,50 @@ print(model.evaluate(x_test, y_test))
 
 ### Intermediário
 - **CNNs**: `Conv2D`, `MaxPooling2D` e aumento de dados para imagem sem decorar o treino.
+
+**Exemplo individual — CNNs**
+
+```python
+// CNNs: **CNNs**: `Conv2D`, `MaxPooling2D` e aumento de dados para imagem sem decorar o treino.
+probabilidades = model.predict(lote_validacao)
+classes = tf.argmax(probabilidades, axis=1)
+```
 - **Regularização**: `Dropout`, `BatchNormalization`, early stopping e checkpoints salvando o melhor modelo.
+
+**Exemplo individual — Regularização**
+
+```python
+// Regularização: **Regularização**: `Dropout`, `BatchNormalization`, early stopping e checkpoints salvando o melhor modelo.
+checkpoint = tf.train.Checkpoint(model=model, optimizer=optimizer)
+checkpoint.save("./checkpoints/epoca")
+```
 - **Pipelines de dados**: `tf.data.Dataset` com `shuffle`, `batch`, `prefetch` e cache para não travar a GPU.
+
+**Exemplo individual — Pipelines de dados**
+
+```python
+// Pipelines de dados: **Pipelines de dados**: `tf.data.Dataset` com `shuffle`, `batch`, `prefetch` e cache para não travar a GPU.
+dataset = tf.data.Dataset.from_tensor_slices((imagens, rotulos))
+dataset = dataset.shuffle(1000).batch(32).prefetch(tf.data.AUTOTUNE)
+```
 - **Transfer learning**: reaproveitar rede pré-treinada congelando base e treinando só a cabeça.
+
+**Exemplo individual — Transfer learning**
+
+```python
+// Transfer learning: **Transfer learning**: reaproveitar rede pré-treinada congelando base e treinando só a cabeça.
+probabilidades = model.predict(lote_validacao)
+classes = tf.argmax(probabilidades, axis=1)
+```
 - **Callbacks**: `EarlyStopping`, `ModelCheckpoint` e `ReduceLROnPlateau` automatizam decisões de treino.
+
+**Exemplo individual — Callbacks**
+
+```python
+// Callbacks: **Callbacks**: `EarlyStopping`, `ModelCheckpoint` e `ReduceLROnPlateau` automatizam decisões de treino.
+checkpoint = tf.train.Checkpoint(model=model, optimizer=optimizer)
+checkpoint.save("./checkpoints/epoca")
+```
 
 ```python
 model = tf.keras.Sequential([
@@ -125,10 +285,50 @@ callbacks = [tf.keras.callbacks.EarlyStopping(patience=3, restore_best_weights=T
 
 ### Avançado
 - **API funcional e subclassing**: modelos com múltiplas entradas/saídas e camadas customizadas.
+
+**Exemplo individual — API funcional e subclassing**
+
+```python
+// API funcional e subclassing: **API funcional e subclassing**: modelos com múltiplas entradas/saídas e camadas customizadas.
+model = tf.keras.Sequential([tf.keras.layers.Dense(64, activation="relu"), tf.keras.layers.Dense(10)])
+model.compile(optimizer="adam", loss="sparse_categorical_crossentropy")
+```
 - **Treino customizado**: `GradientTape` para perdas próprias, GANs e controle fino do passo de otimização.
+
+**Exemplo individual — Treino customizado**
+
+```python
+// Treino customizado: **Treino customizado**: `GradientTape` para perdas próprias, GANs e controle fino do passo de otimização.
+probabilidades = model.predict(lote_validacao)
+classes = tf.argmax(probabilidades, axis=1)
+```
 - **Distribuição**: `tf.distribute.MirroredStrategy` e mixed precision para usar hardware com eficiência.
+
+**Exemplo individual — Distribuição**
+
+```python
+// Distribuição: **Distribuição**: `tf.distribute.MirroredStrategy` e mixed precision para usar hardware com eficiência.
+probabilidades = model.predict(lote_validacao)
+classes = tf.argmax(probabilidades, axis=1)
+```
 - **Serving**: exportar SavedModel, TensorFlow Serving ou converter para TFLite/ONNX conforme o destino.
+
+**Exemplo individual — Serving**
+
+```python
+// Serving: **Serving**: exportar SavedModel, TensorFlow Serving ou converter para TFLite/ONNX conforme o destino.
+checkpoint = tf.train.Checkpoint(model=model, optimizer=optimizer)
+checkpoint.save("./checkpoints/epoca")
+```
 - **Monitoramento**: TensorBoard, detecção de drift e versionamento de dados/modelos em produção.
+
+**Exemplo individual — Monitoramento**
+
+```python
+// Monitoramento: **Monitoramento**: TensorBoard, detecção de drift e versionamento de dados/modelos em produção.
+model = tf.keras.Sequential([tf.keras.layers.Dense(64, activation="relu"), tf.keras.layers.Dense(10)])
+model.compile(optimizer="adam", loss="sparse_categorical_crossentropy")
+```
 
 ```python
 model = tf.keras.Sequential([tf.keras.layers.Dense(1, input_shape=(3,))])

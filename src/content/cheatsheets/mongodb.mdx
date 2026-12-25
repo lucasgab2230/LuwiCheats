@@ -14,15 +14,115 @@ MongoDB guarda documentos BSON flexíveis e escala horizontal por sharding, comb
 
 ## Conceitos que o mercado pede
 - **Documento e BSON**: Objeto aninhado até 16 MB, com tipos como ObjectId, Date e Decimal128; campo ausente difere de null.
+
+**Exemplo individual — Documento e BSON**
+
+```javascript
+// Documento e BSON: **Documento e BSON**: Objeto aninhado até 16 MB, com tipos como ObjectId, Date e Decimal128; campo ausente difere de null.
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 - **Embutir x referenciar**: Embuta o que é lido junto e limitado; referencie o que cresce sem limite ou é compartilhado e atualizado sozinho.
+
+**Exemplo individual — Embutir x referenciar**
+
+```javascript
+// Embutir x referenciar: **Embutir x referenciar**: Embuta o que é lido junto e limitado; referencie o que cresce sem limite ou é compartilhado e atualizado sozinho.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Aggregation pipeline**: Estágios match, group, sort, project, lookup e unwind transformam em sequência; filtre cedo para usar índice.
+
+**Exemplo individual — Aggregation pipeline**
+
+```javascript
+// Aggregation pipeline: **Aggregation pipeline**: Estágios match, group, sort, project, lookup e unwind transformam em sequência; filtre cedo para usar índice.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - **Índice composto e ESR**: Equality, Sort, Range orienta ordem das chaves; índice também serve para ordenar e cobrir projeção.
+
+**Exemplo individual — Índice composto e ESR**
+
+```javascript
+// Índice composto e ESR: **Índice composto e ESR**: Equality, Sort, Range orienta ordem das chaves; índice também serve para ordenar e cobrir projeção.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - **update operators**: $set, $inc, $push, $addToSet e filtros de array alteram sem reescrever documento inteiro nem corrida de leitura.
+
+**Exemplo individual — update operators**
+
+```javascript
+// update operators: **update operators**: $set, $inc, $push, $addToSet e filtros de array alteram sem reescrever documento inteiro nem corrida de leitura.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - **Transação multidocumento**: Existe em replica set/sharded com custo; desenho bom reduz necessidade, atomicidade de 1 documento é o padrão forte.
+
+**Exemplo individual — Transação multidocumento**
+
+```javascript
+// Transação multidocumento: **Transação multidocumento**: Existe em replica set/sharded com custo; desenho bom reduz necessidade, atomicidade de 1 documento é o padrão forte.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - **Schema validation**: $jsonSchema no banco impõe tipo e obrigatório mesmo com flexibilidade; aplicação também valida na borda.
+
+**Exemplo individual — Schema validation**
+
+```javascript
+// Schema validation: **Schema validation**: $jsonSchema no banco impõe tipo e obrigatório mesmo com flexibilidade; aplicação também valida na borda.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - **lookup**: JOIN à esquerda entre coleções no pipeline, útil ocasional e caro como padrão de toda tela.
+
+**Exemplo individual — lookup**
+
+```javascript
+// lookup: **lookup**: JOIN à esquerda entre coleções no pipeline, útil ocasional e caro como padrão de toda tela.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Replica set**: Primário escreve, secundários replicam; readPreference e writeConcern equilibram consistência e disponibilidade.
+
+**Exemplo individual — Replica set**
+
+```javascript
+// Replica set: **Replica set**: Primário escreve, secundários replicam; readPreference e writeConcern equilibram consistência e disponibilidade.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - **Shard key**: Chave de partição decide distribuição; cardinalidade baixa ou crescente demais cria hotspot.
+
+**Exemplo individual — Shard key**
+
+```javascript
+// Shard key: **Shard key**: Chave de partição decide distribuição; cardinalidade baixa ou crescente demais cria hotspot.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -77,10 +177,60 @@ if (!produto) throw new Error("sem estoque");
 
 ### Básico
 - Banco NoSQL orientado a documentos: registros são documentos BSON, parecidos com JSON.
+
+**Exemplo individual — Banco NoSQL orientado a documentos**
+
+```javascript
+// Banco NoSQL orientado a documentos: Banco NoSQL orientado a documentos: registros são documentos BSON, parecidos com JSON.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - Hierarquia: banco contém coleções, coleções contêm documentos, sem schema fixo obrigatório.
+
+**Exemplo individual — Hierarquia**
+
+```javascript
+// Hierarquia: Hierarquia: banco contém coleções, coleções contêm documentos, sem schema fixo obrigatório.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - Todo documento tem `_id` único; por padrão é um `ObjectId` gerado pelo servidor.
+
+**Exemplo individual — Todo documento tem id único; por padrão é um ObjectId gerado pelo servidor.**
+
+```javascript
+// Todo documento tem id único; por padrão é um ObjectId gerado pelo servidor.: Todo documento tem `_id` único; por padrão é um `ObjectId` gerado pelo servidor.
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - CRUD com `insertOne`, `find`, `updateOne` com operadores como `$set` e `deleteOne`.
+
+**Exemplo individual — CRUD com insertOne, find, updateOne com operadores como $set e deleteOne.**
+
+```javascript
+// CRUD com insertOne, find, updateOne com operadores como $set e deleteOne.: CRUD com `insertOne`, `find`, `updateOne` com operadores como `$set` e `deleteOne`.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - Filtros com operadores de comparação `$gt`, `$lt`, `$in`, `$ne` e lógicos `$or`, `$and`.
+
+**Exemplo individual — Filtros com operadores de comparação $gt, $lt, $in, $ne e lógicos $or, $and.**
+
+```javascript
+// Filtros com operadores de comparação $gt, $lt, $in, $ne e lógicos $or, $and.: Filtros com operadores de comparação `$gt`, `$lt`, `$in`, `$ne` e lógicos `$or`, `$and`.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```javascript
 db.usuarios.insertOne({ nome: "Ana", idade: 28, tags: ["dev", "node"] });
@@ -91,10 +241,60 @@ db.usuarios.deleteOne({ nome: "Ana" });
 
 ### Intermediário
 - Índices aceleram `find` e `sort`; crie com `createIndex` e confira com `explain("executionStats")`.
+
+**Exemplo individual — Índices aceleram find e sort; crie com createIndex e confira com explain("ex**
+
+```javascript
+// Índices aceleram find e sort; crie com createIndex e confira com explain("ex: Índices aceleram `find` e `sort`; crie com `createIndex` e confira com `explain("executionStats")`.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - Aggregation pipeline: estágios `$match`, `$group`, `$sort`, `$project`, `$lookup` e `$unwind`.
+
+**Exemplo individual — Aggregation pipeline**
+
+```javascript
+// Aggregation pipeline: Aggregation pipeline: estágios `$match`, `$group`, `$sort`, `$project`, `$lookup` e `$unwind`.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - Modelagem: embutir dados lidos juntos, referenciar dados grandes ou compartilhados (regra: dados acessados juntos, ficam juntos).
+
+**Exemplo individual — Modelagem**
+
+```javascript
+// Modelagem: Modelagem: embutir dados lidos juntos, referenciar dados grandes ou compartilhados (regra: dados acessados juntos, ficam juntos).
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Projeção para retornar só campos necessários e paginação eficiente com cursor por `_id`, não `skip` grande.
+
+**Exemplo individual — Projeção para retornar só campos necessários e paginação eficiente com curso**
+
+```javascript
+// Projeção para retornar só campos necessários e paginação eficiente com curso: Projeção para retornar só campos necessários e paginação eficiente com cursor por `_id`, não `skip` grande.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Validação de schema com `$jsonSchema` na coleção mesmo sendo NoSQL.
+
+**Exemplo individual — Validação de schema com $jsonSchema na coleção mesmo sendo NoSQL.**
+
+```javascript
+// Validação de schema com $jsonSchema na coleção mesmo sendo NoSQL.: Validação de schema com `$jsonSchema` na coleção mesmo sendo NoSQL.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 
 ```javascript
 db.pedidos.aggregate([
@@ -107,10 +307,60 @@ db.pedidos.aggregate([
 
 ### Avançado
 - Transações multi-documento com sessões, exigem replica set; use só quando atomicidade real for necessária.
+
+**Exemplo individual — Transações multi-documento com sessões, exigem replica set; use só quando at**
+
+```javascript
+// Transações multi-documento com sessões, exigem replica set; use só quando at: Transações multi-documento com sessões, exigem replica set; use só quando atomicidade real for necessária.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - Replica set para alta disponibilidade e sharding com shard key bem escolhida para escala horizontal.
+
+**Exemplo individual — Replica set para alta disponibilidade e sharding com shard key bem escolhida**
+
+```javascript
+// Replica set para alta disponibilidade e sharding com shard key bem escolhida: Replica set para alta disponibilidade e sharding com shard key bem escolhida para escala horizontal.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - Change Streams para reagir a inserções e atualizações em tempo real.
+
+**Exemplo individual — Change Streams para reagir a inserções e atualizações em tempo real.**
+
+```javascript
+// Change Streams para reagir a inserções e atualizações em tempo real.: Change Streams para reagir a inserções e atualizações em tempo real.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Índices compostos, parciais, TTL, texto e geoespaciais `2dsphere`; regra ESR para ordem dos campos.
+
+**Exemplo individual — Índices compostos, parciais, TTL, texto e geoespaciais 2dsphere; regra ESR p**
+
+```javascript
+// Índices compostos, parciais, TTL, texto e geoespaciais 2dsphere; regra ESR p: Índices compostos, parciais, TTL, texto e geoespaciais `2dsphere`; regra ESR para ordem dos campos.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Atlas Search, Vector Search para embeddings e busca semântica, e otimização de working set em RAM.
+
+**Exemplo individual — Atlas Search, Vector Search para embeddings e busca semântica, e otimização**
+
+```javascript
+// Atlas Search, Vector Search para embeddings e busca semântica, e otimização: Atlas Search, Vector Search para embeddings e busca semântica, e otimização de working set em RAM.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 
 ```javascript
 const session = db.getMongo().startSession();

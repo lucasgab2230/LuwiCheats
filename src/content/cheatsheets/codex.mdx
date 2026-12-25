@@ -16,13 +16,85 @@ Codex é a família de ferramentas de programação da OpenAI; a experiência po
 ## Conceitos que o mercado pede
 
 - **`AGENTS.md`**: instruções de projeto que ferramentas compatíveis podem ler; descreva comandos, arquitetura e restrições observáveis.
+
+**Exemplo individual — AGENTS.md**
+
+```md
+> Tópico aplicado: AGENTS.md: **`AGENTS.md`**: instruções de projeto que ferramentas compatíveis podem ler; descreva comandos, arquitetura e restrições observáveis.
+Objetivo: aplicar agents.md em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - **Tarefa**: objetivo, contexto, comportamento esperado, escopo e critério de conclusão.
+
+**Exemplo individual — Tarefa**
+
+```md
+> Tópico aplicado: Tarefa: **Tarefa**: objetivo, contexto, comportamento esperado, escopo e critério de conclusão.
+Objetivo: aplicar tarefa em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - **Sandbox e aprovações**: controlam quais caminhos e operações o agente pode acessar; configuração concreta depende da interface.
+
+**Exemplo individual — Sandbox e aprovações**
+
+```md
+> Tópico aplicado: Sandbox e aprovações: **Sandbox e aprovações**: controlam quais caminhos e operações o agente pode acessar; configuração concreta depende da interface.
+Objetivo: aplicar sandbox e aprovações em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - **CLI e modo não interativo**: permitem encaixar tarefas em scripts, mas automação deve verificar código de saída, diff e artefatos.
+
+**Exemplo individual — CLI e modo não interativo**
+
+```md
+> Tópico aplicado: CLI e modo não interativo: **CLI e modo não interativo**: permitem encaixar tarefas em scripts, mas automação deve verificar código de saída, diff e artefatos.
+Objetivo: aplicar cli e modo não interativo em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - **Delegação em cloud**: ambientes isolados podem trabalhar em tarefas paralelas e entregar alterações para revisão.
+
+**Exemplo individual — Delegação em cloud**
+
+```md
+> Tópico aplicado: Delegação em cloud: **Delegação em cloud**: ambientes isolados podem trabalhar em tarefas paralelas e entregar alterações para revisão.
+Objetivo: aplicar delegação em cloud em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - **Contexto**: referências de arquivo e resultados de testes são mais úteis que instruções genéricas longas.
+
+**Exemplo individual — Contexto**
+
+```md
+> Tópico aplicado: Contexto: **Contexto**: referências de arquivo e resultados de testes são mais úteis que instruções genéricas longas.
+Objetivo: aplicar contexto em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - **Patch revisável**: mantenha mudanças pequenas e rastreáveis; teste antes de integrar.
+
+**Exemplo individual — Patch revisável**
+
+```md
+> Tópico aplicado: Patch revisável: **Patch revisável**: mantenha mudanças pequenas e rastreáveis; teste antes de integrar.
+Tarefa: criar teste para a regra de desconto.
+Contexto: desconto não pode deixar o total negativo.
+Critério: inclua caso limite e execute a suíte relevante.
+```
 - **Segredos**: não inclua tokens ou credenciais no prompt, `AGENTS.md`, logs ou arquivos que o agente possa ler sem necessidade.
+
+**Exemplo individual — Segredos**
+
+```md
+> Tópico aplicado: Segredos: **Segredos**: não inclua tokens ou credenciais no prompt, `AGENTS.md`, logs ou arquivos que o agente possa ler sem necessidade.
+Objetivo: aplicar segredos em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -70,9 +142,45 @@ Ao final, informe arquivos alterados, comandos executados e qualquer limitação
 ### Básico
 
 - Confirme qual interface e versão do Codex está usando.
+
+**Exemplo individual — Confirme qual interface e versão do Codex está usando.**
+
+```md
+> Tópico aplicado: Confirme qual interface e versão do Codex está usando.: Confirme qual interface e versão do Codex está usando.
+Objetivo: aplicar confirme qual interface e versão do codex está usando em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - Inicie no diretório correto, confira o branch e mantenha o Git limpo antes da tarefa.
+
+**Exemplo individual — Inicie no diretório correto, confira o branch e mantenha o Git limpo antes d**
+
+```md
+> Tópico aplicado: Inicie no diretório correto, confira o branch e mantenha o Git limpo antes d: Inicie no diretório correto, confira o branch e mantenha o Git limpo antes da tarefa.
+Objetivo: aplicar inicie no diretório correto, confira o branch e mantenha o git limpo antes da tarefa em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - Peça uma alteração pequena e inclua o comportamento esperado e os testes.
+
+**Exemplo individual — Peça uma alteração pequena e inclua o comportamento esperado e os testes.**
+
+```md
+> Tópico aplicado: Peça uma alteração pequena e inclua o comportamento esperado e os testes.: Peça uma alteração pequena e inclua o comportamento esperado e os testes.
+Objetivo: aplicar peça uma alteração pequena e inclua o comportamento esperado e os testes em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - Revise o diff independentemente da descrição produzida pela ferramenta.
+
+**Exemplo individual — Revise o diff independentemente da descrição produzida pela ferramenta.**
+
+```md
+> Tópico aplicado: Revise o diff independentemente da descrição produzida pela ferramenta.: Revise o diff independentemente da descrição produzida pela ferramenta.
+Objetivo: aplicar revise o diff independentemente da descrição produzida pela ferramenta em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 
 ```bash
 git status --short
@@ -83,16 +191,88 @@ codex --help
 ### Intermediário
 
 - Mantenha `AGENTS.md` alinhado com os comandos e as convenções existentes no repositório.
+
+**Exemplo individual — Mantenha AGENTS.md alinhado com os comandos e as convenções existentes no re**
+
+```md
+> Tópico aplicado: Mantenha AGENTS.md alinhado com os comandos e as convenções existentes no re: Mantenha `AGENTS.md` alinhado com os comandos e as convenções existentes no repositório.
+Objetivo: aplicar mantenha `agents.md` alinhado com os comandos e as convenções existentes no repositório em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - Solicite investigação sem edição quando ainda estiver definindo a abordagem.
+
+**Exemplo individual — Solicite investigação sem edição quando ainda estiver definindo a abordagem.**
+
+```md
+> Tópico aplicado: Solicite investigação sem edição quando ainda estiver definindo a abordagem.: Solicite investigação sem edição quando ainda estiver definindo a abordagem.
+Objetivo: aplicar solicite investigação sem edição quando ainda estiver definindo a abordagem em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - Declare arquivos que não devem ser modificados, especialmente manifestos e lockfiles.
+
+**Exemplo individual — Declare arquivos que não devem ser modificados, especialmente manifestos e l**
+
+```md
+> Tópico aplicado: Declare arquivos que não devem ser modificados, especialmente manifestos e l: Declare arquivos que não devem ser modificados, especialmente manifestos e lockfiles.
+Objetivo: aplicar declare arquivos que não devem ser modificados, especialmente manifestos e lockfiles em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - Confira testes, erros de lint e mudanças indiretas antes de considerar a tarefa pronta.
+
+**Exemplo individual — Confira testes, erros de lint e mudanças indiretas antes de considerar a tar**
+
+```md
+> Tópico aplicado: Confira testes, erros de lint e mudanças indiretas antes de considerar a tar: Confira testes, erros de lint e mudanças indiretas antes de considerar a tarefa pronta.
+Objetivo: aplicar confira testes, erros de lint e mudanças indiretas antes de considerar a tarefa pronta em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 
 ### Avançado
 
 - Para trabalhos hospedados ou paralelos, atribua tarefas independentes e integre alterações via diff revisável.
+
+**Exemplo individual — Para trabalhos hospedados ou paralelos, atribua tarefas independentes e inte**
+
+```md
+> Tópico aplicado: Para trabalhos hospedados ou paralelos, atribua tarefas independentes e inte: Para trabalhos hospedados ou paralelos, atribua tarefas independentes e integre alterações via diff revisável.
+Objetivo: aplicar para trabalhos hospedados ou paralelos, atribua tarefas independentes e integre alterações via diff revisável em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - Em scripts, passe contexto por entradas controladas; verifique códigos de saída e não execute conteúdo arbitrário gerado.
+
+**Exemplo individual — Em scripts, passe contexto por entradas controladas; verifique códigos de sa**
+
+```md
+> Tópico aplicado: Em scripts, passe contexto por entradas controladas; verifique códigos de sa: Em scripts, passe contexto por entradas controladas; verifique códigos de saída e não execute conteúdo arbitrário gerado.
+Objetivo: aplicar em scripts, passe contexto por entradas controladas; verifique códigos de saída e não execute conteúdo arbitrário gerado em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - Avalie configuração de rede, sandbox, acesso a credenciais e retenção de dados conforme a política da organização.
+
+**Exemplo individual — Avalie configuração de rede, sandbox, acesso a credenciais e retenção de dad**
+
+```md
+> Tópico aplicado: Avalie configuração de rede, sandbox, acesso a credenciais e retenção de dad: Avalie configuração de rede, sandbox, acesso a credenciais e retenção de dados conforme a política da organização.
+Objetivo: aplicar avalie configuração de rede, sandbox, acesso a credenciais e retenção de dados conforme a política da organização em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - Compare qualidade com tarefas de referência e meça taxa de conclusão, retrabalho e defeitos, não apenas velocidade.
+
+**Exemplo individual — Compare qualidade com tarefas de referência e meça taxa de conclusão, retrab**
+
+```md
+> Tópico aplicado: Compare qualidade com tarefas de referência e meça taxa de conclusão, retrab: Compare qualidade com tarefas de referência e meça taxa de conclusão, retrabalho e defeitos, não apenas velocidade.
+Objetivo: aplicar compare qualidade com tarefas de referência e meça taxa de conclusão, retrabalho e defeitos, não apenas velocidade em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 
 ## Checklist de produção e entrevista
 

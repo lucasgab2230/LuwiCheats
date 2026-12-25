@@ -14,15 +14,114 @@ SDL original, a linha 1.2, é biblioteca C multiplataforma de vídeo por surface
 
 ## Conceitos que o mercado pede
 - **SDL 1.2 x SDL2 x SDL3**: 1.2 usa SDL_Surface e SDL_SetVideoMode; SDL2 troca para Window/Renderer/Texture; SDL3 moderniza API, propriedades e subsistemas, mantendo a ideia multiplataforma.
+
+**Exemplo individual — SDL 1.2 x SDL2 x SDL3**
+
+```c
+// SDL 1.2 x SDL2 x SDL3: **SDL 1.2 x SDL2 x SDL3**: 1.2 usa SDL_Surface e SDL_SetVideoMode; SDL2 troca para Window/Renderer/Texture; SDL3 moderniza API, propriedades e subsist
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - **Surface**: Bloco de pixels em memória com formato, pitch e pixels; desenhar é copiar/blitar surface sobre a tela.
+
+**Exemplo individual — Surface**
+
+```c
+// Surface: **Surface**: Bloco de pixels em memória com formato, pitch e pixels; desenhar é copiar/blitar surface sobre a tela.
+int valores[] = {10, 20, 30};
+int *atual = valores;
+printf("%d\n", *(atual + 1));
+```
 - **Blit**: SDL_BlitSurface copia retângulo com conversão de formato e colorkey/alpha; formato igual ao da tela é mais rápido.
+
+**Exemplo individual — Blit**
+
+```c
+// Blit: **Blit**: SDL_BlitSurface copia retângulo com conversão de formato e colorkey/alpha; formato igual ao da tela é mais rápido.
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - **Double buffering**: SDL_DOUBLEBUF com SDL_Flip troca buffers e evita tearing/rasgo parcial em modo suportado.
+
+**Exemplo individual — Double buffering**
+
+```c
+// Double buffering: **Double buffering**: SDL_DOUBLEBUF com SDL_Flip troca buffers e evita tearing/rasgo parcial em modo suportado.
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - **Evento**: SDL_PollEvent drena fila de teclado, mouse e SDL_QUIT; travar esperando evento congela animação.
+
+**Exemplo individual — Evento**
+
+```c
+// Evento: **Evento**: SDL_PollEvent drena fila de teclado, mouse e SDL_QUIT; travar esperando evento congela animação.
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - **Formato de pixel**: Bits por pixel, máscaras RGB e SDL_MapRGB evitam assumir ordem de byte da máquina.
+
+**Exemplo individual — Formato de pixel**
+
+```c
+// Formato de pixel: **Formato de pixel**: Bits por pixel, máscaras RGB e SDL_MapRGB evitam assumir ordem de byte da máquina.
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - **Áudio callback**: SDL_OpenAudio com callback em outra thread; travar ou alocar pesado ali causa estalo.
+
+**Exemplo individual — Áudio callback**
+
+```c
+// Áudio callback: **Áudio callback**: SDL_OpenAudio com callback em outra thread; travar ou alocar pesado ali causa estalo.
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - **Timer**: SDL_GetTicks em milissegundos e SDL_Delay limitam FPS, mas delay não é relógio preciso de física.
+
+**Exemplo individual — Timer**
+
+```c
+// Timer: **Timer**: SDL_GetTicks em milissegundos e SDL_Delay limitam FPS, mas delay não é relógio preciso de física.
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - **Init e quit**: SDL_Init por subsistema e SDL_Quit ao sair; erro detalhado vem de SDL_GetError.
+
+**Exemplo individual — Init e quit**
+
+```c
+// Init e quit: **Init e quit**: SDL_Init por subsistema e SDL_Quit ao sair; erro detalhado vem de SDL_GetError.
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - **Licença e porte**: LGPL na 1.2 exige atenção ao link; SDL2/SDL3 usam zlib, mais simples para distribuir.
+
+**Exemplo individual — Licença e porte**
+
+```c
+// Licença e porte: **Licença e porte**: LGPL na 1.2 exige atenção ao link; SDL2/SDL3 usam zlib, mais simples para distribuir.
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -93,10 +192,60 @@ SDL_Flip(tela);
 
 ### Básico
 - SDL (Simple DirectMedia Layer) é biblioteca C multiplataforma para janela, entrada, áudio e gráficos 2D
+
+**Exemplo individual — SDL (Simple DirectMedia Layer) é biblioteca C multiplataforma para janela, e**
+
+```c
+// SDL (Simple DirectMedia Layer) é biblioteca C multiplataforma para janela, e: SDL (Simple DirectMedia Layer) é biblioteca C multiplataforma para janela, entrada, áudio e gráficos 2D
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Inicialize subsistemas com `SDL_Init` e sempre finalize com `SDL_Quit`
+
+**Exemplo individual — Inicialize subsistemas com SDLInit e sempre finalize com SDLQuit**
+
+```c
+// Inicialize subsistemas com SDLInit e sempre finalize com SDLQuit: Inicialize subsistemas com `SDL_Init` e sempre finalize com `SDL_Quit`
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Janela com `SDL_CreateWindow` e renderizador com `SDL_CreateRenderer`
+
+**Exemplo individual — Janela com SDLCreateWindow e renderizador com SDLCreateRenderer**
+
+```c
+// Janela com SDLCreateWindow e renderizador com SDLCreateRenderer: Janela com `SDL_CreateWindow` e renderizador com `SDL_CreateRenderer`
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Loop principal: processar eventos (`SDL_PollEvent`), atualizar, desenhar, apresentar (`SDL_RenderPresent`)
+
+**Exemplo individual — Loop principal**
+
+```c
+// Loop principal: Loop principal: processar eventos (`SDL_PollEvent`), atualizar, desenhar, apresentar (`SDL_RenderPresent`)
+int total = 0;
+for (size_t i = 0; i < quantidade; ++i) {
+    total += itens[i].preco * itens[i].quantidade;
+}
+```
 - Compile linkando a lib: `gcc main.c -lSDL2` (ou SDL3 conforme a versão instalada)
+
+**Exemplo individual — Compile linkando a lib**
+
+```c
+// Compile linkando a lib: Compile linkando a lib: `gcc main.c -lSDL2` (ou SDL3 conforme a versão instalada)
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 
 ```c
 #include <SDL2/SDL.h>
@@ -123,10 +272,60 @@ int main(void) {
 
 ### Intermediário
 - Texturas: `SDL_LoadBMP` ou SDL_image (`IMG_LoadTexture`), destino com `SDL_Rect`
+
+**Exemplo individual — Texturas**
+
+```c
+// Texturas: Texturas: `SDL_LoadBMP` ou SDL_image (`IMG_LoadTexture`), destino com `SDL_Rect`
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Teclado/mouse/gamepad: `SDL_GetKeyboardState`, eventos de botão e `SDL_GameController`
+
+**Exemplo individual — Teclado/mouse/gamepad**
+
+```c
+// Teclado/mouse/gamepad: Teclado/mouse/gamepad: `SDL_GetKeyboardState`, eventos de botão e `SDL_GameController`
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Tempo e FPS: `SDL_GetTicks`, delta time e vsync com `SDL_RENDERER_PRESENTVSYNC`
+
+**Exemplo individual — Tempo e FPS**
+
+```c
+// Tempo e FPS: Tempo e FPS: `SDL_GetTicks`, delta time e vsync com `SDL_RENDERER_PRESENTVSYNC`
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Áudio com SDL_mixer (`Mix_OpenAudio`, `Mix_PlayMusic`) e texto com SDL_ttf
+
+**Exemplo individual — Áudio com SDLmixer (MixOpenAudio, MixPlayMusic) e texto com SDLttf**
+
+```c
+// Áudio com SDLmixer (MixOpenAudio, MixPlayMusic) e texto com SDLttf: Áudio com SDL_mixer (`Mix_OpenAudio`, `Mix_PlayMusic`) e texto com SDL_ttf
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Colisão AABB com `SDL_HasIntersection` e câmera deslocando coordenadas do mundo
+
+**Exemplo individual — Colisão AABB com SDLHasIntersection e câmera deslocando coordenadas do mundo**
+
+```c
+// Colisão AABB com SDLHasIntersection e câmera deslocando coordenadas do mundo: Colisão AABB com `SDL_HasIntersection` e câmera deslocando coordenadas do mundo
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 
 ```c
 // movimento com delta time (trecho do loop)
@@ -142,10 +341,60 @@ SDL_RenderCopy(ren, textura, NULL, &destino);
 
 ### Avançado
 - SDL3: API revisada (propriedades, `SDL_CreateWindow` simplificado, GPU API) — confira a versão do projeto
+
+**Exemplo individual — SDL3**
+
+```c
+// SDL3: SDL3: API revisada (propriedades, `SDL_CreateWindow` simplificado, GPU API) — confira a versão do projeto
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Renderização acelerada em lote, atlas de sprites e render targets (`SDL_SetRenderTarget`)
+
+**Exemplo individual — Renderização acelerada em lote, atlas de sprites e render targets (SDLSetRen**
+
+```c
+// Renderização acelerada em lote, atlas de sprites e render targets (SDLSetRen: Renderização acelerada em lote, atlas de sprites e render targets (`SDL_SetRenderTarget`)
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Integração com OpenGL/Vulkan: contexto via SDL e swap de buffers
+
+**Exemplo individual — Integração com OpenGL/Vulkan**
+
+```c
+// Integração com OpenGL/Vulkan: Integração com OpenGL/Vulkan: contexto via SDL e swap de buffers
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Portabilidade: escalas DPI (`SDL_RenderSetLogicalSize`), fullscreen e múltiplos monitores
+
+**Exemplo individual — Portabilidade**
+
+```c
+// Portabilidade: Portabilidade: escalas DPI (`SDL_RenderSetLogicalSize`), fullscreen e múltiplos monitores
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 - Arquitetura de jogo: entidades/componentes, máquina de estados de cena e assets assíncronos
+
+**Exemplo individual — Arquitetura de jogo**
+
+```c
+// Arquitetura de jogo: Arquitetura de jogo: entidades/componentes, máquina de estados de cena e assets assíncronos
+int total_com_desconto(int total, int desconto) {
+    if (desconto < 0 || desconto > total) return -1;
+    return total - desconto;
+}
+```
 
 ```c
 // resolução lógica fixa: escala automática em qualquer janela

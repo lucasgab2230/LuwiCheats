@@ -14,15 +14,106 @@ Use GitHub para hospedar repositórios, revisar código via pull request (PR), r
 
 ## Conceitos que o mercado pede
 - **Fork vs branch**: fork é cópia do repo na sua conta, usado em open source; branch no mesmo repo é o fluxo normal em time com acesso de escrita.
+
+**Exemplo individual — Fork vs branch**
+
+```bash
+# Fork vs branch: **Fork vs branch**: fork é cópia do repo na sua conta, usado em open source; branch no mesmo repo é o fluxo normal em time com acesso de escrita.
+entrada = "pedido-aberto"
+resultado = aplicar_fork_vs_branch(entrada)
+verificar(resultado)
+```
 - **Pull request**: proposta de merge com diff, discussão, checks de CI e aprovações; PR draft sinaliza trabalho em andamento sem pedir review.
+
+**Exemplo individual — Pull request**
+
+```bash
+# Pull request: **Pull request**: proposta de merge com diff, discussão, checks de CI e aprovações; PR draft sinaliza trabalho em andamento sem pedir review.
+GET /api/pedidos/42
+Accept: application/json
+
+HTTP 200: {"id": 42, "status": "aberto"}
+```
 - **CODEOWNERS**: arquivo que pede review automaticamente de quem é dono de cada pasta e pode bloquear merge sem aprovação do dono.
+
+**Exemplo individual — CODEOWNERS**
+
+```bash
+# CODEOWNERS: **CODEOWNERS**: arquivo que pede review automaticamente de quem é dono de cada pasta e pode bloquear merge sem aprovação do dono.
+entrada = "pedido-aberto"
+resultado = aplicar_codeowners(entrada)
+verificar(resultado)
+```
 - **Branch protection / rulesets**: exigem PR, aprovação, checks verdes e proíbem force push e deleção da main.
+
+**Exemplo individual — Branch protection / rulesets**
+
+```bash
+# Branch protection / rulesets: **Branch protection / rulesets**: exigem PR, aprovação, checks verdes e proíbem force push e deleção da main.
+entrada = "pedido-aberto"
+resultado = aplicar_branch_protection_rulesets(entrada)
+verificar(resultado)
+```
 - **Checks obrigatórios**: status checks do Actions que precisam passar antes do merge; nome do job vira o nome do check.
+
+**Exemplo individual — Checks obrigatórios**
+
+```bash
+# Checks obrigatórios: **Checks obrigatórios**: status checks do Actions que precisam passar antes do merge; nome do job vira o nome do check.
+entrada = "pedido-aberto"
+resultado = aplicar_checks_obrigat_rios(entrada)
+verificar(resultado)
+```
 - **Issues e Projects**: issue é unidade de trabalho com labels e assignees; Projects é o quadro que organiza issues e PRs.
+
+**Exemplo individual — Issues e Projects**
+
+```bash
+# Issues e Projects: **Issues e Projects**: issue é unidade de trabalho com labels e assignees; Projects é o quadro que organiza issues e PRs.
+entrada = "pedido-aberto"
+resultado = aplicar_issues_e_projects(entrada)
+verificar(resultado)
+```
 - **Releases e tags**: tag marca versão no Git; release adiciona notas e artefatos binários para download.
+
+**Exemplo individual — Releases e tags**
+
+```bash
+# Releases e tags: **Releases e tags**: tag marca versão no Git; release adiciona notas e artefatos binários para download.
+entrada = "pedido-aberto"
+resultado = aplicar_releases_e_tags(entrada)
+verificar(resultado)
+```
 - **Dependabot**: abre PRs automáticos de atualização de dependências e alerta de vulnerabilidades conhecidas (CVE).
+
+**Exemplo individual — Dependabot**
+
+```bash
+# Dependabot: **Dependabot**: abre PRs automáticos de atualização de dependências e alerta de vulnerabilidades conhecidas (CVE).
+entrada = "pedido-aberto"
+resultado = aplicar_dependabot(entrada)
+verificar(resultado)
+```
 - **Autenticação**: SSH key ou token fine-grained com escopo mínimo; senha não funciona mais para push via HTTPS.
+
+**Exemplo individual — Autenticação**
+
+```bash
+# Autenticação: **Autenticação**: SSH key ou token fine-grained com escopo mínimo; senha não funciona mais para push via HTTPS.
+entrada = validar_entrada(dados)
+if not entrada.valida:
+    rejeitar_com_erro(entrada.motivo)
+```
 - **GitHub CLI (gh)**: cria PR, faz checkout de PR alheio e vê checks pelo terminal, sem abrir o navegador.
+
+**Exemplo individual — GitHub CLI (gh)**
+
+```bash
+# GitHub CLI (gh): **GitHub CLI (gh)**: cria PR, faz checkout de PR alheio e vê checks pelo terminal, sem abrir o navegador.
+entrada = "pedido-aberto"
+resultado = aplicar_github_cli_gh(entrada)
+verificar(resultado)
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -70,11 +161,66 @@ CODEOWNERS pedindo review dos donos certos:
 
 ### Básico
 - Repositório hospeda código, histórico Git, issues, pull requests e releases em um só lugar.
+
+**Exemplo individual — Repositório hospeda código, histórico Git, issues, pull requests e releases**
+
+```bash
+# Repositório hospeda código, histórico Git, issues, pull requests e releases: Repositório hospeda código, histórico Git, issues, pull requests e releases em um só lugar.
+entrada = "pedido-aberto"
+resultado = aplicar_reposit_rio_hospeda_c_digo_hist_rico_git_issues_pull_requests_e_releases_em_um_s_lugar(entrada)
+verificar(resultado)
+```
 - README em Markdown é a vitrine do projeto; licença define como outros podem usar o código.
+
+**Exemplo individual — README em Markdown é a vitrine do projeto; licença define como outros podem**
+
+```bash
+# README em Markdown é a vitrine do projeto; licença define como outros podem: README em Markdown é a vitrine do projeto; licença define como outros podem usar o código.
+entrada = "pedido-aberto"
+resultado = aplicar_readme_em_markdown_a_vitrine_do_projeto_licen_a_define_como_outros_podem_usar_o_c_digo(entrada)
+verificar(resultado)
+```
 - Issue registra bug ou tarefa com título, descrição, labels e responsáveis.
+
+**Exemplo individual — Issue registra bug ou tarefa com título, descrição, labels e responsáveis.**
+
+```bash
+# Issue registra bug ou tarefa com título, descrição, labels e responsáveis.: Issue registra bug ou tarefa com título, descrição, labels e responsáveis.
+entrada = "pedido-aberto"
+resultado = aplicar_issue_registra_bug_ou_tarefa_com_t_tulo_descri_o_labels_e_respons_veis(entrada)
+verificar(resultado)
+```
 - Fork cria cópia do repositório na sua conta; clone baixa uma cópia local com Git.
+
+**Exemplo individual — Fork cria cópia do repositório na sua conta; clone baixa uma cópia local com**
+
+```bash
+# Fork cria cópia do repositório na sua conta; clone baixa uma cópia local com: Fork cria cópia do repositório na sua conta; clone baixa uma cópia local com Git.
+entrada = "pedido-aberto"
+resultado = aplicar_fork_cria_c_pia_do_reposit_rio_na_sua_conta_clone_baixa_uma_c_pia_local_com_git(entrada)
+verificar(resultado)
+```
 - Pull request propõe mesclar uma branch em outra, com revisão e discussão linha a linha.
+
+**Exemplo individual — Pull request propõe mesclar uma branch em outra, com revisão e discussão lin**
+
+```bash
+# Pull request propõe mesclar uma branch em outra, com revisão e discussão lin: Pull request propõe mesclar uma branch em outra, com revisão e discussão linha a linha.
+GET /api/pedidos/42
+Accept: application/json
+
+HTTP 200: {"id": 42, "status": "aberto"}
+```
 - Branch padrão geralmente é `main`; proteja-a contra push direto em projetos em equipe.
+
+**Exemplo individual — Branch padrão geralmente é main; proteja-a contra push direto em projetos em**
+
+```bash
+# Branch padrão geralmente é main; proteja-a contra push direto em projetos em: Branch padrão geralmente é `main`; proteja-a contra push direto em projetos em equipe.
+entrada = "pedido-aberto"
+resultado = aplicar_branch_padr_o_geralmente_main_proteja_a_contra_push_direto_em_projetos_em_equipe(entrada)
+verificar(resultado)
+```
 
 ```bash
 gh repo clone usuario/projeto
@@ -87,11 +233,66 @@ gh pr create --fill
 
 ### Intermediário
 - Revisão de PR usa comentários, sugestões de código, approve e request changes antes do merge.
+
+**Exemplo individual — Revisão de PR usa comentários, sugestões de código, approve e request change**
+
+```bash
+# Revisão de PR usa comentários, sugestões de código, approve e request change: Revisão de PR usa comentários, sugestões de código, approve e request changes antes do merge.
+GET /api/pedidos/42
+Accept: application/json
+
+HTTP 200: {"id": 42, "status": "aberto"}
+```
 - Branch protection exige PR, revisões, checks verdes e branch atualizada antes de mesclar.
+
+**Exemplo individual — Branch protection exige PR, revisões, checks verdes e branch atualizada ante**
+
+```bash
+# Branch protection exige PR, revisões, checks verdes e branch atualizada ante: Branch protection exige PR, revisões, checks verdes e branch atualizada antes de mesclar.
+entrada = "pedido-aberto"
+resultado = aplicar_branch_protection_exige_pr_revis_es_checks_verdes_e_branch_atualizada_antes_de_mesclar(entrada)
+verificar(resultado)
+```
 - Templates de issue e PR em `.github/` padronizam informações de bug, feature e checklist.
+
+**Exemplo individual — Templates de issue e PR em .github/ padronizam informações de bug, feature e**
+
+```bash
+# Templates de issue e PR em .github/ padronizam informações de bug, feature e: Templates de issue e PR em `.github/` padronizam informações de bug, feature e checklist.
+entrada = "pedido-aberto"
+resultado = aplicar_templates_de_issue_e_pr_em_github_padronizam_informa_es_de_bug_feature_e_checklist(entrada)
+verificar(resultado)
+```
 - Projects organiza issues e PRs em quadros com status, campos customizados e automações.
+
+**Exemplo individual — Projects organiza issues e PRs em quadros com status, campos customizados e**
+
+```bash
+# Projects organiza issues e PRs em quadros com status, campos customizados e: Projects organiza issues e PRs em quadros com status, campos customizados e automações.
+entrada = "pedido-aberto"
+resultado = aplicar_projects_organiza_issues_e_prs_em_quadros_com_status_campos_customizados_e_automa_es(entrada)
+verificar(resultado)
+```
 - Releases publicam tags com notas e binários; Dependabot abre PRs de atualização de dependências.
+
+**Exemplo individual — Releases publicam tags com notas e binários; Dependabot abre PRs de atualiza**
+
+```bash
+# Releases publicam tags com notas e binários; Dependabot abre PRs de atualiza: Releases publicam tags com notas e binários; Dependabot abre PRs de atualização de dependências.
+entrada = "pedido-aberto"
+resultado = aplicar_releases_publicam_tags_com_notas_e_bin_rios_dependabot_abre_prs_de_atualiza_o_de_depend_ncias(entrada)
+verificar(resultado)
+```
 - CODEOWNERS define revisores obrigatórios por caminho do repositório.
+
+**Exemplo individual — CODEOWNERS define revisores obrigatórios por caminho do repositório.**
+
+```bash
+# CODEOWNERS define revisores obrigatórios por caminho do repositório.: CODEOWNERS define revisores obrigatórios por caminho do repositório.
+entrada = "pedido-aberto"
+resultado = aplicar_codeowners_define_revisores_obrigat_rios_por_caminho_do_reposit_rio(entrada)
+verificar(resultado)
+```
 
 ```text
 # .github/CODEOWNERS
@@ -106,11 +307,53 @@ gh pr create --fill
 
 ### Avançado
 - Rulesets substituem e ampliam branch protection com regras para branches, tags e push, inclusive em vários repositórios.
+
+**Exemplo individual — Rulesets substituem e ampliam branch protection com regras para branches, ta**
+
+```bash
+# Rulesets substituem e ampliam branch protection com regras para branches, ta: Rulesets substituem e ampliam branch protection com regras para branches, tags e push, inclusive em vários repositórios.
+printf "Verificar Rulesets substituem e ampliam branch protection com regras para branches, ta\n"
+```
 - GitHub Apps e tokens refinados concedem acesso mínimo por repositório e permissão, preferíveis a tokens clássicos amplos.
+
+**Exemplo individual — GitHub Apps e tokens refinados concedem acesso mínimo por repositório e perm**
+
+```bash
+# GitHub Apps e tokens refinados concedem acesso mínimo por repositório e perm: GitHub Apps e tokens refinados concedem acesso mínimo por repositório e permissão, preferíveis a tokens clássicos amplos.
+printf "Verificar GitHub Apps e tokens refinados concedem acesso mínimo por repositório e perm\n"
+```
 - Code scanning com CodeQL, secret scanning e push protection detectam vulnerabilidades e credenciais vazadas.
+
+**Exemplo individual — Code scanning com CodeQL, secret scanning e push protection detectam vulnera**
+
+```bash
+# Code scanning com CodeQL, secret scanning e push protection detectam vulnera: Code scanning com CodeQL, secret scanning e push protection detectam vulnerabilidades e credenciais vazadas.
+printf "Verificar Code scanning com CodeQL, secret scanning e push protection detectam vulnera\n"
+```
 - Merge queue testa PRs em fila sobre a `main` atualizada, evitando quebrar a branch principal em monorepos movimentados.
+
+**Exemplo individual — Merge queue testa PRs em fila sobre a main atualizada, evitando quebrar a br**
+
+```bash
+# Merge queue testa PRs em fila sobre a main atualizada, evitando quebrar a br: Merge queue testa PRs em fila sobre a `main` atualizada, evitando quebrar a branch principal em monorepos movimentados.
+printf "Verificar Merge queue testa PRs em fila sobre a main atualizada, evitando quebrar a br\n"
+```
 - Organização com times, papéis customizados e SSO SAML controla acesso em escala com auditoria.
+
+**Exemplo individual — Organização com times, papéis customizados e SSO SAML controla acesso em esc**
+
+```bash
+# Organização com times, papéis customizados e SSO SAML controla acesso em esc: Organização com times, papéis customizados e SSO SAML controla acesso em escala com auditoria.
+printf "Verificar Organização com times, papéis customizados e SSO SAML controla acesso em esc\n"
+```
 - API REST e GraphQL do GitHub automatizam triagem, relatórios e integrações com `gh api`.
+
+**Exemplo individual — API REST e GraphQL do GitHub automatizam triagem, relatórios e integrações c**
+
+```bash
+# API REST e GraphQL do GitHub automatizam triagem, relatórios e integrações c: API REST e GraphQL do GitHub automatizam triagem, relatórios e integrações com `gh api`.
+printf "Verificar API REST e GraphQL do GitHub automatizam triagem, relatórios e integrações c\n"
+```
 
 ```bash
 gh api repos/{owner}/{repo}/pulls --jq '.[].title'

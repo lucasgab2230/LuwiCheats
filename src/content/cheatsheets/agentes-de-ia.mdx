@@ -16,17 +16,125 @@ Um agente de IA usa um modelo para escolher ações e ferramentas em resposta a 
 ## Conceitos que o mercado pede
 
 - **Modelo**: interpreta contexto e propõe uma resposta ou chamada de ferramenta; não é fonte infalível de fatos.
+
+**Exemplo individual — Modelo**
+
+```ts
+// Modelo: **Modelo**: interpreta contexto e propõe uma resposta ou chamada de ferramenta; não é fonte infalível de fatos.
+Objetivo: aplicar modelo em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - **Instruções e contexto**: definem objetivo, restrições, arquivos relevantes e formato esperado; contexto irrelevante consome janela e piora foco.
+
+**Exemplo individual — Instruções e contexto**
+
+```ts
+// Instruções e contexto: **Instruções e contexto**: definem objetivo, restrições, arquivos relevantes e formato esperado; contexto irrelevante consome janela e piora foco.
+Objetivo: aplicar instruções e contexto em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - **Ferramenta**: operação declarada ao modelo, como buscar documentação, ler um arquivo ou abrir um PR; valide argumentos e autorização fora do modelo.
+
+**Exemplo individual — Ferramenta**
+
+```ts
+// Ferramenta: **Ferramenta**: operação declarada ao modelo, como buscar documentação, ler um arquivo ou abrir um PR; valide argumentos e autorização fora do modelo.
+Objetivo: aplicar ferramenta em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - **Ciclo do agente**: recebe objetivo, escolhe ação, executa ferramenta, inspeciona resultado e repete até concluir ou atingir um limite.
+
+**Exemplo individual — Ciclo do agente**
+
+```ts
+// Ciclo do agente: **Ciclo do agente**: recebe objetivo, escolhe ação, executa ferramenta, inspeciona resultado e repete até concluir ou atingir um limite.
+Objetivo: aplicar ciclo do agente em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - **Orquestração**: aplicação controla roteamento, estado, retries, chamadas de ferramenta e entrega ao usuário.
+
+**Exemplo individual — Orquestração**
+
+```ts
+// Orquestração: **Orquestração**: aplicação controla roteamento, estado, retries, chamadas de ferramenta e entrega ao usuário.
+Objetivo: aplicar orquestração em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - **Memória e estado**: diferencie histórico da conversa, estado temporário da tarefa e dados persistidos; não guarde informação sem necessidade.
+
+**Exemplo individual — Memória e estado**
+
+```ts
+// Memória e estado: **Memória e estado**: diferencie histórico da conversa, estado temporário da tarefa e dados persistidos; não guarde informação sem necessidade.
+Objetivo: aplicar memória e estado em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - **RAG**: recupera fontes relevantes e as inclui no contexto; exige indexação, controle de acesso e atribuição de origem.
+
+**Exemplo individual — RAG**
+
+```ts
+// RAG: **RAG**: recupera fontes relevantes e as inclui no contexto; exige indexação, controle de acesso e atribuição de origem.
+Objetivo: aplicar rag em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - **Human-in-the-loop**: pede confirmação antes de ação relevante, irreversível ou externa.
+
+**Exemplo individual — Human-in-the-loop**
+
+```ts
+// Human-in-the-loop: **Human-in-the-loop**: pede confirmação antes de ação relevante, irreversível ou externa.
+Objetivo: aplicar human-in-the-loop em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - **Guardrails**: validação determinística de entradas e saídas, escopos de ferramenta, limites de custo e política de dados.
+
+**Exemplo individual — Guardrails**
+
+```ts
+// Guardrails: **Guardrails**: validação determinística de entradas e saídas, escopos de ferramenta, limites de custo e política de dados.
+Objetivo: aplicar guardrails em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - **Avaliação**: conjunto representativo de tarefas, critérios observáveis, taxa de sucesso, qualidade das chamadas, latência e custo.
+
+**Exemplo individual — Avaliação**
+
+```ts
+// Avaliação: **Avaliação**: conjunto representativo de tarefas, critérios observáveis, taxa de sucesso, qualidade das chamadas, latência e custo.
+Objetivo: aplicar avaliação em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - **Observabilidade**: rastreia entrada autorizada, decisão, ferramenta, resultado e erro sem registrar segredos ou dados desnecessários.
+
+**Exemplo individual — Observabilidade**
+
+```ts
+// Observabilidade: **Observabilidade**: rastreia entrada autorizada, decisão, ferramenta, resultado e erro sem registrar segredos ou dados desnecessários.
+Objetivo: aplicar observabilidade em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - **Prompt injection**: conteúdo não confiável pode tentar alterar instruções; trate documentos e páginas como dados e limite o que ferramentas podem fazer.
+
+**Exemplo individual — Prompt injection**
+
+```ts
+// Prompt injection: **Prompt injection**: conteúdo não confiável pode tentar alterar instruções; trate documentos e páginas como dados e limite o que ferramentas podem fa
+Objetivo: aplicar prompt injection em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -77,9 +185,45 @@ async function executar(call: ToolCall, usuarioId: string) {
 ### Básico
 
 - Separe a instrução do agente da solicitação específica do usuário.
+
+**Exemplo individual — Separe a instrução do agente da solicitação específica do usuário.**
+
+```ts
+// Separe a instrução do agente da solicitação específica do usuário.: Separe a instrução do agente da solicitação específica do usuário.
+Objetivo: aplicar separe a instrução do agente da solicitação específica do usuário em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - Dê nomes e descrições concretas às ferramentas e limite-as ao necessário.
+
+**Exemplo individual — Dê nomes e descrições concretas às ferramentas e limite-as ao necessário.**
+
+```ts
+// Dê nomes e descrições concretas às ferramentas e limite-as ao necessário.: Dê nomes e descrições concretas às ferramentas e limite-as ao necessário.
+Objetivo: aplicar dê nomes e descrições concretas às ferramentas e limite-as ao necessário em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - Comece com fluxo curto, limite de iterações e mensagem explícita quando não houver certeza.
+
+**Exemplo individual — Comece com fluxo curto, limite de iterações e mensagem explícita quando não**
+
+```ts
+// Comece com fluxo curto, limite de iterações e mensagem explícita quando não: Comece com fluxo curto, limite de iterações e mensagem explícita quando não houver certeza.
+Objetivo: aplicar comece com fluxo curto, limite de iterações e mensagem explícita quando não houver certeza em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - Mostre ao usuário o que foi feito e o que ainda requer ação humana.
+
+**Exemplo individual — Mostre ao usuário o que foi feito e o que ainda requer ação humana.**
+
+```ts
+// Mostre ao usuário o que foi feito e o que ainda requer ação humana.: Mostre ao usuário o que foi feito e o que ainda requer ação humana.
+Objetivo: aplicar mostre ao usuário o que foi feito e o que ainda requer ação humana em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 
 ```text
 Objetivo: localize a página oficial que descreve a configuração X.
@@ -90,9 +234,45 @@ Responda com resumo curto e URL da fonte; não invente detalhes ausentes.
 ### Intermediário
 
 - Valide os argumentos da ferramenta com esquema no lado da aplicação.
+
+**Exemplo individual — Valide os argumentos da ferramenta com esquema no lado da aplicação.**
+
+```ts
+// Valide os argumentos da ferramenta com esquema no lado da aplicação.: Valide os argumentos da ferramenta com esquema no lado da aplicação.
+Objetivo: aplicar valide os argumentos da ferramenta com esquema no lado da aplicação em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - Separe ferramentas de leitura das que alteram estado; aplique permissão por usuário e recurso.
+
+**Exemplo individual — Separe ferramentas de leitura das que alteram estado; aplique permissão por**
+
+```ts
+// Separe ferramentas de leitura das que alteram estado; aplique permissão por: Separe ferramentas de leitura das que alteram estado; aplique permissão por usuário e recurso.
+Objetivo: aplicar separe ferramentas de leitura das que alteram estado; aplique permissão por usuário e recurso em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - Torne retries idempotentes quando uma ação pode ser repetida após timeout.
+
+**Exemplo individual — Torne retries idempotentes quando uma ação pode ser repetida após timeout.**
+
+```ts
+// Torne retries idempotentes quando uma ação pode ser repetida após timeout.: Torne retries idempotentes quando uma ação pode ser repetida após timeout.
+Objetivo: aplicar torne retries idempotentes quando uma ação pode ser repetida após timeout em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - Teste casos sem resultados, fonte conflitante, argumentos inválidos e ferramenta indisponível.
+
+**Exemplo individual — Teste casos sem resultados, fonte conflitante, argumentos inválidos e ferram**
+
+```ts
+// Teste casos sem resultados, fonte conflitante, argumentos inválidos e ferram: Teste casos sem resultados, fonte conflitante, argumentos inválidos e ferramenta indisponível.
+Tarefa: criar teste para a regra de desconto.
+Contexto: desconto não pode deixar o total negativo.
+Critério: inclua caso limite e execute a suíte relevante.
+```
 
 ```ts
 const toolArgs = z.object({
@@ -106,10 +286,55 @@ if (!parsed.success) throw new Error("Argumentos de busca inválidos");
 ### Avançado
 
 - Compare o agente com baseline determinístico e avalie em conjunto fixo antes de trocar modelo ou prompt.
+
+**Exemplo individual — Compare o agente com baseline determinístico e avalie em conjunto fixo antes**
+
+```ts
+// Compare o agente com baseline determinístico e avalie em conjunto fixo antes: Compare o agente com baseline determinístico e avalie em conjunto fixo antes de trocar modelo ou prompt.
+Objetivo: aplicar compare o agente com baseline determinístico e avalie em conjunto fixo antes de trocar modelo ou prompt em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - Use tracing para atribuir falhas a recuperação, raciocínio, ferramenta, política ou apresentação.
+
+**Exemplo individual — Use tracing para atribuir falhas a recuperação, raciocínio, ferramenta, polí**
+
+```ts
+// Use tracing para atribuir falhas a recuperação, raciocínio, ferramenta, polí: Use tracing para atribuir falhas a recuperação, raciocínio, ferramenta, política ou apresentação.
+Objetivo: aplicar use tracing para atribuir falhas a recuperação, raciocínio, ferramenta, política ou apresentação em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - Faça defesa em profundidade contra prompt injection: isolamento de dados, autorização fora do modelo e confirmação de escrita.
+
+**Exemplo individual — Faça defesa em profundidade contra prompt injection**
+
+```ts
+// Faça defesa em profundidade contra prompt injection: Faça defesa em profundidade contra prompt injection: isolamento de dados, autorização fora do modelo e confirmação de escrita.
+Objetivo: aplicar faça defesa em profundidade contra prompt injection em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - Defina orçamento de tokens, chamadas, wall-clock e ferramentas por execução; interrompa com estado recuperável.
+
+**Exemplo individual — Defina orçamento de tokens, chamadas, wall-clock e ferramentas por execução**
+
+```ts
+// Defina orçamento de tokens, chamadas, wall-clock e ferramentas por execução: Defina orçamento de tokens, chamadas, wall-clock e ferramentas por execução; interrompa com estado recuperável.
+Objetivo: aplicar defina orçamento de tokens, chamadas, wall-clock e ferramentas por execução; interrompa com estado recuperável em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 - Em multiagente, especifique contratos entre papéis e só adicione agentes quando houver ganho mensurável.
+
+**Exemplo individual — Em multiagente, especifique contratos entre papéis e só adicione agentes qua**
+
+```ts
+// Em multiagente, especifique contratos entre papéis e só adicione agentes qua: Em multiagente, especifique contratos entre papéis e só adicione agentes quando houver ganho mensurável.
+Objetivo: aplicar em multiagente, especifique contratos entre papéis e só adicione agentes quando houver ganho mensurável em uma tarefa delimitada.
+Contexto: preserve a API pública e os testes existentes.
+Saída esperada: mudança pequena, verificável e com resultado informado.
+```
 
 ## Checklist de produção e entrevista
 

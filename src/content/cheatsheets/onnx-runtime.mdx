@@ -14,15 +14,105 @@ ONNX Runtime executa modelo exportado de PyTorch/TF/sklearn com otimização de 
 
 ## Conceitos que o mercado pede
 - **Exportação ONNX**: opset compatível, `input_names/output_names`, `dynamic_axes` para batch variável e exemplo representativo.
+
+**Exemplo individual — Exportação ONNX**
+
+```python
+// Exportação ONNX: **Exportação ONNX**: opset compatível, `input_names/output_names`, `dynamic_axes` para batch variável e exemplo representativo.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 - **InferenceSession**: carrega grafo otimizado; criar sessão é caro, reutilize uma por processo/modelo.
+
+**Exemplo individual — InferenceSession**
+
+```python
+// InferenceSession: **InferenceSession**: carrega grafo otimizado; criar sessão é caro, reutilize uma por processo/modelo.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 - **Providers**: `CPUExecutionProvider`, `CUDAExecutionProvider`, `TensorRTExecutionProvider`, CoreML/DirectML; ordem é prioridade.
+
+**Exemplo individual — Providers**
+
+```python
+// Providers: **Providers**: `CPUExecutionProvider`, `CUDAExecutionProvider`, `TensorRTExecutionProvider`, CoreML/DirectML; ordem é prioridade.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 - **Inputs/outputs**: `session.get_inputs()` expõe nome, shape com `None` dinâmico e tipo `tensor(float)`.
+
+**Exemplo individual — Inputs/outputs**
+
+```python
+// Inputs/outputs: **Inputs/outputs**: `session.get_inputs()` expõe nome, shape com `None` dinâmico e tipo `tensor(float)`.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 - **Pré/pós-processamento fora do grafo**: resize, normalização NCHW, softmax/NMS precisam replicar o treino exatamente.
+
+**Exemplo individual — Pré/pós-processamento fora do grafo**
+
+```python
+// Pré/pós-processamento fora do grafo: **Pré/pós-processamento fora do grafo**: resize, normalização NCHW, softmax/NMS precisam replicar o treino exatamente.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 - **SessionOptions**: `graph_optimization_level`, `intra_op_num_threads`, `inter_op_num_threads` e execution mode.
+
+**Exemplo individual — SessionOptions**
+
+```python
+// SessionOptions: **SessionOptions**: `graph_optimization_level`, `intra_op_num_threads`, `inter_op_num_threads` e execution mode.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 - **Quantização**: dynamic para MatMul/Gemm, static int8 com calibração; meça acurácia e latência, nem sempre CPU ganha.
+
+**Exemplo individual — Quantização**
+
+```python
+// Quantização: **Quantização**: dynamic para MatMul/Gemm, static int8 com calibração; meça acurácia e latência, nem sempre CPU ganha.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 - **IO Binding**: evita cópia CPU-GPU reutilizando buffers em inferência CUDA de alto throughput.
+
+**Exemplo individual — IO Binding**
+
+```python
+// IO Binding: **IO Binding**: evita cópia CPU-GPU reutilizando buffers em inferência CUDA de alto throughput.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 - **ORT format e ORT Mobile**: modelo reduzido para runtime enxuto em edge.
+
+**Exemplo individual — ORT format e ORT Mobile**
+
+```python
+// ORT format e ORT Mobile: **ORT format e ORT Mobile**: modelo reduzido para runtime enxuto em edge.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 - **Validação numérica**: compare saída ONNX vs framework com `np.allclose` e tolerância por dtype.
+
+**Exemplo individual — Validação numérica**
+
+```python
+// Validação numérica: **Validação numérica**: compare saída ONNX vs framework com `np.allclose` e tolerância por dtype.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -73,10 +163,55 @@ print(logits.shape)
 
 ### Básico
 - ONNX é um formato aberto para modelos de ML; ONNX Runtime executa esse modelo em várias plataformas.
+
+**Exemplo individual — ONNX é um formato aberto para modelos de ML; ONNX Runtime executa esse model**
+
+```python
+// ONNX é um formato aberto para modelos de ML; ONNX Runtime executa esse model: ONNX é um formato aberto para modelos de ML; ONNX Runtime executa esse modelo em várias plataformas.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 - Você treina em PyTorch ou TensorFlow, exporta para `.onnx` e infere sem o framework de treino.
+
+**Exemplo individual — Você treina em PyTorch ou TensorFlow, exporta para .onnx e infere sem o fram**
+
+```python
+// Você treina em PyTorch ou TensorFlow, exporta para .onnx e infere sem o fram: Você treina em PyTorch ou TensorFlow, exporta para `.onnx` e infere sem o framework de treino.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 - Conceitos: `InferenceSession` carrega o modelo, entradas e saídas têm nome, tipo e shape.
+
+**Exemplo individual — Conceitos**
+
+```python
+// Conceitos: Conceitos: `InferenceSession` carrega o modelo, entradas e saídas têm nome, tipo e shape.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 - Providers de execução: CPU, CUDA, DirectML, CoreML e outros aceleradores.
+
+**Exemplo individual — Providers de execução**
+
+```python
+// Providers de execução: Providers de execução: CPU, CUDA, DirectML, CoreML e outros aceleradores.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 - Instale com `pip install onnxruntime` ou `onnxruntime-gpu` para GPU NVIDIA.
+
+**Exemplo individual — Instale com pip install onnxruntime ou onnxruntime-gpu para GPU NVIDIA.**
+
+```python
+// Instale com pip install onnxruntime ou onnxruntime-gpu para GPU NVIDIA.: Instale com `pip install onnxruntime` ou `onnxruntime-gpu` para GPU NVIDIA.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 
 ```python
 import onnxruntime as ort
@@ -92,10 +227,55 @@ print(saidas[0].shape)
 
 ### Intermediário
 - Exportar do PyTorch com `torch.onnx.export`, definindo `input_names`, `output_names` e `dynamic_axes` para batch variável.
+
+**Exemplo individual — Exportar do PyTorch com torch.onnx.export, definindo inputnames, outputnames**
+
+```python
+// Exportar do PyTorch com torch.onnx.export, definindo inputnames, outputnames: Exportar do PyTorch com `torch.onnx.export`, definindo `input_names`, `output_names` e `dynamic_axes` para batch variável.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 - Pré e pós-processamento fora do modelo: normalização, resize e softmax devem bater com o treino.
+
+**Exemplo individual — Pré e pós-processamento fora do modelo**
+
+```python
+// Pré e pós-processamento fora do modelo: Pré e pós-processamento fora do modelo: normalização, resize e softmax devem bater com o treino.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 - `SessionOptions` controla threads intra e inter operação, otimização de grafo e log.
+
+**Exemplo individual — SessionOptions controla threads intra e inter operação, otimização de grafo**
+
+```python
+// SessionOptions controla threads intra e inter operação, otimização de grafo: `SessionOptions` controla threads intra e inter operação, otimização de grafo e log.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 - Validar paridade: comparar saída ONNX com a do framework usando tolerância numérica.
+
+**Exemplo individual — Validar paridade**
+
+```python
+// Validar paridade: Validar paridade: comparar saída ONNX com a do framework usando tolerância numérica.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 - Quantização dinâmica e estática para reduzir tamanho e acelerar CPU, medindo perda de acurácia.
+
+**Exemplo individual — Quantização dinâmica e estática para reduzir tamanho e acelerar CPU, medindo**
+
+```python
+// Quantização dinâmica e estática para reduzir tamanho e acelerar CPU, medindo: Quantização dinâmica e estática para reduzir tamanho e acelerar CPU, medindo perda de acurácia.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 
 ```python
 import torch
@@ -112,10 +292,55 @@ torch.onnx.export(
 
 ### Avançado
 - Otimizações de grafo: fusão de operadores, constant folding e formatos otimizados por provider.
+
+**Exemplo individual — Otimizações de grafo**
+
+```python
+// Otimizações de grafo: Otimizações de grafo: fusão de operadores, constant folding e formatos otimizados por provider.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 - Inferência em lote, IO Binding para evitar cópias CPU-GPU e sessões reutilizadas entre requisições.
+
+**Exemplo individual — Inferência em lote, IO Binding para evitar cópias CPU-GPU e sessões reutiliz**
+
+```python
+// Inferência em lote, IO Binding para evitar cópias CPU-GPU e sessões reutiliz: Inferência em lote, IO Binding para evitar cópias CPU-GPU e sessões reutilizadas entre requisições.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 - Deploy: servidor com FastAPI, navegador com ONNX Runtime Web (WASM/WebGPU) e mobile com ORT Mobile.
+
+**Exemplo individual — Deploy**
+
+```python
+// Deploy: Deploy: servidor com FastAPI, navegador com ONNX Runtime Web (WASM/WebGPU) e mobile com ORT Mobile.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 - Modelos grandes: pesos externos, precisão mista FP16/INT8 e atenção a ops não suportadas por provider.
+
+**Exemplo individual — Modelos grandes**
+
+```python
+// Modelos grandes: Modelos grandes: pesos externos, precisão mista FP16/INT8 e atenção a ops não suportadas por provider.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 - Observabilidade: benchmark com `onnxruntime_perf_test`, profiling de operadores e fallback entre providers.
+
+**Exemplo individual — Observabilidade**
+
+```python
+// Observabilidade: Observabilidade: benchmark com `onnxruntime_perf_test`, profiling de operadores e fallback entre providers.
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+nome = sessao.get_inputs()[0].name
+resultado = sessao.run(None, {nome: lote_numpy})[0]
+```
 
 ```javascript
 import * as ort from 'onnxruntime-node';

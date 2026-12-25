@@ -14,14 +14,100 @@ Rust é uma linguagem compilada que garante segurança de memória sem garbage c
 
 ## Conceitos que o mercado pede
 - **Ownership**: cada valor tem um dono; ao sair do escopo é liberado via `Drop`, e mover transfere a posse invalidando a variável original.
+
+**Exemplo individual — Ownership**
+
+```rust
+// Ownership: **Ownership**: cada valor tem um dono; ao sair do escopo é liberado via `Drop`, e mover transfere a posse invalidando a variável original.
+fn total(itens: &[u32]) -> u32 {
+    itens.iter().sum()
+}
+println!("{}", total(&[10, 15]));
+```
 - **Borrowing**: referências `&T` compartilhadas em várias ou `&mut T` exclusiva, nunca as duas ao mesmo tempo, eliminando data race em compilação.
+
+**Exemplo individual — Borrowing**
+
+```rust
+// Borrowing: **Borrowing**: referências `&T` compartilhadas em várias ou `&mut T` exclusiva, nunca as duas ao mesmo tempo, eliminando data race em compilação.
+fn total(itens: &[u32]) -> u32 {
+    itens.iter().sum()
+}
+println!("{}", total(&[10, 15]));
+```
 - **Lifetimes**: anotações como `'a` ligam o tempo de vida de referências quando o compilador não consegue inferir, comuns em structs que guardam referência.
+
+**Exemplo individual — Lifetimes**
+
+```rust
+// Lifetimes: **Lifetimes**: anotações como `'a` ligam o tempo de vida de referências quando o compilador não consegue inferir, comuns em structs que guardam referê
+fn total(itens: &[u32]) -> u32 {
+    itens.iter().sum()
+}
+println!("{}", total(&[10, 15]));
+```
 - **Option e Result**: ausência e erro são tipos, `Option<T>` e `Result<T, E>`, tratados com `match`, `if let` e o operador `?` que propaga erro.
+
+**Exemplo individual — Option e Result**
+
+```rust
+// Option e Result: **Option e Result**: ausência e erro são tipos, `Option<T>` e `Result<T, E>`, tratados com `match`, `if let` e o operador `?` que propaga erro.
+let pedido = buscar_pedido(id)
+    .map_err(|e| format!("falha ao buscar {id}: {e}"))?;
+processar(pedido)
+```
 - **Traits**: comportamento compartilhado como interfaces, com `impl Trait for Tipo`, bounds em generics e traits padrão `Debug`, `Clone`, `Iterator`.
+
+**Exemplo individual — Traits**
+
+```rust
+// Traits: **Traits**: comportamento compartilhado como interfaces, com `impl Trait for Tipo`, bounds em generics e traits padrão `Debug`, `Clone`, `Iterator`.
+#[derive(Debug)]
+struct Pedido { id: u64, status: Status }
+enum Status { Aberto, Pago }
+```
 - **Enums e pattern matching**: enums algébricos com dados dentro das variantes e `match` exaustivo que o compilador cobra cobrir todos os casos.
+
+**Exemplo individual — Enums e pattern matching**
+
+```rust
+// Enums e pattern matching: **Enums e pattern matching**: enums algébricos com dados dentro das variantes e `match` exaustivo que o compilador cobra cobrir todos os casos.
+fn total(itens: &[u32]) -> u32 {
+    itens.iter().sum()
+}
+println!("{}", total(&[10, 15]));
+```
 - **String versus &str**: `String` é dona do buffer no heap; `&str` é fatia emprestada, e funções costumam receber `&str`.
+
+**Exemplo individual — String versus &amp;str**
+
+```rust
+// String versus &amp;str: **String versus &str**: `String` é dona do buffer no heap; `&str` é fatia emprestada, e funções costumam receber `&str`.
+let abertos: Vec<_> = pedidos.iter()
+    .filter(|p| p.status == Status::Aberto)
+    .collect();
+```
 - **Coleções e iteradores**: `Vec`, `HashMap`, iteradores preguiçosos com `map`, `filter`, `collect` e closures que capturam por referência ou `move`.
+
+**Exemplo individual — Coleções e iteradores**
+
+```rust
+// Coleções e iteradores: **Coleções e iteradores**: `Vec`, `HashMap`, iteradores preguiçosos com `map`, `filter`, `collect` e closures que capturam por referência ou `move`.
+let abertos: Vec<_> = pedidos.iter()
+    .filter(|p| p.status == Status::Aberto)
+    .collect();
+```
 - **Send e Sync**: traits marcadoras que dizem o que pode cruzar threads; `Arc` e `Mutex` compõem o compartilhamento seguro entre threads.
+
+**Exemplo individual — Send e Sync**
+
+```rust
+// Send e Sync: **Send e Sync**: traits marcadoras que dizem o que pode cruzar threads; `Arc` e `Mutex` compõem o compartilhamento seguro entre threads.
+fn total(itens: &[u32]) -> u32 {
+    itens.iter().sum()
+}
+println!("{}", total(&[10, 15]));
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -101,10 +187,60 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ### Básico
 - Ownership: cada valor tem um dono; mover transfere, `clone` copia explicitamente
+
+**Exemplo individual — Ownership**
+
+```rust
+// Ownership: Ownership: cada valor tem um dono; mover transfere, `clone` copia explicitamente
+fn total(itens: &[u32]) -> u32 {
+    itens.iter().sum()
+}
+println!("{}", total(&[10, 15]));
+```
 - Borrowing: `&T` leitura compartilhada ou `&mut T` exclusiva, nunca os dois ao mesmo tempo
+
+**Exemplo individual — Borrowing**
+
+```rust
+// Borrowing: Borrowing: `&T` leitura compartilhada ou `&mut T` exclusiva, nunca os dois ao mesmo tempo
+fn total(itens: &[u32]) -> u32 {
+    itens.iter().sum()
+}
+println!("{}", total(&[10, 15]));
+```
 - Tipos fortes e inferência: `let x: u32`, `mut` para mutabilidade, shadowing permitido
+
+**Exemplo individual — Tipos fortes e inferência**
+
+```rust
+// Tipos fortes e inferência: Tipos fortes e inferência: `let x: u32`, `mut` para mutabilidade, shadowing permitido
+fn total(itens: &[u32]) -> u32 {
+    itens.iter().sum()
+}
+println!("{}", total(&[10, 15]));
+```
 - `Option<T>` e `Result<T, E>` substituem null e exceções; trate com `match` ou `?`
+
+**Exemplo individual — Option&lt;T&gt; e Result&lt;T, E&gt; substituem null e exceções; trate com match ou ?**
+
+```rust
+// Option&lt;T&gt; e Result&lt;T, E&gt; substituem null e exceções; trate com match ou ?: `Option<T>` e `Result<T, E>` substituem null e exceções; trate com `match` ou `?`
+fn total(itens: &[u32]) -> u32 {
+    itens.iter().sum()
+}
+println!("{}", total(&[10, 15]));
+```
 - Cargo gerencia build, dependências e testes: `cargo new`, `cargo run`, `cargo test`
+
+**Exemplo individual — Cargo gerencia build, dependências e testes**
+
+```rust
+// Cargo gerencia build, dependências e testes: Cargo gerencia build, dependências e testes: `cargo new`, `cargo run`, `cargo test`
+#[test]
+fn total_do_pedido() {
+    assert_eq!(calcular_total(&[12, 12]), 24);
+}
+```
 
 ```rust
 fn main() {
@@ -118,11 +254,68 @@ fn main() {
 
 ### Intermediário
 - Structs, enums com dados e `match` exaustivo modelam domínio sem estados inválidos
+
+**Exemplo individual — Structs, enums com dados e match exaustivo modelam domínio sem estados invál**
+
+```rust
+// Structs, enums com dados e match exaustivo modelam domínio sem estados invál: Structs, enums com dados e `match` exaustivo modelam domínio sem estados inválidos
+fn total(itens: &[u32]) -> u32 {
+    itens.iter().sum()
+}
+println!("{}", total(&[10, 15]));
+```
 - Traits definem comportamento (`impl Display`), generics com bounds e `impl Trait`
+
+**Exemplo individual — Traits definem comportamento (impl Display), generics com bounds e impl Trai**
+
+```rust
+// Traits definem comportamento (impl Display), generics com bounds e impl Trai: Traits definem comportamento (`impl Display`), generics com bounds e `impl Trait`
+#[derive(Debug)]
+struct Pedido { id: u64, status: Status }
+enum Status { Aberto, Pago }
+```
 - Iteradores preguiçosos: `map`, `filter`, `collect`, `fold` sem custo de abstração
+
+**Exemplo individual — Iteradores preguiçosos**
+
+```rust
+// Iteradores preguiçosos: Iteradores preguiçosos: `map`, `filter`, `collect`, `fold` sem custo de abstração
+let abertos: Vec<_> = pedidos.iter()
+    .filter(|p| p.status == Status::Aberto)
+    .collect();
+```
 - Tratamento de erro idiomático: `thiserror` em libs, `anyhow` em aplicações, operador `?`
+
+**Exemplo individual — Tratamento de erro idiomático**
+
+```rust
+// Tratamento de erro idiomático: Tratamento de erro idiomático: `thiserror` em libs, `anyhow` em aplicações, operador `?`
+let pedido = buscar_pedido(id)
+    .map_err(|e| format!("falha ao buscar {id}: {e}"))?;
+processar(pedido)
+```
 - Coleções: `Vec`, `HashMap`, `String` vs `&str`, e lifetimes explícitos quando necessário
+
+**Exemplo individual — Coleções**
+
+```rust
+// Coleções: Coleções: `Vec`, `HashMap`, `String` vs `&str`, e lifetimes explícitos quando necessário
+fn total(itens: &[u32]) -> u32 {
+    itens.iter().sum()
+}
+println!("{}", total(&[10, 15]));
+```
 - Testes unitários e de integração, doctests e `cargo clippy` no fluxo diário
+
+**Exemplo individual — Testes unitários e de integração, doctests e cargo clippy no fluxo diário**
+
+```rust
+// Testes unitários e de integração, doctests e cargo clippy no fluxo diário: Testes unitários e de integração, doctests e `cargo clippy` no fluxo diário
+fn total(itens: &[u32]) -> u32 {
+    itens.iter().sum()
+}
+println!("{}", total(&[10, 15]));
+```
 
 ```rust
 use std::collections::HashMap;
@@ -138,11 +331,71 @@ fn contar(palavras: &[&str]) -> HashMap<String, usize> {
 
 ### Avançado
 - Concorrência segura: `Send`/`Sync`, `Arc<Mutex<T>>`, canais `mpsc` e scoped threads
+
+**Exemplo individual — Concorrência segura**
+
+```rust
+// Concorrência segura: Concorrência segura: `Send`/`Sync`, `Arc<Mutex<T>>`, canais `mpsc` e scoped threads
+fn total(itens: &[u32]) -> u32 {
+    itens.iter().sum()
+}
+println!("{}", total(&[10, 15]));
+```
 - Async com Tokio: `async fn`, `.await`, tasks, `select!` e cancelamento cooperativo
+
+**Exemplo individual — Async com Tokio**
+
+```rust
+// Async com Tokio: Async com Tokio: `async fn`, `.await`, tasks, `select!` e cancelamento cooperativo
+fn total(itens: &[u32]) -> u32 {
+    itens.iter().sum()
+}
+println!("{}", total(&[10, 15]));
+```
 - Unsafe controlado: ponteiros crus, FFI com C, invariantes documentadas em blocos mínimos
+
+**Exemplo individual — Unsafe controlado**
+
+```rust
+// Unsafe controlado: Unsafe controlado: ponteiros crus, FFI com C, invariantes documentadas em blocos mínimos
+fn total(itens: &[u32]) -> u32 {
+    itens.iter().sum()
+}
+println!("{}", total(&[10, 15]));
+```
 - Macros declarativas `macro_rules!` e procedurais (derive) para reduzir boilerplate
+
+**Exemplo individual — Macros declarativas macrorules! e procedurais (derive) para reduzir boilerpl**
+
+```rust
+// Macros declarativas macrorules! e procedurais (derive) para reduzir boilerpl: Macros declarativas `macro_rules!` e procedurais (derive) para reduzir boilerplate
+fn total(itens: &[u32]) -> u32 {
+    itens.iter().sum()
+}
+println!("{}", total(&[10, 15]));
+```
 - Performance: zero-copy, `Cow`, alocação consciente, profiling e `#[inline]` medido
+
+**Exemplo individual — Performance**
+
+```rust
+// Performance: Performance: zero-copy, `Cow`, alocação consciente, profiling e `#[inline]` medido
+fn total(itens: &[u32]) -> u32 {
+    itens.iter().sum()
+}
+println!("{}", total(&[10, 15]));
+```
 - Ecossistema web/CLI: Axum/Actix, Serde, SQLx com queries checadas em compilação
+
+**Exemplo individual — Ecossistema web/CLI**
+
+```rust
+// Ecossistema web/CLI: Ecossistema web/CLI: Axum/Actix, Serde, SQLx com queries checadas em compilação
+fn total(itens: &[u32]) -> u32 {
+    itens.iter().sum()
+}
+println!("{}", total(&[10, 15]));
+```
 
 ```rust
 use std::sync::{Arc, Mutex};

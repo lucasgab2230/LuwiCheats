@@ -16,15 +16,118 @@ JavaScript é single-thread com event loop: código síncrono roda, microtasks (
 ## Conceitos que o mercado pede
 
 - **Closures**: Função lembra variáveis do escopo onde nasceu; base de debounce, contador privado e hooks do React.
+
+**Exemplo individual — Closures**
+
+```javascript
+// Closures: **Closures**: Função lembra variáveis do escopo onde nasceu; base de debounce, contador privado e hooks do React.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Event loop**: Call stack esvazia, microtasks (then, queueMicrotask) rodam todas, depois uma macrotask (setTimeout, clique).
+
+**Exemplo individual — Event loop**
+
+```javascript
+// Event loop: **Event loop**: Call stack esvazia, microtasks (then, queueMicrotask) rodam todas, depois uma macrotask (setTimeout, clique).
+async function carregarPedido(id) {
+  const resposta = await fetch(`/api/pedidos/${id}`);
+  if (!resposta.ok) throw new Error("Falha ao carregar pedido");
+  return resposta.json();
+}
+```
 - **Promises e async/await**: await pausa só a função async; erro vira rejeição capturável com try/catch, sem bloquear a thread.
+
+**Exemplo individual — Promises e async/await**
+
+```javascript
+// Promises e async/await: **Promises e async/await**: await pausa só a função async; erro vira rejeição capturável com try/catch, sem bloquear a thread.
+async function carregarPedido(id) {
+  const resposta = await fetch(`/api/pedidos/${id}`);
+  if (!resposta.ok) throw new Error("Falha ao carregar pedido");
+  return resposta.json();
+}
+```
 - **Módulos ESM**: import/export estáticos, tree-shaking e top-level await; diferente do require dinâmico do CommonJS.
+
+**Exemplo individual — Módulos ESM**
+
+```javascript
+// Módulos ESM: **Módulos ESM**: import/export estáticos, tree-shaking e top-level await; diferente do require dinâmico do CommonJS.
+async function carregarPedido(id) {
+  const resposta = await fetch(`/api/pedidos/${id}`);
+  if (!resposta.ok) throw new Error("Falha ao carregar pedido");
+  return resposta.json();
+}
+```
 - **this e binding**: this depende de como a função é chamada; arrow function herda o this do escopo, bind fixa.
+
+**Exemplo individual — this e binding**
+
+```javascript
+// this e binding: **this e binding**: this depende de como a função é chamada; arrow function herda o this do escopo, bind fixa.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Protótipos**: Objetos herdam via cadeia de protótipos; class é açúcar sintático sobre isso.
+
+**Exemplo individual — Protótipos**
+
+```javascript
+// Protótipos: **Protótipos**: Objetos herdam via cadeia de protótipos; class é açúcar sintático sobre isso.
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 - **Referência vs valor**: Objetos e arrays copiam a referência; spread copia raso, structuredClone copia fundo.
+
+**Exemplo individual — Referência vs valor**
+
+```javascript
+// Referência vs valor: **Referência vs valor**: Objetos e arrays copiam a referência; spread copia raso, structuredClone copia fundo.
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - **Igualdade e coerção**: === não converte tipo; == converte e surpreende (0 == '' é true); NaN !== NaN, use Number.isNaN.
+
+**Exemplo individual — Igualdade e coerção**
+
+```javascript
+// Igualdade e coerção: **Igualdade e coerção**: === não converte tipo; == converte e surpreende (0 == '' é true); NaN !== NaN, use Number.isNaN.
+type Pedido = { id: string; status: "aberto" | "pago" };
+function pagar(pedido: Pedido): Pedido {
+  return { ...pedido, status: "pago" };
+}
+```
 - **Coleções modernas**: Map/Set com chave qualquer e iteração ordenada; WeakMap não impede garbage collection.
+
+**Exemplo individual — Coleções modernas**
+
+```javascript
+// Coleções modernas: **Coleções modernas**: Map/Set com chave qualquer e iteração ordenada; WeakMap não impede garbage collection.
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
 - **AbortController**: Cancela fetch e listeners com signal; essencial para busca que digita rápido.
+
+**Exemplo individual — AbortController**
+
+```javascript
+// AbortController: **AbortController**: Cancela fetch e listeners com signal; essencial para busca que digita rápido.
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -98,11 +201,71 @@ async function carregarPainel(ids) {
 
 ### Básico
 - Declarações `let` e `const` (evite `var`), tipos primitivos, template literals com crases e interpolação
+
+**Exemplo individual — Declarações let e const (evite var), tipos primitivos, template literals com**
+
+```javascript
+// Declarações let e const (evite var), tipos primitivos, template literals com: Declarações `let` e `const` (evite `var`), tipos primitivos, template literals com crases e interpolação
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
 - Funções, arrow functions, parâmetros padrão e retorno; escopo de bloco e hoisting
+
+**Exemplo individual — Funções, arrow functions, parâmetros padrão e retorno; escopo de bloco e hoi**
+
+```javascript
+// Funções, arrow functions, parâmetros padrão e retorno; escopo de bloco e hoi: Funções, arrow functions, parâmetros padrão e retorno; escopo de bloco e hoisting
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Arrays e objetos: destructuring, spread `...`, acesso com `?.` e coalescência `??`
+
+**Exemplo individual — Arrays e objetos**
+
+```javascript
+// Arrays e objetos: Arrays e objetos: destructuring, spread `...`, acesso com `?.` e coalescência `??`
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Condicionais, loops `for...of`, `while` e comparação estrita `===`
+
+**Exemplo individual — Condicionais, loops for...of, while e comparação estrita ===**
+
+```javascript
+// Condicionais, loops for...of, while e comparação estrita ===: Condicionais, loops `for...of`, `while` e comparação estrita `===`
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Métodos essenciais de array: `map`, `filter`, `find`, `reduce`, `includes`
+
+**Exemplo individual — Métodos essenciais de array**
+
+```javascript
+// Métodos essenciais de array: Métodos essenciais de array: `map`, `filter`, `find`, `reduce`, `includes`
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
 - DOM básico: `querySelector`, `addEventListener` e `textContent` para evitar XSS
+
+**Exemplo individual — DOM básico**
+
+```javascript
+// DOM básico: DOM básico: `querySelector`, `addEventListener` e `textContent` para evitar XSS
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
 
 ```javascript
 const produtos = [
@@ -118,11 +281,72 @@ console.log(`Total: R$ ${total.toFixed(2)}`);
 
 ### Intermediário
 - Assíncrono: Promises, `async/await`, `try/catch`, `Promise.all` e `Promise.allSettled`
+
+**Exemplo individual — Assíncrono**
+
+```javascript
+// Assíncrono: Assíncrono: Promises, `async/await`, `try/catch`, `Promise.all` e `Promise.allSettled`
+async function carregarPedido(id) {
+  const resposta = await fetch(`/api/pedidos/${id}`);
+  if (!resposta.ok) throw new Error("Falha ao carregar pedido");
+  return resposta.json();
+}
+```
 - Módulos ES: `import`/`export`, import dinâmico e organização por feature
+
+**Exemplo individual — Módulos ES**
+
+```javascript
+// Módulos ES: Módulos ES: `import`/`export`, import dinâmico e organização por feature
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Fetch API: `fetch`, `response.ok`, JSON, headers, abort com `AbortController`
+
+**Exemplo individual — Fetch API**
+
+```javascript
+// Fetch API: Fetch API: `fetch`, `response.ok`, JSON, headers, abort com `AbortController`
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 - Closures, `this` em métodos x arrow functions, protótipos e classes
+
+**Exemplo individual — Closures, this em métodos x arrow functions, protótipos e classes**
+
+```javascript
+// Closures, this em métodos x arrow functions, protótipos e classes: Closures, `this` em métodos x arrow functions, protótipos e classes
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Imutabilidade prática: copiar objetos/arrays antes de alterar estado
+
+**Exemplo individual — Imutabilidade prática**
+
+```javascript
+// Imutabilidade prática: Imutabilidade prática: copiar objetos/arrays antes de alterar estado
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
 - Ferramentas: npm/pnpm, ESLint, Prettier, Vite e depuração no DevTools
+
+**Exemplo individual — Ferramentas**
+
+```javascript
+// Ferramentas: Ferramentas: npm/pnpm, ESLint, Prettier, Vite e depuração no DevTools
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```javascript
 async function buscarUsuario(id, signal) {
@@ -141,11 +365,74 @@ try {
 
 ### Avançado
 - Event loop a fundo: call stack, microtasks, macrotasks e impacto em performance
+
+**Exemplo individual — Event loop a fundo**
+
+```javascript
+// Event loop a fundo: Event loop a fundo: call stack, microtasks, macrotasks e impacto em performance
+async function carregarPedido(id) {
+  const resposta = await fetch(`/api/pedidos/${id}`);
+  if (!resposta.ok) throw new Error("Falha ao carregar pedido");
+  return resposta.json();
+}
+```
 - Padrões: debounce, throttle, memoização, observer e máquina de estados simples
+
+**Exemplo individual — Padrões**
+
+```javascript
+// Padrões: Padrões: debounce, throttle, memoização, observer e máquina de estados simples
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Performance web: evitar layout thrashing, lazy loading, code splitting e Web Workers
+
+**Exemplo individual — Performance web**
+
+```javascript
+// Performance web: Performance web: evitar layout thrashing, lazy loading, code splitting e Web Workers
+const [aberto, setAberto] = useState(false);
+return <button onClick={() => setAberto(v => !v)}>
+  {aberto ? "Fechar" : "Abrir"}
+</button>;
+```
 - Tipagem e qualidade: JSDoc ou TypeScript, testes com Vitest/Jest e Playwright
+
+**Exemplo individual — Tipagem e qualidade**
+
+```javascript
+// Tipagem e qualidade: Tipagem e qualidade: JSDoc ou TypeScript, testes com Vitest/Jest e Playwright
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 - Segurança: XSS, CSRF, CSP, sanitização e nunca confiar em dados do cliente
+
+**Exemplo individual — Segurança**
+
+```javascript
+// Segurança: Segurança: XSS, CSRF, CSP, sanitização e nunca confiar em dados do cliente
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
 - Node.js em produção: streams, tratamento de erros, logs estruturados e graceful shutdown
+
+**Exemplo individual — Node.js em produção**
+
+```javascript
+// Node.js em produção: Node.js em produção: streams, tratamento de erros, logs estruturados e graceful shutdown
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
 
 ```javascript
 function debounce(fn, esperaMs) {

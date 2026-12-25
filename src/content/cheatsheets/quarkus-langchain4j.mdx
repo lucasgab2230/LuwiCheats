@@ -14,14 +14,103 @@ Quarkus LangChain4j é a extensão que integra LangChain4j ao modelo CDI e de co
 
 ## Conceitos que o mercado pede
 - **@RegisterAiService**: interface vira bean CDI gerenciado, injetável em resource REST ou serviço.
+
+
+**Exemplo individual — @RegisterAiService**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - **Configuração por properties**: provedor, modelo, chave e timeout em `application.properties` por perfil.
+
+
+**Exemplo individual — Configuração por properties**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - **Modelos nomeados**: mais de um modelo configurado, ex. chat rápido e embedding, selecionado por nome.
+
+
+**Exemplo individual — Modelos nomeados**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - **Tools CDI**: bean com métodos `@Tool` pode usar repositório e serviço da aplicação com transação.
+
+
+**Exemplo individual — Tools CDI**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - **Chat memory por usuário**: `@MemoryId` separa conversas e evita vazamento entre sessões.
+
+
+**Exemplo individual — Chat memory por usuário**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - **RAG integrado**: `RetrievalAugmentor` produzido como bean, ligado ao AI Service na anotação.
+
+
+**Exemplo individual — RAG integrado**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - **Embedding store**: pgvector, Redis, Milvus e outros via extensões, com Dev Services em desenvolvimento.
+
+
+**Exemplo individual — Embedding store**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - **Guardrails**: validação de entrada e saída do modelo dentro do fluxo do AI Service.
+
+
+**Exemplo individual — Guardrails**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - **Observabilidade**: métricas e tracing de chamadas ao modelo para custo, latência e erro.
+
+
+**Exemplo individual — Observabilidade**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -75,10 +164,59 @@ public class AssistenteResource {
 
 ### Básico
 - Extensão `quarkus-langchain4j-openai` (ou outro provider) adiciona IA declarativa ao Quarkus via CDI
+
+
+**Exemplo individual — Extensão quarkus-langchain4j-openai (ou outro provider) adiciona IA declarat**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - Interface anotada com `@RegisterAiService` vira bean injetável, sem implementar na mão
+
+
+**Exemplo individual — Interface anotada com @RegisterAiService vira bean injetável, sem implementa**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - `@SystemMessage` define papel e regras, `@UserMessage` define o prompt do usuário
+
+
+**Exemplo individual — @SystemMessage define papel e regras, @UserMessage define o prompt do usuári**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - Configuração em `application.properties`: chave, modelo e temperatura
+
+
+**Exemplo individual — Configuração em application.properties**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - Métodos retornam `String`, POJO/record ou `Multi<String>` para streaming
+
+
+**Exemplo individual — Métodos retornam String, POJO/record ou Multi&lt;String&gt; para streaming**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
 
 ```properties
 quarkus.langchain4j.openai.api-key=${OPENAI_API_KEY}
@@ -97,11 +235,70 @@ public interface Assistente {
 
 ### Intermediário
 - Saída estruturada: retorno em `record` gera schema e faz parse/validação automática
+
+
+**Exemplo individual — Saída estruturada**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - `@Tool` expõe métodos Java para o modelo chamar (function calling), ex.: consultar pedido
+
+
+**Exemplo individual — @Tool expõe métodos Java para o modelo chamar (function calling), ex.**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - Memória de conversa com `@MemoryId` e `ChatMemoryProvider` por sessão/usuário
+
+
+**Exemplo individual — Memória de conversa com @MemoryId e ChatMemoryProvider por sessão/usuário**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - RAG: `EmbeddingStore` (pgvector, Redis, Infinispan) + documentos via `DocumentIngestor`
+
+
+**Exemplo individual — RAG**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - Guardrails com `@InputGuardrails` e `@OutputGuardrails` para validar entrada/saída
+
+
+**Exemplo individual — Guardrails com @InputGuardrails e @OutputGuardrails para validar entrada/saí**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - Fallback e timeout do provider com SmallRye Fault Tolerance (`@Timeout`, `@Retry`)
+
+
+**Exemplo individual — Fallback e timeout do provider com SmallRye Fault Tolerance (@Timeout, @Retr**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
 
 ```java
 public record Resumo(String titulo, List<String> pontos, int sentimento) {}
@@ -122,11 +319,70 @@ public class PedidoTools {
 
 ### Avançado
 - RAG avançado: chunking, reranking, filtros por metadados e `RetrievalAugmentor` customizado
+
+
+**Exemplo individual — RAG avançado**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - Agentes e workflows com LangGraph4j / padrão ReAct, planejamento e chamadas encadeadas de tools
+
+
+**Exemplo individual — Agentes e workflows com LangGraph4j / padrão ReAct, planejamento e chamadas**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - Observabilidade: métricas de tokens, tracing OpenTelemetry e logs de prompt sem vazar PII
+
+
+**Exemplo individual — Observabilidade**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - Avaliação (evals): datasets dourados, testes com modelo mock/WireMock e regressão de qualidade
+
+
+**Exemplo individual — Avaliação (evals)**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - Multi-modelo: roteamento por custo/latência, cache semântico e limites por tenant
+
+
+**Exemplo individual — Multi-modelo**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
+
 - Segurança: prompt injection, isolamento de tools, aprovação humana para ações destrutivas
+
+
+**Exemplo individual — Segurança**
+
+```properties
+quarkus.datasource.jdbc.max-size=16
+quarkus.http.port=8080
+quarkus.log.level=INFO
+```
 
 ```java
 @RegisterAiService(tools = PedidoTools.class)

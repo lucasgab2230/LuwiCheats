@@ -16,17 +16,154 @@ Harness engineering projeta o sistema ao redor do modelo para que um agente cons
 ## Conceitos que o mercado pede
 
 - **Harness**: camada de controle que recebe tarefas, constrói contexto, chama o agente, executa ferramentas e verifica resultados.
+
+
+**Exemplo individual — Harness**
+
+```ts
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Context assembly**: seleciona instruções, arquivos e evidências relevantes sem enviar todo o repositório por padrão.
+
+
+**Exemplo individual — Context assembly**
+
+```ts
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Workspace isolado**: branch, container ou checkout dedicado que limita colisões e torna o diff atribuível.
+
+
+**Exemplo individual — Workspace isolado**
+
+```ts
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Tool contract**: esquema de entrada/saída, autorização, timeout e comportamento de erro para cada ferramenta.
+
+
+**Exemplo individual — Tool contract**
+
+```ts
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
+
 - **Feedback loop**: lint, testes, typecheck e logs que ajudam a detectar e corrigir problemas.
+
+
+**Exemplo individual — Feedback loop**
+
+```ts
+const pendentes = pedidos
+  .filter(p => p.status === "aberto")
+  .map(({ id, total }) => ({ id, total }));
+console.log(pendentes);
+```
+
 - **Policy enforcement**: validações determinísticas fora do modelo para paths, rede, comandos e ações de escrita.
+
+
+**Exemplo individual — Policy enforcement**
+
+```ts
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Idempotência**: repetição segura após falha ou timeout, especialmente em integração com sistemas remotos.
+
+
+**Exemplo individual — Idempotência**
+
+```ts
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
+
 - **Evals**: tarefas de referência e critérios reproduzíveis para medir qualidade, regressão e taxa de conclusão.
+
+
+**Exemplo individual — Evals**
+
+```ts
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Observabilidade**: traces de decisões e ferramentas, com correlação e redaction de dados sensíveis.
+
+
+**Exemplo individual — Observabilidade**
+
+```ts
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Human approval**: gate explícito para operações de risco, integração de código e mudanças irreversíveis.
+
+
+**Exemplo individual — Human approval**
+
+```ts
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Resiliência**: orçamento, timeout, retry limitado, cancelamento e estado recuperável.
+
+
+**Exemplo individual — Resiliência**
+
+```ts
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
+
 - **Métrica de qualidade**: sucesso validado, defeitos escapados, retrabalho e custo total, não volume de linhas geradas.
+
+
+**Exemplo individual — Métrica de qualidade**
+
+```ts
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -73,24 +210,162 @@ await requestReview(result.diff);
 ### Básico
 
 - Comece com escopo de leitura e execução de testes antes de permitir escrita.
+
+
+**Exemplo individual — Comece com escopo de leitura e execução de testes antes de permitir escrita.**
+
+```ts
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Execute tarefas num branch ou workspace isolado e preserve um diff claro.
+
+
+**Exemplo individual — Execute tarefas num branch ou workspace isolado e preserve um diff claro.**
+
+```ts
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Limite comandos e caminhos e disponibilize instruções concisas do projeto.
+
+
+**Exemplo individual — Limite comandos e caminhos e disponibilize instruções concisas do projeto.**
+
+```ts
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Exija um sinal verificável de conclusão, como testes relevantes passando.
+
+
+**Exemplo individual — Exija um sinal verificável de conclusão, como testes relevantes passando.**
+
+```ts
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ### Intermediário
 
 - Defina contratos de ferramenta com esquemas e erros explícitos.
+
+
+**Exemplo individual — Defina contratos de ferramenta com esquemas e erros explícitos.**
+
+```ts
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Execute lint, testes e verificações de segurança como feedback separado do modelo.
+
+
+**Exemplo individual — Execute lint, testes e verificações de segurança como feedback separado do m**
+
+```ts
+const config = { apiBase: "/api", timeoutMs: 5000 } as const;
+const url = `${config.apiBase}/pedidos`;
+console.log(url);
+```
+
 - Registre status, duração e resultado dos checks; remova tokens e dados sensíveis dos logs.
+
+
+**Exemplo individual — Registre status, duração e resultado dos checks; remova tokens e dados sensí**
+
+```ts
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Use retries limitados apenas em falhas transitórias e faça operações remotas idempotentes.
+
+
+**Exemplo individual — Use retries limitados apenas em falhas transitórias e faça operações remotas**
+
+```ts
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ### Avançado
 
 - Versione conjunto de evals e compare mudanças de modelo, prompt, ferramenta e ambiente.
+
+
+**Exemplo individual — Versione conjunto de evals e compare mudanças de modelo, prompt, ferramenta**
+
+```ts
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Faça análise de causa raiz por categoria: contexto, planejamento, ferramenta, patch ou avaliação.
+
+
+**Exemplo individual — Faça análise de causa raiz por categoria**
+
+```ts
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Use quotas por tarefa, cancelamento cooperativo e cleanup do workspace após falhas.
+
+
+**Exemplo individual — Use quotas por tarefa, cancelamento cooperativo e cleanup do workspace após**
+
+```ts
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - Separe políticas de segurança do contexto controlado pelo agente e teste bypasses deliberados.
+
+
+**Exemplo individual — Separe políticas de segurança do contexto controlado pelo agente e teste byp**
+
+```ts
+const total = calcularTotal([{ preco: 12, quantidade: 2 }]);
+if (total !== 24) throw new Error(`Total inesperado: ${total}`);
+console.log("regra validada");
+```
+
 - Use rollout gradual e aprovação humana enquanto métricas de qualidade não forem estáveis.
+
+
+**Exemplo individual — Use rollout gradual e aprovação humana enquanto métricas de qualidade não fo**
+
+```ts
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ## Checklist de produção e entrevista
 

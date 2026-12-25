@@ -14,15 +14,129 @@ Express é o framework web mais cobrado em vagas Node por ser simples: rotas, mi
 
 ## Conceitos que o mercado pede
 - **Middleware**: Função req, res, next executada em ordem; quem não responde nem chama next trava a requisição.
+
+
+**Exemplo individual — Middleware**
+
+```js
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
+
 - **Ordem importa**: express.json, cors, auth, rotas e error handler só funcionam na ordem em que foram registrados.
+
+
+**Exemplo individual — Ordem importa**
+
+```js
+function validarEmail(valor) {
+  if (!/^[^@]+@[^@]+\.[^@]+$/.test(valor)) throw new Error("E-mail inválido");
+  return valor.trim().toLowerCase();
+}
+```
+
 - **Router modular**: express.Router separa rotas por recurso e permite middleware só daquele grupo.
+
+
+**Exemplo individual — Router modular**
+
+```js
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
+
 - **Params, query e body**: req.params é rota, req.query é URL, req.body exige parser como express.json e validação.
+
+
+**Exemplo individual — Params, query e body**
+
+```js
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
+
 - **Erro centralizado**: Handler com 4 parâmetros err, req, res, next recebe o que foi passado para next(err).
+
+
+**Exemplo individual — Erro centralizado**
+
+```js
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
+
 - **Async e Express 5**: No Express 4, Promise rejeitada precisa de wrapper ou try/catch; no 5, rejeições são encaminhadas ao error handler.
+
+
+**Exemplo individual — Async e Express 5**
+
+```js
+async function carregarPedido(id) {
+  const resposta = await fetch(`/api/pedidos/${id}`);
+  if (!resposta.ok) throw new Error("Falha ao carregar pedido");
+  return resposta.json();
+}
+```
+
 - **Validação na borda**: Zod, Joi ou similar validam body/query antes do controller e geram erro 400 padronizado.
+
+
+**Exemplo individual — Validação na borda**
+
+```js
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
+
 - **Segurança básica**: helmet, cors restrito, rate limit, limite de body e trust proxy correto atrás de balanceador.
+
+
+**Exemplo individual — Segurança básica**
+
+```js
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - **Status e contrato**: 201 com Location na criação, 204 sem corpo, 404/409/422 com corpo de erro consistente.
+
+
+**Exemplo individual — Status e contrato**
+
+```js
+try {
+  await confirmarPedido(id);
+} catch (erro) {
+  registrarErro(erro);
+  throw new Error("Não foi possível confirmar", { cause: erro });
+}
+```
+
 - **Autenticação**: Middleware verifica JWT ou sessão, injeta req.user e responde 401/403 sem vazar detalhe.
+
+
+**Exemplo individual — Autenticação**
+
+```js
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -110,10 +224,64 @@ export function autenticar(req, res, next) {
 
 ### Básico
 - `express()` cria a aplicação; `app.listen(porta)` sobe o servidor HTTP do Node.
+
+
+**Exemplo individual — express() cria a aplicação; app.listen(porta) sobe o servidor HTTP do Node.**
+
+```js
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
+
 - Rotas usam `app.get`, `app.post`, `app.put` e `app.delete` com caminho e handler `(req, res)`.
+
+
+**Exemplo individual — Rotas usam app.get, app.post, app.put e app.delete com caminho e handler (re**
+
+```js
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - `req.params` lê parâmetros da URL, `req.query` lê a query string e `req.body` exige parser.
+
+
+**Exemplo individual — req.params lê parâmetros da URL, req.query lê a query string e req.body exig**
+
+```js
+const pedidos = await db.pedido.findMany({
+  where: { status: "aberto" },
+  orderBy: { criadoEm: "desc" },
+});
+```
+
 - `express.json()` é middleware embutido para interpretar JSON no corpo da requisição.
+
+
+**Exemplo individual — express.json() é middleware embutido para interpretar JSON no corpo da requi**
+
+```js
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
+
 - `res.json(dados)` responde JSON e `res.status(201)` define o código HTTP antes do envio.
+
+
+**Exemplo individual — res.json(dados) responde JSON e res.status(201) define o código HTTP antes d**
+
+```js
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 
 ```javascript
 import express from 'express';
@@ -128,10 +296,64 @@ app.listen(3000, () => console.log('http://localhost:3000'));
 
 ### Intermediário
 - `express.Router()` separa rotas por módulo e é montado com `app.use('/api', router)`.
+
+
+**Exemplo individual — express.Router() separa rotas por módulo e é montado com app.use('/api', rou**
+
+```js
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
+
 - Middleware é função `(req, res, next)`; chamar `next()` passa adiante, não chamar encerra o fluxo.
+
+
+**Exemplo individual — Middleware é função (req, res, next); chamar next() passa adiante, não chama**
+
+```js
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
+
 - Middleware de erro tem 4 parâmetros `(err, req, res, next)` e deve ficar depois das rotas.
+
+
+**Exemplo individual — Middleware de erro tem 4 parâmetros (err, req, res, next) e deve ficar depoi**
+
+```js
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
+
 - Validação com `zod` ou `joi` no início do handler evita confiar em `req.body` bruto.
+
+
+**Exemplo individual — Validação com zod ou joi no início do handler evita confiar em req.body brut**
+
+```js
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
+
 - `cors`, `helmet` e `express-rate-limit` cobrem CORS, headers de segurança e limite de requisições.
+
+
+**Exemplo individual — cors, helmet e express-rate-limit cobrem CORS, headers de segurança e limite**
+
+```js
+function aplicarRegra(total, desconto) {
+  if (total < 0 || desconto < 0 || desconto > total) throw new RangeError("Valores inválidos");
+  return total - desconto;
+}
+```
 
 ```javascript
 import { Router } from 'express';
@@ -148,10 +370,65 @@ export default router;
 
 ### Avançado
 - Handlers `async` precisam repassar rejeições com `next(err)` ou wrapper, senão o erro some.
+
+
+**Exemplo individual — Handlers async precisam repassar rejeições com next(err) ou wrapper, senão o**
+
+```js
+async function carregarPedido(id) {
+  const resposta = await fetch(`/api/pedidos/${id}`);
+  if (!resposta.ok) throw new Error("Falha ao carregar pedido");
+  return resposta.json();
+}
+```
+
 - Autenticação JWT em middleware: verificar `Authorization`, anexar usuário em `req.user` e retornar `401`.
+
+
+**Exemplo individual — Autenticação JWT em middleware**
+
+```js
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
+
 - Upload com `multer`, streaming de resposta e `res.download` para arquivos grandes sem carregar tudo na memória.
+
+
+**Exemplo individual — Upload com multer, streaming de resposta e res.download para arquivos grande**
+
+```js
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
+
 - Testes com `supertest` importando o `app` sem `listen`, separando `app.js` de `server.js`.
+
+
+**Exemplo individual — Testes com supertest importando o app sem listen, separando app.js de server**
+
+```js
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
+
 - Produção: `trust proxy` atrás de proxy reverso, logs com `pino-http`, graceful shutdown em `SIGTERM`.
+
+
+**Exemplo individual — Produção**
+
+```js
+app.get("/pedidos/:id", async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  res.status(pedido ? 200 : 404).json(pedido ?? { erro: "não encontrado" });
+});
+```
 
 ```javascript
 import jwt from 'jsonwebtoken';

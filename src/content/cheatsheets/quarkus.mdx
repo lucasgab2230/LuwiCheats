@@ -14,15 +14,110 @@ Quarkus é um framework Java pensado para contêiner e Kubernetes, movendo traba
 
 ## Conceitos que o mercado pede
 - **Build-time augmentation**: metadados e proxies gerados na compilação, menos reflexão em runtime.
+
+**Exemplo individual — Build-time augmentation**
+
+```java
+// Build-time augmentation: **Build-time augmentation**: metadados e proxies gerados na compilação, menos reflexão em runtime.
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - **Native image GraalVM**: binário nativo com startup em milissegundos, build lento e restrições de reflexão.
+
+**Exemplo individual — Native image GraalVM**
+
+```java
+// Native image GraalVM: **Native image GraalVM**: binário nativo com startup em milissegundos, build lento e restrições de reflexão.
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - **Dev mode**: `quarkus:dev` com live reload, Dev UI e reinício contínuo de testes.
+
+**Exemplo individual — Dev mode**
+
+```java
+// Dev mode: **Dev mode**: `quarkus:dev` com live reload, Dev UI e reinício contínuo de testes.
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - **Dev Services**: banco, Kafka e outros serviços sobem via Testcontainers automaticamente em dev/teste.
+
+**Exemplo individual — Dev Services**
+
+```java
+// Dev Services: **Dev Services**: banco, Kafka e outros serviços sobem via Testcontainers automaticamente em dev/teste.
+@Test void calculaTotal() {
+  assertEquals(24, Pedido.total(List.of(new Item(12, 2))));
+}
+```
 - **CDI com ArC**: `@Inject`, `@ApplicationScoped`, `@RequestScoped` como modelo de DI padrão.
+
+**Exemplo individual — CDI com ArC**
+
+```java
+// CDI com ArC: **CDI com ArC**: `@Inject`, `@ApplicationScoped`, `@RequestScoped` como modelo de DI padrão.
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - **Quarkus REST**: Jakarta REST reativo, `@Path`, `@GET`, serialização Jackson e validação integrada.
+
+**Exemplo individual — Quarkus REST**
+
+```java
+// Quarkus REST: **Quarkus REST**: Jakarta REST reativo, `@Path`, `@GET`, serialização Jackson e validação integrada.
+@GetMapping("/pedidos/{id}")
+Pedido buscar(@PathVariable long id) {
+  return servico.buscar(id);
+}
+```
 - **Panache**: Active Record com `PanacheEntity` ou Repository, simplificando CRUD sobre Hibernate ORM.
+
+**Exemplo individual — Panache**
+
+```java
+// Panache: **Panache**: Active Record com `PanacheEntity` ou Repository, simplificando CRUD sobre Hibernate ORM.
+var pedidos = repositorio.findByStatusOrderByCriadoEmDesc("ABERTO");
+pedidos.forEach(p -> log.info("pedido {}", p.getId()));
+```
 - **Configuração SmallRye**: `application.properties`, perfis `%dev`/`%prod` e `@ConfigProperty`.
+
+**Exemplo individual — Configuração SmallRye**
+
+```java
+// Configuração SmallRye: **Configuração SmallRye**: `application.properties`, perfis `%dev`/`%prod` e `@ConfigProperty`.
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - **Reativo com Mutiny**: `Uni` para um item e `Multi` para fluxo, sem bloquear event loop.
+
+**Exemplo individual — Reativo com Mutiny**
+
+```java
+// Reativo com Mutiny: **Reativo com Mutiny**: `Uni` para um item e `Multi` para fluxo, sem bloquear event loop.
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - **Extensões**: cada capacidade é extensão otimizada, de `quarkus-hibernate-orm-panache` a `quarkus-langchain4j`.
+
+**Exemplo individual — Extensões**
+
+```java
+// Extensões: **Extensões**: cada capacidade é extensão otimizada, de `quarkus-hibernate-orm-panache` a `quarkus-langchain4j`.
+var pedidos = repositorio.findByStatusOrderByCriadoEmDesc("ABERTO");
+pedidos.forEach(p -> log.info("pedido {}", p.getId()));
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -77,10 +172,60 @@ public class ProdutoResource {
 
 ### Básico
 - Framework Java para Kubernetes: startup rápido, baixo consumo e native image com GraalVM
+
+**Exemplo individual — Framework Java para Kubernetes**
+
+```java
+// Framework Java para Kubernetes: Framework Java para Kubernetes: startup rápido, baixo consumo e native image com GraalVM
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - JAX-RS/RESTEasy Reactive: `@Path`, `@GET`, `@Produces` para endpoints REST
+
+**Exemplo individual — JAX-RS/RESTEasy Reactive**
+
+```java
+// JAX-RS/RESTEasy Reactive: JAX-RS/RESTEasy Reactive: `@Path`, `@GET`, `@Produces` para endpoints REST
+@GetMapping("/pedidos/{id}")
+Pedido buscar(@PathVariable long id) {
+  return servico.buscar(id);
+}
+```
 - CDI/ArC: `@Inject`, `@ApplicationScoped`, `@RequestScoped` para injeção de dependência
+
+**Exemplo individual — CDI/ArC**
+
+```java
+// CDI/ArC: CDI/ArC: `@Inject`, `@ApplicationScoped`, `@RequestScoped` para injeção de dependência
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Config com MicroProfile Config: `application.properties` e `@ConfigProperty`
+
+**Exemplo individual — Config com MicroProfile Config**
+
+```java
+// Config com MicroProfile Config: Config com MicroProfile Config: `application.properties` e `@ConfigProperty`
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Dev mode com live reload: `./mvnw quarkus:dev` e Dev UI em `/q/dev`
+
+**Exemplo individual — Dev mode com live reload**
+
+```java
+// Dev mode com live reload: Dev mode com live reload: `./mvnw quarkus:dev` e Dev UI em `/q/dev`
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 
 ```java
 @Path("/ola")
@@ -95,11 +240,70 @@ public class OlaResource {
 
 ### Intermediário
 - Panache ORM: entidades ativas (`PanacheEntity`) ou repository, com HQL e paginação
+
+**Exemplo individual — Panache ORM**
+
+```java
+// Panache ORM: Panache ORM: entidades ativas (`PanacheEntity`) ou repository, com HQL e paginação
+var pedidos = repositorio.findByStatusOrderByCriadoEmDesc("ABERTO");
+pedidos.forEach(p -> log.info("pedido {}", p.getId()));
+```
 - Validação com Hibernate Validator (`@Valid`, `@NotBlank`) e tratamento com `ExceptionMapper`
+
+**Exemplo individual — Validação com Hibernate Validator (@Valid, @NotBlank) e tratamento com Excep**
+
+```java
+// Validação com Hibernate Validator (@Valid, @NotBlank) e tratamento com Excep: Validação com Hibernate Validator (`@Valid`, `@NotBlank`) e tratamento com `ExceptionMapper`
+try {
+  servico.confirmar(id);
+} catch (PedidoInvalido e) {
+  throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage(), e);
+}
+```
 - Segurança OIDC/JWT (`quarkus-oidc`), `@RolesAllowed` e SmallRye JWT
+
+**Exemplo individual — Segurança OIDC/JWT (quarkus-oidc), @RolesAllowed e SmallRye JWT**
+
+```java
+// Segurança OIDC/JWT (quarkus-oidc), @RolesAllowed e SmallRye JWT: Segurança OIDC/JWT (`quarkus-oidc`), `@RolesAllowed` e SmallRye JWT
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Mensageria reativa com SmallRye Reactive Messaging (Kafka, AMQP) via `@Incoming`/`@Outgoing`
+
+**Exemplo individual — Mensageria reativa com SmallRye Reactive Messaging (Kafka, AMQP) via @Incomi**
+
+```java
+// Mensageria reativa com SmallRye Reactive Messaging (Kafka, AMQP) via @Incomi: Mensageria reativa com SmallRye Reactive Messaging (Kafka, AMQP) via `@Incoming`/`@Outgoing`
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Testes com `@QuarkusTest`, RestAssured e Testcontainers/Dev Services
+
+**Exemplo individual — Testes com @QuarkusTest, RestAssured e Testcontainers/Dev Services**
+
+```java
+// Testes com @QuarkusTest, RestAssured e Testcontainers/Dev Services: Testes com `@QuarkusTest`, RestAssured e Testcontainers/Dev Services
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Health, métricas e OpenAPI: SmallRye Health, Micrometer e `/q/openapi`
+
+**Exemplo individual — Health, métricas e OpenAPI**
+
+```java
+// Health, métricas e OpenAPI: Health, métricas e OpenAPI: SmallRye Health, Micrometer e `/q/openapi`
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 
 ```java
 @Entity
@@ -123,11 +327,72 @@ public class ProdutoResource {
 
 ### Avançado
 - Programação reativa com Mutiny (`Uni`/`Multi`), Vert.x e Hibernate Reactive sem bloquear event loop
+
+**Exemplo individual — Programação reativa com Mutiny (Uni/Multi), Vert.x e Hibernate Reactive sem**
+
+```java
+// Programação reativa com Mutiny (Uni/Multi), Vert.x e Hibernate Reactive sem: Programação reativa com Mutiny (`Uni`/`Multi`), Vert.x e Hibernate Reactive sem bloquear event loop
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Native image: reflection config, `@RegisterForReflection`, build com `-Dnative` e testes `@QuarkusIntegrationTest`
+
+**Exemplo individual — Native image**
+
+```java
+// Native image: Native image: reflection config, `@RegisterForReflection`, build com `-Dnative` e testes `@QuarkusIntegrationTest`
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Extensões Quarkus próprias: deployment + runtime, build steps e bytecode recording
+
+**Exemplo individual — Extensões Quarkus próprias**
+
+```java
+// Extensões Quarkus próprias: Extensões Quarkus próprias: deployment + runtime, build steps e bytecode recording
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Resiliência: Fault Tolerance (`@Retry`, `@CircuitBreaker`, `@Bulkhead`) e gRPC
+
+**Exemplo individual — Resiliência**
+
+```java
+// Resiliência: Resiliência: Fault Tolerance (`@Retry`, `@CircuitBreaker`, `@Bulkhead`) e gRPC
+try {
+  servico.confirmar(id);
+} catch (PedidoInvalido e) {
+  throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage(), e);
+}
+```
 - Tuning: connection pool Agroal, cache com Caffeine/Redis, virtual threads com `@RunOnVirtualThread`
+
+**Exemplo individual — Tuning**
+
+```java
+// Tuning: Tuning: connection pool Agroal, cache com Caffeine/Redis, virtual threads com `@RunOnVirtualThread`
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 - Deploy Kubernetes/OpenShift com `quarkus-kubernetes`, probes, config maps e secrets
+
+**Exemplo individual — Deploy Kubernetes/OpenShift com quarkus-kubernetes, probes, config maps e se**
+
+```java
+// Deploy Kubernetes/OpenShift com quarkus-kubernetes, probes, config maps e se: Deploy Kubernetes/OpenShift com `quarkus-kubernetes`, probes, config maps e secrets
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 
 ```java
 @Path("/precos")

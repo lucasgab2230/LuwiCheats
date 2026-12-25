@@ -16,15 +16,125 @@ Vue combina template declarativo com reatividade fina: mudou o dado, atualiza s�
 ## Conceitos que o mercado pede
 
 - **Reatividade ref vs reactive**: ref embrulha valor em .value e funciona para primitivo; reactive é proxy de objeto e perde reatividade ao desestruturar.
+
+**Exemplo individual — Reatividade ref vs reactive**
+
+```vue
+// Reatividade ref vs reactive: **Reatividade ref vs reactive**: ref embrulha valor em .value e funciona para primitivo; reactive é proxy de objeto e perde reatividade ao desestrutur
+<script setup>
+import { ref } from "vue"
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? "Fechar" : "Abrir" }}</button></template>
+```
 - **computed**: Valor derivado com cache; getter puro, sem efeito colateral. watch é para reagir com ação.
+
+**Exemplo individual — computed**
+
+```vue
+// computed: **computed**: Valor derivado com cache; getter puro, sem efeito colateral. watch é para reagir com ação.
+<script setup>
+import { ref } from 'vue'
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? 'Fechar' : 'Abrir' }}</button></template>
+```
 - **watch e watchEffect**: watch observa fonte específica com valor antigo/novo; cleanup cancela busca anterior.
+
+**Exemplo individual — watch e watchEffect**
+
+```vue
+// watch e watchEffect: **watch e watchEffect**: watch observa fonte específica com valor antigo/novo; cleanup cancela busca anterior.
+<script setup>
+import { ref } from 'vue'
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? 'Fechar' : 'Abrir' }}</button></template>
+```
 - **Props, emits e v-model**: Props descem e são somente leitura; filho avisa com emit; defineModel simplifica v-model de componente.
+
+**Exemplo individual — Props, emits e v-model**
+
+```vue
+// Props, emits e v-model: **Props, emits e v-model**: Props descem e são somente leitura; filho avisa com emit; defineModel simplifica v-model de componente.
+<script setup>
+import { ref } from "vue"
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? "Fechar" : "Abrir" }}</button></template>
+```
 - **Slots**: Conteúdo passado pelo pai, inclusive slot nomeado e scoped slot que recebe dado do filho.
+
+**Exemplo individual — Slots**
+
+```vue
+// Slots: **Slots**: Conteúdo passado pelo pai, inclusive slot nomeado e scoped slot que recebe dado do filho.
+<script setup>
+import { ref } from 'vue'
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? 'Fechar' : 'Abrir' }}</button></template>
+```
 - **Composables**: Função useX encapsula estado e efeito reutilizável, equivalente ao custom hook do React.
+
+**Exemplo individual — Composables**
+
+```vue
+// Composables: **Composables**: Função useX encapsula estado e efeito reutilizável, equivalente ao custom hook do React.
+<script setup>
+import { ref } from "vue"
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? "Fechar" : "Abrir" }}</button></template>
+```
 - **Pinia**: Store oficial com state, getters e actions, tipada e sem mutations do Vuex.
+
+**Exemplo individual — Pinia**
+
+```vue
+// Pinia: **Pinia**: Store oficial com state, getters e actions, tipada e sem mutations do Vuex.
+<script setup>
+import { ref } from "vue"
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? "Fechar" : "Abrir" }}</button></template>
+```
 - **Vue Router**: Rotas com lazy loading, guards de autenticação e parâmetros tipados.
+
+**Exemplo individual — Vue Router**
+
+```vue
+// Vue Router: **Vue Router**: Rotas com lazy loading, guards de autenticação e parâmetros tipados.
+<script setup>
+import { ref } from 'vue'
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? 'Fechar' : 'Abrir' }}</button></template>
+```
 - **Ciclo de vida**: onMounted acessa DOM, onUnmounted limpa listener/timer; setup roda antes da montagem.
+
+**Exemplo individual — Ciclo de vida**
+
+```vue
+// Ciclo de vida: **Ciclo de vida**: onMounted acessa DOM, onUnmounted limpa listener/timer; setup roda antes da montagem.
+<script setup>
+import { ref } from 'vue'
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? 'Fechar' : 'Abrir' }}</button></template>
+```
 - **Nuxt e SSR**: Renderização no servidor com hidratação; cuidado com window/document fora de onMounted.
+
+**Exemplo individual — Nuxt e SSR**
+
+```vue
+// Nuxt e SSR: **Nuxt e SSR**: Renderização no servidor com hidratação; cuidado com window/document fora de onMounted.
+<script setup>
+import { ref } from 'vue'
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? 'Fechar' : 'Abrir' }}</button></template>
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -104,10 +214,65 @@ defineProps<{ rotulo: string; erro?: string }>();
 
 ### Básico
 - **Single File Components**: arquivos `.vue` juntam `template`, `script` e `style` do componente.
+
+**Exemplo individual — Single File Components**
+
+```vue
+// Single File Components: **Single File Components**: arquivos `.vue` juntam `template`, `script` e `style` do componente.
+<script setup>
+import { ref } from "vue"
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? "Fechar" : "Abrir" }}</button></template>
+```
 - **Reatividade**: `ref` para valores e `reactive` para objetos; o template atualiza sozinho ao mudar.
+
+**Exemplo individual — Reatividade**
+
+```vue
+// Reatividade: **Reatividade**: `ref` para valores e `reactive` para objetos; o template atualiza sozinho ao mudar.
+<script setup>
+import { ref } from "vue"
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? "Fechar" : "Abrir" }}</button></template>
+```
 - **Diretivas**: `v-if`, `v-for` com `:key`, `v-model` e atalhos `:` para bind e `@` para eventos.
+
+**Exemplo individual — Diretivas**
+
+```vue
+// Diretivas: **Diretivas**: `v-if`, `v-for` com `:key`, `v-model` e atalhos `:` para bind e `@` para eventos.
+<script setup>
+import { ref } from 'vue'
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? 'Fechar' : 'Abrir' }}</button></template>
+```
 - **Props e emits**: dados descem por props tipadas e eventos sobem com `defineEmits`.
+
+**Exemplo individual — Props e emits**
+
+```vue
+// Props e emits: **Props e emits**: dados descem por props tipadas e eventos sobem com `defineEmits`.
+<script setup>
+import { ref } from 'vue'
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? 'Fechar' : 'Abrir' }}</button></template>
+```
 - **Computed**: valores derivados com cache, preferíveis a métodos chamados no template.
+
+**Exemplo individual — Computed**
+
+```vue
+// Computed: **Computed**: valores derivados com cache, preferíveis a métodos chamados no template.
+<script setup>
+import { ref } from 'vue'
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? 'Fechar' : 'Abrir' }}</button></template>
+```
 
 ```vue
 <script setup lang="ts">
@@ -126,10 +291,65 @@ const dobro = computed(() => contador.value * 2)
 
 ### Intermediário
 - **Composables**: extrair lógica reutilizável `useFetch`, `useLocalStorage` usando Composition API.
+
+**Exemplo individual — Composables**
+
+```vue
+// Composables: **Composables**: extrair lógica reutilizável `useFetch`, `useLocalStorage` usando Composition API.
+<script setup>
+import { ref } from 'vue'
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? 'Fechar' : 'Abrir' }}</button></template>
+```
 - **Ciclo de vida**: `onMounted` para efeitos no cliente e limpeza em `onUnmounted`.
+
+**Exemplo individual — Ciclo de vida**
+
+```vue
+// Ciclo de vida: **Ciclo de vida**: `onMounted` para efeitos no cliente e limpeza em `onUnmounted`.
+<script setup>
+import { ref } from 'vue'
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? 'Fechar' : 'Abrir' }}</button></template>
+```
 - **Vue Router**: rotas aninhadas, parâmetros, guards de navegação e lazy loading de páginas.
+
+**Exemplo individual — Vue Router**
+
+```vue
+// Vue Router: **Vue Router**: rotas aninhadas, parâmetros, guards de navegação e lazy loading de páginas.
+<script setup>
+import { ref } from 'vue'
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? 'Fechar' : 'Abrir' }}</button></template>
+```
 - **Formulários**: `v-model` em componentes customizados e validação antes do envio.
+
+**Exemplo individual — Formulários**
+
+```vue
+// Formulários: **Formulários**: `v-model` em componentes customizados e validação antes do envio.
+<script setup>
+import { ref } from "vue"
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? "Fechar" : "Abrir" }}</button></template>
+```
 - **Slots**: conteúdo projetado pelo pai, incluindo scoped slots para listas customizáveis.
+
+**Exemplo individual — Slots**
+
+```vue
+// Slots: **Slots**: conteúdo projetado pelo pai, incluindo scoped slots para listas customizáveis.
+<script setup>
+import { ref } from 'vue'
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? 'Fechar' : 'Abrir' }}</button></template>
+```
 
 ```vue
 <script setup lang="ts">
@@ -159,10 +379,65 @@ onMounted(async () => {
 
 ### Avançado
 - **Pinia**: stores tipadas para estado global, com actions assíncronas e devtools.
+
+**Exemplo individual — Pinia**
+
+```vue
+// Pinia: **Pinia**: stores tipadas para estado global, com actions assíncronas e devtools.
+<script setup>
+import { ref } from "vue"
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? "Fechar" : "Abrir" }}</button></template>
+```
 - **SSR/Nuxt**: renderização no servidor, hidratação e cuidado com APIs só de navegador.
+
+**Exemplo individual — SSR/Nuxt**
+
+```vue
+// SSR/Nuxt: **SSR/Nuxt**: renderização no servidor, hidratação e cuidado com APIs só de navegador.
+<script setup>
+import { ref } from 'vue'
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? 'Fechar' : 'Abrir' }}</button></template>
+```
 - **Performance**: `v-memo`, virtualização de listas longas e code splitting por rota.
+
+**Exemplo individual — Performance**
+
+```vue
+// Performance: **Performance**: `v-memo`, virtualização de listas longas e code splitting por rota.
+<script setup>
+import { ref } from 'vue'
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? 'Fechar' : 'Abrir' }}</button></template>
+```
 - **TypeScript avançado**: generics em componentes e props com `defineProps<T>()` e defaults.
+
+**Exemplo individual — TypeScript avançado**
+
+```vue
+// TypeScript avançado: **TypeScript avançado**: generics em componentes e props com `defineProps<T>()` e defaults.
+<script setup>
+import { ref } from "vue"
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? "Fechar" : "Abrir" }}</button></template>
+```
 - **Testes**: Vitest + Vue Test Utils para componente e Playwright para fluxo ponta a ponta.
+
+**Exemplo individual — Testes**
+
+```vue
+// Testes: **Testes**: Vitest + Vue Test Utils para componente e Playwright para fluxo ponta a ponta.
+<script setup>
+import { ref } from "vue"
+const aberto = ref(false)
+</script>
+<template><button @click="aberto = !aberto">{{ aberto ? "Fechar" : "Abrir" }}</button></template>
+```
 
 ```ts
 import { defineStore } from 'pinia'

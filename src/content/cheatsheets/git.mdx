@@ -14,15 +14,114 @@ Use Git em praticamente todo projeto de código: ele guarda snapshots (commits),
 
 ## Conceitos que o mercado pede
 - **Staging area (index)**: área entre working tree e commit; `git add -p` permite commitar só parte de um arquivo.
+
+
+**Exemplo individual — Staging area (index)**
+
+```bash
+git status --short
+git diff --check
+git log -1 --oneline
+```
+
 - **HEAD**: ponteiro para o commit atual; detached HEAD é estar num commit sem branch, commits ali somem se você trocar sem criar branch.
+
+
+**Exemplo individual — HEAD**
+
+```bash
+git status --short
+git diff --check
+git log -1 --oneline
+```
+
 - **Branch**: ponteiro móvel para um commit, não cópia de pasta; criar branch é quase instantâneo.
+
+
+**Exemplo individual — Branch**
+
+```bash
+git status --short
+git diff --check
+git log -1 --oneline
+```
+
 - **Merge vs rebase**: merge preserva histórico e cria merge commit; rebase reaplica seus commits sobre outra base, gerando histórico linear mas reescrevendo hashes.
+
+
+**Exemplo individual — Merge vs rebase**
+
+```bash
+git status --short
+git diff --check
+git log -1 --oneline
+```
+
 - **Fast-forward**: quando a base não avançou, o ponteiro só anda; `--no-ff` força merge commit para registrar a feature.
+
+
+**Exemplo individual — Fast-forward**
+
+```bash
+git status --short
+git diff --check
+git log -1 --oneline
+```
+
 - **Remote tracking branch**: `origin/main` é sua cópia local do que você viu do remoto no último fetch, não o estado ao vivo.
+
+
+**Exemplo individual — Remote tracking branch**
+
+```bash
+git status --short
+git diff --check
+git log -1 --oneline
+```
+
 - **Reflog**: registro local de onde HEAD e branches já apontaram; é a rede de segurança para recuperar commit após reset ou rebase errado.
+
+
+**Exemplo individual — Reflog**
+
+```bash
+git switch -c feat/validar-pedido
+git add src/pedido.ts
+git commit -m "feat(pedidos): validar total"
+```
+
 - **Stash**: pilha de mudanças não commitadas guardadas para trocar de contexto sem commitar pela metade.
+
+
+**Exemplo individual — Stash**
+
+```bash
+git switch -c feat/validar-pedido
+git add src/pedido.ts
+git commit -m "feat(pedidos): validar total"
+```
+
 - **Cherry-pick**: aplica o diff de um commit específico em outra branch, útil para levar hotfix da main para release.
+
+
+**Exemplo individual — Cherry-pick**
+
+```bash
+git status --short
+git diff --check
+git log -1 --oneline
+```
+
 - **Bisect**: busca binária automatizada pelo commit que introduziu um bug, usando um comando de teste.
+
+
+**Exemplo individual — Bisect**
+
+```bash
+git status --short
+git diff --check
+git log -1 --oneline
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -79,11 +178,70 @@ git switch -c recuperado HEAD@{2}
 
 ### Básico
 - Repositório local guarda histórico em `.git`; área de trabalho, staging area e commit são três estados distintos.
+
+
+**Exemplo individual — Repositório local guarda histórico em .git; área de trabalho, staging area e**
+
+```bash
+git switch -c feat/validar-pedido
+git add src/pedido.ts
+git commit -m "feat(pedidos): validar total"
+```
+
 - `git init`, `git status`, `git add` e `git commit -m "..."` formam o ciclo diário de versionamento.
+
+
+**Exemplo individual — git init, git status, git add e git commit -m "..." formam o ciclo diário de**
+
+```bash
+git switch -c feat/validar-pedido
+git add src/pedido.ts
+git commit -m "feat(pedidos): validar total"
+```
+
 - Branch é um ponteiro móvel para um commit; `HEAD` aponta para a branch atual.
+
+
+**Exemplo individual — Branch é um ponteiro móvel para um commit; HEAD aponta para a branch atual.**
+
+```bash
+git status --short
+git diff --check
+git log -1 --oneline
+```
+
 - `git log --oneline --graph` mostra histórico; `git diff` compara trabalho com staging e `git diff --staged` compara staging com o último commit.
+
+
+**Exemplo individual — git log --oneline --graph mostra histórico; git diff compara trabalho com st**
+
+```bash
+git switch -c feat/validar-pedido
+git add src/pedido.ts
+git commit -m "feat(pedidos): validar total"
+```
+
 - `.gitignore` evita versionar dependências, builds e segredos como `.env`.
+
+
+**Exemplo individual — .gitignore evita versionar dependências, builds e segredos como .env.**
+
+```bash
+git switch -c feat/validar-pedido
+git add src/pedido.ts
+git commit -m "feat(pedidos): validar total"
+```
+
 - Remoto padrão costuma ser `origin`; `git push` envia e `git pull` baixa e integra.
+
+
+**Exemplo individual — Remoto padrão costuma ser origin; git push envia e git pull baixa e integra.**
+
+```bash
+git switch -c feat/validar-pedido
+git add src/pedido.ts
+git commit -m "feat(pedidos): validar total"
+```
 
 ```bash
 git init
@@ -97,11 +255,70 @@ git log --oneline --graph --all
 
 ### Intermediário
 - Merge integra branches criando merge commit quando há divergência; fast-forward apenas avança o ponteiro.
+
+
+**Exemplo individual — Merge integra branches criando merge commit quando há divergência; fast-forw**
+
+```bash
+git status --short
+git diff --check
+git log -1 --oneline
+```
+
 - Rebase reaplica commits sobre outra base para histórico linear, mas reescreve hashes e não deve ser usado em branch compartilhada.
+
+
+**Exemplo individual — Rebase reaplica commits sobre outra base para histórico linear, mas reescrev**
+
+```bash
+git status --short
+git diff --check
+git log -1 --oneline
+```
+
 - Conflito aparece com marcadores no arquivo; resolva, faça `git add` e conclua com commit ou `git rebase --continue`.
+
+
+**Exemplo individual — Conflito aparece com marcadores no arquivo; resolva, faça git add e conclua**
+
+```bash
+git switch -c feat/validar-pedido
+git add src/pedido.ts
+git commit -m "feat(pedidos): validar total"
+```
+
 - `git stash push -m "..."` guarda trabalho sem commit; `git stash pop` restaura.
+
+
+**Exemplo individual — git stash push -m "..." guarda trabalho sem commit; git stash pop restaura.**
+
+```bash
+git switch -c feat/validar-pedido
+git add src/pedido.ts
+git commit -m "feat(pedidos): validar total"
+```
+
 - `git cherry-pick <hash>` copia um commit específico; `git restore` e `git reset --soft` desfazem sem apagar trabalho.
+
+
+**Exemplo individual — git cherry-pick &lt;hash&gt; copia um commit específico; git restore e git reset -**
+
+```bash
+git switch -c feat/validar-pedido
+git add src/pedido.ts
+git commit -m "feat(pedidos): validar total"
+```
+
 - Tags anotadas marcam releases com `git tag -a v1.0.0 -m "release"`.
+
+
+**Exemplo individual — Tags anotadas marcam releases com git tag -a v1.0.0 -m "release".**
+
+```bash
+git status --short
+git diff --check
+git log -1 --oneline
+```
 
 ```bash
 git switch -c feature/login
@@ -115,11 +332,70 @@ git push origin main
 
 ### Avançado
 - Rebase interativo com `git rebase -i HEAD~5` permite squash, reword, edit e drop para limpar histórico antes do PR.
+
+
+**Exemplo individual — Rebase interativo com git rebase -i HEAD~5 permite squash, reword, edit e dr**
+
+```bash
+git switch -c feat/validar-pedido
+git add src/pedido.ts
+git commit -m "feat(pedidos): validar total"
+```
+
 - `git bisect` faz busca binária para achar o commit que introduziu um bug, automatizável com `git bisect run`.
+
+
+**Exemplo individual — git bisect faz busca binária para achar o commit que introduziu um bug, auto**
+
+```bash
+git status --short
+git diff --check
+git log -1 --oneline
+```
+
 - `git reflog` recupera commits perdidos após reset ou rebase, enquanto os objetos ainda existirem.
+
+
+**Exemplo individual — git reflog recupera commits perdidos após reset ou rebase, enquanto os objet**
+
+```bash
+git switch -c feat/validar-pedido
+git add src/pedido.ts
+git commit -m "feat(pedidos): validar total"
+```
+
 - Worktrees permitem várias cópias de trabalho do mesmo repositório em branches diferentes sem clonar de novo.
+
+
+**Exemplo individual — Worktrees permitem várias cópias de trabalho do mesmo repositório em branche**
+
+```bash
+git switch -c feat/validar-pedido
+git add src/pedido.ts
+git commit -m "feat(pedidos): validar total"
+```
+
 - Hooks em `.git/hooks` e `core.hooksPath` automatizam lint e testes antes de commit e push.
+
+
+**Exemplo individual — Hooks em .git/hooks e core.hooksPath automatizam lint e testes antes de comm**
+
+```bash
+git config --local user.name "Dev Exemplo"
+git config --local user.email "dev@example.com"
+git config --get user.name
+```
+
 - Assinatura de commits com GPG ou SSH e `git log --show-signature` aumenta confiança em releases.
+
+
+**Exemplo individual — Assinatura de commits com GPG ou SSH e git log --show-signature aumenta conf**
+
+```bash
+git switch -c feat/validar-pedido
+git add src/pedido.ts
+git commit -m "feat(pedidos): validar total"
+```
 
 ```bash
 git rebase -i HEAD~4

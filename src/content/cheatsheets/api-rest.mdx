@@ -14,15 +14,135 @@ REST modela recursos por URL e usa semântica do HTTP para operação, cache e e
 
 ## Conceitos que o mercado pede
 - **Recurso e URL**: Substantivo no plural, /pedidos/42/itens; verbo vai no método, não em /criarPedido.
+
+**Exemplo individual — Recurso e URL**
+
+```http
+// Recurso e URL: **Recurso e URL**: Substantivo no plural, /pedidos/42/itens; verbo vai no método, não em /criarPedido.
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 - **Métodos**: GET lê, POST cria/processa, PUT substitui, PATCH altera parcial, DELETE remove; HEAD/OPTIONS são suporte.
+
+**Exemplo individual — Métodos**
+
+```http
+// Métodos: **Métodos**: GET lê, POST cria/processa, PUT substitui, PATCH altera parcial, DELETE remove; HEAD/OPTIONS são suporte.
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 - **Seguro e idempotente**: GET/HEAD seguro; PUT/DELETE idempotente no efeito; POST geralmente não, salvo chave de idempotência.
+
+**Exemplo individual — Seguro e idempotente**
+
+```http
+// Seguro e idempotente: **Seguro e idempotente**: GET/HEAD seguro; PUT/DELETE idempotente no efeito; POST geralmente não, salvo chave de idempotência.
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 - **Status code**: 2xx sucesso, 3xx redirect/cache, 4xx erro do cliente, 5xx servidor; 201 com Location, 204 sem corpo.
+
+**Exemplo individual — Status code**
+
+```http
+// Status code: **Status code**: 2xx sucesso, 3xx redirect/cache, 4xx erro do cliente, 5xx servidor; 201 com Location, 204 sem corpo.
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 - **Stateless e cache**: Cada requisição carrega contexto; ETag, Cache-Control e If-None-Match permitem 304 sem baixar corpo.
+
+**Exemplo individual — Stateless e cache**
+
+```http
+// Stateless e cache: **Stateless e cache**: Cada requisição carrega contexto; ETag, Cache-Control e If-None-Match permitem 304 sem baixar corpo.
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 - **Representação**: JSON com Content-Type, Accept para negociação; erro consistente em formato tipo RFC 9457 Problem Details.
+
+**Exemplo individual — Representação**
+
+```http
+// Representação: **Representação**: JSON com Content-Type, Accept para negociação; erro consistente em formato tipo RFC 9457 Problem Details.
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 - **Paginação e filtro**: Query para filtro/ordenação; cursor escala melhor que offset e mantém estabilidade com inserção.
+
+**Exemplo individual — Paginação e filtro**
+
+```http
+// Paginação e filtro: **Paginação e filtro**: Query para filtro/ordenação; cursor escala melhor que offset e mantém estabilidade com inserção.
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 - **Versionamento**: URL /v1, header ou mídia; mudança quebrável exige nova versão, campo novo opcional geralmente não.
+
+**Exemplo individual — Versionamento**
+
+```http
+// Versionamento: **Versionamento**: URL /v1, header ou mídia; mudança quebrável exige nova versão, campo novo opcional geralmente não.
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 - **Auth**: Bearer JWT ou sessão com cookie seguro; 401 é não autenticado, 403 é autenticado sem permissão.
+
+**Exemplo individual — Auth**
+
+```http
+// Auth: **Auth**: Bearer JWT ou sessão com cookie seguro; 401 é não autenticado, 403 é autenticado sem permissão.
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 - **Idempotency-Key**: Cliente envia chave única em POST de pagamento; servidor guarda resultado e repete sem cobrar duas vezes.
+
+**Exemplo individual — Idempotency-Key**
+
+```http
+// Idempotency-Key: **Idempotency-Key**: Cliente envia chave única em POST de pagamento; servidor guarda resultado e repete sem cobrar duas vezes.
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -83,10 +203,70 @@ app.post("/v1/pedidos", auth, async (req, res) => {
 
 ### Básico
 - Recursos são substantivos no plural, por exemplo `/usuarios` e `/usuarios/42`, nunca verbos como `/pegarUsuario`
+
+**Exemplo individual — Recursos são substantivos no plural, por exemplo /usuarios e /usuarios/42, n**
+
+```http
+// Recursos são substantivos no plural, por exemplo /usuarios e /usuarios/42, n: Recursos são substantivos no plural, por exemplo `/usuarios` e `/usuarios/42`, nunca verbos como `/pegarUsuario`
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 - Métodos HTTP com semântica: `GET` lê, `POST` cria, `PUT` substitui, `PATCH` atualiza parcial e `DELETE` remove
+
+**Exemplo individual — Métodos HTTP com semântica**
+
+```http
+// Métodos HTTP com semântica: Métodos HTTP com semântica: `GET` lê, `POST` cria, `PUT` substitui, `PATCH` atualiza parcial e `DELETE` remove
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 - Status codes corretos: `200`, `201` com header `Location`, `204`, `400`, `401`, `403`, `404`, `409` e `422`
+
+**Exemplo individual — Status codes corretos**
+
+```http
+// Status codes corretos: Status codes corretos: `200`, `201` com header `Location`, `204`, `400`, `401`, `403`, `404`, `409` e `422`
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 - JSON como formato padrão, com `Content-Type: application/json` e datas em ISO 8601 UTC
+
+**Exemplo individual — JSON como formato padrão, com Content-Type**
+
+```http
+// JSON como formato padrão, com Content-Type: JSON como formato padrão, com `Content-Type: application/json` e datas em ISO 8601 UTC
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 - Stateless: cada requisição carrega autenticação e contexto, sem sessão guardada no servidor
+
+**Exemplo individual — Stateless**
+
+```http
+// Stateless: Stateless: cada requisição carrega autenticação e contexto, sem sessão guardada no servidor
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 
 ```http
 POST /api/v1/pedidos HTTP/1.1
@@ -99,10 +279,70 @@ Authorization: Bearer <token>
 
 ### Intermediário
 - Paginação com `?pagina=1&tamanho=20` ou cursor, filtros, ordenação com `?ordenar=-criadoEm` e busca
+
+**Exemplo individual — Paginação com ?pagina=1&amp;tamanho=20 ou cursor, filtros, ordenação com ?ordena**
+
+```http
+// Paginação com ?pagina=1&amp;tamanho=20 ou cursor, filtros, ordenação com ?ordena: Paginação com `?pagina=1&tamanho=20` ou cursor, filtros, ordenação com `?ordenar=-criadoEm` e busca
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 - Versionamento por URI `/v1/` ou header, mantendo compatibilidade e depreciação comunicada
+
+**Exemplo individual — Versionamento por URI /v1/ ou header, mantendo compatibilidade e depreciação**
+
+```http
+// Versionamento por URI /v1/ ou header, mantendo compatibilidade e depreciação: Versionamento por URI `/v1/` ou header, mantendo compatibilidade e depreciação comunicada
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 - Erros padronizados no formato Problem Details RFC 9457, com `type`, `title`, `status` e `detail`
+
+**Exemplo individual — Erros padronizados no formato Problem Details RFC 9457, com type, title, sta**
+
+```http
+// Erros padronizados no formato Problem Details RFC 9457, com type, title, sta: Erros padronizados no formato Problem Details RFC 9457, com `type`, `title`, `status` e `detail`
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 - Autenticação com JWT ou OAuth 2.0, escopos por endpoint e autorização por recurso, não só por rota
+
+**Exemplo individual — Autenticação com JWT ou OAuth 2.0, escopos por endpoint e autorização por re**
+
+```http
+// Autenticação com JWT ou OAuth 2.0, escopos por endpoint e autorização por re: Autenticação com JWT ou OAuth 2.0, escopos por endpoint e autorização por recurso, não só por rota
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 - Validação de entrada, idempotência com header `Idempotency-Key` em `POST` de pagamento e ETag para cache
+
+**Exemplo individual — Validação de entrada, idempotência com header Idempotency-Key em POST de pag**
+
+```http
+// Validação de entrada, idempotência com header Idempotency-Key em POST de pag: Validação de entrada, idempotência com header `Idempotency-Key` em `POST` de pagamento e ETag para cache
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 
 ```json
 {
@@ -116,10 +356,70 @@ Authorization: Bearer <token>
 
 ### Avançado
 - HATEOAS e links de navegação, quando o cliente precisa descobrir ações sem acoplar URLs
+
+**Exemplo individual — HATEOAS e links de navegação, quando o cliente precisa descobrir ações sem a**
+
+```http
+// HATEOAS e links de navegação, quando o cliente precisa descobrir ações sem a: HATEOAS e links de navegação, quando o cliente precisa descobrir ações sem acoplar URLs
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 - Rate limiting com headers `RateLimit-Limit` e `Retry-After`, além de quotas por chave de API
+
+**Exemplo individual — Rate limiting com headers RateLimit-Limit e Retry-After, além de quotas por**
+
+```http
+// Rate limiting com headers RateLimit-Limit e Retry-After, além de quotas por: Rate limiting com headers `RateLimit-Limit` e `Retry-After`, além de quotas por chave de API
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 - Contratos com OpenAPI 3.1, geração de clientes, testes de contrato e mock server a partir da especificação
+
+**Exemplo individual — Contratos com OpenAPI 3.1, geração de clientes, testes de contrato e mock se**
+
+```http
+// Contratos com OpenAPI 3.1, geração de clientes, testes de contrato e mock se: Contratos com OpenAPI 3.1, geração de clientes, testes de contrato e mock server a partir da especificação
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 - Concorrência otimista com `If-Match` e ETag, retornando `412` quando a versão mudou
+
+**Exemplo individual — Concorrência otimista com If-Match e ETag, retornando 412 quando a versão mu**
+
+```http
+// Concorrência otimista com If-Match e ETag, retornando 412 quando a versão mu: Concorrência otimista com `If-Match` e ETag, retornando `412` quando a versão mudou
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 - Observabilidade: `X-Request-Id`, logs estruturados, métricas por rota e tracing distribuído
+
+**Exemplo individual — Observabilidade**
+
+```http
+// Observabilidade: Observabilidade: `X-Request-Id`, logs estruturados, métricas por rota e tracing distribuído
+GET /api/pedidos?status=aberto HTTP/1.1
+Host: api.exemplo.com
+Accept: application/json
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+```
 
 ```yaml
 openapi: 3.1.0

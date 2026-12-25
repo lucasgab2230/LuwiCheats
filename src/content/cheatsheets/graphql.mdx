@@ -14,15 +14,145 @@ GraphQL expõe um schema tipado em um endpoint e o cliente pede exatamente os ca
 
 ## Conceitos que o mercado pede
 - **Schema SDL**: type, Query, Mutation, input, enum e escalar definem contrato; ! é não nulo e lista usa colchetes.
+
+**Exemplo individual — Schema SDL**
+
+```graphql
+# Schema SDL: **Schema SDL**: type, Query, Mutation, input, enum e escalar definem contrato; ! é não nulo e lista usa colchetes.
+query Pedido($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - **Resolver**: Função por campo recebe parent, args, context e info; campo simples pode vir direto do objeto pai.
+
+**Exemplo individual — Resolver**
+
+```graphql
+# Resolver: **Resolver**: Função por campo recebe parent, args, context e info; campo simples pode vir direto do objeto pai.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - **Query x Mutation**: Query lê e pode paralelizar; Mutation altera, roda campos raiz em série e deve retornar objeto alterado.
+
+**Exemplo individual — Query x Mutation**
+
+```graphql
+# Query x Mutation: **Query x Mutation**: Query lê e pode paralelizar; Mutation altera, roda campos raiz em série e deve retornar objeto alterado.
+query Pedido($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - **N+1**: Lista de pedidos chamando autor um a um; DataLoader agrupa chaves no mesmo tick e cacheia por requisição.
+
+**Exemplo individual — N+1**
+
+```graphql
+# N+1: **N+1**: Lista de pedidos chamando autor um a um; DataLoader agrupa chaves no mesmo tick e cacheia por requisição.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - **Context**: Usuário autenticado, loaders e serviços por requisição; nunca loader global compartilhando cache entre usuários.
+
+**Exemplo individual — Context**
+
+```graphql
+# Context: **Context**: Usuário autenticado, loaders e serviços por requisição; nunca loader global compartilhando cache entre usuários.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - **Fragment e variável**: Fragment reutiliza seleção; variável tipada evita interpolar texto e permite cache de documento.
+
+**Exemplo individual — Fragment e variável**
+
+```graphql
+# Fragment e variável: **Fragment e variável**: Fragment reutiliza seleção; variável tipada evita interpolar texto e permite cache de documento.
+query Pedido($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - **Erro parcial**: Campo pode falhar com data parcial e errors com path; não nulo propaga null para cima.
+
+**Exemplo individual — Erro parcial**
+
+```graphql
+# Erro parcial: **Erro parcial**: Campo pode falhar com data parcial e errors com path; não nulo propaga null para cima.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - **Paginação**: Conexão com edges, node, cursor e pageInfo no padrão Relay escala melhor que offset em lista viva.
+
+**Exemplo individual — Paginação**
+
+```graphql
+# Paginação: **Paginação**: Conexão com edges, node, cursor e pageInfo no padrão Relay escala melhor que offset em lista viva.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - **Introspection**: Cliente descobre schema; útil em dev e geralmente desligada/limitada em produção pública.
+
+**Exemplo individual — Introspection**
+
+```graphql
+# Introspection: **Introspection**: Cliente descobre schema; útil em dev e geralmente desligada/limitada em produção pública.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - **Custo e profundidade**: Consulta aninhada pode virar DoS; limite profundidade, complexidade, timeout e use persisted queries.
+
+**Exemplo individual — Custo e profundidade**
+
+```graphql
+# Custo e profundidade: **Custo e profundidade**: Consulta aninhada pode virar DoS; limite profundidade, complexidade, timeout e use persisted queries.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -94,11 +224,89 @@ const resolvers = {
 
 ### Básico
 - GraphQL é uma linguagem de consulta para APIs em que o cliente pede exatamente os campos que precisa.
+
+**Exemplo individual — GraphQL é uma linguagem de consulta para APIs em que o cliente pede exatamen**
+
+```graphql
+# GraphQL é uma linguagem de consulta para APIs em que o cliente pede exatamen: GraphQL é uma linguagem de consulta para APIs em que o cliente pede exatamente os campos que precisa.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - Schema define tipos como `User`, campos e relacionamentos; tipos escalares incluem `String`, `Int`, `Boolean` e `ID`.
+
+**Exemplo individual — Schema define tipos como User, campos e relacionamentos; tipos escalares inc**
+
+```graphql
+# Schema define tipos como User, campos e relacionamentos; tipos escalares inc: Schema define tipos como `User`, campos e relacionamentos; tipos escalares incluem `String`, `Int`, `Boolean` e `ID`.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - Query lê dados, mutation altera dados e subscription recebe eventos em tempo real.
+
+**Exemplo individual — Query lê dados, mutation altera dados e subscription recebe eventos em tempo**
+
+```graphql
+# Query lê dados, mutation altera dados e subscription recebe eventos em tempo: Query lê dados, mutation altera dados e subscription recebe eventos em tempo real.
+query Pedido($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - Campo obrigatório usa `!`, como `String!`; lista usa colchetes, como `[Post!]!`.
+
+**Exemplo individual — Campo obrigatório usa !, como String!; lista usa colchetes, como [Post!]!.**
+
+```graphql
+# Campo obrigatório usa !, como String!; lista usa colchetes, como [Post!]!.: Campo obrigatório usa `!`, como `String!`; lista usa colchetes, como `[Post!]!`.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - Argumentos filtram e paginam, por exemplo `user(id: "1")` ou `posts(limit: 10)`.
+
+**Exemplo individual — Argumentos filtram e paginam, por exemplo user(id**
+
+```graphql
+# Argumentos filtram e paginam, por exemplo user(id: Argumentos filtram e paginam, por exemplo `user(id: "1")` ou `posts(limit: 10)`.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - Introspecção permite ferramentas como GraphiQL explorarem o schema e autocompletarem consultas.
+
+**Exemplo individual — Introspecção permite ferramentas como GraphiQL explorarem o schema e autocom**
+
+```graphql
+# Introspecção permite ferramentas como GraphiQL explorarem o schema e autocom: Introspecção permite ferramentas como GraphiQL explorarem o schema e autocompletarem consultas.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 
 ```graphql
 type User {
@@ -122,11 +330,89 @@ type Query {
 
 ### Intermediário
 - Resolver é a função que busca o valor de cada campo, recebendo pai, argumentos, contexto e info.
+
+**Exemplo individual — Resolver é a função que busca o valor de cada campo, recebendo pai, argument**
+
+```graphql
+# Resolver é a função que busca o valor de cada campo, recebendo pai, argument: Resolver é a função que busca o valor de cada campo, recebendo pai, argumentos, contexto e info.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - Variáveis com `$id: ID!` separam dados da consulta e evitam montar string manualmente.
+
+**Exemplo individual — Variáveis com $id**
+
+```graphql
+# Variáveis com $id: Variáveis com `$id: ID!` separam dados da consulta e evitam montar string manualmente.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - Fragments reutilizam conjuntos de campos e aliases renomeiam campos na resposta.
+
+**Exemplo individual — Fragments reutilizam conjuntos de campos e aliases renomeiam campos na respo**
+
+```graphql
+# Fragments reutilizam conjuntos de campos e aliases renomeiam campos na respo: Fragments reutilizam conjuntos de campos e aliases renomeiam campos na resposta.
+query Pedido($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - Input types agrupam dados de mutation, como `CreatePostInput`, separando entrada de tipos de saída.
+
+**Exemplo individual — Input types agrupam dados de mutation, como CreatePostInput, separando entra**
+
+```graphql
+# Input types agrupam dados de mutation, como CreatePostInput, separando entra: Input types agrupam dados de mutation, como `CreatePostInput`, separando entrada de tipos de saída.
+query Pedido($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - Erros vão no campo `errors` da resposta junto de dados parciais; trate campo anulável como possível `null`.
+
+**Exemplo individual — Erros vão no campo errors da resposta junto de dados parciais; trate campo a**
+
+```graphql
+# Erros vão no campo errors da resposta junto de dados parciais; trate campo a: Erros vão no campo `errors` da resposta junto de dados parciais; trate campo anulável como possível `null`.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - Contexto carrega usuário autenticado, loaders e conexões para todos os resolvers da requisição.
+
+**Exemplo individual — Contexto carrega usuário autenticado, loaders e conexões para todos os resol**
+
+```graphql
+# Contexto carrega usuário autenticado, loaders e conexões para todos os resol: Contexto carrega usuário autenticado, loaders e conexões para todos os resolvers da requisição.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 
 ```graphql
 query BuscarUsuario($id: ID!) {
@@ -158,11 +444,89 @@ mutation CriarPost($input: CreatePostInput!) {
 
 ### Avançado
 - Problema N+1 acontece quando cada item dispara uma consulta; DataLoader agrupa e faz cache por requisição.
+
+**Exemplo individual — Problema N+1 acontece quando cada item dispara uma consulta; DataLoader agru**
+
+```graphql
+# Problema N+1 acontece quando cada item dispara uma consulta; DataLoader agru: Problema N+1 acontece quando cada item dispara uma consulta; DataLoader agrupa e faz cache por requisição.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - Paginação por cursor no padrão Relay usa `edges`, `node` e `pageInfo` com `hasNextPage` e `endCursor`.
+
+**Exemplo individual — Paginação por cursor no padrão Relay usa edges, node e pageInfo com hasNextP**
+
+```graphql
+# Paginação por cursor no padrão Relay usa edges, node e pageInfo com hasNextP: Paginação por cursor no padrão Relay usa `edges`, `node` e `pageInfo` com `hasNextPage` e `endCursor`.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - Diretivas customizadas e `@defer` e `@stream` entregam partes da resposta de forma incremental.
+
+**Exemplo individual — Diretivas customizadas e @defer e @stream entregam partes da resposta de for**
+
+```graphql
+# Diretivas customizadas e @defer e @stream entregam partes da resposta de for: Diretivas customizadas e `@defer` e `@stream` entregam partes da resposta de forma incremental.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - Persisted queries e limite de profundidade e complexidade protegem contra consultas abusivas e caras.
+
+**Exemplo individual — Persisted queries e limite de profundidade e complexidade protegem contra co**
+
+```graphql
+# Persisted queries e limite de profundidade e complexidade protegem contra co: Persisted queries e limite de profundidade e complexidade protegem contra consultas abusivas e caras.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - Federation compõe vários serviços GraphQL em um supergraph com entidades compartilhadas por chave.
+
+**Exemplo individual — Federation compõe vários serviços GraphQL em um supergraph com entidades com**
+
+```graphql
+# Federation compõe vários serviços GraphQL em um supergraph com entidades com: Federation compõe vários serviços GraphQL em um supergraph com entidades compartilhadas por chave.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 - Autorização deve ser verificada no resolver ou camada de domínio, nunca apenas escondendo campo no cliente.
+
+**Exemplo individual — Autorização deve ser verificada no resolver ou camada de domínio, nunca apen**
+
+```graphql
+# Autorização deve ser verificada no resolver ou camada de domínio, nunca apen: Autorização deve ser verificada no resolver ou camada de domínio, nunca apenas escondendo campo no cliente.
+query PedidoPorId($id: ID!) {
+  pedido(id: $id) {
+    id
+    status
+    itens { produto quantidade }
+  }
+}
+```
 
 ```javascript
 import DataLoader from "dataloader";

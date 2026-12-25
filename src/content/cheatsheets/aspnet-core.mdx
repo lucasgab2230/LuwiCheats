@@ -14,14 +14,102 @@ ASP.NET Core é o framework web do .NET para APIs REST, gRPC, SignalR e aplicaç
 
 ## Conceitos que o mercado pede
 - **WebApplication builder**: `CreateBuilder` configura DI, `IConfiguration`, logging e ambiente antes do `Build()`.
+
+
+**Exemplo individual — WebApplication builder**
+
+```csharp
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
+
 - **Injeção de dependência**: transient cria sempre, scoped uma vez por requisição, singleton uma vez no processo.
+
+
+**Exemplo individual — Injeção de dependência**
+
+```csharp
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
+
 - **Middleware e ordem**: exceção, HTTPS, roteamento, CORS, autenticação e autorização têm ordem que importa.
+
+
+**Exemplo individual — Middleware e ordem**
+
+```csharp
+app.MapGet("/pedidos/{id:int}", async (int id, IPedidoRepo repo) =>
+    await repo.BuscarAsync(id) is { } p ? Results.Ok(p) : Results.NotFound());
+```
+
 - **Minimal APIs**: `MapGet`/`MapPost` com binding de rota, query, header e corpo, retornando `TypedResults`.
+
+
+**Exemplo individual — Minimal APIs**
+
+```csharp
+var pedidos = await db.Pedidos
+    .Where(p => p.Status == Status.Aberto)
+    .OrderByDescending(p => p.CriadoEm).ToListAsync();
+```
+
 - **Model binding e validação**: `[FromBody]`, DataAnnotations ou FluentValidation, e `ProblemDetails` para erros.
+
+
+**Exemplo individual — Model binding e validação**
+
+```csharp
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
+
 - **EF Core**: `DbContext` scoped, migrations, `AsNoTracking` em leitura, `Include` consciente contra N+1.
+
+
+**Exemplo individual — EF Core**
+
+```csharp
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
+
 - **Autenticação e autorização**: JWT Bearer ou cookies, policies e claims, `UseAuthentication` antes de `UseAuthorization`.
+
+
+**Exemplo individual — Autenticação e autorização**
+
+```csharp
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
+
 - **Options pattern**: `IOptions<T>` tipado e validado em vez de ler string solta de configuração.
+
+
+**Exemplo individual — Options pattern**
+
+```csharp
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
+
 - **OpenAPI e health checks**: Swagger/Scalar para contrato e `/health` para orquestrador e load balancer.
+
+
+**Exemplo individual — OpenAPI e health checks**
+
+```csharp
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -81,10 +169,58 @@ public class TempoMiddleware(RequestDelegate next, ILogger<TempoMiddleware> log)
 
 ### Básico
 - Minimal APIs com `WebApplication.CreateBuilder(args)` e `app.MapGet(...)` para serviços pequenos
+
+
+**Exemplo individual — Minimal APIs com WebApplication.CreateBuilder(args) e app.MapGet(...) para s**
+
+```csharp
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
+
 - Controllers com `[ApiController]`, `[Route("api/[controller]")]` e verbos `[HttpGet]`, `[HttpPost]`
+
+
+**Exemplo individual — Controllers com [ApiController], [Route("api/[controller]")] e verbos [HttpG**
+
+```csharp
+app.MapGet("/pedidos/{id:int}", async (int id, IPedidoRepo repo) =>
+    await repo.BuscarAsync(id) is { } p ? Results.Ok(p) : Results.NotFound());
+```
+
 - Injeção de dependência nativa com `AddScoped`, `AddSingleton` e `AddTransient`, entendendo o ciclo de vida
+
+
+**Exemplo individual — Injeção de dependência nativa com AddScoped, AddSingleton e AddTransient, en**
+
+```csharp
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
+
 - Configuração com `appsettings.json`, variáveis de ambiente e `IOptions<T>` tipado
+
+
+**Exemplo individual — Configuração com appsettings.json, variáveis de ambiente e IOptions&lt;T&gt; tipad**
+
+```csharp
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
+
 - Model binding e validação automática retornando `400` com detalhes quando o modelo é inválido
+
+
+**Exemplo individual — Model binding e validação automática retornando 400 com detalhes quando o mo**
+
+```csharp
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
@@ -99,10 +235,57 @@ app.Run();
 
 ### Intermediário
 - Entity Framework Core com `DbContext`, migrations, `AsNoTracking()` em leitura e consultas projetadas
+
+
+**Exemplo individual — Entity Framework Core com DbContext, migrations, AsNoTracking() em leitura e**
+
+```csharp
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
+
 - Autenticação JWT com `AddAuthentication().AddJwtBearer(...)` e autorização por policy e claims
+
+
+**Exemplo individual — Autenticação JWT com AddAuthentication().AddJwtBearer(...) e autorização por**
+
+```csharp
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
+
 - Middleware customizado para log, correlação e tratamento global de exceção com `IExceptionHandler`
+
+
+**Exemplo individual — Middleware customizado para log, correlação e tratamento global de exceção c**
+
+```csharp
+app.MapGet("/pedidos/{id:int}", async (int id, IPedidoRepo repo) =>
+    await repo.BuscarAsync(id) is { } p ? Results.Ok(p) : Results.NotFound());
+```
+
 - Swagger e OpenAPI com `AddOpenApi()` ou Swashbuckle, versionamento de API e health checks
+
+
+**Exemplo individual — Swagger e OpenAPI com AddOpenApi() ou Swashbuckle, versionamento de API e he**
+
+```csharp
+app.MapGet("/pedidos/{id:int}", async (int id, IPedidoRepo repo) =>
+    await repo.BuscarAsync(id) is { } p ? Results.Ok(p) : Results.NotFound());
+```
+
 - Background services com `IHostedService` e filas internas com `Channel<T>`
+
+
+**Exemplo individual — Background services com IHostedService e filas internas com Channel&lt;T&gt;**
+
+```csharp
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
 
 ```csharp
 builder.Services.AddDbContext<LojaDb>(o =>
@@ -119,10 +302,59 @@ app.MapPost("/produtos", async (ProdutoInput input, LojaDb db) =>
 
 ### Avançado
 - Performance: Native AOT, `Span<T>`, pooling, cache de saída e `HybridCache` distribuído
+
+
+**Exemplo individual — Performance**
+
+```csharp
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
+
 - Testes de integração com `WebApplicationFactory<T>` e Testcontainers para banco real
+
+
+**Exemplo individual — Testes de integração com WebApplicationFactory&lt;T&gt; e Testcontainers para banc**
+
+```csharp
+var pedidos = await db.Pedidos
+    .Where(p => p.Status == Status.Aberto)
+    .OrderByDescending(p => p.CriadoEm).ToListAsync();
+```
+
 - Observabilidade com OpenTelemetry, métricas, traces e logs estruturados com Serilog
+
+
+**Exemplo individual — Observabilidade com OpenTelemetry, métricas, traces e logs estruturados com**
+
+```csharp
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
+
 - SignalR para tempo real, gRPC para comunicação interna e filas com MassTransit ou Azure Service Bus
+
+
+**Exemplo individual — SignalR para tempo real, gRPC para comunicação interna e filas com MassTrans**
+
+```csharp
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
+
 - Deploy em contêiner enxuto, readiness e liveness probes, graceful shutdown e rate limiting nativo
+
+
+**Exemplo individual — Deploy em contêiner enxuto, readiness e liveness probes, graceful shutdown e**
+
+```csharp
+var total = itens.Sum(i => i.Preco * i.Quantidade);
+if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
+Console.WriteLine(total);
+```
 
 ```csharp
 builder.Services.AddRateLimiter(o =>

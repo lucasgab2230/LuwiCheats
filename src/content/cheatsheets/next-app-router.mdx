@@ -16,19 +16,145 @@ App Router é o sistema de rotas do Next.js baseado no diretório `app/`. Ele co
 ## Conceitos que o mercado pede
 
 - **`page.tsx`**: define a UI pública de uma rota.
+
+**Exemplo individual — page.tsx**
+
+```tsx
+// page.tsx: **`page.tsx`**: define a UI pública de uma rota.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - **`layout.tsx`**: envolve páginas filhas e preserva estado durante navegação entre segmentos.
+
+**Exemplo individual — layout.tsx**
+
+```tsx
+// layout.tsx: **`layout.tsx`**: envolve páginas filhas e preserva estado durante navegação entre segmentos.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - **`loading.tsx` e `error.tsx`**: fornecem fallback e fronteira de erro para o segmento.
+
+**Exemplo individual — loading.tsx e error.tsx**
+
+```tsx
+// loading.tsx e error.tsx: **`loading.tsx` e `error.tsx`**: fornecem fallback e fronteira de erro para o segmento.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - **`not-found.tsx`**: define interface para recurso ou rota não encontrada.
+
+**Exemplo individual — not-found.tsx**
+
+```tsx
+// not-found.tsx: **`not-found.tsx`**: define interface para recurso ou rota não encontrada.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - **Segmentos dinâmicos**: `[id]` corresponde a parâmetro; `[...slug]` captura segmentos múltiplos.
+
+**Exemplo individual — Segmentos dinâmicos**
+
+```tsx
+// Segmentos dinâmicos: **Segmentos dinâmicos**: `[id]` corresponde a parâmetro; `[...slug]` captura segmentos múltiplos.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - **Route Groups**: `(grupo)` organizam estrutura sem entrar na URL.
+
+**Exemplo individual — Route Groups**
+
+```tsx
+// Route Groups: **Route Groups**: `(grupo)` organizam estrutura sem entrar na URL.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - **Private folders**: `_pasta` marca implementação não roteável, conforme convenção da versão.
+
+**Exemplo individual — Private folders**
+
+```tsx
+// Private folders: **Private folders**: `_pasta` marca implementação não roteável, conforme convenção da versão.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - **Server Components**: padrão; acessam recursos do servidor e não enviam código do componente ao browser.
+
+**Exemplo individual — Server Components**
+
+```tsx
+// Server Components: **Server Components**: padrão; acessam recursos do servidor e não enviam código do componente ao browser.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - **`'use client'`**: cria fronteira cliente para eventos e hooks; props precisam ser serializáveis.
+
+**Exemplo individual — 'use client'**
+
+```tsx
+// 'use client': **`'use client'`**: cria fronteira cliente para eventos e hooks; props precisam ser serializáveis.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - **Server Actions**: funções assíncronas marcadas `'use server'` para mutações; ainda exigem validação e autorização.
+
+**Exemplo individual — Server Actions**
+
+```tsx
+// Server Actions: **Server Actions**: funções assíncronas marcadas `'use server'` para mutações; ainda exigem validação e autorização.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - **Route Handlers**: `route.ts` expõe handlers HTTP como `GET` e `POST`.
+
+**Exemplo individual — Route Handlers**
+
+```tsx
+// Route Handlers: **Route Handlers**: `route.ts` expõe handlers HTTP como `GET` e `POST`.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - **Metadata**: exporte `metadata` ou `generateMetadata` para título e informações de SEO.
+
+**Exemplo individual — Metadata**
+
+```tsx
+// Metadata: **Metadata**: exporte `metadata` ou `generateMetadata` para título e informações de SEO.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - **Navegação**: use `Link` para navegação interna e `redirect`/`notFound` nos fluxos do servidor.
+
+**Exemplo individual — Navegação**
+
+```tsx
+// Navegação: **Navegação**: use `Link` para navegação interna e `redirect`/`notFound` nos fluxos do servidor.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - **Cache e revalidação**: configure conforme o comportamento necessário e a versão; não dependa de defaults presumidos.
+
+**Exemplo individual — Cache e revalidação**
+
+```tsx
+// Cache e revalidação: **Cache e revalidação**: configure conforme o comportamento necessário e a versão; não dependa de defaults presumidos.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -80,9 +206,45 @@ export default async function ProductPage({ params }: Props) {
 ### Básico
 
 - Mapeie pastas de `app/` para segmentos de URL e reconheça os arquivos especiais.
+
+**Exemplo individual — Mapeie pastas de app/ para segmentos de URL e reconheça os arquivos especiai**
+
+```tsx
+// Mapeie pastas de app/ para segmentos de URL e reconheça os arquivos especiai: Mapeie pastas de `app/` para segmentos de URL e reconheça os arquivos especiais.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - Implemente layout compartilhado e páginas com Server Component por padrão.
+
+**Exemplo individual — Implemente layout compartilhado e páginas com Server Component por padrão.**
+
+```tsx
+// Implemente layout compartilhado e páginas com Server Component por padrão.: Implemente layout compartilhado e páginas com Server Component por padrão.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - Use `Link` para navegação e arquivos `loading`, `error` e `not-found` onde fizer sentido.
+
+**Exemplo individual — Use Link para navegação e arquivos loading, error e not-found onde fizer sen**
+
+```tsx
+// Use Link para navegação e arquivos loading, error e not-found onde fizer sen: Use `Link` para navegação e arquivos `loading`, `error` e `not-found` onde fizer sentido.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - Separe código de acesso a dados do componente visual.
+
+**Exemplo individual — Separe código de acesso a dados do componente visual.**
+
+```tsx
+// Separe código de acesso a dados do componente visual.: Separe código de acesso a dados do componente visual.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 
 ```text
 app/
@@ -97,16 +259,88 @@ app/
 ### Intermediário
 
 - Crie Client Component pequeno para formulário ou interação, passando dados serializáveis.
+
+**Exemplo individual — Crie Client Component pequeno para formulário ou interação, passando dados s**
+
+```tsx
+// Crie Client Component pequeno para formulário ou interação, passando dados s: Crie Client Component pequeno para formulário ou interação, passando dados serializáveis.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - Valide Server Action e Route Handler no servidor, sem confiar em estado da UI.
+
+**Exemplo individual — Valide Server Action e Route Handler no servidor, sem confiar em estado da U**
+
+```tsx
+// Valide Server Action e Route Handler no servidor, sem confiar em estado da U: Valide Server Action e Route Handler no servidor, sem confiar em estado da UI.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - Use metadata por rota e `generateMetadata` quando depender de dado.
+
+**Exemplo individual — Use metadata por rota e generateMetadata quando depender de dado.**
+
+```tsx
+// Use metadata por rota e generateMetadata quando depender de dado.: Use metadata por rota e `generateMetadata` quando depender de dado.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - Defina cache e revalidação por fonte de dados e verifique os resultados com build de produção.
+
+**Exemplo individual — Defina cache e revalidação por fonte de dados e verifique os resultados com**
+
+```tsx
+// Defina cache e revalidação por fonte de dados e verifique os resultados com: Defina cache e revalidação por fonte de dados e verifique os resultados com build de produção.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 
 ### Avançado
 
 - Projete streaming com Suspense em torno de trechos que carregam independentemente.
+
+**Exemplo individual — Projete streaming com Suspense em torno de trechos que carregam independente**
+
+```tsx
+// Projete streaming com Suspense em torno de trechos que carregam independente: Projete streaming com Suspense em torno de trechos que carregam independentemente.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - Use layouts aninhados para persistência de UI sem duplicar fetch desnecessário.
+
+**Exemplo individual — Use layouts aninhados para persistência de UI sem duplicar fetch desnecessár**
+
+```tsx
+// Use layouts aninhados para persistência de UI sem duplicar fetch desnecessár: Use layouts aninhados para persistência de UI sem duplicar fetch desnecessário.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - Trate erros por segmento e não exponha detalhes internos na resposta.
+
+**Exemplo individual — Trate erros por segmento e não exponha detalhes internos na resposta.**
+
+```tsx
+// Trate erros por segmento e não exponha detalhes internos na resposta.: Trate erros por segmento e não exponha detalhes internos na resposta.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - Revise barreiras de runtime, caching e invalidação após mutações em fluxos de escrita.
+
+**Exemplo individual — Revise barreiras de runtime, caching e invalidação após mutações em fluxos d**
+
+```tsx
+// Revise barreiras de runtime, caching e invalidação após mutações em fluxos d: Revise barreiras de runtime, caching e invalidação após mutações em fluxos de escrita.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 
 ## Checklist de produção e entrevista
 

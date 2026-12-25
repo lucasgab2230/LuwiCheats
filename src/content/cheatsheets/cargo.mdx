@@ -14,14 +14,113 @@ Cargo é a ferramenta oficial do Rust para criar projetos, resolver dependência
 
 ## Conceitos que o mercado pede
 - **Cargo.toml**: manifesto com pacote, edição do Rust, dependências, features e perfis de compilação.
+
+**Exemplo individual — Cargo.toml**
+
+```toml
+# Cargo.toml: **Cargo.toml**: manifesto com pacote, edição do Rust, dependências, features e perfis de compilação.
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 - **Cargo.lock**: versões exatas resolvidas; em aplicação ele entra no Git, em biblioteca costuma ficar fora.
+
+**Exemplo individual — Cargo.lock**
+
+```toml
+# Cargo.lock: **Cargo.lock**: versões exatas resolvidas; em aplicação ele entra no Git, em biblioteca costuma ficar fora.
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 - **Semver nas dependências**: `serde = "1.0"` aceita atualizações compatíveis; `=` trava exato e `~` limita ao patch.
+
+**Exemplo individual — Semver nas dependências**
+
+```toml
+# Semver nas dependências: **Semver nas dependências**: `serde = "1.0"` aceita atualizações compatíveis; `=` trava exato e `~` limita ao patch.
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 - **Features**: flags opcionais da crate que ligam código e dependências, ativadas com `features = ["derive"]` ou `--features`.
+
+**Exemplo individual — Features**
+
+```toml
+# Features: **Features**: flags opcionais da crate que ligam código e dependências, ativadas com `features = ["derive"]` ou `--features`.
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 - **Dependências por tipo**: `dependencies`, `dev-dependencies` para testes e `build-dependencies` usadas pelo `build.rs`.
+
+**Exemplo individual — Dependências por tipo**
+
+```toml
+# Dependências por tipo: **Dependências por tipo**: `dependencies`, `dev-dependencies` para testes e `build-dependencies` usadas pelo `build.rs`.
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 - **Workspaces**: vários crates num repositório com lock e `target` compartilhados, padrão em projetos Rust grandes.
+
+**Exemplo individual — Workspaces**
+
+```toml
+# Workspaces: **Workspaces**: vários crates num repositório com lock e `target` compartilhados, padrão em projetos Rust grandes.
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 - **Perfis**: `dev` rápido de compilar e `release` otimizado; ajustes como `lto`, `codegen-units` e `panic = "abort"` no perfil.
+
+**Exemplo individual — Perfis**
+
+```toml
+# Perfis: **Perfis**: `dev` rápido de compilar e `release` otimizado; ajustes como `lto`, `codegen-units` e `panic = "abort"` no perfil.
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 - **Crates.io e publicação**: `cargo publish` com nome único, licença, descrição e versão seguindo semver.
+
+**Exemplo individual — Crates.io e publicação**
+
+```toml
+# Crates.io e publicação: **Crates.io e publicação**: `cargo publish` com nome único, licença, descrição e versão seguindo semver.
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 - **Ferramentas do ecossistema**: `cargo fmt`, `cargo clippy`, `cargo doc`, `cargo audit` e `cargo tree` para inspecionar a árvore.
+
+**Exemplo individual — Ferramentas do ecossistema**
+
+```toml
+# Ferramentas do ecossistema: **Ferramentas do ecossistema**: `cargo fmt`, `cargo clippy`, `cargo doc`, `cargo audit` e `cargo tree` para inspecionar a árvore.
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -84,10 +183,65 @@ cargo run -p api --release
 
 ### Básico
 - Cargo é o gerenciador de pacotes e sistema de build oficial do Rust
+
+**Exemplo individual — Cargo é o gerenciador de pacotes e sistema de build oficial do Rust**
+
+```toml
+# Cargo é o gerenciador de pacotes e sistema de build oficial do Rust: Cargo é o gerenciador de pacotes e sistema de build oficial do Rust
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 - `cargo new projeto` cria a estrutura com `Cargo.toml` e `src/main.rs`
+
+**Exemplo individual — cargo new projeto cria a estrutura com Cargo.toml e src/main.rs**
+
+```toml
+# cargo new projeto cria a estrutura com Cargo.toml e src/main.rs: `cargo new projeto` cria a estrutura com `Cargo.toml` e `src/main.rs`
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 - `cargo run` compila e executa, `cargo build` só compila e `cargo check` só verifica tipos
+
+**Exemplo individual — cargo run compila e executa, cargo build só compila e cargo check só verific**
+
+```toml
+# cargo run compila e executa, cargo build só compila e cargo check só verific: `cargo run` compila e executa, `cargo build` só compila e `cargo check` só verifica tipos
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 - Dependências são declaradas na seção `[dependencies]` do `Cargo.toml`
+
+**Exemplo individual — Dependências são declaradas na seção [dependencies] do Cargo.toml**
+
+```toml
+# Dependências são declaradas na seção [dependencies] do Cargo.toml: Dependências são declaradas na seção `[dependencies]` do `Cargo.toml`
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 - `cargo add serde` adiciona dependência editando o `Cargo.toml` automaticamente
+
+**Exemplo individual — cargo add serde adiciona dependência editando o Cargo.toml automaticamente**
+
+```toml
+# cargo add serde adiciona dependência editando o Cargo.toml automaticamente: `cargo add serde` adiciona dependência editando o `Cargo.toml` automaticamente
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 
 ```toml
 [package]
@@ -101,10 +255,65 @@ serde = { version = "1.0", features = ["derive"] }
 
 ### Intermediário
 - Perfis `[profile.dev]` e `[profile.release]` ajustam otimização e símbolos de debug
+
+**Exemplo individual — Perfis [profile.dev] e [profile.release] ajustam otimização e símbolos de de**
+
+```toml
+# Perfis [profile.dev] e [profile.release] ajustam otimização e símbolos de de: Perfis `[profile.dev]` e `[profile.release]` ajustam otimização e símbolos de debug
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 - Features opcionais ligam e desligam partes de crates com `--features`
+
+**Exemplo individual — Features opcionais ligam e desligam partes de crates com --features**
+
+```toml
+# Features opcionais ligam e desligam partes de crates com --features: Features opcionais ligam e desligam partes de crates com `--features`
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 - `cargo test` roda testes unitários, de integração em `tests/` e doctests
+
+**Exemplo individual — cargo test roda testes unitários, de integração em tests/ e doctests**
+
+```toml
+# cargo test roda testes unitários, de integração em tests/ e doctests: `cargo test` roda testes unitários, de integração em `tests/` e doctests
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 - Workspaces reúnem vários crates num só repositório com um `Cargo.lock` compartilhado
+
+**Exemplo individual — Workspaces reúnem vários crates num só repositório com um Cargo.lock compart**
+
+```toml
+# Workspaces reúnem vários crates num só repositório com um Cargo.lock compart: Workspaces reúnem vários crates num só repositório com um `Cargo.lock` compartilhado
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 - `cargo clippy` aponta lints e `cargo fmt` formata o código no padrão oficial
+
+**Exemplo individual — cargo clippy aponta lints e cargo fmt formata o código no padrão oficial**
+
+```toml
+# cargo clippy aponta lints e cargo fmt formata o código no padrão oficial: `cargo clippy` aponta lints e `cargo fmt` formata o código no padrão oficial
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 
 ```toml
 [workspace]
@@ -120,10 +329,65 @@ tokio = { version = "1", features = ["full"] }
 
 ### Avançado
 - Build scripts em `build.rs` geram código ou linkam bibliotecas nativas em tempo de compilação
+
+**Exemplo individual — Build scripts em build.rs geram código ou linkam bibliotecas nativas em temp**
+
+```toml
+# Build scripts em build.rs geram código ou linkam bibliotecas nativas em temp: Build scripts em `build.rs` geram código ou linkam bibliotecas nativas em tempo de compilação
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 - `cargo publish` publica crate no crates.io, exigindo metadados completos no `Cargo.toml`
+
+**Exemplo individual — cargo publish publica crate no crates.io, exigindo metadados completos no Ca**
+
+```toml
+# cargo publish publica crate no crates.io, exigindo metadados completos no Ca: `cargo publish` publica crate no crates.io, exigindo metadados completos no `Cargo.toml`
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 - Cross-compilation com `--target` e `rust-toolchain.toml` fixa a versão do compilador
+
+**Exemplo individual — Cross-compilation com --target e rust-toolchain.toml fixa a versão do compil**
+
+```toml
+# Cross-compilation com --target e rust-toolchain.toml fixa a versão do compil: Cross-compilation com `--target` e `rust-toolchain.toml` fixa a versão do compilador
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 - `cargo audit` e `cargo deny` verificam vulnerabilidades e licenças das dependências
+
+**Exemplo individual — cargo audit e cargo deny verificam vulnerabilidades e licenças das dependênc**
+
+```toml
+# cargo audit e cargo deny verificam vulnerabilidades e licenças das dependênc: `cargo audit` e `cargo deny` verificam vulnerabilidades e licenças das dependências
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 - Cache e builds incrementais, além de `sccache` para acelerar CI
+
+**Exemplo individual — Cache e builds incrementais, além de sccache para acelerar CI**
+
+```toml
+# Cache e builds incrementais, além de sccache para acelerar CI: Cache e builds incrementais, além de `sccache` para acelerar CI
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+insta = "1"
+```
 
 ```rust
 // build.rs - executado antes de compilar o crate

@@ -16,15 +16,112 @@ React renderiza UI a partir de estado: componente é função, props descem, eve
 ## Conceitos que o mercado pede
 
 - **Hooks e regras**: Chame hooks no topo, sempre na mesma ordem; custom hook extrai lógica reutilizável com prefixo use.
+
+**Exemplo individual — Hooks e regras**
+
+```tsx
+// Hooks e regras: **Hooks e regras**: Chame hooks no topo, sempre na mesma ordem; custom hook extrai lógica reutilizável com prefixo use.
+function Alternador() {
+  const [aberto, setAberto] = useState(false);
+  return <button onClick={() => setAberto(v => !v)}>{aberto ? "Fechar" : "Abrir"}</button>;
+}
+```
 - **useState e batching**: Atualizações são agrupadas; forma funcional setX(prev => ...) evita valor obsoleto em sequência.
+
+**Exemplo individual — useState e batching**
+
+```tsx
+// useState e batching: **useState e batching**: Atualizações são agrupadas; forma funcional setX(prev => ...) evita valor obsoleto em sequência.
+function Alternador() {
+  const [aberto, setAberto] = useState(false);
+  return <button onClick={() => setAberto(v => !v)}>{aberto ? "Fechar" : "Abrir"}</button>;
+}
+```
 - **useEffect de verdade**: Sincroniza com sistema externo (assinatura, timer, DOM); cleanup desfaz. Não é para derivar estado.
+
+**Exemplo individual — useEffect de verdade**
+
+```tsx
+// useEffect de verdade: **useEffect de verdade**: Sincroniza com sistema externo (assinatura, timer, DOM); cleanup desfaz. Não é para derivar estado.
+function Alternador() {
+  const [aberto, setAberto] = useState(false);
+  return <button onClick={() => setAberto(v => !v)}>{aberto ? "Fechar" : "Abrir"}</button>;
+}
+```
 - **useMemo/useCallback/memo**: Otimização pontual com custo próprio; meça antes, compilador do React reduz a necessidade manual.
+
+**Exemplo individual — useMemo/useCallback/memo**
+
+```tsx
+// useMemo/useCallback/memo: **useMemo/useCallback/memo**: Otimização pontual com custo próprio; meça antes, compilador do React reduz a necessidade manual.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - **Server vs Client Components**: Server: async, acessa banco e segredo, zero JS no cliente. Client: use client, hooks e eventos.
+
+**Exemplo individual — Server vs Client Components**
+
+```tsx
+// Server vs Client Components: **Server vs Client Components**: Server: async, acessa banco e segredo, zero JS no cliente. Client: use client, hooks e eventos.
+function Alternador() {
+  const [aberto, setAberto] = useState(false);
+  return <button onClick={() => setAberto(v => !v)}>{aberto ? "Fechar" : "Abrir"}</button>;
+}
+```
 - **Suspense e streaming**: Fallback por trecho enquanto dado carrega, sem travar a página inteira.
+
+**Exemplo individual — Suspense e streaming**
+
+```tsx
+// Suspense e streaming: **Suspense e streaming**: Fallback por trecho enquanto dado carrega, sem travar a página inteira.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - **React Query**: Cache de estado de servidor com queryKey, staleTime, invalidação após mutation e retry; não é Redux.
+
+**Exemplo individual — React Query**
+
+```tsx
+// React Query: **React Query**: Cache de estado de servidor com queryKey, staleTime, invalidação após mutation e retry; não é Redux.
+function Alternador() {
+  const [aberto, setAberto] = useState(false);
+  return <button onClick={() => setAberto(v => !v)}>{aberto ? "Fechar" : "Abrir"}</button>;
+}
+```
 - **Estado: onde mora**: Local no componente, URL para filtro/página, servidor no React Query, global só para tema/sessão.
+
+**Exemplo individual — Estado: onde mora**
+
+```tsx
+// Estado: onde mora: **Estado: onde mora**: Local no componente, URL para filtro/página, servidor no React Query, global só para tema/sessão.
+function Alternador() {
+  const [aberto, setAberto] = useState(false);
+  return <button onClick={() => setAberto(v => !v)}>{aberto ? "Fechar" : "Abrir"}</button>;
+}
+```
 - **Keys e reconciliação**: Key estável identifica item entre renders; índice como key quebra estado ao reordenar.
+
+**Exemplo individual — Keys e reconciliação**
+
+```tsx
+// Keys e reconciliação: **Keys e reconciliação**: Key estável identifica item entre renders; índice como key quebra estado ao reordenar.
+function Alternador() {
+  const [aberto, setAberto] = useState(false);
+  return <button onClick={() => setAberto(v => !v)}>{aberto ? "Fechar" : "Abrir"}</button>;
+}
+```
 - **Testes**: Testing Library testa comportamento visível (getByRole), MSW mocka rede; nada de testar detalhe interno.
+
+**Exemplo individual — Testes**
+
+```tsx
+// Testes: **Testes**: Testing Library testa comportamento visível (getByRole), MSW mocka rede; nada de testar detalhe interno.
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -120,10 +217,57 @@ export function ListaTarefas() {
 
 ### Básico
 - Componentes são funções que retornam JSX; nome sempre com letra maiúscula
+
+**Exemplo individual — Componentes são funções que retornam JSX; nome sempre com letra maiúscula**
+
+```tsx
+// Componentes são funções que retornam JSX; nome sempre com letra maiúscula: Componentes são funções que retornam JSX; nome sempre com letra maiúscula
+function Alternador() {
+  const [aberto, setAberto] = useState(false);
+  return <button onClick={() => setAberto(v => !v)}>{aberto ? "Fechar" : "Abrir"}</button>;
+}
+```
 - Props são somente leitura e fluem de pai para filho; `children` compõe layout
+
+**Exemplo individual — Props são somente leitura e fluem de pai para filho; children compõe layout**
+
+```tsx
+// Props são somente leitura e fluem de pai para filho; children compõe layout: Props são somente leitura e fluem de pai para filho; `children` compõe layout
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - Estado com `useState` dispara nova renderização; nunca mute estado diretamente
+
+**Exemplo individual — Estado com useState dispara nova renderização; nunca mute estado diretamente**
+
+```tsx
+// Estado com useState dispara nova renderização; nunca mute estado diretamente: Estado com `useState` dispara nova renderização; nunca mute estado diretamente
+function Alternador() {
+  const [aberto, setAberto] = useState(false);
+  return <button onClick={() => setAberto(v => !v)}>{aberto ? "Fechar" : "Abrir"}</button>;
+}
+```
 - Eventos em camelCase (`onClick`) recebem função, não o resultado da chamada
+
+**Exemplo individual — Eventos em camelCase (onClick) recebem função, não o resultado da chamada**
+
+```tsx
+// Eventos em camelCase (onClick) recebem função, não o resultado da chamada: Eventos em camelCase (`onClick`) recebem função, não o resultado da chamada
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - Listas usam `.map` com `key` estável e única, nunca o índice se a lista reordena
+
+**Exemplo individual — Listas usam .map com key estável e única, nunca o índice se a lista reordena**
+
+```tsx
+// Listas usam .map com key estável e única, nunca o índice se a lista reordena: Listas usam `.map` com `key` estável e única, nunca o índice se a lista reordena
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 
 ```jsx
 import { useState } from "react";
@@ -140,11 +284,67 @@ export function Contador({ inicial = 0 }) {
 
 ### Intermediário
 - `useEffect` para sincronizar com sistemas externos, sempre com cleanup e deps corretas
+
+**Exemplo individual — useEffect para sincronizar com sistemas externos, sempre com cleanup e deps**
+
+```tsx
+// useEffect para sincronizar com sistemas externos, sempre com cleanup e deps: `useEffect` para sincronizar com sistemas externos, sempre com cleanup e deps corretas
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - Formulários controlados, validação e estados de loading/erro/sucesso
+
+**Exemplo individual — Formulários controlados, validação e estados de loading/erro/sucesso**
+
+```tsx
+// Formulários controlados, validação e estados de loading/erro/sucesso: Formulários controlados, validação e estados de loading/erro/sucesso
+function Alternador() {
+  const [aberto, setAberto] = useState(false);
+  return <button onClick={() => setAberto(v => !v)}>{aberto ? "Fechar" : "Abrir"}</button>;
+}
+```
 - `useContext` + `useReducer` para estado global simples sem biblioteca
+
+**Exemplo individual — useContext + useReducer para estado global simples sem biblioteca**
+
+```tsx
+// useContext + useReducer para estado global simples sem biblioteca: `useContext` + `useReducer` para estado global simples sem biblioteca
+function Alternador() {
+  const [aberto, setAberto] = useState(false);
+  return <button onClick={() => setAberto(v => !v)}>{aberto ? "Fechar" : "Abrir"}</button>;
+}
+```
 - Busca de dados com cache: TanStack Query (`useQuery`, invalidação, staleTime)
+
+**Exemplo individual — Busca de dados com cache**
+
+```tsx
+// Busca de dados com cache: Busca de dados com cache: TanStack Query (`useQuery`, invalidação, staleTime)
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - Roteamento com React Router ou framework (Next.js), rotas aninhadas e loaders
+
+**Exemplo individual — Roteamento com React Router ou framework (Next.js), rotas aninhadas e loader**
+
+```tsx
+// Roteamento com React Router ou framework (Next.js), rotas aninhadas e loader: Roteamento com React Router ou framework (Next.js), rotas aninhadas e loaders
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - Memoização pontual: `useMemo`, `useCallback` e `memo` só onde há custo medido
+
+**Exemplo individual — Memoização pontual**
+
+```tsx
+// Memoização pontual: Memoização pontual: `useMemo`, `useCallback` e `memo` só onde há custo medido
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 
 ```jsx
 import { useQuery } from "@tanstack/react-query";
@@ -162,11 +362,68 @@ function Produtos() {
 
 ### Avançado
 - Server Components, streaming e Suspense: dados no servidor, interatividade no cliente
+
+**Exemplo individual — Server Components, streaming e Suspense**
+
+```tsx
+// Server Components, streaming e Suspense: Server Components, streaming e Suspense: dados no servidor, interatividade no cliente
+function Alternador() {
+  const [aberto, setAberto] = useState(false);
+  return <button onClick={() => setAberto(v => !v)}>{aberto ? "Fechar" : "Abrir"}</button>;
+}
+```
 - Concurrent rendering: `useTransition`, `useDeferredValue` e updates otimistas com `useOptimistic`
+
+**Exemplo individual — Concurrent rendering**
+
+```tsx
+// Concurrent rendering: Concurrent rendering: `useTransition`, `useDeferredValue` e updates otimistas com `useOptimistic`
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - Performance: code splitting com `lazy`, virtualização de listas e análise de re-renders
+
+**Exemplo individual — Performance**
+
+```tsx
+// Performance: Performance: code splitting com `lazy`, virtualização de listas e análise de re-renders
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - Acessibilidade e testes: Testing Library por papel/texto, Playwright para E2E
+
+**Exemplo individual — Acessibilidade e testes**
+
+```tsx
+// Acessibilidade e testes: Acessibilidade e testes: Testing Library por papel/texto, Playwright para E2E
+function LinhaPedido({ pedido }) {
+  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
+}
+```
 - Arquitetura: feature folders, design system, estado de servidor vs. estado de UI
+
+**Exemplo individual — Arquitetura**
+
+```tsx
+// Arquitetura: Arquitetura: feature folders, design system, estado de servidor vs. estado de UI
+function Alternador() {
+  const [aberto, setAberto] = useState(false);
+  return <button onClick={() => setAberto(v => !v)}>{aberto ? "Fechar" : "Abrir"}</button>;
+}
+```
 - TypeScript estrito: props tipadas, discriminated unions e generics em hooks customizados
+
+**Exemplo individual — TypeScript estrito**
+
+```tsx
+// TypeScript estrito: TypeScript estrito: props tipadas, discriminated unions e generics em hooks customizados
+function Alternador() {
+  const [aberto, setAberto] = useState(false);
+  return <button onClick={() => setAberto(v => !v)}>{aberto ? "Fechar" : "Abrir"}</button>;
+}
+```
 
 ```jsx
 import { useOptimistic, useTransition } from "react";

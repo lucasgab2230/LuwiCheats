@@ -16,14 +16,85 @@ Tailwind compõe estilo com classes utilitárias de responsabilidade única, ger
 ## Conceitos que o mercado pede
 
 - **Utility-first**: flex, items-center, gap-4 descrevem o layout no HTML; sem inventar nome de classe para cada caixa.
+
+
+**Exemplo individual — Utility-first**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
+
 - **Tokens e tema (v4)**: @theme define --color-marca e --font-sans gerando utilitários como bg-marca e font-sans.
+
+
+**Exemplo individual — Tokens e tema (v4)**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
+
 - **Variantes**: hover:, focus-visible:, md:, dark: e group-hover: compõem estado e breakpoint sem media query manual.
+
+
+**Exemplo individual — Variantes**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
+
 - **Responsivo mobile-first**: Classe sem prefixo vale para celular; md: e lg: sobrescrevem para cima.
+
+
+**Exemplo individual — Responsivo mobile-first**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
+
 - **Valores arbitrários**: w-[37rem] e grid-cols-[200px_1fr] escapam da escala pontualmente; uso frequente pede token.
+
+
+**Exemplo individual — Valores arbitrários**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
+
 - **Preflight**: Reset opinativo que zera margin e torna imagem block; saiba que ele existe ao depurar.
+
+
+**Exemplo individual — Preflight**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
+
 - **Composição e conflito**: p-4 e p-2 juntos: vence a ordem no CSS gerado, não no class; tailwind-merge resolve em componente.
+
+
+**Exemplo individual — Composição e conflito**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
+
 - **Container queries**: @container no pai e @md: no filho adaptam componente ao espaço, não à viewport.
+
+
+**Exemplo individual — Container queries**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
+
 - **Extração de componente**: Repetiu botão 5 vezes, extraia componente React/Vue, não classe CSS gigante.
+
+
+**Exemplo individual — Extração de componente**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
 
 ## Sintaxe e comandos essenciais
 
@@ -86,10 +157,49 @@ Tailwind compõe estilo com classes utilitárias de responsabilidade única, ger
 
 ### Básico
 - **Utility-first**: classes pequenas como `flex`, `p-4`, `text-sm` e `rounded-lg` compõem o layout no HTML.
+
+
+**Exemplo individual — Utility-first**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
+
 - **Espaçamento e cor**: escala consistente de `m-`, `p-`, `gap-` e paleta como `bg-slate-900`/`text-white`.
+
+
+**Exemplo individual — Espaçamento e cor**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
+
 - **Flex e grid**: `flex items-center justify-between` e `grid grid-cols-3 gap-4` resolvem a maioria dos layouts.
+
+
+**Exemplo individual — Flex e grid**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
+
 - **Estados**: prefixos `hover:`, `focus:` e `disabled:` aplicam estilos por interação.
+
+
+**Exemplo individual — Estados**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
+
 - **Responsivo**: prefixos `sm:`, `md:` e `lg:` são mobile-first, valendo daquele tamanho para cima.
+
+
+**Exemplo individual — Responsivo**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
 
 ```html
 <article class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
@@ -103,10 +213,49 @@ Tailwind compõe estilo com classes utilitárias de responsabilidade única, ger
 
 ### Intermediário
 - **Componentização**: extrair componentes no framework em vez de repetir longas listas de classes.
+
+
+**Exemplo individual — Componentização**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
+
 - **Dark mode**: variante `dark:` combinada com estratégia de classe, dependendo da configuração da versão.
+
+
+**Exemplo individual — Dark mode**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
+
 - **Customização de tema**: cores, fontes e breakpoints próprios via CSS/configuração do projeto.
+
+
+**Exemplo individual — Customização de tema**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
+
 - **Group e peer**: `group-hover:` e `peer-checked:` estilizam elementos conforme estado de outro elemento.
+
+
+**Exemplo individual — Group e peer**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
+
 - **Acessibilidade**: `sr-only`, foco visível e contraste suficiente não são opcionais.
+
+
+**Exemplo individual — Acessibilidade**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
 
 ```html
 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -119,10 +268,49 @@ Tailwind compõe estilo com classes utilitárias de responsabilidade única, ger
 
 ### Avançado
 - **Design tokens**: mapear cores/espaçamentos semânticos para manter consistência entre produtos.
+
+
+**Exemplo individual — Design tokens**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
+
 - **Valores arbitrários com critério**: `w-[37rem]` resolve exceção pontual, mas excesso indica falta de token.
+
+
+**Exemplo individual — Valores arbitrários com critério**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
+
 - **Performance**: garantir purge/content correto para CSS final pequeno e evitar classes montadas dinamicamente.
+
+
+**Exemplo individual — Performance**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
+
 - **Animações**: `transition`, `animate-` customizado e respeito a `motion-reduce:`.
+
+
+**Exemplo individual — Animações**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
+
 - **Plugins e variantes**: criar variantes utilitárias próprias quando o padrão se repete no sistema de design.
+
+
+**Exemplo individual — Plugins e variantes**
+
+```html
+<button class="rounded bg-blue-700 px-4 py-2 font-semibold text-white hover:bg-blue-800 focus-visible:outline-2">Salvar</button>
+```
 
 ```html
 <button class="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 font-medium text-white transition motion-reduce:transition-none hover:bg-emerald-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50">

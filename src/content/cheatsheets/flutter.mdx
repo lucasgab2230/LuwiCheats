@@ -14,15 +14,107 @@ Flutter compila um único código Dart para Android, iOS, web e desktop desenhan
 
 ## Conceitos que o mercado pede
 - **Widget imutável**: Tudo é widget; StatelessWidget descreve UI a partir de parâmetros e StatefulWidget guarda State mutável com setState.
+
+**Exemplo individual — Widget imutável**
+
+```dart
+// Widget imutável: **Widget imutável**: Tudo é widget; StatelessWidget descreve UI a partir de parâmetros e StatefulWidget guarda State mutável com setState.
+final visivel = ValueNotifier<bool>(false);
+ValueListenableBuilder(valueListenable: visivel, builder: (_, aberto, __) =>
+  TextButton(onPressed: () => visivel.value = !aberto, child: Text(aberto ? "Fechar" : "Abrir")));
+```
 - **Árvore e BuildContext**: Element tree reconcilia widgets; context localiza ancestrais como Theme, MediaQuery e Provider, e não deve ser usado após dispose/await sem mounted.
+
+**Exemplo individual — Árvore e BuildContext**
+
+```dart
+// Árvore e BuildContext: **Árvore e BuildContext**: Element tree reconcilia widgets; context localiza ancestrais como Theme, MediaQuery e Provider, e não deve ser usado após d
+Future<Pedido> buscarPedido(int id) async {
+  final resposta = await http.get(Uri.parse("/pedidos/$id"));
+  return Pedido.fromJson(jsonDecode(resposta.body));
+}
+```
 - **Constraints**: Pai passa constraints, filho escolhe tamanho, pai posiciona; Expanded/Flexible só funcionam dentro de Row/Column/ScrollView com eixo limitado.
+
+**Exemplo individual — Constraints**
+
+```dart
+// Constraints: **Constraints**: Pai passa constraints, filho escolhe tamanho, pai posiciona; Expanded/Flexible só funcionam dentro de Row/Column/ScrollView com eixo
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
 - **Riverpod**: Providers declaram dependências fora da árvore, com ref.watch para reagir, ref.read para ação e ref.listen para efeito colateral.
+
+**Exemplo individual — Riverpod**
+
+```dart
+// Riverpod: **Riverpod**: Providers declaram dependências fora da árvore, com ref.watch para reagir, ref.read para ação e ref.listen para efeito colateral.
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
 - **Bloc/Cubit**: Eventos entram, estados imutáveis saem via stream; Cubit simplifica com métodos, Bloc explicita eventos e facilita auditoria.
+
+**Exemplo individual — Bloc/Cubit**
+
+```dart
+// Bloc/Cubit: **Bloc/Cubit**: Eventos entram, estados imutáveis saem via stream; Cubit simplifica com métodos, Bloc explicita eventos e facilita auditoria.
+Future<Pedido> buscarPedido(int id) async {
+  final resposta = await http.get(Uri.parse("/pedidos/$id"));
+  return Pedido.fromJson(jsonDecode(resposta.body));
+}
+```
 - **Navegação**: Navigator 1.0 usa pilha imperativa; go_router usa rotas declarativas, deep link, redirect de auth e ShellRoute para bottom navigation.
+
+**Exemplo individual — Navegação**
+
+```dart
+// Navegação: **Navegação**: Navigator 1.0 usa pilha imperativa; go_router usa rotas declarativas, deep link, redirect de auth e ShellRoute para bottom navigation.
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
 - **Async na UI**: FutureBuilder/StreamBuilder expõem waiting/error/data; em produção prefira estado no controller para testar e evitar refetch no rebuild.
+
+**Exemplo individual — Async na UI**
+
+```dart
+// Async na UI: **Async na UI**: FutureBuilder/StreamBuilder expõem waiting/error/data; em produção prefira estado no controller para testar e evitar refetch no rebui
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
 - **Keys e identidade**: ValueKey preserva estado em listas reordenáveis; sem key o Flutter reutiliza elemento por posição e mistura estado.
+
+**Exemplo individual — Keys e identidade**
+
+```dart
+// Keys e identidade: **Keys e identidade**: ValueKey preserva estado em listas reordenáveis; sem key o Flutter reutiliza elemento por posição e mistura estado.
+final visivel = ValueNotifier<bool>(false);
+ValueListenableBuilder(valueListenable: visivel, builder: (_, aberto, __) =>
+  TextButton(onPressed: () => visivel.value = !aberto, child: Text(aberto ? "Fechar" : "Abrir")));
+```
 - **Performance**: const, ListView.builder, RepaintBoundary e evitar rebuild da tela inteira; profile com DevTools, nunca julgue por debug.
+
+**Exemplo individual — Performance**
+
+```dart
+// Performance: **Performance**: const, ListView.builder, RepaintBoundary e evitar rebuild da tela inteira; profile com DevTools, nunca julgue por debug.
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
 - **Platform channels**: MethodChannel/EventChannel chamam Kotlin/Swift; plugins encapsulam isso, mas versão e permissão nativa continuam sua responsabilidade.
+
+**Exemplo individual — Platform channels**
+
+```dart
+// Platform channels: **Platform channels**: MethodChannel/EventChannel chamam Kotlin/Swift; plugins encapsulam isso, mas versão e permissão nativa continuam sua responsabi
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -105,10 +197,55 @@ final router = GoRouter(
 
 ### Básico
 - Flutter usa Dart e tudo é widget: `MaterialApp`, `Scaffold`, `Text`, `Column`, `Row`.
+
+**Exemplo individual — Flutter usa Dart e tudo é widget**
+
+```dart
+// Flutter usa Dart e tudo é widget: Flutter usa Dart e tudo é widget: `MaterialApp`, `Scaffold`, `Text`, `Column`, `Row`.
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
 - `StatelessWidget` não tem estado próprio; `build` descreve a interface a partir das entradas.
+
+**Exemplo individual — StatelessWidget não tem estado próprio; build descreve a interface a partir**
+
+```dart
+// StatelessWidget não tem estado próprio; build descreve a interface a partir: `StatelessWidget` não tem estado próprio; `build` descreve a interface a partir das entradas.
+final visivel = ValueNotifier<bool>(false);
+ValueListenableBuilder(valueListenable: visivel, builder: (_, aberto, __) =>
+  TextButton(onPressed: () => visivel.value = !aberto, child: Text(aberto ? "Fechar" : "Abrir")));
+```
 - `StatefulWidget` com `setState` reconstrói a tela quando um valor local muda.
+
+**Exemplo individual — StatefulWidget com setState reconstrói a tela quando um valor local muda.**
+
+```dart
+// StatefulWidget com setState reconstrói a tela quando um valor local muda.: `StatefulWidget` com `setState` reconstrói a tela quando um valor local muda.
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
 - `runApp(const MeuApp())` é o ponto de entrada em `main`.
+
+**Exemplo individual — runApp(const MeuApp()) é o ponto de entrada em main.**
+
+```dart
+// runApp(const MeuApp()) é o ponto de entrada em main.: `runApp(const MeuApp())` é o ponto de entrada em `main`.
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
 - Layout com `Padding`, `SizedBox`, `Expanded` e `ListView` cobre a maioria das telas.
+
+**Exemplo individual — Layout com Padding, SizedBox, Expanded e ListView cobre a maioria das telas.**
+
+```dart
+// Layout com Padding, SizedBox, Expanded e ListView cobre a maioria das telas.: Layout com `Padding`, `SizedBox`, `Expanded` e `ListView` cobre a maioria das telas.
+final visivel = ValueNotifier<bool>(false);
+ValueListenableBuilder(valueListenable: visivel, builder: (_, aberto, __) =>
+  TextButton(onPressed: () => visivel.value = !aberto, child: Text(aberto ? "Fechar" : "Abrir")));
+```
 
 ```dart
 import 'package:flutter/material.dart';
@@ -129,10 +266,55 @@ class MeuApp extends StatelessWidget {
 
 ### Intermediário
 - Navegação com `Navigator.push` e `MaterialPageRoute`, ou rotas nomeadas e `go_router`.
+
+**Exemplo individual — Navegação com Navigator.push e MaterialPageRoute, ou rotas nomeadas e gorout**
+
+```dart
+// Navegação com Navigator.push e MaterialPageRoute, ou rotas nomeadas e gorout: Navegação com `Navigator.push` e `MaterialPageRoute`, ou rotas nomeadas e `go_router`.
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
 - Formulários com `Form`, `TextFormField` e `validator` retornando mensagem ou `null`.
+
+**Exemplo individual — Formulários com Form, TextFormField e validator retornando mensagem ou null.**
+
+```dart
+// Formulários com Form, TextFormField e validator retornando mensagem ou null.: Formulários com `Form`, `TextFormField` e `validator` retornando mensagem ou `null`.
+final visivel = ValueNotifier<bool>(false);
+ValueListenableBuilder(valueListenable: visivel, builder: (_, aberto, __) =>
+  TextButton(onPressed: () => visivel.value = !aberto, child: Text(aberto ? "Fechar" : "Abrir")));
+```
 - HTTP com pacote `http`: `FutureBuilder` trata estados de espera, erro e dados.
+
+**Exemplo individual — HTTP com pacote http**
+
+```dart
+// HTTP com pacote http: HTTP com pacote `http`: `FutureBuilder` trata estados de espera, erro e dados.
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
 - Modelos Dart com `fromJson` tipam respostas da API em vez de mapas soltos.
+
+**Exemplo individual — Modelos Dart com fromJson tipam respostas da API em vez de mapas soltos.**
+
+```dart
+// Modelos Dart com fromJson tipam respostas da API em vez de mapas soltos.: Modelos Dart com `fromJson` tipam respostas da API em vez de mapas soltos.
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
 - Estado compartilhado com `Provider`, `Riverpod` ou `Bloc`, conforme tamanho do app.
+
+**Exemplo individual — Estado compartilhado com Provider, Riverpod ou Bloc, conforme tamanho do app**
+
+```dart
+// Estado compartilhado com Provider, Riverpod ou Bloc, conforme tamanho do app: Estado compartilhado com `Provider`, `Riverpod` ou `Bloc`, conforme tamanho do app.
+final visivel = ValueNotifier<bool>(false);
+ValueListenableBuilder(valueListenable: visivel, builder: (_, aberto, __) =>
+  TextButton(onPressed: () => visivel.value = !aberto, child: Text(aberto ? "Fechar" : "Abrir")));
+```
 
 ```dart
 class Contador extends StatefulWidget {
@@ -155,10 +337,55 @@ class _ContadorState extends State<Contador> {
 
 ### Avançado
 - Arquitetura em camadas: tela, controller ou bloc, repository e fonte de dados.
+
+**Exemplo individual — Arquitetura em camadas**
+
+```dart
+// Arquitetura em camadas: Arquitetura em camadas: tela, controller ou bloc, repository e fonte de dados.
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
 - `const` onde possível e listas com `ListView.builder` evitam rebuild e alocação desnecessários.
+
+**Exemplo individual — const onde possível e listas com ListView.builder evitam rebuild e alocação**
+
+```dart
+// const onde possível e listas com ListView.builder evitam rebuild e alocação: `const` onde possível e listas com `ListView.builder` evitam rebuild e alocação desnecessários.
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
 - Persistência local com `shared_preferences` para simples e `drift` ou `sqflite` para relacional.
+
+**Exemplo individual — Persistência local com sharedpreferences para simples e drift ou sqflite par**
+
+```dart
+// Persistência local com sharedpreferences para simples e drift ou sqflite par: Persistência local com `shared_preferences` para simples e `drift` ou `sqflite` para relacional.
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
 - Testes de widget com `testWidgets`, `WidgetTester` e `pumpWidget`; golden tests para visual.
+
+**Exemplo individual — Testes de widget com testWidgets, WidgetTester e pumpWidget; golden tests pa**
+
+```dart
+// Testes de widget com testWidgets, WidgetTester e pumpWidget; golden tests pa: Testes de widget com `testWidgets`, `WidgetTester` e `pumpWidget`; golden tests para visual.
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
 - Build de release com ofuscação, flavors por ambiente e CI gerando APK, AAB e IPA.
+
+**Exemplo individual — Build de release com ofuscação, flavors por ambiente e CI gerando APK, AAB e**
+
+```dart
+// Build de release com ofuscação, flavors por ambiente e CI gerando APK, AAB e: Build de release com ofuscação, flavors por ambiente e CI gerando APK, AAB e IPA.
+final total = itens.fold<int>(0, (soma, item) =>
+    soma + item.preco * item.quantidade);
+print(total);
+```
 
 ```dart
 import 'package:flutter_test/flutter_test.dart';

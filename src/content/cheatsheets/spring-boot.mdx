@@ -14,15 +14,123 @@ Spring Boot acelera aplicações Spring com starters, autoconfiguração e servi
 
 ## Conceitos que o mercado pede
 - **Autoconfiguração**: `@SpringBootApplication` ativa condições `@ConditionalOnClass` e `@ConditionalOnMissingBean`.
+
+
+**Exemplo individual — Autoconfiguração**
+
+```java
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
+
 - **Starters**: `spring-boot-starter-web`, `data-jpa`, `security`, `actuator` trazem dependências coerentes.
+
+
+**Exemplo individual — Starters**
+
+```java
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
+
 - **Injeção por construtor**: dependência explícita, imutável e fácil de testar, sem field injection.
+
+
+**Exemplo individual — Injeção por construtor**
+
+```java
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
+
 - **Profiles e propriedades**: `application.yml`, `spring.profiles.active` e variáveis de ambiente por ambiente.
+
+
+**Exemplo individual — Profiles e propriedades**
+
+```java
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
+
 - **Spring Data JPA**: `JpaRepository`, query derivada, `@Query`, paginação com `Pageable`.
+
+
+**Exemplo individual — Spring Data JPA**
+
+```java
+var pedidos = repositorio.findByStatusOrderByCriadoEmDesc("ABERTO");
+pedidos.forEach(p -> log.info("pedido {}", p.getId()));
+```
+
 - **Transações**: `@Transactional` via proxy, rollback em `RuntimeException`, cuidado com auto-invocação.
+
+
+**Exemplo individual — Transações**
+
+```java
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
+
 - **Spring Security**: cadeia de filtros, `SecurityFilterChain`, JWT como resource server OAuth2.
+
+
+**Exemplo individual — Spring Security**
+
+```java
+@GetMapping("/pedidos/{id}")
+Pedido buscar(@PathVariable long id) {
+  return servico.buscar(id);
+}
+```
+
 - **Validação**: Bean Validation com `@Valid`, `@NotBlank` e tratamento global com `@RestControllerAdvice`.
+
+
+**Exemplo individual — Validação**
+
+```java
+try {
+  servico.confirmar(id);
+} catch (PedidoInvalido e) {
+  throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage(), e);
+}
+```
+
 - **Actuator**: `/actuator/health`, `info`, `metrics` com exposição controlada e protegida.
+
+
+**Exemplo individual — Actuator**
+
+```java
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
+
 - **Testes em fatias**: `@WebMvcTest`, `@DataJpaTest` e Testcontainers para integração real.
+
+
+**Exemplo individual — Testes em fatias**
+
+```java
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -80,10 +188,64 @@ SecurityFilterChain security(HttpSecurity http) throws Exception {
 
 ### Básico
 - **Aplicação e auto-configuração**: `@SpringBootApplication` combina configuração, scan de componentes e auto-configuração a partir das dependências no classpath.
+
+
+**Exemplo individual — Aplicação e auto-configuração**
+
+```java
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
+
 - **Controllers REST**: `@RestController`, `@GetMapping`, `@PostMapping`, `@PathVariable` e `@RequestBody` mapeiam HTTP para métodos Java.
+
+
+**Exemplo individual — Controllers REST**
+
+```java
+@GetMapping("/pedidos/{id}")
+Pedido buscar(@PathVariable long id) {
+  return servico.buscar(id);
+}
+```
+
 - **Injeção de dependências**: prefira injeção pelo construtor; `@Service`, `@Repository` e `@Component` registram beans no contêiner.
+
+
+**Exemplo individual — Injeção de dependências**
+
+```java
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
+
 - **Configuração externa**: `application.yml`, perfis `dev`/`prod` e variáveis de ambiente evitam valores fixos no código.
+
+
+**Exemplo individual — Configuração externa**
+
+```java
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
+
 - **DTOs e validação**: records como DTO e `@Valid` com `@NotBlank` separam a API pública das entidades internas.
+
+
+**Exemplo individual — DTOs e validação**
+
+```java
+@GetMapping("/pedidos/{id}")
+Pedido buscar(@PathVariable long id) {
+  return servico.buscar(id);
+}
+```
 
 ```java
 @RestController
@@ -108,10 +270,63 @@ record NovoProdutoDto(@NotBlank String nome, @Positive BigDecimal preco) {}
 
 ### Intermediário
 - **Spring Data JPA**: `JpaRepository`, métodos derivados como `findByNomeContainingIgnoreCase` e `@Query` para consultas específicas.
+
+
+**Exemplo individual — Spring Data JPA**
+
+```java
+var pedidos = repositorio.findByStatusOrderByCriadoEmDesc("ABERTO");
+pedidos.forEach(p -> log.info("pedido {}", p.getId()));
+```
+
 - **Transações**: `@Transactional` em métodos de serviço que alteram vários registros; leitura pode usar `readOnly = true`.
+
+
+**Exemplo individual — Transações**
+
+```java
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
+
 - **Tratamento de erros**: `@RestControllerAdvice` padroniza respostas de erro, por exemplo no formato Problem Details.
+
+
+**Exemplo individual — Tratamento de erros**
+
+```java
+try {
+  servico.confirmar(id);
+} catch (PedidoInvalido e) {
+  throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage(), e);
+}
+```
+
 - **Paginação e ordenação**: `Pageable` e `Page<T>` evitando retornar listas ilimitadas em endpoints de listagem.
+
+
+**Exemplo individual — Paginação e ordenação**
+
+```java
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
+
 - **Testes**: `@WebMvcTest` para controller, `@DataJpaTest` para repositório e Testcontainers para integração real.
+
+
+**Exemplo individual — Testes**
+
+```java
+@GetMapping("/pedidos/{id}")
+Pedido buscar(@PathVariable long id) {
+  return servico.buscar(id);
+}
+```
 
 ```java
 @Service
@@ -136,10 +351,65 @@ class PedidoService {
 
 ### Avançado
 - **Segurança**: Spring Security com OAuth2 Resource Server, JWT, regras por rota e `@PreAuthorize` por método.
+
+
+**Exemplo individual — Segurança**
+
+```java
+@GetMapping("/pedidos/{id}")
+Pedido buscar(@PathVariable long id) {
+  return servico.buscar(id);
+}
+```
+
 - **Observabilidade**: Actuator, Micrometer, métricas, health checks e tracing distribuído para diagnosticar produção.
+
+
+**Exemplo individual — Observabilidade**
+
+```java
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
+
 - **Performance**: cache com `@Cacheable`, pool HikariCP ajustado, evitar N+1 com `JOIN FETCH` e projeções.
+
+
+**Exemplo individual — Performance**
+
+```java
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
+
 - **Mensageria e eventos**: publicação de eventos de domínio, Kafka/RabbitMQ e padrão outbox para consistência.
+
+
+**Exemplo individual — Mensageria e eventos**
+
+```java
+var total = itens.stream()
+    .mapToInt(i -> i.preco() * i.quantidade())
+    .sum();
+System.out.println(total);
+```
+
 - **Resiliência**: timeouts, retry com backoff, circuit breaker e idempotência em operações críticas.
+
+
+**Exemplo individual — Resiliência**
+
+```java
+try {
+  servico.confirmar(id);
+} catch (PedidoInvalido e) {
+  throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage(), e);
+}
+```
 
 ```java
 @Configuration

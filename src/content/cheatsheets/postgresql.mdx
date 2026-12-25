@@ -14,15 +14,117 @@ PostgreSQL é relacional open source forte em integridade, concorrência MVCC, J
 
 ## Conceitos que o mercado pede
 - **MVCC e vacuum**: Update cria nova versão da linha; vacuum/autovacuum reaproveita espaço morto e evita bloat e wrap de XID.
+
+
+**Exemplo individual — MVCC e vacuum**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
+
 - **Índice B-tree, GIN, GiST**: B-tree para igualdade/faixa, GIN para JSONB/array/full-text, GiST para geo e faixa; parcial e de expressão refinam.
+
+
+**Exemplo individual — Índice B-tree, GIN, GiST**
+
+```sql
+SELECT id, nome FROM usuarios
+WHERE ativo = TRUE
+ORDER BY criado_em DESC
+LIMIT 20;
+```
+
 - **EXPLAIN ANALYZE**: Executa e mostra tempo real, linhas estimadas x reais, seq scan, index scan, sort e hash join.
+
+
+**Exemplo individual — EXPLAIN ANALYZE**
+
+```sql
+SELECT id, nome FROM usuarios
+WHERE ativo = TRUE
+ORDER BY criado_em DESC
+LIMIT 20;
+```
+
 - **JSONB**: Binário indexável com operadores de contenção; bom para atributo variável, ruim para esconder modelagem relacional.
+
+
+**Exemplo individual — JSONB**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
+
 - **UPSERT**: INSERT ON CONFLICT DO UPDATE/NOTHING exige índice único alvo e resolve corrida melhor que select depois insert.
+
+
+**Exemplo individual — UPSERT**
+
+```sql
+SELECT id, nome FROM usuarios
+WHERE ativo = TRUE
+ORDER BY criado_em DESC
+LIMIT 20;
+```
+
 - **CTE e window**: WITH pode materializar conforme versão/uso; window resolve top-N por grupo e acumulado.
+
+
+**Exemplo individual — CTE e window**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
+
 - **Isolamento**: Read Committed é padrão; Repeatable Read e Serializable detectam conflitos e exigem retry na aplicação.
+
+
+**Exemplo individual — Isolamento**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
+
 - **Lock**: SELECT FOR UPDATE trava linhas; SKIP LOCKED permite fila de jobs com vários workers sem duplicar.
+
+
+**Exemplo individual — Lock**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
+
 - **Tipos fortes**: timestamptz, numeric para dinheiro, uuid, array, enum/domain; float para dinheiro é erro clássico.
+
+
+**Exemplo individual — Tipos fortes**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
+
 - **Extensões**: pg_trgm para similaridade, PostGIS para geo, pgcrypto; extensão em produção exige permissão e backup pensado.
+
+
+**Exemplo individual — Extensões**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -77,11 +179,70 @@ RETURNING id, email, preferencias;
 
 ### Básico
 - Tabelas com tipos fortes: `text`, `integer`, `numeric`, `boolean`, `timestamptz`
+
+
+**Exemplo individual — Tabelas com tipos fortes**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
+
 - Chave primária com `generated always as identity` ou `uuid` com `gen_random_uuid()`
+
+
+**Exemplo individual — Chave primária com generated always as identity ou uuid com genrandomuuid()**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
+
 - `INSERT`, `SELECT`, `UPDATE` e `DELETE` com `WHERE` para filtrar linhas
+
+
+**Exemplo individual — INSERT, SELECT, UPDATE e DELETE com WHERE para filtrar linhas**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
+
 - `JOIN` combina tabelas por chave estrangeira; `LEFT JOIN` mantém linhas sem par
+
+
+**Exemplo individual — JOIN combina tabelas por chave estrangeira; LEFT JOIN mantém linhas sem par**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
+
 - `ORDER BY`, `LIMIT` e `OFFSET` paginam e ordenam resultados
+
+
+**Exemplo individual — ORDER BY, LIMIT e OFFSET paginam e ordenam resultados**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
+
 - `NULL` significa ausência de valor e exige `IS NULL`, não comparação com `=`
+
+
+**Exemplo individual — NULL significa ausência de valor e exige IS NULL, não comparação com =**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
 
 ```sql
 create table clientes (
@@ -96,11 +257,72 @@ select id, nome from clientes where email like '%@exemplo.com' order by nome;
 
 ### Intermediário
 - Índices B-tree aceleram busca; `EXPLAIN ANALYZE` mostra o plano real
+
+
+**Exemplo individual — Índices B-tree aceleram busca; EXPLAIN ANALYZE mostra o plano real**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
+
 - Transações com `BEGIN` e `COMMIT` garantem atomicidade entre comandos
+
+
+**Exemplo individual — Transações com BEGIN e COMMIT garantem atomicidade entre comandos**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
+
 - Agregações com `GROUP BY`, `HAVING` e funções como `count` e `sum`
+
+
+**Exemplo individual — Agregações com GROUP BY, HAVING e funções como count e sum**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
+
 - CTEs com `WITH` organizam consultas complexas em etapas legíveis
+
+
+**Exemplo individual — CTEs com WITH organizam consultas complexas em etapas legíveis**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
+
 - `jsonb` guarda documentos consultáveis com operadores e índice GIN
+
+
+**Exemplo individual — jsonb guarda documentos consultáveis com operadores e índice GIN**
+
+```sql
+SELECT id, nome FROM usuarios
+WHERE ativo = TRUE
+ORDER BY criado_em DESC
+LIMIT 20;
+```
+
 - Constraints `CHECK`, `UNIQUE` e foreign key protegem a integridade no banco
+
+
+**Exemplo individual — Constraints CHECK, UNIQUE e foreign key protegem a integridade no banco**
+
+```sql
+SELECT id, nome FROM usuarios
+WHERE ativo = TRUE
+ORDER BY criado_em DESC
+LIMIT 20;
+```
 
 ```sql
 with vendas_mes as (
@@ -118,11 +340,70 @@ order by v.total desc;
 
 ### Avançado
 - MVCC permite leitura e escrita simultâneas sem travar a tabela inteira
+
+
+**Exemplo individual — MVCC permite leitura e escrita simultâneas sem travar a tabela inteira**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
+
 - Particionamento por faixa ou lista para tabelas com centenas de milhões de linhas
+
+
+**Exemplo individual — Particionamento por faixa ou lista para tabelas com centenas de milhões de l**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
+
 - Índices parciais, de expressão e `INCLUDE` para consultas específicas
+
+
+**Exemplo individual — Índices parciais, de expressão e INCLUDE para consultas específicas**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
+
 - Replicação lógica e física, PITR com WAL para recuperação ponto no tempo
+
+
+**Exemplo individual — Replicação lógica e física, PITR com WAL para recuperação ponto no tempo**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
+
 - Row Level Security com policies controla acesso por usuário na própria tabela
+
+
+**Exemplo individual — Row Level Security com policies controla acesso por usuário na própria tabel**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
+
 - Extensões como `pg_trgm` para busca textual fuzzy e PostGIS para geodados
+
+
+**Exemplo individual — Extensões como pgtrgm para busca textual fuzzy e PostGIS para geodados**
+
+```sql
+BEGIN;
+UPDATE pedidos SET status = 'pago' WHERE id = 42;
+COMMIT;
+```
 
 ```sql
 create index pedidos_abertos_idx

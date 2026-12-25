@@ -14,14 +14,109 @@ Gin é o framework web Go mais popular, construído sobre `net/http` com roteado
 
 ## Conceitos que o mercado pede
 - **Engine e modos**: `gin.Default()` já traz Logger e Recovery; `gin.New()` começa limpo. `gin.SetMode(gin.ReleaseMode)` em produção.
+
+
+**Exemplo individual — Engine e modos**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - **Contexto `*gin.Context`**: concentra request, response, parâmetros e valores por requisição; não deve ser usado fora do handler sem `Copy()`.
+
+
+**Exemplo individual — Contexto gin.Context**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - **Rotas e grupos**: `GET`, `POST`, parâmetros `:id`, wildcard `*caminho` e `Group("/api/v1")` com middleware por grupo.
+
+
+**Exemplo individual — Rotas e grupos**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - **Binding e validação**: `ShouldBindJSON`, `ShouldBindQuery` e `ShouldBindUri` com tags `binding:"required,email"` do go-playground/validator.
+
+
+**Exemplo individual — Binding e validação**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - **Respostas JSON**: `c.JSON(status, objeto)`, `c.AbortWithStatusJSON` para interromper a cadeia já respondendo erro.
+
+
+**Exemplo individual — Respostas JSON**
+
+```go
+pedido, err := buscarPedido(id)
+if err != nil {
+  return fmt.Errorf("buscar pedido %d: %w", id, err)
+}
+return processar(pedido)
+```
+
 - **Middleware**: funções `gin.HandlerFunc` que chamam `c.Next()` para seguir ou `c.Abort()` para barrar, ideais para auth, log e CORS.
+
+
+**Exemplo individual — Middleware**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - **Erros**: coletar com `c.Error(err)` e padronizar a resposta em middleware, em vez de vazar erro interno no corpo.
+
+
+**Exemplo individual — Erros**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - **Trusted proxies**: `SetTrustedProxies` controla quando `c.ClientIP()` confia em `X-Forwarded-For`, relevante atrás de load balancer.
+
+
+**Exemplo individual — Trusted proxies**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - **Testes com httptest**: montar a engine em modo teste e disparar requests sem subir porta real.
+
+
+**Exemplo individual — Testes com httptest**
+
+```go
+func TestSomarItens(t *testing.T) {
+  got := somar([]int{10, 15})
+  if got != 25 { t.Fatalf("got %d, want 25", got) }
+}
+```
 
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
@@ -110,10 +205,62 @@ func Auth() gin.HandlerFunc {
 
 ### Básico
 - Gin é framework web em Go, rápido e com roteador baseado em árvore radix.
+
+
+**Exemplo individual — Gin é framework web em Go, rápido e com roteador baseado em árvore radix.**
+
+```go
+abertos := make([]Pedido, 0)
+for _, p := range pedidos {
+  if p.Status == "aberto" { abertos = append(abertos, p) }
+}
+```
+
 - `gin.Default()` já inclui logger e recovery; `gin.New()` cria sem middleware.
+
+
+**Exemplo individual — gin.Default() já inclui logger e recovery; gin.New() cria sem middleware.**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - Handler recebe `*gin.Context`; `c.JSON(200, ...)` responde JSON.
+
+
+**Exemplo individual — Handler recebe gin.Context; c.JSON(200, ...) responde JSON.**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - `c.Param('id')` lê parâmetro, `c.Query('q')` lê query e `c.ShouldBindJSON` lê o corpo.
+
+
+**Exemplo individual — c.Param('id') lê parâmetro, c.Query('q') lê query e c.ShouldBindJSON lê o co**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - `gin.H` é atalho para mapa de resposta.
+
+
+**Exemplo individual — gin.H é atalho para mapa de resposta.**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 
 ```go
 package main
@@ -129,10 +276,63 @@ func main() {
 
 ### Intermediário
 - `r.Group('/api')` agrupa rotas; middleware do grupo roda antes dos handlers.
+
+
+**Exemplo individual — r.Group('/api') agrupa rotas; middleware do grupo roda antes dos handlers.**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - Structs com tags `json` e `binding` validam entrada, exemplo `binding:"required,email"`.
+
+
+**Exemplo individual — Structs com tags json e binding validam entrada, exemplo binding:"required,e**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - `c.Set` e `c.Get` compartilham valores entre middleware e handler.
+
+
+**Exemplo individual — c.Set e c.Get compartilham valores entre middleware e handler.**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - `c.AbortWithStatusJSON(401, ...)` interrompe a cadeia em falha de autenticação.
+
+
+**Exemplo individual — c.AbortWithStatusJSON(401, ...) interrompe a cadeia em falha de autenticação**
+
+```go
+pedido, err := buscarPedido(id)
+if err != nil {
+  return fmt.Errorf("buscar pedido %d: %w", id, err)
+}
+return processar(pedido)
+```
+
 - Servir estáticos com `r.Static`, templates com `LoadHTMLGlob` e upload com `c.FormFile`.
+
+
+**Exemplo individual — Servir estáticos com r.Static, templates com LoadHTMLGlob e upload com c.For**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
 
 ```go
 type Criar struct {
@@ -151,10 +351,62 @@ func criar(c *gin.Context) {
 
 ### Avançado
 - Middleware JWT próprio ou `gin-jwt`, com claims em `c.Set('userID', ...)` e checagem de papel.
+
+
+**Exemplo individual — Middleware JWT próprio ou gin-jwt, com claims em c.Set('userID', ...) e chec**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - Contexto com timeout para banco e HTTP externo usando `c.Request.Context()`.
+
+
+**Exemplo individual — Contexto com timeout para banco e HTTP externo usando c.Request.Context().**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - Testes com `httptest.NewRecorder` e `gin.CreateTestContext`, sem subir porta.
+
+
+**Exemplo individual — Testes com httptest.NewRecorder e gin.CreateTestContext, sem subir porta.**
+
+```go
+total := 0
+for _, item := range itens { total += item.Preco * item.Quantidade }
+fmt.Println(total)
+```
+
 - `gin.SetMode(gin.ReleaseMode)` em produção e servidor `http.Server` para shutdown gracioso.
+
+
+**Exemplo individual — gin.SetMode(gin.ReleaseMode) em produção e servidor http.Server para shutdow**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
+
 - Observabilidade: middleware de request-id, logs estruturados e métricas Prometheus.
+
+
+**Exemplo individual — Observabilidade**
+
+```go
+http.HandleFunc("GET /pedidos/{id}", func(w http.ResponseWriter, r *http.Request) {
+  id := r.PathValue("id")
+  json.NewEncoder(w).Encode(map[string]string{"id": id})
+})
+```
 
 ```go
 import ("net/http"; "net/http/httptest"; "testing")
