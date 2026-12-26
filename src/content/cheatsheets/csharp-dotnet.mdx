@@ -5,115 +5,15 @@ category: ".NET"
 level: "Intermediário"
 description: "Linguagem C# moderna e plataforma .NET para APIs, serviços e aplicações multiplataforma com desempenho e tipagem forte."
 tags: [csharp, dotnet, backend]
-updatedAt: 2026-12-22
-contributors: [luwicheats]
+updatedAt: 2026-12-26
+contributors: [luwicheats, lucasgab2230]
 ---
 
 ## Visão geral e quando usar
 C# é a linguagem principal do .NET para APIs ASP.NET Core, microsserviços, workers, desktop e jogos com Unity. Use quando o time já está no ecossistema Microsoft, precisa de tipagem forte, bom desempenho e ferramentas maduras como Visual Studio, Rider e EF Core. Não é a primeira escolha para scripts descartáveis nem para front-end web sem Blazor, onde JavaScript/TypeScript costuma ser mais direto. Em entrevista, esperam domínio de async/await, LINQ, generics e gestão de memória, não só sintaxe básica.
 
 ## Conceitos que o mercado pede
-- **Tipos de valor vs. referência**: `struct`/`record struct` copiam valor; `class`/`record` referenciam heap, afetando alocação e igualdade.
-
-**Exemplo individual — Tipos de valor vs. referência**
-
-```csharp
-// Tipos de valor vs. referência: **Tipos de valor vs. referência**: `struct`/`record struct` copiam valor; `class`/`record` referenciam heap, afetando alocação e igualdade.
-var total = itens.Sum(i => i.Preco * i.Quantidade);
-if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
-Console.WriteLine(total);
-```
-- **Nullable reference types**: com `<Nullable>enable</Nullable>`, `string` e `string?` são contratos diferentes verificados pelo compilador.
-
-**Exemplo individual — Nullable reference types**
-
-```csharp
-// Nullable reference types: **Nullable reference types**: com `<Nullable>enable</Nullable>`, `string` e `string?` são contratos diferentes verificados pelo compilador.
-var total = itens.Sum(i => i.Preco * i.Quantidade);
-if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
-Console.WriteLine(total);
-```
-- **Records e imutabilidade**: `record Pessoa(string Nome)` gera igualdade por valor, `with` para cópia modificada e desconstrução.
-
-**Exemplo individual — Records e imutabilidade**
-
-```csharp
-// Records e imutabilidade: **Records e imutabilidade**: `record Pessoa(string Nome)` gera igualdade por valor, `with` para cópia modificada e desconstrução.
-var total = itens.Sum(i => i.Preco * i.Quantidade);
-if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
-Console.WriteLine(total);
-```
-- **Pattern matching**: `switch` por tipo, propriedades e guardas com `when`, reduzindo cadeias de `if` e casts.
-
-**Exemplo individual — Pattern matching**
-
-```csharp
-// Pattern matching: **Pattern matching**: `switch` por tipo, propriedades e guardas com `when`, reduzindo cadeias de `if` e casts.
-public sealed record Pedido(int Id, string Status)
-{
-    public bool PodePagar => Status == "aberto";
-}
-```
-- **LINQ com execução adiada**: `Where`/`Select` só executam na enumeração; `ToList()` materializa e evita consultas repetidas.
-
-**Exemplo individual — LINQ com execução adiada**
-
-```csharp
-// LINQ com execução adiada: **LINQ com execução adiada**: `Where`/`Select` só executam na enumeração; `ToList()` materializa e evita consultas repetidas.
-var total = itens.Sum(i => i.Preco * i.Quantidade);
-if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
-Console.WriteLine(total);
-```
-- **async/await e Task**: I/O assíncrono libera a thread; `CancellationToken` deve atravessar controller, serviço e repositório.
-
-**Exemplo individual — async/await e Task**
-
-```csharp
-// async/await e Task: **async/await e Task**: I/O assíncrono libera a thread; `CancellationToken` deve atravessar controller, serviço e repositório.
-app.MapGet("/pedidos/{id:int}", async (int id, IPedidoRepo repo) =>
-    await repo.BuscarAsync(id) is { } p ? Results.Ok(p) : Results.NotFound());
-```
-- **Generics e coleções**: `List<T>`, `Dictionary<TKey,TValue>`, `IEnumerable<T>` para leitura e `IReadOnlyList<T>` para expor sem mutação.
-
-**Exemplo individual — Generics e coleções**
-
-```csharp
-// Generics e coleções: **Generics e coleções**: `List<T>`, `Dictionary<TKey,TValue>`, `IEnumerable<T>` para leitura e `IReadOnlyList<T>` para expor sem mutação.
-var total = itens.Sum(i => i.Preco * i.Quantidade);
-if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
-Console.WriteLine(total);
-```
-- **Delegates, eventos e lambdas**: base de callbacks, LINQ e handlers; capturas em loop merecem atenção com variáveis mutáveis.
-
-**Exemplo individual — Delegates, eventos e lambdas**
-
-```csharp
-// Delegates, eventos e lambdas: **Delegates, eventos e lambdas**: base de callbacks, LINQ e handlers; capturas em loop merecem atenção com variáveis mutáveis.
-var total = itens.Sum(i => i.Preco * i.Quantidade);
-if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
-Console.WriteLine(total);
-```
-- **Span e memória**: `Span<T>`/`ReadOnlySpan<T>` permitem fatiar sem alocar, relevante em código de alta performance.
-
-**Exemplo individual — Span e memória**
-
-```csharp
-// Span e memória: **Span e memória**: `Span<T>`/`ReadOnlySpan<T>` permitem fatiar sem alocar, relevante em código de alta performance.
-var total = itens.Sum(i => i.Preco * i.Quantidade);
-if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
-Console.WriteLine(total);
-```
-- **Garbage Collector**: gerações 0, 1 e 2; objetos grandes vão para Large Object Heap e coletas gen2 são as caras.
-
-**Exemplo individual — Garbage Collector**
-
-```csharp
-// Garbage Collector: **Garbage Collector**: gerações 0, 1 e 2; objetos grandes vão para Large Object Heap e coletas gen2 são as caras.
-var total = itens.Sum(i => i.Preco * i.Quantidade);
-if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
-Console.WriteLine(total);
-```
-
+- **Tipos de valor vs. referência**: `struct`/`record struct` copiam valor; `class`/`record` referenciam heap, afetando alocação e igualdade.- **Nullable reference types**: com `<Nullable>enable</Nullable>`, `string` e `string?` são contratos diferentes verificados pelo compilador.- **Records e imutabilidade**: `record Pessoa(string Nome)` gera igualdade por valor, `with` para cópia modificada e desconstrução.- **Pattern matching**: `switch` por tipo, propriedades e guardas com `when`, reduzindo cadeias de `if` e casts.- **LINQ com execução adiada**: `Where`/`Select` só executam na enumeração; `ToList()` materializa e evita consultas repetidas.- **async/await e Task**: I/O assíncrono libera a thread; `CancellationToken` deve atravessar controller, serviço e repositório.- **Generics e coleções**: `List<T>`, `Dictionary<TKey,TValue>`, `IEnumerable<T>` para leitura e `IReadOnlyList<T>` para expor sem mutação.- **Delegates, eventos e lambdas**: base de callbacks, LINQ e handlers; capturas em loop merecem atenção com variáveis mutáveis.- **Span e memória**: `Span<T>`/`ReadOnlySpan<T>` permitem fatiar sem alocar, relevante em código de alta performance.- **Garbage Collector**: gerações 0, 1 e 2; objetos grandes vão para Large Object Heap e coletas gen2 são as caras.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -157,6 +57,16 @@ public async Task<List<string>> BuscarNomesAsync(
 public record Usuario(string Nome, bool Ativo);
 ```
 
+## Exemplo real completo
+
+**Cenário:** Em **C# e .NET**, considere uma funcionalidade precisa ser exposta em uma aplicação .NET com entrada, saída e erro consistentes.
+
+**Tarefa:** Modele tipos, injete dependências, aplique validação e preserve o contrato público existente.
+
+**Resultado verificável:** Rode os testes unitários e de integração relevantes; confira build, tipagem, logs e resposta da API ou interface.
+
+**Critério de conclusão:** a solução deve ser reproduzível por outra pessoa, usar dados ou casos explícitos e informar claramente quando não houver evidência suficiente.
+
 ## Armadilhas comuns
 - Usar `async void` fora de event handler: exceções não são observáveis e derrubam o processo.
 - Bloquear com `.Result` ou `.Wait()` em ASP.NET: risco de deadlock e esgotamento do thread pool.
@@ -168,57 +78,7 @@ public record Usuario(string Nome, bool Ativo);
 ## Do básico ao avançado
 
 ### Básico
-- Programas .NET são criados com `dotnet new console` e rodados com `dotnet run`
-
-**Exemplo individual — Programas .NET são criados com dotnet new console e rodados com dotnet run**
-
-```csharp
-// Programas .NET são criados com dotnet new console e rodados com dotnet run: Programas .NET são criados com `dotnet new console` e rodados com `dotnet run`
-var total = itens.Sum(i => i.Preco * i.Quantidade);
-if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
-Console.WriteLine(total);
-```
-- Tipos fortes: `int`, `string`, `bool`, `decimal` para dinheiro e `var` com inferência
-
-**Exemplo individual — Tipos fortes**
-
-```csharp
-// Tipos fortes: Tipos fortes: `int`, `string`, `bool`, `decimal` para dinheiro e `var` com inferência
-var total = itens.Sum(i => i.Preco * i.Quantidade);
-if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
-Console.WriteLine(total);
-```
-- `Console.WriteLine` com interpolação usando `$"Olá, {nome}"`
-
-**Exemplo individual — Console.WriteLine com interpolação usando $"Olá, &#123;nome&#125;"**
-
-```csharp
-// Console.WriteLine com interpolação usando $"Olá, &#123;nome&#125;": `Console.WriteLine` com interpolação usando `$"Olá, {nome}"`
-var total = itens.Sum(i => i.Preco * i.Quantidade);
-if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
-Console.WriteLine(total);
-```
-- Coleções usuais: `List<T>`, `Dictionary<TKey, TValue>` e arrays
-
-**Exemplo individual — Coleções usuais**
-
-```csharp
-// Coleções usuais: Coleções usuais: `List<T>`, `Dictionary<TKey, TValue>` e arrays
-var total = itens.Sum(i => i.Preco * i.Quantidade);
-if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
-Console.WriteLine(total);
-```
-- Classes, propriedades automáticas com `{ get; set; }` e métodos
-
-**Exemplo individual — Classes, propriedades automáticas com &#123; get; set; &#125; e métodos**
-
-```csharp
-// Classes, propriedades automáticas com &#123; get; set; &#125; e métodos: Classes, propriedades automáticas com `{ get; set; }` e métodos
-var total = itens.Sum(i => i.Preco * i.Quantidade);
-if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
-Console.WriteLine(total);
-```
-
+- Programas .NET são criados com `dotnet new console` e rodados com `dotnet run`- Tipos fortes: `int`, `string`, `bool`, `decimal` para dinheiro e `var` com inferência- `Console.WriteLine` com interpolação usando `$"Olá, {nome}"`- Coleções usuais: `List<T>`, `Dictionary<TKey, TValue>` e arrays- Classes, propriedades automáticas com `{ get; set; }` e métodos
 ```csharp
 using System;
 using System.Collections.Generic;
@@ -230,57 +90,7 @@ Console.WriteLine($"Média: {soma / (double)notas.Count}");
 ```
 
 ### Intermediário
-- LINQ consulta coleções com `Where`, `Select`, `OrderBy` e `GroupBy`
-
-**Exemplo individual — LINQ consulta coleções com Where, Select, OrderBy e GroupBy**
-
-```csharp
-// LINQ consulta coleções com Where, Select, OrderBy e GroupBy: LINQ consulta coleções com `Where`, `Select`, `OrderBy` e `GroupBy`
-var pedidos = await db.Pedidos
-    .Where(p => p.Status == Status.Aberto)
-    .OrderByDescending(p => p.CriadoEm).ToListAsync();
-```
-- `async`/`await` com `Task` para chamadas HTTP e banco sem travar a thread
-
-**Exemplo individual — async/await com Task para chamadas HTTP e banco sem travar a thread**
-
-```csharp
-// async/await com Task para chamadas HTTP e banco sem travar a thread: `async`/`await` com `Task` para chamadas HTTP e banco sem travar a thread
-var pedidos = await db.Pedidos
-    .Where(p => p.Status == Status.Aberto)
-    .OrderByDescending(p => p.CriadoEm).ToListAsync();
-```
-- Interfaces e injeção de dependência com `IServiceCollection` no ASP.NET Core
-
-**Exemplo individual — Interfaces e injeção de dependência com IServiceCollection no ASP.NET Core**
-
-```csharp
-// Interfaces e injeção de dependência com IServiceCollection no ASP.NET Core: Interfaces e injeção de dependência com `IServiceCollection` no ASP.NET Core
-var total = itens.Sum(i => i.Preco * i.Quantidade);
-if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
-Console.WriteLine(total);
-```
-- Records imutáveis com `record Pessoa(string Nome, int Idade);`
-
-**Exemplo individual — Records imutáveis com record Pessoa(string Nome, int Idade)**
-
-```csharp
-// Records imutáveis com record Pessoa(string Nome, int Idade): Records imutáveis com `record Pessoa(string Nome, int Idade);`
-var total = itens.Sum(i => i.Preco * i.Quantidade);
-if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
-Console.WriteLine(total);
-```
-- Nullable reference types com `string?` evitam `NullReferenceException`
-
-**Exemplo individual — Nullable reference types com string? evitam NullReferenceException**
-
-```csharp
-// Nullable reference types com string? evitam NullReferenceException: Nullable reference types com `string?` evitam `NullReferenceException`
-var total = itens.Sum(i => i.Preco * i.Quantidade);
-if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
-Console.WriteLine(total);
-```
-
+- LINQ consulta coleções com `Where`, `Select`, `OrderBy` e `GroupBy`- `async`/`await` com `Task` para chamadas HTTP e banco sem travar a thread- Interfaces e injeção de dependência com `IServiceCollection` no ASP.NET Core- Records imutáveis com `record Pessoa(string Nome, int Idade);`- Nullable reference types com `string?` evitam `NullReferenceException`
 ```csharp
 using System.Linq;
 
@@ -302,56 +112,7 @@ Console.WriteLine(string.Join(", ", baratos));
 ```
 
 ### Avançado
-- Minimal APIs e controllers no ASP.NET Core com middleware pipeline
-
-**Exemplo individual — Minimal APIs e controllers no ASP.NET Core com middleware pipeline**
-
-```csharp
-// Minimal APIs e controllers no ASP.NET Core com middleware pipeline: Minimal APIs e controllers no ASP.NET Core com middleware pipeline
-app.MapGet("/pedidos/{id:int}", async (int id, IPedidoRepo repo) =>
-    await repo.BuscarAsync(id) is { } p ? Results.Ok(p) : Results.NotFound());
-```
-- Entity Framework Core mapeia classes para tabelas com migrations
-
-**Exemplo individual — Entity Framework Core mapeia classes para tabelas com migrations**
-
-```csharp
-// Entity Framework Core mapeia classes para tabelas com migrations: Entity Framework Core mapeia classes para tabelas com migrations
-var total = itens.Sum(i => i.Preco * i.Quantidade);
-if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
-Console.WriteLine(total);
-```
-- Generics, delegates, eventos e expressões para código reutilizável e testável
-
-**Exemplo individual — Generics, delegates, eventos e expressões para código reutilizável e testáve**
-
-```csharp
-// Generics, delegates, eventos e expressões para código reutilizável e testáve: Generics, delegates, eventos e expressões para código reutilizável e testável
-var total = itens.Sum(i => i.Preco * i.Quantidade);
-if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
-Console.WriteLine(total);
-```
-- `Span<T>`, `Memory<T>` e `ArrayPool` para performance sem alocações
-
-**Exemplo individual — Span&lt;T&gt;, Memory&lt;T&gt; e ArrayPool para performance sem alocações**
-
-```csharp
-// Span&lt;T&gt;, Memory&lt;T&gt; e ArrayPool para performance sem alocações: `Span<T>`, `Memory<T>` e `ArrayPool` para performance sem alocações
-var total = itens.Sum(i => i.Preco * i.Quantidade);
-if (total <= 0) throw new ArgumentOutOfRangeException(nameof(total));
-Console.WriteLine(total);
-```
-- Testes com xUnit, mock com Moq e publicação AOT ou em contêiner
-
-**Exemplo individual — Testes com xUnit, mock com Moq e publicação AOT ou em contêiner**
-
-```csharp
-// Testes com xUnit, mock com Moq e publicação AOT ou em contêiner: Testes com xUnit, mock com Moq e publicação AOT ou em contêiner
-[Fact]
-public void SomaItensRetornaTotal() =>
-    Assert.Equal(24, Pedido.CalcularTotal([new Item(12, 2)]));
-```
-
+- Minimal APIs e controllers no ASP.NET Core com middleware pipeline- Entity Framework Core mapeia classes para tabelas com migrations- Generics, delegates, eventos e expressões para código reutilizável e testável- `Span<T>`, `Memory<T>` e `ArrayPool` para performance sem alocações- Testes com xUnit, mock com Moq e publicação AOT ou em contêiner
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDb>(o =>

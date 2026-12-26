@@ -5,123 +5,15 @@ category: ".NET"
 level: "Intermediário"
 description: "Do .NET Core legado ao .NET 5+ unificado: o que mudou, o que ainda aparece em vagas e como migrar com segurança."
 tags: [dotnet-core, dotnet, migracao]
-updatedAt: 2026-12-22
-contributors: [luwicheats]
+updatedAt: 2026-12-26
+contributors: [luwicheats, lucasgab2230]
 ---
 
 ## Visão geral e quando usar
 .NET Core foi a reescrita multiplataforma do .NET Framework, lançada para rodar em Linux, macOS e Windows e em contêineres. A partir do .NET 5, o nome Core caiu: .NET 6, 7, 8 e seguintes são a evolução direta do .NET Core, unificando runtime, BCL e SDK. Em vaga legada ainda aparecem .NET Core 2.1/3.1, `netcoreapp3.1`, Startup.cs e pacotes antigos, todos fora de suporte e pedindo migração. Não inicie projeto novo em .NET Core 3.1 nem confunda com .NET Framework 4.x, que é Windows-only e outra linha.
 
 ## Conceitos que o mercado pede
-- **Unificação .NET 5+**: um único produto, versionamento anual, versões pares LTS como .NET 6 e 8 e ímpares STS.
-
-**Exemplo individual — Unificação .NET 5+**
-
-```xml
-<!-- Unificação .NET 5+: **Unificação .NET 5+**: um único produto, versionamento anual, versões pares LTS como .NET 6 e 8 e ímpares STS. -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- **.NET Framework vs. Core**: Framework tem System.Web, WCF clássico e Windows; Core/.NET moderno tem ASP.NET Core e Kestrel.
-
-**Exemplo individual — .NET Framework vs. Core**
-
-```xml
-<!-- .NET Framework vs. Core: **.NET Framework vs. Core**: Framework tem System.Web, WCF clássico e Windows; Core/.NET moderno tem ASP.NET Core e Kestrel. -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- **CoreCLR e BCL**: runtime com JIT, GC e biblioteca base; Native AOT e trimming são opções de publish, não padrão.
-
-**Exemplo individual — CoreCLR e BCL**
-
-```xml
-<!-- CoreCLR e BCL: **CoreCLR e BCL**: runtime com JIT, GC e biblioteca base; Native AOT e trimming são opções de publish, não padrão. -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- **SDK-style csproj**: glob de arquivos, `TargetFramework` como `net8.0` em vez de `netcoreapp3.1`.
-
-**Exemplo individual — SDK-style csproj**
-
-```xml
-<!-- SDK-style csproj: **SDK-style csproj**: glob de arquivos, `TargetFramework` como `net8.0` em vez de `netcoreapp3.1`. -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- **.NET Standard**: ponte histórica de compatibilidade de bibliotecas; hoje prefira `netstandard2.0` só se precisar alcançar Framework.
-
-**Exemplo individual — .NET Standard**
-
-```xml
-<!-- .NET Standard: **.NET Standard**: ponte histórica de compatibilidade de bibliotecas; hoje prefira `netstandard2.0` só se precisar alcançar Framework. -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- **Generic Host**: `Host.CreateDefaultBuilder` e depois `WebApplication.CreateBuilder` unificam DI, config e logging.
-
-**Exemplo individual — Generic Host**
-
-```xml
-<!-- Generic Host: **Generic Host**: `Host.CreateDefaultBuilder` e depois `WebApplication.CreateBuilder` unificam DI, config e logging. -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- **Runtime Identifier (RID)**: `linux-x64`, `win-x64`, `linux-arm64` definem publish framework-dependent ou self-contained.
-
-**Exemplo individual — Runtime Identifier (RID)**
-
-```xml
-<!-- Runtime Identifier (RID): **Runtime Identifier (RID)**: `linux-x64`, `win-x64`, `linux-arm64` definem publish framework-dependent ou self-contained. -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- **NuGet e compatibilidade**: pacote precisa suportar o TFM alvo; erro NU1201 geralmente indica incompatibilidade.
-
-**Exemplo individual — NuGet e compatibilidade**
-
-```xml
-<!-- NuGet e compatibilidade: **NuGet e compatibilidade**: pacote precisa suportar o TFM alvo; erro NU1201 geralmente indica incompatibilidade. -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- **Suporte e segurança**: versões fora de suporte não recebem patches, argumento central para migrar sistema legado.
-
-**Exemplo individual — Suporte e segurança**
-
-```xml
-<!-- Suporte e segurança: **Suporte e segurança**: versões fora de suporte não recebem patches, argumento central para migrar sistema legado. -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-
+- **Unificação .NET 5+**: um único produto, versionamento anual, versões pares LTS como .NET 6 e 8 e ímpares STS.- **.NET Framework vs. Core**: Framework tem System.Web, WCF clássico e Windows; Core/.NET moderno tem ASP.NET Core e Kestrel.- **CoreCLR e BCL**: runtime com JIT, GC e biblioteca base; Native AOT e trimming são opções de publish, não padrão.- **SDK-style csproj**: glob de arquivos, `TargetFramework` como `net8.0` em vez de `netcoreapp3.1`.- **.NET Standard**: ponte histórica de compatibilidade de bibliotecas; hoje prefira `netstandard2.0` só se precisar alcançar Framework.- **Generic Host**: `Host.CreateDefaultBuilder` e depois `WebApplication.CreateBuilder` unificam DI, config e logging.- **Runtime Identifier (RID)**: `linux-x64`, `win-x64`, `linux-arm64` definem publish framework-dependent ou self-contained.- **NuGet e compatibilidade**: pacote precisa suportar o TFM alvo; erro NU1201 geralmente indica incompatibilidade.- **Suporte e segurança**: versões fora de suporte não recebem patches, argumento central para migrar sistema legado.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -163,6 +55,16 @@ app.MapControllers();
 app.Run();
 ```
 
+## Exemplo real completo
+
+**Cenário:** Em **.NET Core**, considere uma funcionalidade precisa ser exposta em uma aplicação .NET com entrada, saída e erro consistentes.
+
+**Tarefa:** Modele tipos, injete dependências, aplique validação e preserve o contrato público existente.
+
+**Resultado verificável:** Rode os testes unitários e de integração relevantes; confira build, tipagem, logs e resposta da API ou interface.
+
+**Critério de conclusão:** a solução deve ser reproduzível por outra pessoa, usar dados ou casos explícitos e informar claramente quando não houver evidência suficiente.
+
 ## Armadilhas comuns
 - Achar que atualizar só o `TargetFramework` basta: pacotes, Startup e APIs removidas quebram o build.
 - Depender de APIs Windows-only como Registry ou System.Drawing.Common em contêiner Linux.
@@ -173,79 +75,7 @@ app.Run();
 ## Do básico ao avançado
 
 ### Básico
-- .NET é multiplataforma; o SDK compila e o runtime executa
-
-**Exemplo individual — .NET é multiplataforma; o SDK compila e o runtime executa**
-
-```xml
-<!-- .NET é multiplataforma; o SDK compila e o runtime executa: .NET é multiplataforma; o SDK compila e o runtime executa -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- `dotnet new webapi` cria projeto e `dotnet run` sobe com hot reload via `watch`
-
-**Exemplo individual — dotnet new webapi cria projeto e dotnet run sobe com hot reload via watch**
-
-```xml
-<!-- dotnet new webapi cria projeto e dotnet run sobe com hot reload via watch: `dotnet new webapi` cria projeto e `dotnet run` sobe com hot reload via `watch` -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- `Program.cs` usa top-level statements e minimal APIs desde o .NET 6
-
-**Exemplo individual — Program.cs usa top-level statements e minimal APIs desde o .NET 6**
-
-```xml
-<!-- Program.cs usa top-level statements e minimal APIs desde o .NET 6: `Program.cs` usa top-level statements e minimal APIs desde o .NET 6 -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- Projeto `.csproj` lista pacotes NuGet e o framework alvo
-
-**Exemplo individual — Projeto .csproj lista pacotes NuGet e o framework alvo**
-
-```xml
-<!-- Projeto .csproj lista pacotes NuGet e o framework alvo: Projeto `.csproj` lista pacotes NuGet e o framework alvo -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- `appsettings.json` guarda configuração por ambiente
-
-**Exemplo individual — appsettings.json guarda configuração por ambiente**
-
-```xml
-<!-- appsettings.json guarda configuração por ambiente: `appsettings.json` guarda configuração por ambiente -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- Injeção de dependência já vem no `WebApplicationBuilder`
-
-**Exemplo individual — Injeção de dependência já vem no WebApplicationBuilder**
-
-```xml
-<!-- Injeção de dependência já vem no WebApplicationBuilder: Injeção de dependência já vem no `WebApplicationBuilder` -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-
+- .NET é multiplataforma; o SDK compila e o runtime executa- `dotnet new webapi` cria projeto e `dotnet run` sobe com hot reload via `watch`- `Program.cs` usa top-level statements e minimal APIs desde o .NET 6- Projeto `.csproj` lista pacotes NuGet e o framework alvo- `appsettings.json` guarda configuração por ambiente- Injeção de dependência já vem no `WebApplicationBuilder`
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
@@ -258,79 +88,7 @@ app.Run();
 ```
 
 ### Intermediário
-- Controllers com atributos atendem APIs maiores e mais organizadas
-
-**Exemplo individual — Controllers com atributos atendem APIs maiores e mais organizadas**
-
-```xml
-<!-- Controllers com atributos atendem APIs maiores e mais organizadas: Controllers com atributos atendem APIs maiores e mais organizadas -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- Entity Framework Core mapeia classes para tabelas com migrations
-
-**Exemplo individual — Entity Framework Core mapeia classes para tabelas com migrations**
-
-```xml
-<!-- Entity Framework Core mapeia classes para tabelas com migrations: Entity Framework Core mapeia classes para tabelas com migrations -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- Ciclos de vida de DI: `Transient`, `Scoped` por requisição e `Singleton`
-
-**Exemplo individual — Ciclos de vida de DI**
-
-```xml
-<!-- Ciclos de vida de DI: Ciclos de vida de DI: `Transient`, `Scoped` por requisição e `Singleton` -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- Middleware forma o pipeline e a ordem de registro importa
-
-**Exemplo individual — Middleware forma o pipeline e a ordem de registro importa**
-
-```xml
-<!-- Middleware forma o pipeline e a ordem de registro importa: Middleware forma o pipeline e a ordem de registro importa -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- Validação com DataAnnotations ou FluentValidation na entrada da API
-
-**Exemplo individual — Validação com DataAnnotations ou FluentValidation na entrada da API**
-
-```xml
-<!-- Validação com DataAnnotations ou FluentValidation na entrada da API: Validação com DataAnnotations ou FluentValidation na entrada da API -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- `IConfiguration` e Options pattern tipam a configuração
-
-**Exemplo individual — IConfiguration e Options pattern tipam a configuração**
-
-```xml
-<!-- IConfiguration e Options pattern tipam a configuração: `IConfiguration` e Options pattern tipam a configuração -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-
+- Controllers com atributos atendem APIs maiores e mais organizadas- Entity Framework Core mapeia classes para tabelas com migrations- Ciclos de vida de DI: `Transient`, `Scoped` por requisição e `Singleton`- Middleware forma o pipeline e a ordem de registro importa- Validação com DataAnnotations ou FluentValidation na entrada da API- `IConfiguration` e Options pattern tipam a configuração
 ```csharp
 public class Produto
 {
@@ -354,79 +112,7 @@ app.MapGet("/produtos", async (AppDb db) =>
 ```
 
 ### Avançado
-- Autenticação JWT com `AddAuthentication` e políticas de autorização por claim
-
-**Exemplo individual — Autenticação JWT com AddAuthentication e políticas de autorização por claim**
-
-```xml
-<!-- Autenticação JWT com AddAuthentication e políticas de autorização por claim: Autenticação JWT com `AddAuthentication` e políticas de autorização por claim -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- BackgroundService e filas processam trabalho fora da requisição
-
-**Exemplo individual — BackgroundService e filas processam trabalho fora da requisição**
-
-```xml
-<!-- BackgroundService e filas processam trabalho fora da requisição: BackgroundService e filas processam trabalho fora da requisição -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- Cache distribuído com Redis e `IDistributedCache` escala entre instâncias
-
-**Exemplo individual — Cache distribuído com Redis e IDistributedCache escala entre instâncias**
-
-```xml
-<!-- Cache distribuído com Redis e IDistributedCache escala entre instâncias: Cache distribuído com Redis e `IDistributedCache` escala entre instâncias -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- Testes de integração com `WebApplicationFactory` sobem a API em memória
-
-**Exemplo individual — Testes de integração com WebApplicationFactory sobem a API em memória**
-
-```xml
-<!-- Testes de integração com WebApplicationFactory sobem a API em memória: Testes de integração com `WebApplicationFactory` sobem a API em memória -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- Publicação com `dotnet publish` e imagem oficial `mcr.microsoft.com/dotnet/aspnet`
-
-**Exemplo individual — Publicação com dotnet publish e imagem oficial mcr.microsoft.com/dotnet/aspn**
-
-```xml
-<!-- Publicação com dotnet publish e imagem oficial mcr.microsoft.com/dotnet/aspn: Publicação com `dotnet publish` e imagem oficial `mcr.microsoft.com/dotnet/aspnet` -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-- Observabilidade com Serilog, OpenTelemetry e health checks
-
-**Exemplo individual — Observabilidade com Serilog, OpenTelemetry e health checks**
-
-```xml
-<!-- Observabilidade com Serilog, OpenTelemetry e health checks: Observabilidade com Serilog, OpenTelemetry e health checks -->
-<configuration>
-  <appSettings>
-    <add key="Ambiente" value="Producao" />
-  </appSettings>
-</configuration>
-```
-
+- Autenticação JWT com `AddAuthentication` e políticas de autorização por claim- BackgroundService e filas processam trabalho fora da requisição- Cache distribuído com Redis e `IDistributedCache` escala entre instâncias- Testes de integração com `WebApplicationFactory` sobem a API em memória- Publicação com `dotnet publish` e imagem oficial `mcr.microsoft.com/dotnet/aspnet`- Observabilidade com Serilog, OpenTelemetry e health checks
 ```csharp
 builder.Services.AddAuthentication("Bearer")
     .AddJwtBearer(opcoes =>

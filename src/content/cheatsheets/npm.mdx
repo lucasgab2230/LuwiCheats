@@ -5,114 +5,15 @@ category: "Backend JS/TS"
 level: "Iniciante"
 description: "Gerenciador de pacotes padrão do Node com package.json, lockfile e scripts."
 tags: [npm, nodejs, pacotes, package-json]
-updatedAt: 2026-12-22
-contributors: [luwicheats]
+updatedAt: 2026-12-26
+contributors: [luwicheats, lucasgab2230]
 ---
 
 ## Visão geral e quando usar
 npm é o gerenciador padrão do ecossistema JavaScript: instala dependências do registry, roda scripts e publica pacotes. Toda vaga Node espera que você leia package.json, entenda lockfile e diferencie dependência de produção e desenvolvimento. Não é a melhor opção para monorepo grande nem para instalação estrita, onde pnpm costuma ganhar. Mesmo assim, dominar npm ci, semver e audit é requisito básico de entrevista.
 
 ## Conceitos que o mercado pede
-- **package.json**: Manifesto com nome, versão, scripts, dependências, engines e type module ou commonjs.
-
-**Exemplo individual — package.json**
-
-```json
-{
-  "_exemplo_do_topico": "package.json: **package.json**: Manifesto com nome, versão, scripts, dependências, engines e type module ou commonjs.",
-}
-```
-- **package-lock.json**: Congela a árvore exata instalada; deve ser versionado para build reproduzível.
-
-**Exemplo individual — package-lock.json**
-
-```json
-{
-  "_exemplo_do_topico": "package-lock.json: **package-lock.json**: Congela a árvore exata instalada; deve ser versionado para build reproduzível.",
-}
-```
-- **Semver**: MAJOR quebra, MINOR adiciona sem quebrar, PATCH corrige; ^ aceita minor/patch e ~ só patch.
-
-**Exemplo individual — Semver**
-
-```json
-{
-  "_exemplo_do_topico": "Semver: **Semver**: MAJOR quebra, MINOR adiciona sem quebrar, PATCH corrige; ^ aceita minor/patch e ~ só patch.",
-}
-```
-- **dependencies x devDependencies**: Produção precisa da primeira; teste, lint e build ficam na segunda e podem ser podados.
-
-**Exemplo individual — dependencies x devDependencies**
-
-```json
-{
-  "_exemplo_do_topico": "dependencies x devDependencies: **dependencies x devDependencies**: Produção precisa da primeira; teste, lint e build ficam na segunda e podem ser podados.",
-}
-```
-- **peerDependencies**: Biblioteca declara com qual versão do host ela funciona, como React em um plugin.
-
-**Exemplo individual — peerDependencies**
-
-```json
-{
-  "_exemplo_do_topico": "peerDependencies: **peerDependencies**: Biblioteca declara com qual versão do host ela funciona, como React em um plugin.",
-}
-```
-- **optional e bundled**: optional pode falhar sem quebrar instalação; bundled vai dentro do tarball publicado.
-
-**Exemplo individual — optional e bundled**
-
-```json
-{
-  "_exemplo_do_topico": "optional e bundled: **optional e bundled**: optional pode falhar sem quebrar instalação; bundled vai dentro do tarball publicado.",
-}
-```
-- **Scripts e lifecycle**: pre/post rodam ao redor do script; prepare roda em install local e ao publicar do git.
-
-**Exemplo individual — Scripts e lifecycle**
-
-```json
-{
-  "_exemplo_do_topico": "Scripts e lifecycle: **Scripts e lifecycle**: pre/post rodam ao redor do script; prepare roda em install local e ao publicar do git.",
-}
-```
-- **npx e npm exec**: Executa binário de node_modules/.bin ou baixa temporário sem instalar global.
-
-**Exemplo individual — npx e npm exec**
-
-```json
-{
-  "_exemplo_do_topico": "npx e npm exec: **npx e npm exec**: Executa binário de node_modules/.bin ou baixa temporário sem instalar global.",
-}
-```
-- **Workspaces**: Um package.json raiz gerencia vários pacotes com link simbólico entre eles.
-
-**Exemplo individual — Workspaces**
-
-```json
-{
-  "_exemplo_do_topico": "Workspaces: **Workspaces**: Um package.json raiz gerencia vários pacotes com link simbólico entre eles.",
-}
-```
-- **Registry e .npmrc**: Define registry público ou privado, token por escopo e strict-ssl; token nunca vai para o git.
-
-**Exemplo individual — Registry e .npmrc**
-
-```json
-{
-  "_exemplo_do_topico": "Registry e .npmrc: **Registry e .npmrc**: Define registry público ou privado, token por escopo e strict-ssl; token nunca vai para o git.",
-}
-```
-- **files e publish**: Campo files controla o que entra no pacote; sem ele, entra quase tudo que não está no ignore.
-
-**Exemplo individual — files e publish**
-
-```json
-{
-  "_exemplo_do_topico": "files e publish: **files e publish**: Campo files controla o que entra no pacote; sem ele, entra quase tudo que não está no ignore.",
-}
-```
-
+- **package.json**: Manifesto com nome, versão, scripts, dependências, engines e type module ou commonjs.- **package-lock.json**: Congela a árvore exata instalada; deve ser versionado para build reproduzível.- **Semver**: MAJOR quebra, MINOR adiciona sem quebrar, PATCH corrige; ^ aceita minor/patch e ~ só patch.- **dependencies x devDependencies**: Produção precisa da primeira; teste, lint e build ficam na segunda e podem ser podados.- **peerDependencies**: Biblioteca declara com qual versão do host ela funciona, como React em um plugin.- **optional e bundled**: optional pode falhar sem quebrar instalação; bundled vai dentro do tarball publicado.- **Scripts e lifecycle**: pre/post rodam ao redor do script; prepare roda em install local e ao publicar do git.- **npx e npm exec**: Executa binário de node_modules/.bin ou baixa temporário sem instalar global.- **Workspaces**: Um package.json raiz gerencia vários pacotes com link simbólico entre eles.- **Registry e .npmrc**: Define registry público ou privado, token por escopo e strict-ssl; token nunca vai para o git.- **files e publish**: Campo files controla o que entra no pacote; sem ele, entra quase tudo que não está no ignore.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -159,6 +60,16 @@ npm pack --dry-run
 npm publish --access public
 ```
 
+## Exemplo real completo
+
+**Cenário:** Em **npm**, considere um endpoint ou módulo precisa lidar com entrada válida, entrada inválida e falha externa.
+
+**Tarefa:** Defina contrato, validação, tratamento de erro e resultado observável antes de implementar.
+
+**Resultado verificável:** Rode o teste unitário e o teste de integração relacionados; confira status, corpo da resposta e ausência de dados sensíveis.
+
+**Critério de conclusão:** a solução deve ser reproduzível por outra pessoa, usar dados ou casos explícitos e informar claramente quando não houver evidência suficiente.
+
 ## Armadilhas comuns
 - Rodar npm install no CI e deixar o lockfile mudar no meio do pipeline em vez de npm ci.
 - Versionar node_modules ou apagar o package-lock achando que ele é descartável.
@@ -171,52 +82,7 @@ npm publish --access public
 ## Do básico ao avançado
 
 ### Básico
-- Gerenciador de pacotes do Node: instala dependências do registro npm e roda scripts.
-
-**Exemplo individual — Gerenciador de pacotes do Node**
-
-```json
-{
-  "_exemplo_do_topico": "Gerenciador de pacotes do Node: Gerenciador de pacotes do Node: instala dependências do registro npm e roda scripts.",
-}
-```
-- `npm init -y` cria o `package.json`, que lista dependências, scripts e metadados do projeto.
-
-**Exemplo individual — npm init -y cria o package.json, que lista dependências, scripts e metadados**
-
-```json
-{
-  "_exemplo_do_topico": "npm init -y cria o package.json, que lista dependências, scripts e metadados: `npm init -y` cria o `package.json`, que lista dependências, scripts e metadados do projeto.",
-}
-```
-- `npm install pacote` salva em `dependencies`; com `-D` vai para `devDependencies` (só desenvolvimento).
-
-**Exemplo individual — npm install pacote salva em dependencies; com -D vai para devDependencies (s**
-
-```json
-{
-  "_exemplo_do_topico": "npm install pacote salva em dependencies; com -D vai para devDependencies (s: `npm install pacote` salva em `dependencies`; com `-D` vai para `devDependencies` (só desenvolvimento).",
-}
-```
-- `npm install` sem argumentos instala tudo do `package.json` e gera `package-lock.json`.
-
-**Exemplo individual — npm install sem argumentos instala tudo do package.json e gera package-lock.**
-
-```json
-{
-  "_exemplo_do_topico": "npm install sem argumentos instala tudo do package.json e gera package-lock.: `npm install` sem argumentos instala tudo do `package.json` e gera `package-lock.json`.",
-}
-```
-- Scripts com `npm run dev`, `npm test` e `npm start`; `npx pacote` executa sem instalar global.
-
-**Exemplo individual — Scripts com npm run dev, npm test e npm start; npx pacote executa sem instal**
-
-```json
-{
-  "_exemplo_do_topico": "Scripts com npm run dev, npm test e npm start; npx pacote executa sem instal: Scripts com `npm run dev`, `npm test` e `npm start`; `npx pacote` executa sem instalar global.",
-}
-```
-
+- Gerenciador de pacotes do Node: instala dependências do registro npm e roda scripts.- `npm init -y` cria o `package.json`, que lista dependências, scripts e metadados do projeto.- `npm install pacote` salva em `dependencies`; com `-D` vai para `devDependencies` (só desenvolvimento).- `npm install` sem argumentos instala tudo do `package.json` e gera `package-lock.json`.- Scripts com `npm run dev`, `npm test` e `npm start`; `npx pacote` executa sem instalar global.
 ```bash
 npm init -y
 npm install express
@@ -226,52 +92,7 @@ npx eslint .
 ```
 
 ### Intermediário
-- Semver: `^1.2.3` aceita minor e patch, `~1.2.3` só patch, número exato fixa a versão.
-
-**Exemplo individual — Semver**
-
-```json
-{
-  "_exemplo_do_topico": "Semver: Semver: `^1.2.3` aceita minor e patch, `~1.2.3` só patch, número exato fixa a versão.",
-}
-```
-- `package-lock.json` trava a árvore exata; commite sempre e use `npm ci` no CI para instalação limpa.
-
-**Exemplo individual — package-lock.json trava a árvore exata; commite sempre e use npm ci no CI pa**
-
-```json
-{
-  "_exemplo_do_topico": "package-lock.json trava a árvore exata; commite sempre e use npm ci no CI pa: `package-lock.json` trava a árvore exata; commite sempre e use `npm ci` no CI para instalação limpa.",
-}
-```
-- Auditoria com `npm audit` e correção com `npm audit fix`, avaliando quebras de major.
-
-**Exemplo individual — Auditoria com npm audit e correção com npm audit fix, avaliando quebras de m**
-
-```json
-{
-  "_exemplo_do_topico": "Auditoria com npm audit e correção com npm audit fix, avaliando quebras de m: Auditoria com `npm audit` e correção com `npm audit fix`, avaliando quebras de major.",
-}
-```
-- Atualizar com `npm outdated` e `npm update`; major exige ler changelog e testar.
-
-**Exemplo individual — Atualizar com npm outdated e npm update; major exige ler changelog e testar.**
-
-```json
-{
-  "_exemplo_do_topico": "Atualizar com npm outdated e npm update; major exige ler changelog e testar.: Atualizar com `npm outdated` e `npm update`; major exige ler changelog e testar.",
-}
-```
-- Workspaces para monorepo: vários pacotes num repositório com um único lockfile.
-
-**Exemplo individual — Workspaces para monorepo**
-
-```json
-{
-  "_exemplo_do_topico": "Workspaces para monorepo: Workspaces para monorepo: vários pacotes num repositório com um único lockfile.",
-}
-```
-
+- Semver: `^1.2.3` aceita minor e patch, `~1.2.3` só patch, número exato fixa a versão.- `package-lock.json` trava a árvore exata; commite sempre e use `npm ci` no CI para instalação limpa.- Auditoria com `npm audit` e correção com `npm audit fix`, avaliando quebras de major.- Atualizar com `npm outdated` e `npm update`; major exige ler changelog e testar.- Workspaces para monorepo: vários pacotes num repositório com um único lockfile.
 ```json
 {
   "name": "minha-api",
@@ -286,52 +107,7 @@ npx eslint .
 ```
 
 ### Avançado
-- Publicar pacote: nome com escopo `@usuario/pacote`, campo `files`, `exports` para ESM/CJS e `prepublishOnly`.
-
-**Exemplo individual — Publicar pacote**
-
-```json
-{
-  "_exemplo_do_topico": "Publicar pacote: Publicar pacote: nome com escopo `@usuario/pacote`, campo `files`, `exports` para ESM/CJS e `prepublishOnly`.",
-}
-```
-- Registro privado e `.npmrc` com token por variável de ambiente, nunca token commitado.
-
-**Exemplo individual — Registro privado e .npmrc com token por variável de ambiente, nunca token co**
-
-```json
-{
-  "_exemplo_do_topico": "Registro privado e .npmrc com token por variável de ambiente, nunca token co: Registro privado e `.npmrc` com token por variável de ambiente, nunca token commitado.",
-}
-```
-- Proveniência e 2FA na publicação, pacotes assinados e verificação de integridade do lockfile.
-
-**Exemplo individual — Proveniência e 2FA na publicação, pacotes assinados e verificação de integri**
-
-```json
-{
-  "_exemplo_do_topico": "Proveniência e 2FA na publicação, pacotes assinados e verificação de integri: Proveniência e 2FA na publicação, pacotes assinados e verificação de integridade do lockfile.",
-}
-```
-- Scripts de ciclo de vida `prepare`, `preinstall` e riscos de segurança de `postinstall` de terceiros.
-
-**Exemplo individual — Scripts de ciclo de vida prepare, preinstall e riscos de segurança de postin**
-
-```json
-{
-  "_exemplo_do_topico": "Scripts de ciclo de vida prepare, preinstall e riscos de segurança de postin: Scripts de ciclo de vida `prepare`, `preinstall` e riscos de segurança de `postinstall` de terceiros.",
-}
-```
-- Alternativas e compatibilidade: pnpm e Yarn leem o mesmo `package.json`, mas lockfiles diferem.
-
-**Exemplo individual — Alternativas e compatibilidade**
-
-```json
-{
-  "_exemplo_do_topico": "Alternativas e compatibilidade: Alternativas e compatibilidade: pnpm e Yarn leem o mesmo `package.json`, mas lockfiles diferem.",
-}
-```
-
+- Publicar pacote: nome com escopo `@usuario/pacote`, campo `files`, `exports` para ESM/CJS e `prepublishOnly`.- Registro privado e `.npmrc` com token por variável de ambiente, nunca token commitado.- Proveniência e 2FA na publicação, pacotes assinados e verificação de integridade do lockfile.- Scripts de ciclo de vida `prepare`, `preinstall` e riscos de segurança de `postinstall` de terceiros.- Alternativas e compatibilidade: pnpm e Yarn leem o mesmo `package.json`, mas lockfiles diferem.
 ```bash
 npm version minor
 npm publish --access public

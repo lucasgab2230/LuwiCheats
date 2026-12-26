@@ -5,158 +5,15 @@ category: "DevOps e cloud"
 level: "Avançado"
 description: "Orquestração de contêineres com Pods, Deployments, Services, Ingress, probes e limites de recurso."
 tags: [kubernetes, kubectl, orquestração]
-updatedAt: 2026-12-22
-contributors: [luwicheats]
+updatedAt: 2026-12-26
+contributors: [luwicheats, lucasgab2230]
 ---
 
 ## Visão geral e quando usar
 Use Kubernetes quando há muitos serviços, necessidade de escalar réplicas, deploy sem downtime e recuperação automática entre vários nós. Não use para uma aplicação simples num servidor só: a complexidade operacional custa caro, e Compose ou serviço gerenciado resolve. Você declara o estado desejado e o cluster trabalha para manter esse estado.
 
 ## Conceitos que o mercado pede
-- **Pod**: menor unidade, um ou mais contêineres que compartilham rede e volumes; Pod é descartável e ganha IP novo ao recriar.
-
-**Exemplo individual — Pod**
-
-```yaml
-# Pod: **Pod**: menor unidade, um ou mais contêineres que compartilham rede e volumes; Pod é descartável e ganha IP novo ao recriar.
-apiVersion: v1
-kind: Pod
-metadata:
-  name: api
-  labels: { app: api }
-spec:
-  containers:
-    - name: api
-      image: loja:1.0
-```
-- **Deployment e ReplicaSet**: Deployment gerencia réplicas e rolling update; ReplicaSet garante a quantidade de Pods.
-
-**Exemplo individual — Deployment e ReplicaSet**
-
-```yaml
-# Deployment e ReplicaSet: **Deployment e ReplicaSet**: Deployment gerencia réplicas e rolling update; ReplicaSet garante a quantidade de Pods.
-apiVersion: apps/v1
-kind: Deployment
-metadata: { name: api }
-spec:
-  replicas: 3
-  selector:
-    matchLabels: { app: api }
-```
-- **Service**: endereço estável na frente dos Pods; ClusterIP é interno, NodePort abre porta nos nós e LoadBalancer pede balanceador da nuvem.
-
-**Exemplo individual — Service**
-
-```yaml
-# Service: **Service**: endereço estável na frente dos Pods; ClusterIP é interno, NodePort abre porta nos nós e LoadBalancer pede balanceador da nuvem.
-apiVersion: v1
-kind: Service
-metadata: { name: api }
-spec:
-  selector: { app: api }
-  ports: [{ port: 80, targetPort: 8080 }]
-```
-- **Ingress**: roteamento HTTP por host e caminho para Services, com TLS; precisa de um ingress controller instalado.
-
-**Exemplo individual — Ingress**
-
-```yaml
-# Ingress: **Ingress**: roteamento HTTP por host e caminho para Services, com TLS; precisa de um ingress controller instalado.
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata: { name: api }
-spec:
-  rules:
-    - host: api.exemplo.com
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-```
-- **Labels e selectors**: Service e Deployment encontram Pods por label; label errada significa zero endpoints.
-
-**Exemplo individual — Labels e selectors**
-
-```yaml
-# Labels e selectors: **Labels e selectors**: Service e Deployment encontram Pods por label; label errada significa zero endpoints.
-apiVersion: apps/v1
-kind: Deployment
-metadata: { name: api }
-spec:
-  replicas: 3
-  selector:
-    matchLabels: { app: api }
-```
-- **Namespace**: separação lógica por ambiente ou time, com quotas e permissões próprias; não é isolamento de segurança total.
-
-**Exemplo individual — Namespace**
-
-```yaml
-# Namespace: **Namespace**: separação lógica por ambiente ou time, com quotas e permissões próprias; não é isolamento de segurança total.
-apiVersion: v1
-kind: Namespace
-metadata: { name: homologacao }
-```
-- **ConfigMap e Secret**: configuração e segredo injetados como env ou arquivo; Secret é só base64, proteja com RBAC e criptografia.
-
-**Exemplo individual — ConfigMap e Secret**
-
-```yaml
-# ConfigMap e Secret: **ConfigMap e Secret**: configuração e segredo injetados como env ou arquivo; Secret é só base64, proteja com RBAC e criptografia.
-apiVersion: v1
-kind: ConfigMap
-metadata: { name: api-config }
-data:
-  LOG_LEVEL: info
-```
-- **Probes**: readiness tira o Pod do Service, liveness reinicia contêiner travado e startup protege subida lenta.
-
-**Exemplo individual — Probes**
-
-```yaml
-# Probes: **Probes**: readiness tira o Pod do Service, liveness reinicia contêiner travado e startup protege subida lenta.
-readinessProbe:
-  httpGet: { path: /ready, port: 8080 }
-livenessProbe:
-  httpGet: { path: /health, port: 8080 }
-```
-- **Requests e limits**: request é o garantido para agendamento, limit é o teto; sem request o scheduler chuta e o nó lota.
-
-**Exemplo individual — Requests e limits**
-
-```yaml
-# Requests e limits: **Requests e limits**: request é o garantido para agendamento, limit é o teto; sem request o scheduler chuta e o nó lota.
-resources:
-  requests: { cpu: "100m", memory: "128Mi" }
-  limits: { cpu: "500m", memory: "512Mi" }
-```
-- **HPA**: HorizontalPodAutoscaler ajusta réplicas por CPU ou métrica customizada.
-
-**Exemplo individual — HPA**
-
-```yaml
-# HPA: **HPA**: HorizontalPodAutoscaler ajusta réplicas por CPU ou métrica customizada.
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata: { name: api }
-spec:
-  minReplicas: 2
-  maxReplicas: 8
-```
-- **PVC**: pedido de volume persistente que sobrevive ao Pod, ligado a um StorageClass.
-
-**Exemplo individual — PVC**
-
-```yaml
-# PVC: **PVC**: pedido de volume persistente que sobrevive ao Pod, ligado a um StorageClass.
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata: { name: api }
-spec:
-  minReplicas: 2
-  maxReplicas: 8
-```
-
+- **Pod**: menor unidade, um ou mais contêineres que compartilham rede e volumes; Pod é descartável e ganha IP novo ao recriar.- **Deployment e ReplicaSet**: Deployment gerencia réplicas e rolling update; ReplicaSet garante a quantidade de Pods.- **Service**: endereço estável na frente dos Pods; ClusterIP é interno, NodePort abre porta nos nós e LoadBalancer pede balanceador da nuvem.- **Ingress**: roteamento HTTP por host e caminho para Services, com TLS; precisa de um ingress controller instalado.- **Labels e selectors**: Service e Deployment encontram Pods por label; label errada significa zero endpoints.- **Namespace**: separação lógica por ambiente ou time, com quotas e permissões próprias; não é isolamento de segurança total.- **ConfigMap e Secret**: configuração e segredo injetados como env ou arquivo; Secret é só base64, proteja com RBAC e criptografia.- **Probes**: readiness tira o Pod do Service, liveness reinicia contêiner travado e startup protege subida lenta.- **Requests e limits**: request é o garantido para agendamento, limit é o teto; sem request o scheduler chuta e o nó lota.- **HPA**: HorizontalPodAutoscaler ajusta réplicas por CPU ou métrica customizada.- **PVC**: pedido de volume persistente que sobrevive ao Pod, ligado a um StorageClass.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -254,6 +111,16 @@ kubectl apply -f k8s/
 kubectl rollout status deploy/app -n prod
 ```
 
+## Exemplo real completo
+
+**Cenário:** Em **Kubernetes**, considere um serviço precisa ser empacotado, executado e diagnosticado em ambiente isolado.
+
+**Tarefa:** Defina configuração, portas, dependências, reinício e health check com o menor privilégio possível.
+
+**Resultado verificável:** Faça build, suba o ambiente, execute uma requisição funcional e revise logs, status e limpeza dos recursos.
+
+**Critério de conclusão:** a solução deve ser reproduzível por outra pessoa, usar dados ou casos explícitos e informar claramente quando não houver evidência suficiente.
+
 ## Armadilhas comuns
 - Liveness igual à readiness em endpoint que depende do banco: banco cai, Kubernetes reinicia todos os Pods em cascata.
 - Sem requests e limits: Pod consome o nó inteiro ou é morto por OOMKill sem explicação clara.
@@ -266,90 +133,7 @@ kubectl rollout status deploy/app -n prod
 ## Do básico ao avançado
 
 ### Básico
-- Conceitos: cluster, node, Pod (menor unidade), container e namespace para isolamento lógico
-
-**Exemplo individual — Conceitos**
-
-```yaml
-# Conceitos: Conceitos: cluster, node, Pod (menor unidade), container e namespace para isolamento lógico
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata: { name: api }
-spec:
-  minReplicas: 2
-  maxReplicas: 8
-```
-- Deployment mantém réplicas e faz rollout; Service expõe Pods com DNS estável
-
-**Exemplo individual — Deployment mantém réplicas e faz rollout; Service expõe Pods com DNS estável**
-
-```yaml
-# Deployment mantém réplicas e faz rollout; Service expõe Pods com DNS estável: Deployment mantém réplicas e faz rollout; Service expõe Pods com DNS estável
-apiVersion: v1
-kind: Pod
-metadata:
-  name: api
-  labels: { app: api }
-spec:
-  containers:
-    - name: api
-      image: loja:1.0
-```
-- Arquivos YAML declarativos: `apiVersion`, `kind`, `metadata` e `spec`
-
-**Exemplo individual — Arquivos YAML declarativos**
-
-```yaml
-# Arquivos YAML declarativos: Arquivos YAML declarativos: `apiVersion`, `kind`, `metadata` e `spec`
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata: { name: api }
-spec:
-  minReplicas: 2
-  maxReplicas: 8
-```
-- Comandos diários: `kubectl get pods`, `kubectl describe`, `kubectl logs` e `kubectl apply -f`
-
-**Exemplo individual — Comandos diários**
-
-```yaml
-# Comandos diários: Comandos diários: `kubectl get pods`, `kubectl describe`, `kubectl logs` e `kubectl apply -f`
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata: { name: api }
-spec:
-  minReplicas: 2
-  maxReplicas: 8
-```
-- ConfigMap para configuração e Secret para dados sensíveis (codificado, não criptografado por padrão)
-
-**Exemplo individual — ConfigMap para configuração e Secret para dados sensíveis (codificado, não c**
-
-```yaml
-# ConfigMap para configuração e Secret para dados sensíveis (codificado, não c: ConfigMap para configuração e Secret para dados sensíveis (codificado, não criptografado por padrão)
-apiVersion: v1
-kind: ConfigMap
-metadata: { name: api-config }
-data:
-  LOG_LEVEL: info
-```
-- Labels e selectors ligam Service/Deployment aos Pods certos
-
-**Exemplo individual — Labels e selectors ligam Service/Deployment aos Pods certos**
-
-```yaml
-# Labels e selectors ligam Service/Deployment aos Pods certos: Labels e selectors ligam Service/Deployment aos Pods certos
-apiVersion: v1
-kind: Pod
-metadata:
-  name: api
-  labels: { app: api }
-spec:
-  containers:
-    - name: api
-      image: loja:1.0
-```
-
+- Conceitos: cluster, node, Pod (menor unidade), container e namespace para isolamento lógico- Deployment mantém réplicas e faz rollout; Service expõe Pods com DNS estável- Arquivos YAML declarativos: `apiVersion`, `kind`, `metadata` e `spec`- Comandos diários: `kubectl get pods`, `kubectl describe`, `kubectl logs` e `kubectl apply -f`- ConfigMap para configuração e Secret para dados sensíveis (codificado, não criptografado por padrão)- Labels e selectors ligam Service/Deployment aos Pods certos
 ```yaml
 apiVersion: apps/v1
 kind: Deployment
@@ -378,84 +162,7 @@ spec:
 ```
 
 ### Intermediário
-- Probes: `readinessProbe` tira do balanceamento, `livenessProbe` reinicia container travado
-
-**Exemplo individual — Probes**
-
-```yaml
-# Probes: Probes: `readinessProbe` tira do balanceamento, `livenessProbe` reinicia container travado
-readinessProbe:
-  httpGet: { path: /ready, port: 8080 }
-livenessProbe:
-  httpGet: { path: /health, port: 8080 }
-```
-- Recursos: `requests` para agendamento e `limits` para teto de CPU/memória
-
-**Exemplo individual — Recursos**
-
-```yaml
-# Recursos: Recursos: `requests` para agendamento e `limits` para teto de CPU/memória
-resources:
-  requests: { cpu: "100m", memory: "128Mi" }
-  limits: { cpu: "500m", memory: "512Mi" }
-```
-- Ingress/Gateway API para HTTP externo, TLS e roteamento por host/path
-
-**Exemplo individual — Ingress/Gateway API para HTTP externo, TLS e roteamento por host/path**
-
-```yaml
-# Ingress/Gateway API para HTTP externo, TLS e roteamento por host/path: Ingress/Gateway API para HTTP externo, TLS e roteamento por host/path
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata: { name: api }
-spec:
-  rules:
-    - host: api.exemplo.com
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-```
-- Volumes: `PersistentVolumeClaim`, StorageClass e diferença para volume efêmero
-
-**Exemplo individual — Volumes**
-
-```yaml
-# Volumes: Volumes: `PersistentVolumeClaim`, StorageClass e diferença para volume efêmero
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata: { name: api }
-spec:
-  minReplicas: 2
-  maxReplicas: 8
-```
-- Jobs e CronJobs para tarefas batch; HPA escala réplicas por CPU/métricas
-
-**Exemplo individual — Jobs e CronJobs para tarefas batch; HPA escala réplicas por CPU/métricas**
-
-```yaml
-# Jobs e CronJobs para tarefas batch; HPA escala réplicas por CPU/métricas: Jobs e CronJobs para tarefas batch; HPA escala réplicas por CPU/métricas
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata: { name: api }
-spec:
-  minReplicas: 2
-  maxReplicas: 8
-```
-- Helm/Kustomize para parametrizar ambientes sem copiar YAML
-
-**Exemplo individual — Helm/Kustomize para parametrizar ambientes sem copiar YAML**
-
-```yaml
-# Helm/Kustomize para parametrizar ambientes sem copiar YAML: Helm/Kustomize para parametrizar ambientes sem copiar YAML
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata: { name: api }
-spec:
-  minReplicas: 2
-  maxReplicas: 8
-```
-
+- Probes: `readinessProbe` tira do balanceamento, `livenessProbe` reinicia container travado- Recursos: `requests` para agendamento e `limits` para teto de CPU/memória- Ingress/Gateway API para HTTP externo, TLS e roteamento por host/path- Volumes: `PersistentVolumeClaim`, StorageClass e diferença para volume efêmero- Jobs e CronJobs para tarefas batch; HPA escala réplicas por CPU/métricas- Helm/Kustomize para parametrizar ambientes sem copiar YAML
 ```yaml
 apiVersion: apps/v1
 kind: Deployment
@@ -482,85 +189,7 @@ spec:
 ```
 
 ### Avançado
-- Segurança: RBAC mínimo, ServiceAccount por app, NetworkPolicy e Pod Security Standards
-
-**Exemplo individual — Segurança**
-
-```yaml
-# Segurança: Segurança: RBAC mínimo, ServiceAccount por app, NetworkPolicy e Pod Security Standards
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata: { name: api }
-spec:
-  minReplicas: 2
-  maxReplicas: 8
-```
-- GitOps com Argo CD/Flux, policy as code (Kyverno/OPA) e assinatura de imagens
-
-**Exemplo individual — GitOps com Argo CD/Flux, policy as code (Kyverno/OPA) e assinatura de imagen**
-
-```yaml
-# GitOps com Argo CD/Flux, policy as code (Kyverno/OPA) e assinatura de imagen: GitOps com Argo CD/Flux, policy as code (Kyverno/OPA) e assinatura de imagens
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata: { name: api }
-spec:
-  minReplicas: 2
-  maxReplicas: 8
-```
-- Observabilidade: métricas Prometheus, logs centralizados, tracing e alertas por SLO
-
-**Exemplo individual — Observabilidade**
-
-```yaml
-# Observabilidade: Observabilidade: métricas Prometheus, logs centralizados, tracing e alertas por SLO
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata: { name: api }
-spec:
-  minReplicas: 2
-  maxReplicas: 8
-```
-- Escala e custo: cluster autoscaler, Karpenter, affinity/anti-affinity e taints/tolerations
-
-**Exemplo individual — Escala e custo**
-
-```yaml
-# Escala e custo: Escala e custo: cluster autoscaler, Karpenter, affinity/anti-affinity e taints/tolerations
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata: { name: api }
-spec:
-  minReplicas: 2
-  maxReplicas: 8
-```
-- Alta disponibilidade: PodDisruptionBudget, topology spread e upgrades sem downtime
-
-**Exemplo individual — Alta disponibilidade**
-
-```yaml
-# Alta disponibilidade: Alta disponibilidade: PodDisruptionBudget, topology spread e upgrades sem downtime
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata: { name: api }
-spec:
-  minReplicas: 2
-  maxReplicas: 8
-```
-- Operadores e CRDs para automatizar aplicações complexas com reconciliação
-
-**Exemplo individual — Operadores e CRDs para automatizar aplicações complexas com reconciliação**
-
-```yaml
-# Operadores e CRDs para automatizar aplicações complexas com reconciliação: Operadores e CRDs para automatizar aplicações complexas com reconciliação
-apiVersion: autoscaling/v2
-kind: HorizontalPodAutoscaler
-metadata: { name: api }
-spec:
-  minReplicas: 2
-  maxReplicas: 8
-```
-
+- Segurança: RBAC mínimo, ServiceAccount por app, NetworkPolicy e Pod Security Standards- GitOps com Argo CD/Flux, policy as code (Kyverno/OPA) e assinatura de imagens- Observabilidade: métricas Prometheus, logs centralizados, tracing e alertas por SLO- Escala e custo: cluster autoscaler, Karpenter, affinity/anti-affinity e taints/tolerations- Alta disponibilidade: PodDisruptionBudget, topology spread e upgrades sem downtime- Operadores e CRDs para automatizar aplicações complexas com reconciliação
 ```yaml
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

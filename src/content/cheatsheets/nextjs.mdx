@@ -5,8 +5,8 @@ category: "Frontend"
 level: "Intermediário"
 description: "Visão prática de Next.js: renderização, data fetching, cache, performance e deploy."
 tags: [nextjs, react, frontend, fullstack]
-updatedAt: 2026-12-23
-contributors: [luwicheats]
+updatedAt: 2026-12-26
+contributors: [luwicheats, lucasgab2230]
 ---
 
 ## Visão geral e quando usar
@@ -17,124 +17,25 @@ Next.js é um framework React para aplicações web com renderização no servid
 
 - **App Router e Pages Router**: dois sistemas de rotas coexistem; App Router usa estrutura `app/`, Pages Router usa `pages/`.
 
-
-**Exemplo individual — App Router e Pages Router**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
-
 - **Server Components**: padrão no App Router; renderizam no servidor e reduzem JavaScript enviado ao navegador.
-
-
-**Exemplo individual — Server Components**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
 
 - **Client Components**: marcados com `'use client'` para hooks, estado, eventos e APIs do navegador.
 
-
-**Exemplo individual — Client Components**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
-
 - **SSR, SSG, ISR**: estratégias distintas de renderização; escolha por necessidade de frescor, custo e personalização.
-
-
-**Exemplo individual — SSR, SSG, ISR**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
 
 - **Data fetching e cache**: comportamento depende da versão e das opções usadas; declare explicitamente quando dado deve ser armazenado ou revalidado.
 
-
-**Exemplo individual — Data fetching e cache**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
-
 - **Route Handlers/API Routes**: endpoints HTTP adequados a integrações e lógica leve; não substituem automaticamente um backend dedicado.
-
-
-**Exemplo individual — Route Handlers/API Routes**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
 
 - **Streaming e Suspense**: enviam partes da interface conforme ficam prontas, com fallback planejado.
 
-
-**Exemplo individual — Streaming e Suspense**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
-
 - **Metadata e imagens**: APIs próprias ajudam SEO e otimização, desde que configuração e dimensões estejam corretas.
-
-
-**Exemplo individual — Metadata e imagens**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
 
 - **Environment variables**: variáveis `NEXT_PUBLIC_` são expostas ao browser; segredo fica apenas no servidor.
 
-
-**Exemplo individual — Environment variables**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
-
 - **Deploy**: runtime Node e recursos de plataforma podem diferir de exportação estática; valide no ambiente alvo.
 
-
-**Exemplo individual — Deploy**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
-
 - **Observabilidade e segurança**: trate erros, validação, autenticação e autorização no servidor; esconder UI não protege endpoint.
-
-
-**Exemplo individual — Observabilidade e segurança**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
 
 ## Sintaxe e comandos essenciais
 
@@ -173,6 +74,16 @@ export default async function ArticlesPage() {
 }
 ```
 
+## Exemplo real completo
+
+**Cenário:** Em **Next.js**, considere uma tela precisa implementar o comportamento com estado de carregamento, sucesso, vazio e erro.
+
+**Tarefa:** Defina o estado inicial, a interação do usuário e a atualização da interface com dados reais ou mocks controlados.
+
+**Resultado verificável:** Teste o caminho feliz, uma entrada vazia e uma falha; confirme teclado, responsividade e ausência de aviso no console.
+
+**Critério de conclusão:** a solução deve ser reproduzível por outra pessoa, usar dados ou casos explícitos e informar claramente quando não houver evidência suficiente.
+
 ## Armadilhas comuns
 
 - Misturar `app/` e `pages/` sem entender qual sistema controla cada rota.
@@ -189,47 +100,11 @@ export default async function ArticlesPage() {
 
 - Crie o app com a versão desejada e registre scripts e dependências no lockfile.
 
-
-**Exemplo individual — Crie o app com a versão desejada e registre scripts e dependências no lockfi**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
-
 - Identifique se o projeto usa App Router ou Pages Router antes de adicionar rota.
-
-
-**Exemplo individual — Identifique se o projeto usa App Router ou Pages Router antes de adicionar r**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
 
 - Separe lógica de servidor e interface interativa.
 
-
-**Exemplo individual — Separe lógica de servidor e interface interativa.**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
-
 - Rode build de produção e verifique rotas principais no ambiente local.
-
-
-**Exemplo individual — Rode build de produção e verifique rotas principais no ambiente local.**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
 
 ```bash
 npx create-next-app@latest minha-aplicacao
@@ -242,93 +117,21 @@ npm run build
 
 - Defina política de cache por tipo de dado: estático, revalidado ou dinâmico.
 
-
-**Exemplo individual — Defina política de cache por tipo de dado**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
-
 - Use Server Components para leitura segura e Client Components somente para interação.
-
-
-**Exemplo individual — Use Server Components para leitura segura e Client Components somente para i**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
 
 - Adicione loading, erro e estado vazio e escolha Suspense quando streaming melhorar UX.
 
-
-**Exemplo individual — Adicione loading, erro e estado vazio e escolha Suspense quando streaming me**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
-
 - Use Route Handlers para HTTP e mantenha validação e autorização no servidor.
-
-
-**Exemplo individual — Use Route Handlers para HTTP e mantenha validação e autorização no servidor.**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
 
 ### Avançado
 
 - Meça bundle, web vitals e tempos de servidor antes de otimizar.
 
-
-**Exemplo individual — Meça bundle, web vitals e tempos de servidor antes de otimizar.**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
-
 - Revise runtime e região de execução para dependências nativas, banco e APIs externas.
-
-
-**Exemplo individual — Revise runtime e região de execução para dependências nativas, banco e APIs**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
 
 - Avalie export estático somente se aplicação e integrações não dependerem de recursos de servidor.
 
-
-**Exemplo individual — Avalie export estático somente se aplicação e integrações não dependerem de**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
-
 - Teste cache, revalidação, auth e fallbacks com comportamento de produção, não apenas em modo dev.
-
-
-**Exemplo individual — Teste cache, revalidação, auth e fallbacks com comportamento de produção, nã**
-
-```tsx
-function LinhaPedido({ pedido }) {
-  return <li key={pedido.id}>{pedido.nome}: {pedido.total}</li>;
-}
-```
 
 ## Checklist de produção e entrevista
 

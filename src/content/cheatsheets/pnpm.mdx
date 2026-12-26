@@ -5,115 +5,15 @@ category: "Backend JS/TS"
 level: "Iniciante"
 description: "Gerenciador rápido e estrito com store global, links e workspaces fortes."
 tags: [pnpm, monorepo, workspaces, pacotes]
-updatedAt: 2026-12-22
-contributors: [luwicheats]
+updatedAt: 2026-12-26
+contributors: [luwicheats, lucasgab2230]
 ---
 
 ## Visão geral e quando usar
 pnpm instala pacotes guardando cada versão uma única vez numa store global e ligando arquivos por hard link, o que economiza disco e tempo. O node_modules não é achatado, então importar pacote que você não declarou falha em vez de funcionar por acidente. É a escolha comum para monorepos com workspaces e filtros por pacote. Não misture com npm ou yarn no mesmo repositório, pois cada um gera seu próprio lockfile e estrutura.
 
 ## Conceitos que o mercado pede
-- **Store endereçável por conteúdo**: Cada arquivo de pacote existe uma vez em disco e é reaproveitado entre projetos.
-
-**Exemplo individual — Store endereçável por conteúdo**
-
-```yaml
-# Store endereçável por conteúdo: **Store endereçável por conteúdo**: Cada arquivo de pacote existe uma vez em disco e é reaproveitado entre projetos.
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- **node_modules estrito**: Só dependências declaradas ficam acessíveis; phantom dependency quebra na hora, não em produção.
-
-**Exemplo individual — nodemodules estrito**
-
-```yaml
-# nodemodules estrito: **node_modules estrito**: Só dependências declaradas ficam acessíveis; phantom dependency quebra na hora, não em produção.
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- **Hard links e symlinks**: Arquivos vêm da store por hard link e pacotes são ligados por symlink dentro de .pnpm.
-
-**Exemplo individual — Hard links e symlinks**
-
-```yaml
-# Hard links e symlinks: **Hard links e symlinks**: Arquivos vêm da store por hard link e pacotes são ligados por symlink dentro de .pnpm.
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- **pnpm-workspace.yaml**: Declara quais pastas são pacotes do monorepo, como apps/* e packages/*.
-
-**Exemplo individual — pnpm-workspace.yaml**
-
-```yaml
-# pnpm-workspace.yaml: **pnpm-workspace.yaml**: Declara quais pastas são pacotes do monorepo, como apps/* e packages/*.
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- **Protocolo workspace:**: workspace:* liga pacote local e é substituído pela versão real ao publicar.
-
-**Exemplo individual — Protocolo workspace**
-
-```yaml
-# Protocolo workspace: **Protocolo workspace:**: workspace:* liga pacote local e é substituído pela versão real ao publicar.
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- **Filtro --filter**: Roda comando só num pacote ou nos seus dependentes, essencial em monorepo grande.
-
-**Exemplo individual — Filtro --filter**
-
-```yaml
-# Filtro --filter: **Filtro --filter**: Roda comando só num pacote ou nos seus dependentes, essencial em monorepo grande.
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- **Catalogs**: Versões compartilhadas definidas no workspace e referenciadas por catalog: no package.json.
-
-**Exemplo individual — Catalogs**
-
-```yaml
-# Catalogs: **Catalogs**: Versões compartilhadas definidas no workspace e referenciadas por catalog: no package.json.
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- **Peer dependencies estritas**: Conflito de peer aparece no install; auto-install-peers pode ser ligado se o time decidir.
-
-**Exemplo individual — Peer dependencies estritas**
-
-```yaml
-# Peer dependencies estritas: **Peer dependencies estritas**: Conflito de peer aparece no install; auto-install-peers pode ser ligado se o time decidir.
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- **Overrides e patches**: pnpm.overrides força versão transitiva e patchedDependencies aplica patch versionado.
-
-**Exemplo individual — Overrides e patches**
-
-```yaml
-# Overrides e patches: **Overrides e patches**: pnpm.overrides força versão transitiva e patchedDependencies aplica patch versionado.
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- **Scripts de build de dependência**: Pacotes com postinstall de compilação podem exigir aprovação explícita em versões recentes.
-
-**Exemplo individual — Scripts de build de dependência**
-
-```yaml
-# Scripts de build de dependência: **Scripts de build de dependência**: Pacotes com postinstall de compilação podem exigir aprovação explícita em versões recentes.
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-
+- **Store endereçável por conteúdo**: Cada arquivo de pacote existe uma vez em disco e é reaproveitado entre projetos.- **node_modules estrito**: Só dependências declaradas ficam acessíveis; phantom dependency quebra na hora, não em produção.- **Hard links e symlinks**: Arquivos vêm da store por hard link e pacotes são ligados por symlink dentro de .pnpm.- **pnpm-workspace.yaml**: Declara quais pastas são pacotes do monorepo, como apps/* e packages/*.- **Protocolo workspace:**: workspace:* liga pacote local e é substituído pela versão real ao publicar.- **Filtro --filter**: Roda comando só num pacote ou nos seus dependentes, essencial em monorepo grande.- **Catalogs**: Versões compartilhadas definidas no workspace e referenciadas por catalog: no package.json.- **Peer dependencies estritas**: Conflito de peer aparece no install; auto-install-peers pode ser ligado se o time decidir.- **Overrides e patches**: pnpm.overrides força versão transitiva e patchedDependencies aplica patch versionado.- **Scripts de build de dependência**: Pacotes com postinstall de compilação podem exigir aprovação explícita em versões recentes.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -165,6 +65,16 @@ pnpm add zod --filter api
 pnpm -r --if-present lint
 ```
 
+## Exemplo real completo
+
+**Cenário:** Em **pnpm**, considere um endpoint ou módulo precisa lidar com entrada válida, entrada inválida e falha externa.
+
+**Tarefa:** Defina contrato, validação, tratamento de erro e resultado observável antes de implementar.
+
+**Resultado verificável:** Rode o teste unitário e o teste de integração relacionados; confira status, corpo da resposta e ausência de dados sensíveis.
+
+**Critério de conclusão:** a solução deve ser reproduzível por outra pessoa, usar dados ou casos explícitos e informar claramente quando não houver evidência suficiente.
+
 ## Armadilhas comuns
 - Importar pacote transitivo não declarado e descobrir só no pnpm que ele não está acessível.
 - Rodar npm install dentro de projeto pnpm e gerar um segundo lockfile conflitante.
@@ -176,67 +86,7 @@ pnpm -r --if-present lint
 ## Do básico ao avançado
 
 ### Básico
-- Instalação global ou via Corepack, que fixa a versão pelo campo `packageManager`
-
-**Exemplo individual — Instalação global ou via Corepack, que fixa a versão pelo campo packageManag**
-
-```yaml
-# Instalação global ou via Corepack, que fixa a versão pelo campo packageManag: Instalação global ou via Corepack, que fixa a versão pelo campo `packageManager`
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- `pnpm install` lê o `package.json` e gera o `pnpm-lock.yaml` determinístico
-
-**Exemplo individual — pnpm install lê o package.json e gera o pnpm-lock.yaml determinístico**
-
-```yaml
-# pnpm install lê o package.json e gera o pnpm-lock.yaml determinístico: `pnpm install` lê o `package.json` e gera o `pnpm-lock.yaml` determinístico
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- `pnpm add` adiciona dependência, `pnpm add -D` adiciona de desenvolvimento
-
-**Exemplo individual — pnpm add adiciona dependência, pnpm add -D adiciona de desenvolvimento**
-
-```yaml
-# pnpm add adiciona dependência, pnpm add -D adiciona de desenvolvimento: `pnpm add` adiciona dependência, `pnpm add -D` adiciona de desenvolvimento
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- `pnpm run` executa scripts; `pnpm dlx` roda um pacote sem instalar no projeto
-
-**Exemplo individual — pnpm run executa scripts; pnpm dlx roda um pacote sem instalar no projeto**
-
-```yaml
-# pnpm run executa scripts; pnpm dlx roda um pacote sem instalar no projeto: `pnpm run` executa scripts; `pnpm dlx` roda um pacote sem instalar no projeto
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- Store global com hard links: pacotes repetidos não ocupam disco de novo
-
-**Exemplo individual — Store global com hard links**
-
-```yaml
-# Store global com hard links: Store global com hard links: pacotes repetidos não ocupam disco de novo
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- Estrutura `node_modules` não plana impede importar dependência não declarada
-
-**Exemplo individual — Estrutura nodemodules não plana impede importar dependência não declarada**
-
-```yaml
-# Estrutura nodemodules não plana impede importar dependência não declarada: Estrutura `node_modules` não plana impede importar dependência não declarada
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-
+- Instalação global ou via Corepack, que fixa a versão pelo campo `packageManager`- `pnpm install` lê o `package.json` e gera o `pnpm-lock.yaml` determinístico- `pnpm add` adiciona dependência, `pnpm add -D` adiciona de desenvolvimento- `pnpm run` executa scripts; `pnpm dlx` roda um pacote sem instalar no projeto- Store global com hard links: pacotes repetidos não ocupam disco de novo- Estrutura `node_modules` não plana impede importar dependência não declarada
 ```bash
 corepack enable
 pnpm init
@@ -247,67 +97,7 @@ pnpm dlx create-vite meu-app
 ```
 
 ### Intermediário
-- Workspaces com `pnpm-workspace.yaml` para monorepos com vários pacotes
-
-**Exemplo individual — Workspaces com pnpm-workspace.yaml para monorepos com vários pacotes**
-
-```yaml
-# Workspaces com pnpm-workspace.yaml para monorepos com vários pacotes: Workspaces com `pnpm-workspace.yaml` para monorepos com vários pacotes
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- Protocolo `workspace:*` liga pacotes locais sem publicar no registro
-
-**Exemplo individual — Protocolo workspace: liga pacotes locais sem publicar no registro**
-
-```yaml
-# Protocolo workspace: liga pacotes locais sem publicar no registro: Protocolo `workspace:*` liga pacotes locais sem publicar no registro
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- `pnpm --filter` roda comando só em um pacote do monorepo
-
-**Exemplo individual — pnpm --filter roda comando só em um pacote do monorepo**
-
-```yaml
-# pnpm --filter roda comando só em um pacote do monorepo: `pnpm --filter` roda comando só em um pacote do monorepo
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- `pnpm outdated` e `pnpm update` controlam atualização com semver
-
-**Exemplo individual — pnpm outdated e pnpm update controlam atualização com semver**
-
-```yaml
-# pnpm outdated e pnpm update controlam atualização com semver: `pnpm outdated` e `pnpm update` controlam atualização com semver
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- Overrides em `pnpm.overrides` forçam versão de dependência transitiva
-
-**Exemplo individual — Overrides em pnpm.overrides forçam versão de dependência transitiva**
-
-```yaml
-# Overrides em pnpm.overrides forçam versão de dependência transitiva: Overrides em `pnpm.overrides` forçam versão de dependência transitiva
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- `pnpm store prune` limpa pacotes não referenciados da store global
-
-**Exemplo individual — pnpm store prune limpa pacotes não referenciados da store global**
-
-```yaml
-# pnpm store prune limpa pacotes não referenciados da store global: `pnpm store prune` limpa pacotes não referenciados da store global
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-
+- Workspaces com `pnpm-workspace.yaml` para monorepos com vários pacotes- Protocolo `workspace:*` liga pacotes locais sem publicar no registro- `pnpm --filter` roda comando só em um pacote do monorepo- `pnpm outdated` e `pnpm update` controlam atualização com semver- Overrides em `pnpm.overrides` forçam versão de dependência transitiva- `pnpm store prune` limpa pacotes não referenciados da store global
 ```bash
 pnpm --filter @loja/web add @loja/ui@workspace:*
 pnpm --filter @loja/web run build
@@ -316,67 +106,7 @@ pnpm outdated
 ```
 
 ### Avançado
-- `pnpm deploy` gera pasta autossuficiente de um pacote para imagem Docker enxuta
-
-**Exemplo individual — pnpm deploy gera pasta autossuficiente de um pacote para imagem Docker enxut**
-
-```yaml
-# pnpm deploy gera pasta autossuficiente de um pacote para imagem Docker enxut: `pnpm deploy` gera pasta autossuficiente de um pacote para imagem Docker enxuta
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- Catálogos com `catalog:` centralizam versões compartilhadas no workspace
-
-**Exemplo individual — Catálogos com catalog: centralizam versões compartilhadas no workspace**
-
-```yaml
-# Catálogos com catalog: centralizam versões compartilhadas no workspace: Catálogos com `catalog:` centralizam versões compartilhadas no workspace
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- Patches com `pnpm patch` corrigem dependência de terceiros de forma versionada
-
-**Exemplo individual — Patches com pnpm patch corrigem dependência de terceiros de forma versionada**
-
-```yaml
-# Patches com pnpm patch corrigem dependência de terceiros de forma versionada: Patches com `pnpm patch` corrigem dependência de terceiros de forma versionada
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- CI com `pnpm install --frozen-lockfile` falha se o lockfile divergir
-
-**Exemplo individual — CI com pnpm install --frozen-lockfile falha se o lockfile divergir**
-
-```yaml
-# CI com pnpm install --frozen-lockfile falha se o lockfile divergir: CI com `pnpm install --frozen-lockfile` falha se o lockfile divergir
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- Cache da store no CI acelera instalação sem baixar tudo de novo
-
-**Exemplo individual — Cache da store no CI acelera instalação sem baixar tudo de novo**
-
-```yaml
-# Cache da store no CI acelera instalação sem baixar tudo de novo: Cache da store no CI acelera instalação sem baixar tudo de novo
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-- `onlyBuiltDependencies` controla quais pacotes podem rodar scripts de build
-
-**Exemplo individual — onlyBuiltDependencies controla quais pacotes podem rodar scripts de build**
-
-```yaml
-# onlyBuiltDependencies controla quais pacotes podem rodar scripts de build: `onlyBuiltDependencies` controla quais pacotes podem rodar scripts de build
-pnpm add zod
-pnpm install --frozen-lockfile
-pnpm --filter web test
-```
-
+- `pnpm deploy` gera pasta autossuficiente de um pacote para imagem Docker enxuta- Catálogos com `catalog:` centralizam versões compartilhadas no workspace- Patches com `pnpm patch` corrigem dependência de terceiros de forma versionada- CI com `pnpm install --frozen-lockfile` falha se o lockfile divergir- Cache da store no CI acelera instalação sem baixar tudo de novo- `onlyBuiltDependencies` controla quais pacotes podem rodar scripts de build
 ```yaml
 # pnpm-workspace.yaml
 packages:
