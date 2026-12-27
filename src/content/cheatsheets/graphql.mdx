@@ -13,7 +13,16 @@ contributors: [luwicheats, lucasgab2230]
 GraphQL expõe um schema tipado em um endpoint e o cliente pede exatamente os campos necessários, ótimo para telas variadas e vários clientes. Não use para upload/streaming simples ou API pública aberta sem limite de profundidade/custo, nem quando REST cacheável e simples resolve com menos operação.
 
 ## Conceitos que o mercado pede
-- **Schema SDL**: type, Query, Mutation, input, enum e escalar definem contrato; ! é não nulo e lista usa colchetes.- **Resolver**: Função por campo recebe parent, args, context e info; campo simples pode vir direto do objeto pai.- **Query x Mutation**: Query lê e pode paralelizar; Mutation altera, roda campos raiz em série e deve retornar objeto alterado.- **N+1**: Lista de pedidos chamando autor um a um; DataLoader agrupa chaves no mesmo tick e cacheia por requisição.- **Context**: Usuário autenticado, loaders e serviços por requisição; nunca loader global compartilhando cache entre usuários.- **Fragment e variável**: Fragment reutiliza seleção; variável tipada evita interpolar texto e permite cache de documento.- **Erro parcial**: Campo pode falhar com data parcial e errors com path; não nulo propaga null para cima.- **Paginação**: Conexão com edges, node, cursor e pageInfo no padrão Relay escala melhor que offset em lista viva.- **Introspection**: Cliente descobre schema; útil em dev e geralmente desligada/limitada em produção pública.- **Custo e profundidade**: Consulta aninhada pode virar DoS; limite profundidade, complexidade, timeout e use persisted queries.
+- **Schema SDL**: type, Query, Mutation, input, enum e escalar definem contrato; ! é não nulo e lista usa colchetes.
+- **Resolver**: Função por campo recebe parent, args, context e info; campo simples pode vir direto do objeto pai.
+- **Query x Mutation**: Query lê e pode paralelizar; Mutation altera, roda campos raiz em série e deve retornar objeto alterado.
+- **N+1**: Lista de pedidos chamando autor um a um; DataLoader agrupa chaves no mesmo tick e cacheia por requisição.
+- **Context**: Usuário autenticado, loaders e serviços por requisição; nunca loader global compartilhando cache entre usuários.
+- **Fragment e variável**: Fragment reutiliza seleção; variável tipada evita interpolar texto e permite cache de documento.
+- **Erro parcial**: Campo pode falhar com data parcial e errors com path; não nulo propaga null para cima.
+- **Paginação**: Conexão com edges, node, cursor e pageInfo no padrão Relay escala melhor que offset em lista viva.
+- **Introspection**: Cliente descobre schema; útil em dev e geralmente desligada/limitada em produção pública.
+- **Custo e profundidade**: Consulta aninhada pode virar DoS; limite profundidade, complexidade, timeout e use persisted queries.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -93,7 +102,12 @@ const resolvers = {
 ## Do básico ao avançado
 
 ### Básico
-- GraphQL é uma linguagem de consulta para APIs em que o cliente pede exatamente os campos que precisa.- Schema define tipos como `User`, campos e relacionamentos; tipos escalares incluem `String`, `Int`, `Boolean` e `ID`.- Query lê dados, mutation altera dados e subscription recebe eventos em tempo real.- Campo obrigatório usa `!`, como `String!`; lista usa colchetes, como `[Post!]!`.- Argumentos filtram e paginam, por exemplo `user(id: "1")` ou `posts(limit: 10)`.- Introspecção permite ferramentas como GraphiQL explorarem o schema e autocompletarem consultas.
+- GraphQL é uma linguagem de consulta para APIs em que o cliente pede exatamente os campos que precisa.
+- Schema define tipos como `User`, campos e relacionamentos; tipos escalares incluem `String`, `Int`, `Boolean` e `ID`.
+- Query lê dados, mutation altera dados e subscription recebe eventos em tempo real.
+- Campo obrigatório usa `!`, como `String!`; lista usa colchetes, como `[Post!]!`.
+- Argumentos filtram e paginam, por exemplo `user(id: "1")` ou `posts(limit: 10)`.
+- Introspecção permite ferramentas como GraphiQL explorarem o schema e autocompletarem consultas.
 ```graphql
 type User {
   id: ID!
@@ -115,7 +129,12 @@ type Query {
 ```
 
 ### Intermediário
-- Resolver é a função que busca o valor de cada campo, recebendo pai, argumentos, contexto e info.- Variáveis com `$id: ID!` separam dados da consulta e evitam montar string manualmente.- Fragments reutilizam conjuntos de campos e aliases renomeiam campos na resposta.- Input types agrupam dados de mutation, como `CreatePostInput`, separando entrada de tipos de saída.- Erros vão no campo `errors` da resposta junto de dados parciais; trate campo anulável como possível `null`.- Contexto carrega usuário autenticado, loaders e conexões para todos os resolvers da requisição.
+- Resolver é a função que busca o valor de cada campo, recebendo pai, argumentos, contexto e info.
+- Variáveis com `$id: ID!` separam dados da consulta e evitam montar string manualmente.
+- Fragments reutilizam conjuntos de campos e aliases renomeiam campos na resposta.
+- Input types agrupam dados de mutation, como `CreatePostInput`, separando entrada de tipos de saída.
+- Erros vão no campo `errors` da resposta junto de dados parciais; trate campo anulável como possível `null`.
+- Contexto carrega usuário autenticado, loaders e conexões para todos os resolvers da requisição.
 ```graphql
 query BuscarUsuario($id: ID!) {
   user(id: $id) {
@@ -145,7 +164,12 @@ mutation CriarPost($input: CreatePostInput!) {
 ```
 
 ### Avançado
-- Problema N+1 acontece quando cada item dispara uma consulta; DataLoader agrupa e faz cache por requisição.- Paginação por cursor no padrão Relay usa `edges`, `node` e `pageInfo` com `hasNextPage` e `endCursor`.- Diretivas customizadas e `@defer` e `@stream` entregam partes da resposta de forma incremental.- Persisted queries e limite de profundidade e complexidade protegem contra consultas abusivas e caras.- Federation compõe vários serviços GraphQL em um supergraph com entidades compartilhadas por chave.- Autorização deve ser verificada no resolver ou camada de domínio, nunca apenas escondendo campo no cliente.
+- Problema N+1 acontece quando cada item dispara uma consulta; DataLoader agrupa e faz cache por requisição.
+- Paginação por cursor no padrão Relay usa `edges`, `node` e `pageInfo` com `hasNextPage` e `endCursor`.
+- Diretivas customizadas e `@defer` e `@stream` entregam partes da resposta de forma incremental.
+- Persisted queries e limite de profundidade e complexidade protegem contra consultas abusivas e caras.
+- Federation compõe vários serviços GraphQL em um supergraph com entidades compartilhadas por chave.
+- Autorização deve ser verificada no resolver ou camada de domínio, nunca apenas escondendo campo no cliente.
 ```javascript
 import DataLoader from "dataloader";
 

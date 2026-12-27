@@ -13,7 +13,15 @@ contributors: [luwicheats, lucasgab2230]
 Rust é uma linguagem compilada que garante segurança de memória sem garbage collector, via ownership e borrow checker verificados em tempo de compilação. É forte em CLIs, serviços de alta performance, WebAssembly, bancos de dados, redes e qualquer lugar onde C ou C++ seriam usados com risco de segfault. Não é a mais produtiva para CRUD simples com prazo curto se a equipe ainda não domina o borrow checker, e o tempo de compilação cobra em projetos grandes.
 
 ## Conceitos que o mercado pede
-- **Ownership**: cada valor tem um dono; ao sair do escopo é liberado via `Drop`, e mover transfere a posse invalidando a variável original.- **Borrowing**: referências `&T` compartilhadas em várias ou `&mut T` exclusiva, nunca as duas ao mesmo tempo, eliminando data race em compilação.- **Lifetimes**: anotações como `'a` ligam o tempo de vida de referências quando o compilador não consegue inferir, comuns em structs que guardam referência.- **Option e Result**: ausência e erro são tipos, `Option<T>` e `Result<T, E>`, tratados com `match`, `if let` e o operador `?` que propaga erro.- **Traits**: comportamento compartilhado como interfaces, com `impl Trait for Tipo`, bounds em generics e traits padrão `Debug`, `Clone`, `Iterator`.- **Enums e pattern matching**: enums algébricos com dados dentro das variantes e `match` exaustivo que o compilador cobra cobrir todos os casos.- **String versus &str**: `String` é dona do buffer no heap; `&str` é fatia emprestada, e funções costumam receber `&str`.- **Coleções e iteradores**: `Vec`, `HashMap`, iteradores preguiçosos com `map`, `filter`, `collect` e closures que capturam por referência ou `move`.- **Send e Sync**: traits marcadoras que dizem o que pode cruzar threads; `Arc` e `Mutex` compõem o compartilhamento seguro entre threads.
+- **Ownership**: cada valor tem um dono; ao sair do escopo é liberado via `Drop`, e mover transfere a posse invalidando a variável original.
+- **Borrowing**: referências `&T` compartilhadas em várias ou `&mut T` exclusiva, nunca as duas ao mesmo tempo, eliminando data race em compilação.
+- **Lifetimes**: anotações como `'a` ligam o tempo de vida de referências quando o compilador não consegue inferir, comuns em structs que guardam referência.
+- **Option e Result**: ausência e erro são tipos, `Option<T>` e `Result<T, E>`, tratados com `match`, `if let` e o operador `?` que propaga erro.
+- **Traits**: comportamento compartilhado como interfaces, com `impl Trait for Tipo`, bounds em generics e traits padrão `Debug`, `Clone`, `Iterator`.
+- **Enums e pattern matching**: enums algébricos com dados dentro das variantes e `match` exaustivo que o compilador cobra cobrir todos os casos.
+- **String versus &str**: `String` é dona do buffer no heap; `&str` é fatia emprestada, e funções costumam receber `&str`.
+- **Coleções e iteradores**: `Vec`, `HashMap`, iteradores preguiçosos com `map`, `filter`, `collect` e closures que capturam por referência ou `move`.
+- **Send e Sync**: traits marcadoras que dizem o que pode cruzar threads; `Arc` e `Mutex` compõem o compartilhamento seguro entre threads.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -101,7 +109,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ## Do básico ao avançado
 
 ### Básico
-- Ownership: cada valor tem um dono; mover transfere, `clone` copia explicitamente- Borrowing: `&T` leitura compartilhada ou `&mut T` exclusiva, nunca os dois ao mesmo tempo- Tipos fortes e inferência: `let x: u32`, `mut` para mutabilidade, shadowing permitido- `Option<T>` e `Result<T, E>` substituem null e exceções; trate com `match` ou `?`- Cargo gerencia build, dependências e testes: `cargo new`, `cargo run`, `cargo test`
+- Ownership: cada valor tem um dono; mover transfere, `clone` copia explicitamente
+- Borrowing: `&T` leitura compartilhada ou `&mut T` exclusiva, nunca os dois ao mesmo tempo
+- Tipos fortes e inferência: `let x: u32`, `mut` para mutabilidade, shadowing permitido
+- `Option<T>` e `Result<T, E>` substituem null e exceções; trate com `match` ou `?`
+- Cargo gerencia build, dependências e testes: `cargo new`, `cargo run`, `cargo test`
 ```rust
 fn main() {
     let nomes = vec!["Ana", "Beto"];
@@ -113,7 +125,12 @@ fn main() {
 ```
 
 ### Intermediário
-- Structs, enums com dados e `match` exaustivo modelam domínio sem estados inválidos- Traits definem comportamento (`impl Display`), generics com bounds e `impl Trait`- Iteradores preguiçosos: `map`, `filter`, `collect`, `fold` sem custo de abstração- Tratamento de erro idiomático: `thiserror` em libs, `anyhow` em aplicações, operador `?`- Coleções: `Vec`, `HashMap`, `String` vs `&str`, e lifetimes explícitos quando necessário- Testes unitários e de integração, doctests e `cargo clippy` no fluxo diário
+- Structs, enums com dados e `match` exaustivo modelam domínio sem estados inválidos
+- Traits definem comportamento (`impl Display`), generics com bounds e `impl Trait`
+- Iteradores preguiçosos: `map`, `filter`, `collect`, `fold` sem custo de abstração
+- Tratamento de erro idiomático: `thiserror` em libs, `anyhow` em aplicações, operador `?`
+- Coleções: `Vec`, `HashMap`, `String` vs `&str`, e lifetimes explícitos quando necessário
+- Testes unitários e de integração, doctests e `cargo clippy` no fluxo diário
 ```rust
 use std::collections::HashMap;
 
@@ -127,7 +144,12 @@ fn contar(palavras: &[&str]) -> HashMap<String, usize> {
 ```
 
 ### Avançado
-- Concorrência segura: `Send`/`Sync`, `Arc<Mutex<T>>`, canais `mpsc` e scoped threads- Async com Tokio: `async fn`, `.await`, tasks, `select!` e cancelamento cooperativo- Unsafe controlado: ponteiros crus, FFI com C, invariantes documentadas em blocos mínimos- Macros declarativas `macro_rules!` e procedurais (derive) para reduzir boilerplate- Performance: zero-copy, `Cow`, alocação consciente, profiling e `#[inline]` medido- Ecossistema web/CLI: Axum/Actix, Serde, SQLx com queries checadas em compilação
+- Concorrência segura: `Send`/`Sync`, `Arc<Mutex<T>>`, canais `mpsc` e scoped threads
+- Async com Tokio: `async fn`, `.await`, tasks, `select!` e cancelamento cooperativo
+- Unsafe controlado: ponteiros crus, FFI com C, invariantes documentadas em blocos mínimos
+- Macros declarativas `macro_rules!` e procedurais (derive) para reduzir boilerplate
+- Performance: zero-copy, `Cow`, alocação consciente, profiling e `#[inline]` medido
+- Ecossistema web/CLI: Axum/Actix, Serde, SQLx com queries checadas em compilação
 ```rust
 use std::sync::{Arc, Mutex};
 use std::thread;

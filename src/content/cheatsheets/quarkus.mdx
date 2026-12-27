@@ -13,7 +13,16 @@ contributors: [luwicheats, lucasgab2230]
 Quarkus é um framework Java pensado para contêiner e Kubernetes, movendo trabalho para o build e reduzindo startup e memória. Use em microsserviços, funções e APIs onde cold start importa, ou quando o time quer dev mode com live reload e Dev Services. Não é ganho automático para monolito legado cheio de reflexão dinâmica sem testar native image. Em entrevista, compare com Spring Boot em modelo de execução, CDI versus Spring e custo do build nativo.
 
 ## Conceitos que o mercado pede
-- **Build-time augmentation**: metadados e proxies gerados na compilação, menos reflexão em runtime.- **Native image GraalVM**: binário nativo com startup em milissegundos, build lento e restrições de reflexão.- **Dev mode**: `quarkus:dev` com live reload, Dev UI e reinício contínuo de testes.- **Dev Services**: banco, Kafka e outros serviços sobem via Testcontainers automaticamente em dev/teste.- **CDI com ArC**: `@Inject`, `@ApplicationScoped`, `@RequestScoped` como modelo de DI padrão.- **Quarkus REST**: Jakarta REST reativo, `@Path`, `@GET`, serialização Jackson e validação integrada.- **Panache**: Active Record com `PanacheEntity` ou Repository, simplificando CRUD sobre Hibernate ORM.- **Configuração SmallRye**: `application.properties`, perfis `%dev`/`%prod` e `@ConfigProperty`.- **Reativo com Mutiny**: `Uni` para um item e `Multi` para fluxo, sem bloquear event loop.- **Extensões**: cada capacidade é extensão otimizada, de `quarkus-hibernate-orm-panache` a `quarkus-langchain4j`.
+- **Build-time augmentation**: metadados e proxies gerados na compilação, menos reflexão em runtime.
+- **Native image GraalVM**: binário nativo com startup em milissegundos, build lento e restrições de reflexão.
+- **Dev mode**: `quarkus:dev` com live reload, Dev UI e reinício contínuo de testes.
+- **Dev Services**: banco, Kafka e outros serviços sobem via Testcontainers automaticamente em dev/teste.
+- **CDI com ArC**: `@Inject`, `@ApplicationScoped`, `@RequestScoped` como modelo de DI padrão.
+- **Quarkus REST**: Jakarta REST reativo, `@Path`, `@GET`, serialização Jackson e validação integrada.
+- **Panache**: Active Record com `PanacheEntity` ou Repository, simplificando CRUD sobre Hibernate ORM.
+- **Configuração SmallRye**: `application.properties`, perfis `%dev`/`%prod` e `@ConfigProperty`.
+- **Reativo com Mutiny**: `Uni` para um item e `Multi` para fluxo, sem bloquear event loop.
+- **Extensões**: cada capacidade é extensão otimizada, de `quarkus-hibernate-orm-panache` a `quarkus-langchain4j`.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -76,7 +85,11 @@ public class ProdutoResource {
 ## Do básico ao avançado
 
 ### Básico
-- Framework Java para Kubernetes: startup rápido, baixo consumo e native image com GraalVM- JAX-RS/RESTEasy Reactive: `@Path`, `@GET`, `@Produces` para endpoints REST- CDI/ArC: `@Inject`, `@ApplicationScoped`, `@RequestScoped` para injeção de dependência- Config com MicroProfile Config: `application.properties` e `@ConfigProperty`- Dev mode com live reload: `./mvnw quarkus:dev` e Dev UI em `/q/dev`
+- Framework Java para Kubernetes: startup rápido, baixo consumo e native image com GraalVM
+- JAX-RS/RESTEasy Reactive: `@Path`, `@GET`, `@Produces` para endpoints REST
+- CDI/ArC: `@Inject`, `@ApplicationScoped`, `@RequestScoped` para injeção de dependência
+- Config com MicroProfile Config: `application.properties` e `@ConfigProperty`
+- Dev mode com live reload: `./mvnw quarkus:dev` e Dev UI em `/q/dev`
 ```java
 @Path("/ola")
 public class OlaResource {
@@ -89,7 +102,12 @@ public class OlaResource {
 ```
 
 ### Intermediário
-- Panache ORM: entidades ativas (`PanacheEntity`) ou repository, com HQL e paginação- Validação com Hibernate Validator (`@Valid`, `@NotBlank`) e tratamento com `ExceptionMapper`- Segurança OIDC/JWT (`quarkus-oidc`), `@RolesAllowed` e SmallRye JWT- Mensageria reativa com SmallRye Reactive Messaging (Kafka, AMQP) via `@Incoming`/`@Outgoing`- Testes com `@QuarkusTest`, RestAssured e Testcontainers/Dev Services- Health, métricas e OpenAPI: SmallRye Health, Micrometer e `/q/openapi`
+- Panache ORM: entidades ativas (`PanacheEntity`) ou repository, com HQL e paginação
+- Validação com Hibernate Validator (`@Valid`, `@NotBlank`) e tratamento com `ExceptionMapper`
+- Segurança OIDC/JWT (`quarkus-oidc`), `@RolesAllowed` e SmallRye JWT
+- Mensageria reativa com SmallRye Reactive Messaging (Kafka, AMQP) via `@Incoming`/`@Outgoing`
+- Testes com `@QuarkusTest`, RestAssured e Testcontainers/Dev Services
+- Health, métricas e OpenAPI: SmallRye Health, Micrometer e `/q/openapi`
 ```java
 @Entity
 public class Produto extends PanacheEntity {
@@ -111,7 +129,12 @@ public class ProdutoResource {
 ```
 
 ### Avançado
-- Programação reativa com Mutiny (`Uni`/`Multi`), Vert.x e Hibernate Reactive sem bloquear event loop- Native image: reflection config, `@RegisterForReflection`, build com `-Dnative` e testes `@QuarkusIntegrationTest`- Extensões Quarkus próprias: deployment + runtime, build steps e bytecode recording- Resiliência: Fault Tolerance (`@Retry`, `@CircuitBreaker`, `@Bulkhead`) e gRPC- Tuning: connection pool Agroal, cache com Caffeine/Redis, virtual threads com `@RunOnVirtualThread`- Deploy Kubernetes/OpenShift com `quarkus-kubernetes`, probes, config maps e secrets
+- Programação reativa com Mutiny (`Uni`/`Multi`), Vert.x e Hibernate Reactive sem bloquear event loop
+- Native image: reflection config, `@RegisterForReflection`, build com `-Dnative` e testes `@QuarkusIntegrationTest`
+- Extensões Quarkus próprias: deployment + runtime, build steps e bytecode recording
+- Resiliência: Fault Tolerance (`@Retry`, `@CircuitBreaker`, `@Bulkhead`) e gRPC
+- Tuning: connection pool Agroal, cache com Caffeine/Redis, virtual threads com `@RunOnVirtualThread`
+- Deploy Kubernetes/OpenShift com `quarkus-kubernetes`, probes, config maps e secrets
 ```java
 @Path("/precos")
 public class PrecoResource {

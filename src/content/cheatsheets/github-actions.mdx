@@ -13,7 +13,17 @@ contributors: [luwicheats, lucasgab2230]
 Use GitHub Actions para rodar testes, lint, build e deploy a cada push ou PR, sem manter servidor de CI. Não é ideal para jobs muito longos ou hardware especial sem self-hosted runner, e minutos em repo privado são cobrados: cache e `paths` filter importam para custo.
 
 ## Conceitos que o mercado pede
-- **Workflow, job, step**: workflow é o arquivo YAML; jobs rodam em paralelo por padrão em máquinas separadas; steps rodam em sequência no mesmo job.- **Eventos (on)**: `push`, `pull_request`, `workflow_dispatch` (manual), `schedule` (cron) e `release` são os gatilhos comuns.- **Runner**: máquina que executa o job, hospedada pelo GitHub (`ubuntu-latest`) ou self-hosted na sua rede.- **Matrix**: gera um job por combinação, ex. Node 20 e 22 em dois sistemas, sem duplicar YAML.- **Cache**: `actions/cache` ou cache embutido do setup-node guarda dependências entre execuções, chaveado pelo lockfile.- **Artifacts**: arquivos que um job produz para outro job ou para download, ex. build ou relatório de cobertura.- **Secrets vs variables**: secrets são mascarados no log e servem para credencial; variables (`vars`) são texto comum de configuração.- **Environments**: agrupam secrets por ambiente (staging/production) e permitem exigir aprovação manual antes do deploy.- **GITHUB_TOKEN e permissions**: token automático do job; declare `permissions` mínimas, ex. só `contents: read` em CI.- **Concurrency**: cancela execução antiga do mesmo PR quando chega push novo, economizando minutos.- **Reusable workflows e composite actions**: reaproveitam pipeline entre repos sem copiar e colar YAML.
+- **Workflow, job, step**: workflow é o arquivo YAML; jobs rodam em paralelo por padrão em máquinas separadas; steps rodam em sequência no mesmo job.
+- **Eventos (on)**: `push`, `pull_request`, `workflow_dispatch` (manual), `schedule` (cron) e `release` são os gatilhos comuns.
+- **Runner**: máquina que executa o job, hospedada pelo GitHub (`ubuntu-latest`) ou self-hosted na sua rede.
+- **Matrix**: gera um job por combinação, ex. Node 20 e 22 em dois sistemas, sem duplicar YAML.
+- **Cache**: `actions/cache` ou cache embutido do setup-node guarda dependências entre execuções, chaveado pelo lockfile.
+- **Artifacts**: arquivos que um job produz para outro job ou para download, ex. build ou relatório de cobertura.
+- **Secrets vs variables**: secrets são mascarados no log e servem para credencial; variables (`vars`) são texto comum de configuração.
+- **Environments**: agrupam secrets por ambiente (staging/production) e permitem exigir aprovação manual antes do deploy.
+- **GITHUB_TOKEN e permissions**: token automático do job; declare `permissions` mínimas, ex. só `contents: read` em CI.
+- **Concurrency**: cancela execução antiga do mesmo PR quando chega push novo, economizando minutos.
+- **Reusable workflows e composite actions**: reaproveitam pipeline entre repos sem copiar e colar YAML.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -94,7 +104,12 @@ Deploy só na main, com ambiente protegido e secret:
 ## Do básico ao avançado
 
 ### Básico
-- Workflow é um arquivo YAML em `.github/workflows/` disparado por eventos como `push` e `pull_request`.- Cada workflow tem `jobs`; cada job roda em uma máquina virtual definida por `runs-on`, como `ubuntu-latest`.- Steps executam comandos com `run:` ou actions prontas com `uses:`, por exemplo `actions/checkout@v4`.- `on:` define gatilhos e filtros de branch e caminho com `branches:` e `paths:`.- Variáveis de ambiente vão em `env:`; segredos ficam em Settings e são lidos via contexto de secrets.- Logs, reexecução e artefatos ficam na aba Actions do repositório.
+- Workflow é um arquivo YAML em `.github/workflows/` disparado por eventos como `push` e `pull_request`.
+- Cada workflow tem `jobs`; cada job roda em uma máquina virtual definida por `runs-on`, como `ubuntu-latest`.
+- Steps executam comandos com `run:` ou actions prontas com `uses:`, por exemplo `actions/checkout@v4`.
+- `on:` define gatilhos e filtros de branch e caminho com `branches:` e `paths:`.
+- Variáveis de ambiente vão em `env:`; segredos ficam em Settings e são lidos via contexto de secrets.
+- Logs, reexecução e artefatos ficam na aba Actions do repositório.
 ```yaml
 name: CI
 on:
@@ -115,7 +130,12 @@ jobs:
 ```
 
 ### Intermediário
-- Matrix testa combinações de versões e sistemas com `strategy.matrix` e `fail-fast: false`.- Cache de dependências com `actions/cache` ou cache embutido nas actions de setup acelera builds.- `needs:` cria dependência entre jobs; `if:` condiciona job ou step a branch, evento ou resultado anterior.- Artefatos com `actions/upload-artifact` e `download-artifact` passam arquivos entre jobs.- Ambientes com `environment:` permitem aprovação manual e segredos por ambiente, como staging e produção.- Permissões mínimas com `permissions:` reduzem risco do token automático do workflow.
+- Matrix testa combinações de versões e sistemas com `strategy.matrix` e `fail-fast: false`.
+- Cache de dependências com `actions/cache` ou cache embutido nas actions de setup acelera builds.
+- `needs:` cria dependência entre jobs; `if:` condiciona job ou step a branch, evento ou resultado anterior.
+- Artefatos com `actions/upload-artifact` e `download-artifact` passam arquivos entre jobs.
+- Ambientes com `environment:` permitem aprovação manual e segredos por ambiente, como staging e produção.
+- Permissões mínimas com `permissions:` reduzem risco do token automático do workflow.
 ```yaml
 jobs:
   test:
@@ -141,7 +161,12 @@ jobs:
 ```
 
 ### Avançado
-- Workflows reutilizáveis com `workflow_call` e composite actions evitam duplicação entre repositórios.- OIDC com `id-token: write` autentica em AWS, GCP e Azure sem guardar chaves longas como segredo.- Concorrência com `concurrency:` cancela execuções antigas do mesmo PR e protege deploys simultâneos.- Runners self-hosted atendem rede privada e hardware específico, exigindo isolamento e atualização constantes.- `workflow_dispatch` com inputs cria pipelines manuais parametrizados para release e rollback.- Fixar actions por SHA completo e revisar dependências protege contra comprometimento da cadeia de suprimentos.
+- Workflows reutilizáveis com `workflow_call` e composite actions evitam duplicação entre repositórios.
+- OIDC com `id-token: write` autentica em AWS, GCP e Azure sem guardar chaves longas como segredo.
+- Concorrência com `concurrency:` cancela execuções antigas do mesmo PR e protege deploys simultâneos.
+- Runners self-hosted atendem rede privada e hardware específico, exigindo isolamento e atualização constantes.
+- `workflow_dispatch` com inputs cria pipelines manuais parametrizados para release e rollback.
+- Fixar actions por SHA completo e revisar dependências protege contra comprometimento da cadeia de suprimentos.
 ```yaml
 name: Deploy
 on:

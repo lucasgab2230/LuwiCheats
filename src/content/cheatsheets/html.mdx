@@ -15,7 +15,15 @@ HTML define significado e estrutura, não aparência: use elementos semânticos 
 
 ## Conceitos que o mercado pede
 
-- **Semântica**: header, nav, main, article, section, aside e footer descrevem o papel do conteúdo; um único main por página.- **Hierarquia de títulos**: h1 único resumindo a página e h2/h3 em ordem lógica, sem pular nível só para mudar tamanho da fonte.- **Acessibilidade e ARIA**: Primeira regra: use o elemento nativo (button, a, input) antes de role; ARIA complementa, não conserta div clicável.- **Formulários nativos**: label associado, type correto (email, tel, number), required, autocomplete e validação do navegador antes de JS.- **Links vs botões**: a navega para URL (funciona com clique do meio e copiar link); button executa ação na página.- **Mídia responsiva**: picture e srcset/sizes entregam imagem por largura e formato (WebP/AVIF) sem baixar arquivo gigante no celular.- **Head e SEO**: title, meta description, canonical, Open Graph e lang no html; charset e viewport logo no início do head.- **Performance no HTML**: loading=lazy fora da dobra, fetchpriority=high na imagem principal, width/height para evitar CLS.- **data-* e templates**: data-atributos guardam dados para JS/CSS; template guarda markup inerte clonável sem renderizar.
+- **Semântica**: header, nav, main, article, section, aside e footer descrevem o papel do conteúdo; um único main por página.
+- **Hierarquia de títulos**: h1 único resumindo a página e h2/h3 em ordem lógica, sem pular nível só para mudar tamanho da fonte.
+- **Acessibilidade e ARIA**: Primeira regra: use o elemento nativo (button, a, input) antes de role; ARIA complementa, não conserta div clicável.
+- **Formulários nativos**: label associado, type correto (email, tel, number), required, autocomplete e validação do navegador antes de JS.
+- **Links vs botões**: a navega para URL (funciona com clique do meio e copiar link); button executa ação na página.
+- **Mídia responsiva**: picture e srcset/sizes entregam imagem por largura e formato (WebP/AVIF) sem baixar arquivo gigante no celular.
+- **Head e SEO**: title, meta description, canonical, Open Graph e lang no html; charset e viewport logo no início do head.
+- **Performance no HTML**: loading=lazy fora da dobra, fetchpriority=high na imagem principal, width/height para evitar CLS.
+- **data-* e templates**: data-atributos guardam dados para JS/CSS; template guarda markup inerte clonável sem renderizar.
 ## Sintaxe e comandos essenciais
 
 | Item | O que faz |
@@ -99,7 +107,12 @@ HTML define significado e estrutura, não aparência: use elementos semânticos 
 ## Do básico ao avançado
 
 ### Básico
-- HTML estrutura o conteúdo com elementos como `<h1>`, `<p>`, `<a>` e `<img>`, cada um com abertura e fechamento quando aplicável.- Documento começa com `<!DOCTYPE html>`, depois `<html lang="pt-BR">`, `<head>` com metadados e `<body>` com o conteúdo visível.- Atributos configuram elementos: `href` em link, `src` e `alt` em imagem, `id` único e `class` reutilizável.- Listas usam `<ul>` ou `<ol>` com `<li>`; tabelas usam `<table>`, `<tr>`, `<th>` e `<td>` só para dados tabulares.- Formulários coletam dados com `<form>`, `<label>`, `<input>`, `<select>` e `<button type="submit">`.- Texto alternativo em `alt` e hierarquia correta de títulos ajudam acessibilidade e SEO.
+- HTML estrutura o conteúdo com elementos como `<h1>`, `<p>`, `<a>` e `<img>`, cada um com abertura e fechamento quando aplicável.
+- Documento começa com `<!DOCTYPE html>`, depois `<html lang="pt-BR">`, `<head>` com metadados e `<body>` com o conteúdo visível.
+- Atributos configuram elementos: `href` em link, `src` e `alt` em imagem, `id` único e `class` reutilizável.
+- Listas usam `<ul>` ou `<ol>` com `<li>`; tabelas usam `<table>`, `<tr>`, `<th>` e `<td>` só para dados tabulares.
+- Formulários coletam dados com `<form>`, `<label>`, `<input>`, `<select>` e `<button type="submit">`.
+- Texto alternativo em `alt` e hierarquia correta de títulos ajudam acessibilidade e SEO.
 ```html
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -117,7 +130,12 @@ HTML define significado e estrutura, não aparência: use elementos semânticos 
 ```
 
 ### Intermediário
-- HTML semântico usa `<header>`, `<nav>`, `<main>`, `<article>`, `<section>`, `<aside>` e `<footer>` em vez de só `<div>`.- Tipos de input como `email`, `date`, `number` e atributos `required`, `pattern` e `minlength` validam sem JavaScript.- Imagens responsivas com `srcset` e `sizes` e elemento `<picture>` entregam o tamanho certo para cada tela.- `<video>` e `<audio>` embutem mídia com `<source>` e legendas via `<track>`.- Metatags Open Graph controlam como o link aparece ao ser compartilhado em redes sociais.- `<details>` e `<summary>` criam acordeão nativo; `<dialog>` cria modal com suporte do navegador.
+- HTML semântico usa `<header>`, `<nav>`, `<main>`, `<article>`, `<section>`, `<aside>` e `<footer>` em vez de só `<div>`.
+- Tipos de input como `email`, `date`, `number` e atributos `required`, `pattern` e `minlength` validam sem JavaScript.
+- Imagens responsivas com `srcset` e `sizes` e elemento `<picture>` entregam o tamanho certo para cada tela.
+- `<video>` e `<audio>` embutem mídia com `<source>` e legendas via `<track>`.
+- Metatags Open Graph controlam como o link aparece ao ser compartilhado em redes sociais.
+- `<details>` e `<summary>` criam acordeão nativo; `<dialog>` cria modal com suporte do navegador.
 ```html
 <main>
   <article>
@@ -140,7 +158,12 @@ HTML define significado e estrutura, não aparência: use elementos semânticos 
 ```
 
 ### Avançado
-- Acessibilidade avançada combina landmarks, foco visível, ordem de tabulação e ARIA só quando o HTML nativo não basta.- Performance usa `loading="lazy"`, `fetchpriority`, `preconnect` e dimensões em imagem para evitar deslocamento de layout.- `<template>` guarda marcação inerte para clonar via JavaScript e Web Components encapsulam com shadow DOM.- Content Security Policy via `<meta>` ou cabeçalho reduz risco de XSS restringindo fontes de script.- Formulários complexos usam `autocomplete`, `inputmode` e validação com Constraint Validation API.- Dados estruturados em JSON-LD dentro de `<script type="application/ld+json">` ajudam buscadores a entender a página.
+- Acessibilidade avançada combina landmarks, foco visível, ordem de tabulação e ARIA só quando o HTML nativo não basta.
+- Performance usa `loading="lazy"`, `fetchpriority`, `preconnect` e dimensões em imagem para evitar deslocamento de layout.
+- `<template>` guarda marcação inerte para clonar via JavaScript e Web Components encapsulam com shadow DOM.
+- Content Security Policy via `<meta>` ou cabeçalho reduz risco de XSS restringindo fontes de script.
+- Formulários complexos usam `autocomplete`, `inputmode` e validação com Constraint Validation API.
+- Dados estruturados em JSON-LD dentro de `<script type="application/ld+json">` ajudam buscadores a entender a página.
 ```html
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <template id="card-usuario">

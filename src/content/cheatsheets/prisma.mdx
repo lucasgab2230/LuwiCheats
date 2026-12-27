@@ -13,7 +13,18 @@ contributors: [luwicheats, lucasgab2230]
 Prisma descreve o banco num schema declarativo e gera um client TypeScript tipado a partir dele, reduzindo erro de query em tempo de compilação. É muito pedido em vagas Node com PostgreSQL, MySQL ou SQLite e acelera CRUD com relações. Não substitui conhecimento de SQL: índice, plano de execução e N+1 continuam sendo sua responsabilidade. Para queries muito específicas ou relatórios pesados, SQL puro parametrizado pode ser mais claro.
 
 ## Conceitos que o mercado pede
-- **Schema Prisma**: Blocos datasource, generator e model definem conexão, client gerado e tabelas.- **Model e campos**: Tipos como String, Int, DateTime, Decimal e atributos @id, @unique, @default e @updatedAt.- **Relações**: @relation com fields e references liga tabelas; relação implícita many-to-many cria tabela junção.- **Migrations**: migrate dev cria e aplica em desenvolvimento; migrate deploy só aplica em produção e CI.- **Prisma Client**: Consultas tipadas como findMany, create, upsert e deleteMany geradas do schema.- **select x include**: select escolhe campos, include traz relações; trazer tudo sempre custa rede e memória.- **N+1**: Loop chamando findUnique por item gera muitas queries; resolva com include, in ou relação de uma vez.- **Transações**: $transaction agrupa operações atômicas, em array ou função interativa com tx.- **Paginação**: skip/take é simples, cursor com id é estável e rápido em listas grandes.- **Índices**: @@index e @@unique no schema viram índice real; sem eles, filtro em tabela grande faz seq scan.- **Pool de conexões**: connection_limit na URL e PgBouncer em serverless evitam esgotar conexões do Postgres.- **Raw query segura**: $queryRaw com template parametrizado; $queryRawUnsafe com string montada abre SQL injection.
+- **Schema Prisma**: Blocos datasource, generator e model definem conexão, client gerado e tabelas.
+- **Model e campos**: Tipos como String, Int, DateTime, Decimal e atributos @id, @unique, @default e @updatedAt.
+- **Relações**: @relation com fields e references liga tabelas; relação implícita many-to-many cria tabela junção.
+- **Migrations**: migrate dev cria e aplica em desenvolvimento; migrate deploy só aplica em produção e CI.
+- **Prisma Client**: Consultas tipadas como findMany, create, upsert e deleteMany geradas do schema.
+- **select x include**: select escolhe campos, include traz relações; trazer tudo sempre custa rede e memória.
+- **N+1**: Loop chamando findUnique por item gera muitas queries; resolva com include, in ou relação de uma vez.
+- **Transações**: $transaction agrupa operações atômicas, em array ou função interativa com tx.
+- **Paginação**: skip/take é simples, cursor com id é estável e rápido em listas grandes.
+- **Índices**: @@index e @@unique no schema viram índice real; sem eles, filtro em tabela grande faz seq scan.
+- **Pool de conexões**: connection_limit na URL e PgBouncer em serverless evitam esgotar conexões do Postgres.
+- **Raw query segura**: $queryRaw com template parametrizado; $queryRawUnsafe com string montada abre SQL injection.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -111,7 +122,12 @@ await prisma.$transaction(async (tx) => {
 ## Do básico ao avançado
 
 ### Básico
-- Schema em `schema.prisma` declara datasource, generator e models- Model vira tabela; campos têm tipo, `@id`, `@default` e `@unique`- `prisma migrate dev` cria e aplica a migração a partir do schema- Client gerado oferece consultas tipadas como `prisma.user.findMany`- Relações com `@relation` ligam models por chave estrangeira- `DATABASE_URL` no `.env` aponta para o banco de cada ambiente
+- Schema em `schema.prisma` declara datasource, generator e models
+- Model vira tabela; campos têm tipo, `@id`, `@default` e `@unique`
+- `prisma migrate dev` cria e aplica a migração a partir do schema
+- Client gerado oferece consultas tipadas como `prisma.user.findMany`
+- Relações com `@relation` ligam models por chave estrangeira
+- `DATABASE_URL` no `.env` aponta para o banco de cada ambiente
 ```prisma
 model User {
   id    Int    @id @default(autoincrement())
@@ -129,7 +145,12 @@ model Post {
 ```
 
 ### Intermediário
-- Filtros com `where`, ordenação com `orderBy` e paginação com `take` e `skip`- `include` e `select` controlam relações e campos retornados- Escrita aninhada cria registro e relação na mesma operação- Transações com `prisma.$transaction` agrupam operações atômicas- `upsert` cria ou atualiza conforme a chave única existir- Prisma Studio inspeciona e edita dados pelo navegador em desenvolvimento
+- Filtros com `where`, ordenação com `orderBy` e paginação com `take` e `skip`
+- `include` e `select` controlam relações e campos retornados
+- Escrita aninhada cria registro e relação na mesma operação
+- Transações com `prisma.$transaction` agrupam operações atômicas
+- `upsert` cria ou atualiza conforme a chave única existir
+- Prisma Studio inspeciona e edita dados pelo navegador em desenvolvimento
 ```typescript
 const posts = await prisma.post.findMany({
   where: { autor: { email: { endsWith: "@empresa.com" } } },
@@ -141,7 +162,12 @@ console.log(posts[0].autor.nome);
 ```
 
 ### Avançado
-- `prisma migrate deploy` aplica migrações em produção sem gerar novas- Pool de conexões e Prisma Accelerate para ambientes serverless- Extensões do Client adicionam cache, auditoria ou soft delete tipados- `$queryRaw` com template parametrizado para SQL específico sem injection- Índices e constraints declarados no schema com `@@index` e `@@unique`- Multi-schema e views com suporte a `@@schema` em bancos grandes
+- `prisma migrate deploy` aplica migrações em produção sem gerar novas
+- Pool de conexões e Prisma Accelerate para ambientes serverless
+- Extensões do Client adicionam cache, auditoria ou soft delete tipados
+- `$queryRaw` com template parametrizado para SQL específico sem injection
+- Índices e constraints declarados no schema com `@@index` e `@@unique`
+- Multi-schema e views com suporte a `@@schema` em bancos grandes
 ```typescript
 const total = await prisma.$transaction(async (tx) => {
   const pedido = await tx.post.create({

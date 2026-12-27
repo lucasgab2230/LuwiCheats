@@ -13,7 +13,15 @@ contributors: [luwicheats, lucasgab2230]
 Blazor permite escrever front-end com C# e Razor, reaproveitando modelos e validações do back-end .NET. No modelo Server a UI roda no servidor via SignalR; no WebAssembly roda no navegador após baixar o runtime; o .NET 8 unificou tudo com render modes por componente. Use para sistemas internos e times .NET que querem fugir de duplicar DTO em TypeScript. Não é ideal para site público focado em SEO e performance inicial sem avaliar SSR estático, nem para app que exige ecossistema JS enorme.
 
 ## Conceitos que o mercado pede
-- **Render modes .NET 8**: Static SSR, InteractiveServer, InteractiveWebAssembly e InteractiveAuto por componente ou página.- **Blazor Server**: circuito SignalR por usuário, latência de rede a cada interação e estado na memória do servidor.- **Blazor WebAssembly**: download inicial maior, execução offline possível e chamadas HTTP para API separada.- **Ciclo de vida**: `OnInitializedAsync`, `OnParametersSetAsync`, `OnAfterRenderAsync` e `IDisposable`.- **Parâmetros e callbacks**: `[Parameter]` desce dado, `EventCallback<T>` sobe evento sem acoplar filho ao pai.- **Binding**: `@bind` e `@bind-Value` com eventos `oninput`/`onchange` conforme necessidade.- **Formulários**: `EditForm`, `DataAnnotationsValidator`, `ValidationMessage` e `OnValidSubmit`.- **JS interop**: `IJSRuntime.InvokeAsync` só após render, nunca durante prerender no servidor.- **Prerendering**: HTML inicial no servidor melhora percepção, mas exige cuidado com código que só roda no cliente.
+- **Render modes .NET 8**: Static SSR, InteractiveServer, InteractiveWebAssembly e InteractiveAuto por componente ou página.
+- **Blazor Server**: circuito SignalR por usuário, latência de rede a cada interação e estado na memória do servidor.
+- **Blazor WebAssembly**: download inicial maior, execução offline possível e chamadas HTTP para API separada.
+- **Ciclo de vida**: `OnInitializedAsync`, `OnParametersSetAsync`, `OnAfterRenderAsync` e `IDisposable`.
+- **Parâmetros e callbacks**: `[Parameter]` desce dado, `EventCallback<T>` sobe evento sem acoplar filho ao pai.
+- **Binding**: `@bind` e `@bind-Value` com eventos `oninput`/`onchange` conforme necessidade.
+- **Formulários**: `EditForm`, `DataAnnotationsValidator`, `ValidationMessage` e `OnValidSubmit`.
+- **JS interop**: `IJSRuntime.InvokeAsync` só após render, nunca durante prerender no servidor.
+- **Prerendering**: HTML inicial no servidor melhora percepção, mas exige cuidado com código que só roda no cliente.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -82,7 +90,11 @@ Blazor permite escrever front-end com C# e Razor, reaproveitando modelos e valid
 ## Do básico ao avançado
 
 ### Básico
-- Componentes `.razor` misturando HTML e C#, com `@code` para lógica e parâmetros via `[Parameter]`- Render modes no .NET 8+: `InteractiveServer`, `InteractiveWebAssembly` e `InteractiveAuto`- Binding com `@bind`, eventos com `@onclick` e renderização condicional com `@if` e `@foreach`- Roteamento com `@page "/usuarios"` e parâmetros de rota como `@page "/usuarios/{Id:int}"`- Layouts com `MainLayout.razor`, `@Body` e componentes reutilizáveis recebendo `RenderFragment`
+- Componentes `.razor` misturando HTML e C#, com `@code` para lógica e parâmetros via `[Parameter]`
+- Render modes no .NET 8+: `InteractiveServer`, `InteractiveWebAssembly` e `InteractiveAuto`
+- Binding com `@bind`, eventos com `@onclick` e renderização condicional com `@if` e `@foreach`
+- Roteamento com `@page "/usuarios"` e parâmetros de rota como `@page "/usuarios/{Id:int}"`
+- Layouts com `MainLayout.razor`, `@Body` e componentes reutilizáveis recebendo `RenderFragment`
 ```razor
 @page "/contador"
 @rendermode InteractiveServer
@@ -97,7 +109,11 @@ Blazor permite escrever front-end com C# e Razor, reaproveitando modelos e valid
 ```
 
 ### Intermediário
-- Formulários com `EditForm`, `InputText`, `DataAnnotationsValidator` e `OnValidSubmit`- Injeção de dependência com `@inject HttpClient Http` e serviços registrados no `Program.cs`- Chamada de API com `GetFromJsonAsync<T>` e estados de carregando, erro e vazio bem tratados- JS interop com `IJSRuntime.InvokeVoidAsync` para bibliotecas que só existem em JavaScript- Autenticação com `AuthorizeView`, `[Authorize]` e cascata de estado de autenticação
+- Formulários com `EditForm`, `InputText`, `DataAnnotationsValidator` e `OnValidSubmit`
+- Injeção de dependência com `@inject HttpClient Http` e serviços registrados no `Program.cs`
+- Chamada de API com `GetFromJsonAsync<T>` e estados de carregando, erro e vazio bem tratados
+- JS interop com `IJSRuntime.InvokeVoidAsync` para bibliotecas que só existem em JavaScript
+- Autenticação com `AuthorizeView`, `[Authorize]` e cascata de estado de autenticação
 ```razor
 @inject HttpClient Http
 @if (usuarios is null) { <p>Carregando...</p> }
@@ -113,7 +129,11 @@ else {
 ```
 
 ### Avançado
-- Prerendering e streaming rendering com `[StreamRendering]` para primeira pintura rápida- Performance: virtualização com `Virtualize`, `ShouldRender` controlado e `@key` em listas- Blazor Hybrid com .NET MAUI reaproveitando componentes no desktop e no celular- Testes de componente com bUnit, simulando clique, parâmetros e serviços falsos- Publicação WebAssembly com trimming, compressão Brotli e cache de assets para download menor
+- Prerendering e streaming rendering com `[StreamRendering]` para primeira pintura rápida
+- Performance: virtualização com `Virtualize`, `ShouldRender` controlado e `@key` em listas
+- Blazor Hybrid com .NET MAUI reaproveitando componentes no desktop e no celular
+- Testes de componente com bUnit, simulando clique, parâmetros e serviços falsos
+- Publicação WebAssembly com trimming, compressão Brotli e cache de assets para download menor
 ```razor
 <Virtualize Items="itens" Context="item">
     <div @key="item.Id">@item.Nome</div>

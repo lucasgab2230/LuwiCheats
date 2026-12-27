@@ -13,7 +13,17 @@ contributors: [luwicheats, lucasgab2230]
 Use AWS para rodar aplicação sem comprar servidor, escolhendo entre máquina virtual (EC2), contêiner, função (Lambda) e serviços gerenciados de banco e storage. Não migre tudo de uma vez sem medir custo: serviço ligado esquecido e transferência de dados cobram todo mês. A regra de ouro é menor privilégio no IAM e orçamento com alerta desde o primeiro dia.
 
 ## Conceitos que o mercado pede
-- **Região e AZ**: região é o local geográfico, ex. `sa-east-1` São Paulo; Availability Zone é datacenter isolado dentro dela, base da alta disponibilidade.- **IAM**: usuários, grupos, roles e policies JSON; role é credencial temporária assumida por serviço ou pessoa, sem chave fixa.- **Menor privilégio**: policy libera só ação e recurso necessários; `AdministratorAccess` em aplicação é achado grave.- **EC2**: máquina virtual com AMI, tipo de instância e Security Group como firewall; EBS é o disco que persiste.- **Security Group**: firewall stateful do recurso; liberar `0.0.0.0/0` na porta 22 expõe SSH para a internet inteira.- **S3**: storage de objetos com bucket, versionamento, lifecycle para arquivar e URL pré-assinada para download temporário.- **Lambda**: função que roda por evento, cobra por execução e memória; tem timeout máximo e cold start.- **RDS**: banco relacional gerenciado com backup automático e Multi-AZ para failover; você não administra o servidor.- **VPC**: rede privada com subnets públicas (rota para internet) e privadas (só saída via NAT Gateway, que custa por hora).- **CloudWatch**: logs, métricas e alarmes; sem alarme, você descobre o problema pelo cliente.- **Responsabilidade compartilhada**: AWS cuida do datacenter e do serviço; dado, acesso e configuração são seus.
+- **Região e AZ**: região é o local geográfico, ex. `sa-east-1` São Paulo; Availability Zone é datacenter isolado dentro dela, base da alta disponibilidade.
+- **IAM**: usuários, grupos, roles e policies JSON; role é credencial temporária assumida por serviço ou pessoa, sem chave fixa.
+- **Menor privilégio**: policy libera só ação e recurso necessários; `AdministratorAccess` em aplicação é achado grave.
+- **EC2**: máquina virtual com AMI, tipo de instância e Security Group como firewall; EBS é o disco que persiste.
+- **Security Group**: firewall stateful do recurso; liberar `0.0.0.0/0` na porta 22 expõe SSH para a internet inteira.
+- **S3**: storage de objetos com bucket, versionamento, lifecycle para arquivar e URL pré-assinada para download temporário.
+- **Lambda**: função que roda por evento, cobra por execução e memória; tem timeout máximo e cold start.
+- **RDS**: banco relacional gerenciado com backup automático e Multi-AZ para failover; você não administra o servidor.
+- **VPC**: rede privada com subnets públicas (rota para internet) e privadas (só saída via NAT Gateway, que custa por hora).
+- **CloudWatch**: logs, métricas e alarmes; sem alarme, você descobre o problema pelo cliente.
+- **Responsabilidade compartilhada**: AWS cuida do datacenter e do serviço; dado, acesso e configuração são seus.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -84,7 +94,11 @@ Policy IAM de menor privilégio, só ler uma pasta do bucket:
 ## Do básico ao avançado
 
 ### Básico
-- Regiões e zonas de disponibilidade: escolha perto do usuário e replique entre zonas para alta disponibilidade- IAM: usuários, grupos, roles e policies; prefira roles e menor privilégio desde o primeiro dia- EC2 é servidor virtual, S3 é armazenamento de objetos e RDS é banco relacional gerenciado- VPC com sub-redes públicas e privadas, security groups como firewall por recurso- Modelo de responsabilidade compartilhada: a AWS protege a nuvem, você protege o que põe nela
+- Regiões e zonas de disponibilidade: escolha perto do usuário e replique entre zonas para alta disponibilidade
+- IAM: usuários, grupos, roles e policies; prefira roles e menor privilégio desde o primeiro dia
+- EC2 é servidor virtual, S3 é armazenamento de objetos e RDS é banco relacional gerenciado
+- VPC com sub-redes públicas e privadas, security groups como firewall por recurso
+- Modelo de responsabilidade compartilhada: a AWS protege a nuvem, você protege o que põe nela
 ```bash
 aws s3 mb s3://meu-app-estatico
 aws s3 cp index.html s3://meu-app-estatico/
@@ -92,7 +106,11 @@ aws ec2 run-instances --image-id ami-0exemplo --instance-type t3.micro --count 1
 ```
 
 ### Intermediário
-- Alta disponibilidade com Application Load Balancer, Auto Scaling e health checks- Lambda e API Gateway para APIs sem servidor, pagando por invocação e sem gerenciar máquina- RDS Multi-AZ, backups automáticos, snapshots e leitura replicada para escalar leitura- CloudFront como CDN na frente do S3 e da API, com cache e HTTPS via ACM- CloudWatch para logs, métricas e alarmes; SNS e SQS para notificação e filas desacopladas
+- Alta disponibilidade com Application Load Balancer, Auto Scaling e health checks
+- Lambda e API Gateway para APIs sem servidor, pagando por invocação e sem gerenciar máquina
+- RDS Multi-AZ, backups automáticos, snapshots e leitura replicada para escalar leitura
+- CloudFront como CDN na frente do S3 e da API, com cache e HTTPS via ACM
+- CloudWatch para logs, métricas e alarmes; SNS e SQS para notificação e filas desacopladas
 ```yaml
 # SAM: API + Lambda
 Resources:
@@ -111,7 +129,11 @@ Resources:
 ```
 
 ### Avançado
-- Arquitetura event-driven com EventBridge, SQS, SNS e Step Functions para orquestrar fluxos- Contêineres com ECS Fargate ou EKS, imagens no ECR e deploy azul-verde com CodeDeploy- Infraestrutura como código com Terraform ou CDK, múltiplas contas com AWS Organizations e SCPs- Otimização de custo: Savings Plans, Spot, rightsizing, lifecycle no S3 e alertas de orçamento- Segurança avançada: KMS, Secrets Manager, WAF, GuardDuty, CloudTrail e VPC endpoints privados
+- Arquitetura event-driven com EventBridge, SQS, SNS e Step Functions para orquestrar fluxos
+- Contêineres com ECS Fargate ou EKS, imagens no ECR e deploy azul-verde com CodeDeploy
+- Infraestrutura como código com Terraform ou CDK, múltiplas contas com AWS Organizations e SCPs
+- Otimização de custo: Savings Plans, Spot, rightsizing, lifecycle no S3 e alertas de orçamento
+- Segurança avançada: KMS, Secrets Manager, WAF, GuardDuty, CloudTrail e VPC endpoints privados
 ```text
 Usuário -> CloudFront -> ALB -> ECS Fargate (2+ zonas)
                               -> RDS PostgreSQL Multi-AZ

@@ -13,7 +13,16 @@ contributors: [luwicheats, lucasgab2230]
 Use GitHub para hospedar repositórios, revisar código via pull request (PR), rastrear trabalho em Issues/Projects e automatizar CI/CD com Actions. Não confunda GitHub com Git: Git é a ferramenta local de versionamento; GitHub é o serviço. Para código que não pode sair da rede da empresa, avalie GitHub Enterprise Server ou hospedagem self-hosted.
 
 ## Conceitos que o mercado pede
-- **Fork vs branch**: fork é cópia do repo na sua conta, usado em open source; branch no mesmo repo é o fluxo normal em time com acesso de escrita.- **Pull request**: proposta de merge com diff, discussão, checks de CI e aprovações; PR draft sinaliza trabalho em andamento sem pedir review.- **CODEOWNERS**: arquivo que pede review automaticamente de quem é dono de cada pasta e pode bloquear merge sem aprovação do dono.- **Branch protection / rulesets**: exigem PR, aprovação, checks verdes e proíbem force push e deleção da main.- **Checks obrigatórios**: status checks do Actions que precisam passar antes do merge; nome do job vira o nome do check.- **Issues e Projects**: issue é unidade de trabalho com labels e assignees; Projects é o quadro que organiza issues e PRs.- **Releases e tags**: tag marca versão no Git; release adiciona notas e artefatos binários para download.- **Dependabot**: abre PRs automáticos de atualização de dependências e alerta de vulnerabilidades conhecidas (CVE).- **Autenticação**: SSH key ou token fine-grained com escopo mínimo; senha não funciona mais para push via HTTPS.- **GitHub CLI (gh)**: cria PR, faz checkout de PR alheio e vê checks pelo terminal, sem abrir o navegador.
+- **Fork vs branch**: fork é cópia do repo na sua conta, usado em open source; branch no mesmo repo é o fluxo normal em time com acesso de escrita.
+- **Pull request**: proposta de merge com diff, discussão, checks de CI e aprovações; PR draft sinaliza trabalho em andamento sem pedir review.
+- **CODEOWNERS**: arquivo que pede review automaticamente de quem é dono de cada pasta e pode bloquear merge sem aprovação do dono.
+- **Branch protection / rulesets**: exigem PR, aprovação, checks verdes e proíbem force push e deleção da main.
+- **Checks obrigatórios**: status checks do Actions que precisam passar antes do merge; nome do job vira o nome do check.
+- **Issues e Projects**: issue é unidade de trabalho com labels e assignees; Projects é o quadro que organiza issues e PRs.
+- **Releases e tags**: tag marca versão no Git; release adiciona notas e artefatos binários para download.
+- **Dependabot**: abre PRs automáticos de atualização de dependências e alerta de vulnerabilidades conhecidas (CVE).
+- **Autenticação**: SSH key ou token fine-grained com escopo mínimo; senha não funciona mais para push via HTTPS.
+- **GitHub CLI (gh)**: cria PR, faz checkout de PR alheio e vê checks pelo terminal, sem abrir o navegador.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -69,7 +78,12 @@ CODEOWNERS pedindo review dos donos certos:
 ## Do básico ao avançado
 
 ### Básico
-- Repositório hospeda código, histórico Git, issues, pull requests e releases em um só lugar.- README em Markdown é a vitrine do projeto; licença define como outros podem usar o código.- Issue registra bug ou tarefa com título, descrição, labels e responsáveis.- Fork cria cópia do repositório na sua conta; clone baixa uma cópia local com Git.- Pull request propõe mesclar uma branch em outra, com revisão e discussão linha a linha.- Branch padrão geralmente é `main`; proteja-a contra push direto em projetos em equipe.
+- Repositório hospeda código, histórico Git, issues, pull requests e releases em um só lugar.
+- README em Markdown é a vitrine do projeto; licença define como outros podem usar o código.
+- Issue registra bug ou tarefa com título, descrição, labels e responsáveis.
+- Fork cria cópia do repositório na sua conta; clone baixa uma cópia local com Git.
+- Pull request propõe mesclar uma branch em outra, com revisão e discussão linha a linha.
+- Branch padrão geralmente é `main`; proteja-a contra push direto em projetos em equipe.
 ```bash
 gh repo clone usuario/projeto
 cd projeto
@@ -80,7 +94,12 @@ gh pr create --fill
 ```
 
 ### Intermediário
-- Revisão de PR usa comentários, sugestões de código, approve e request changes antes do merge.- Branch protection exige PR, revisões, checks verdes e branch atualizada antes de mesclar.- Templates de issue e PR em `.github/` padronizam informações de bug, feature e checklist.- Projects organiza issues e PRs em quadros com status, campos customizados e automações.- Releases publicam tags com notas e binários; Dependabot abre PRs de atualização de dependências.- CODEOWNERS define revisores obrigatórios por caminho do repositório.
+- Revisão de PR usa comentários, sugestões de código, approve e request changes antes do merge.
+- Branch protection exige PR, revisões, checks verdes e branch atualizada antes de mesclar.
+- Templates de issue e PR em `.github/` padronizam informações de bug, feature e checklist.
+- Projects organiza issues e PRs em quadros com status, campos customizados e automações.
+- Releases publicam tags com notas e binários; Dependabot abre PRs de atualização de dependências.
+- CODEOWNERS define revisores obrigatórios por caminho do repositório.
 ```text
 # .github/CODEOWNERS
 /src/api/        @time-backend
@@ -93,7 +112,12 @@ gh pr create --fill
 ```
 
 ### Avançado
-- Rulesets substituem e ampliam branch protection com regras para branches, tags e push, inclusive em vários repositórios.- GitHub Apps e tokens refinados concedem acesso mínimo por repositório e permissão, preferíveis a tokens clássicos amplos.- Code scanning com CodeQL, secret scanning e push protection detectam vulnerabilidades e credenciais vazadas.- Merge queue testa PRs em fila sobre a `main` atualizada, evitando quebrar a branch principal em monorepos movimentados.- Organização com times, papéis customizados e SSO SAML controla acesso em escala com auditoria.- API REST e GraphQL do GitHub automatizam triagem, relatórios e integrações com `gh api`.
+- Rulesets substituem e ampliam branch protection com regras para branches, tags e push, inclusive em vários repositórios.
+- GitHub Apps e tokens refinados concedem acesso mínimo por repositório e permissão, preferíveis a tokens clássicos amplos.
+- Code scanning com CodeQL, secret scanning e push protection detectam vulnerabilidades e credenciais vazadas.
+- Merge queue testa PRs em fila sobre a `main` atualizada, evitando quebrar a branch principal em monorepos movimentados.
+- Organização com times, papéis customizados e SSO SAML controla acesso em escala com auditoria.
+- API REST e GraphQL do GitHub automatizam triagem, relatórios e integrações com `gh api`.
 ```bash
 gh api repos/{owner}/{repo}/pulls --jq '.[].title'
 gh pr list --label bug --state open

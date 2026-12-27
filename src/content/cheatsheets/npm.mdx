@@ -13,7 +13,17 @@ contributors: [luwicheats, lucasgab2230]
 npm é o gerenciador padrão do ecossistema JavaScript: instala dependências do registry, roda scripts e publica pacotes. Toda vaga Node espera que você leia package.json, entenda lockfile e diferencie dependência de produção e desenvolvimento. Não é a melhor opção para monorepo grande nem para instalação estrita, onde pnpm costuma ganhar. Mesmo assim, dominar npm ci, semver e audit é requisito básico de entrevista.
 
 ## Conceitos que o mercado pede
-- **package.json**: Manifesto com nome, versão, scripts, dependências, engines e type module ou commonjs.- **package-lock.json**: Congela a árvore exata instalada; deve ser versionado para build reproduzível.- **Semver**: MAJOR quebra, MINOR adiciona sem quebrar, PATCH corrige; ^ aceita minor/patch e ~ só patch.- **dependencies x devDependencies**: Produção precisa da primeira; teste, lint e build ficam na segunda e podem ser podados.- **peerDependencies**: Biblioteca declara com qual versão do host ela funciona, como React em um plugin.- **optional e bundled**: optional pode falhar sem quebrar instalação; bundled vai dentro do tarball publicado.- **Scripts e lifecycle**: pre/post rodam ao redor do script; prepare roda em install local e ao publicar do git.- **npx e npm exec**: Executa binário de node_modules/.bin ou baixa temporário sem instalar global.- **Workspaces**: Um package.json raiz gerencia vários pacotes com link simbólico entre eles.- **Registry e .npmrc**: Define registry público ou privado, token por escopo e strict-ssl; token nunca vai para o git.- **files e publish**: Campo files controla o que entra no pacote; sem ele, entra quase tudo que não está no ignore.
+- **package.json**: Manifesto com nome, versão, scripts, dependências, engines e type module ou commonjs.
+- **package-lock.json**: Congela a árvore exata instalada; deve ser versionado para build reproduzível.
+- **Semver**: MAJOR quebra, MINOR adiciona sem quebrar, PATCH corrige; ^ aceita minor/patch e ~ só patch.
+- **dependencies x devDependencies**: Produção precisa da primeira; teste, lint e build ficam na segunda e podem ser podados.
+- **peerDependencies**: Biblioteca declara com qual versão do host ela funciona, como React em um plugin.
+- **optional e bundled**: optional pode falhar sem quebrar instalação; bundled vai dentro do tarball publicado.
+- **Scripts e lifecycle**: pre/post rodam ao redor do script; prepare roda em install local e ao publicar do git.
+- **npx e npm exec**: Executa binário de node_modules/.bin ou baixa temporário sem instalar global.
+- **Workspaces**: Um package.json raiz gerencia vários pacotes com link simbólico entre eles.
+- **Registry e .npmrc**: Define registry público ou privado, token por escopo e strict-ssl; token nunca vai para o git.
+- **files e publish**: Campo files controla o que entra no pacote; sem ele, entra quase tudo que não está no ignore.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -82,7 +92,11 @@ npm publish --access public
 ## Do básico ao avançado
 
 ### Básico
-- Gerenciador de pacotes do Node: instala dependências do registro npm e roda scripts.- `npm init -y` cria o `package.json`, que lista dependências, scripts e metadados do projeto.- `npm install pacote` salva em `dependencies`; com `-D` vai para `devDependencies` (só desenvolvimento).- `npm install` sem argumentos instala tudo do `package.json` e gera `package-lock.json`.- Scripts com `npm run dev`, `npm test` e `npm start`; `npx pacote` executa sem instalar global.
+- Gerenciador de pacotes do Node: instala dependências do registro npm e roda scripts.
+- `npm init -y` cria o `package.json`, que lista dependências, scripts e metadados do projeto.
+- `npm install pacote` salva em `dependencies`; com `-D` vai para `devDependencies` (só desenvolvimento).
+- `npm install` sem argumentos instala tudo do `package.json` e gera `package-lock.json`.
+- Scripts com `npm run dev`, `npm test` e `npm start`; `npx pacote` executa sem instalar global.
 ```bash
 npm init -y
 npm install express
@@ -92,7 +106,11 @@ npx eslint .
 ```
 
 ### Intermediário
-- Semver: `^1.2.3` aceita minor e patch, `~1.2.3` só patch, número exato fixa a versão.- `package-lock.json` trava a árvore exata; commite sempre e use `npm ci` no CI para instalação limpa.- Auditoria com `npm audit` e correção com `npm audit fix`, avaliando quebras de major.- Atualizar com `npm outdated` e `npm update`; major exige ler changelog e testar.- Workspaces para monorepo: vários pacotes num repositório com um único lockfile.
+- Semver: `^1.2.3` aceita minor e patch, `~1.2.3` só patch, número exato fixa a versão.
+- `package-lock.json` trava a árvore exata; commite sempre e use `npm ci` no CI para instalação limpa.
+- Auditoria com `npm audit` e correção com `npm audit fix`, avaliando quebras de major.
+- Atualizar com `npm outdated` e `npm update`; major exige ler changelog e testar.
+- Workspaces para monorepo: vários pacotes num repositório com um único lockfile.
 ```json
 {
   "name": "minha-api",
@@ -107,7 +125,11 @@ npx eslint .
 ```
 
 ### Avançado
-- Publicar pacote: nome com escopo `@usuario/pacote`, campo `files`, `exports` para ESM/CJS e `prepublishOnly`.- Registro privado e `.npmrc` com token por variável de ambiente, nunca token commitado.- Proveniência e 2FA na publicação, pacotes assinados e verificação de integridade do lockfile.- Scripts de ciclo de vida `prepare`, `preinstall` e riscos de segurança de `postinstall` de terceiros.- Alternativas e compatibilidade: pnpm e Yarn leem o mesmo `package.json`, mas lockfiles diferem.
+- Publicar pacote: nome com escopo `@usuario/pacote`, campo `files`, `exports` para ESM/CJS e `prepublishOnly`.
+- Registro privado e `.npmrc` com token por variável de ambiente, nunca token commitado.
+- Proveniência e 2FA na publicação, pacotes assinados e verificação de integridade do lockfile.
+- Scripts de ciclo de vida `prepare`, `preinstall` e riscos de segurança de `postinstall` de terceiros.
+- Alternativas e compatibilidade: pnpm e Yarn leem o mesmo `package.json`, mas lockfiles diferem.
 ```bash
 npm version minor
 npm publish --access public

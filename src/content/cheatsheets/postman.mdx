@@ -13,7 +13,16 @@ contributors: [luwicheats, lucasgab2230]
 Postman organiza requisições em collections, troca ambiente por variável e automatiza checagem com scripts de teste. Serve para explorar API, documentar exemplo vivo e rodar regressão com Newman. Não use como substituto de teste unitário/integração no repositório nem guarde segredo real em collection compartilhada ou exportada.
 
 ## Conceitos que o mercado pede
-- **Collection e pasta**: Agrupa requisição por domínio/fluxo; ordem importa quando uma chamada depende do token/id da anterior.- **Environment x variável**: baseUrl e token mudam por dev/homolog/prod; variável de collection é padrão e environment sobrescreve.- **Escopos**: Global, collection, environment, data e local têm precedência; local do script vence e some ao fim.- **Pre-request script**: Roda antes e gera timestamp, assinatura ou token, gravando com pm.environment.set.- **Tests com pm.test**: Asserção de status, JSON, tempo e schema; teste falho aparece no runner mesmo com status 200.- **Auth herdada**: Bearer/OAuth2 na collection e herdado nas requisições reduz repetição e vazamento por cópia.- **Runner e data file**: Executa collection com CSV/JSON iterando cenários; Newman faz o mesmo no terminal/CI.- **Mock e monitor**: Mock server simula resposta por exemplo salvo; monitor agenda checagem, mas não substitui observabilidade.- **Dinâmicas**: $guid, $timestamp e $randomInt geram valor por envio, úteis para idempotência e cadastro único.- **Segredo**: Variável secret mascarada e vault/CI secret; exportar collection pode levar valor se não limpar.
+- **Collection e pasta**: Agrupa requisição por domínio/fluxo; ordem importa quando uma chamada depende do token/id da anterior.
+- **Environment x variável**: baseUrl e token mudam por dev/homolog/prod; variável de collection é padrão e environment sobrescreve.
+- **Escopos**: Global, collection, environment, data e local têm precedência; local do script vence e some ao fim.
+- **Pre-request script**: Roda antes e gera timestamp, assinatura ou token, gravando com pm.environment.set.
+- **Tests com pm.test**: Asserção de status, JSON, tempo e schema; teste falho aparece no runner mesmo com status 200.
+- **Auth herdada**: Bearer/OAuth2 na collection e herdado nas requisições reduz repetição e vazamento por cópia.
+- **Runner e data file**: Executa collection com CSV/JSON iterando cenários; Newman faz o mesmo no terminal/CI.
+- **Mock e monitor**: Mock server simula resposta por exemplo salvo; monitor agenda checagem, mas não substitui observabilidade.
+- **Dinâmicas**: $guid, $timestamp e $randomInt geram valor por envio, úteis para idempotência e cadastro único.
+- **Segredo**: Variável secret mascarada e vault/CI secret; exportar collection pode levar valor se não limpar.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -70,7 +79,12 @@ pm.test("criou pedido", function () {
 ## Do básico ao avançado
 
 ### Básico
-- Requisição combina método, URL, headers, corpo e parâmetros de query- Coleções agrupam requisições por API ou fluxo, com pastas por recurso- Variáveis de ambiente como `{{baseUrl}}` trocam host sem editar cada chamada- Corpo em JSON com header `Content-Type` igual a `application/json`- Resposta mostra status, tempo, tamanho e corpo formatado ou bruto- Histórico guarda chamadas recentes para repetir e depurar rápido
+- Requisição combina método, URL, headers, corpo e parâmetros de query
+- Coleções agrupam requisições por API ou fluxo, com pastas por recurso
+- Variáveis de ambiente como `{{baseUrl}}` trocam host sem editar cada chamada
+- Corpo em JSON com header `Content-Type` igual a `application/json`
+- Resposta mostra status, tempo, tamanho e corpo formatado ou bruto
+- Histórico guarda chamadas recentes para repetir e depurar rápido
 ```text
 GET {{baseUrl}}/produtos?limite=10
 Authorization: Bearer {{token}}
@@ -80,7 +94,12 @@ Resposta esperada: 200 OK com lista em JSON
 ```
 
 ### Intermediário
-- Scripts de pré-requisição geram timestamp, assinatura ou dados aleatórios- Testes com `pm.test` validam status, schema e campos da resposta- Extrair token da resposta e salvar em variável para as próximas chamadas- Environments separados para desenvolvimento, homologação e produção- Data files CSV ou JSON rodam a coleção várias vezes com entradas diferentes- Mock servers simulam a API a partir de exemplos salvos na coleção
+- Scripts de pré-requisição geram timestamp, assinatura ou dados aleatórios
+- Testes com `pm.test` validam status, schema e campos da resposta
+- Extrair token da resposta e salvar em variável para as próximas chamadas
+- Environments separados para desenvolvimento, homologação e produção
+- Data files CSV ou JSON rodam a coleção várias vezes com entradas diferentes
+- Mock servers simulam a API a partir de exemplos salvos na coleção
 ```javascript
 pm.test("status 200 e lista", function () {
     pm.response.to.have.status(200);
@@ -91,7 +110,12 @@ pm.test("status 200 e lista", function () {
 ```
 
 ### Avançado
-- Newman roda coleções no CI e falha o pipeline se algum teste quebrar- Monitores executam coleções agendadas e alertam em caso de falha- Documentação gerada da coleção, com exemplos publicados para o time- Governança de API com regras de lint sobre especificação OpenAPI- Fluxos visuais encadeiam chamadas com condicionais sem escrever código- Segredos em vault e variáveis mascaradas evitam vazar token no workspace
+- Newman roda coleções no CI e falha o pipeline se algum teste quebrar
+- Monitores executam coleções agendadas e alertam em caso de falha
+- Documentação gerada da coleção, com exemplos publicados para o time
+- Governança de API com regras de lint sobre especificação OpenAPI
+- Fluxos visuais encadeiam chamadas com condicionais sem escrever código
+- Segredos em vault e variáveis mascaradas evitam vazar token no workspace
 ```bash
 npm install -g newman
 newman run colecao.json -e producao.json --reporters cli,junit --reporter-junit-export resultado.xml

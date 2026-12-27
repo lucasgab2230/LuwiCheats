@@ -13,7 +13,15 @@ contributors: [luwicheats, lucasgab2230]
 Laravel é o framework PHP mais pedido no mercado, com roteamento, ORM Eloquent, Blade, filas, cache, autenticação e CLI Artisan integrados por convenção. Brilha em sistemas web, painéis administrativos, e-commerces e APIs que precisam sair rápido sem reinventar infraestrutura. Não é ideal quando a equipe quer controle mínimo e microsserviço enxuto em PHP puro ou Slim, nem para cargas de tempo real intensas sem serviços complementares.
 
 ## Conceitos que o mercado pede
-- **Eloquent ORM**: models com relacionamentos `hasMany`, `belongsTo`, `belongsToMany`, eager loading com `with()` para evitar N+1 e scopes reutilizáveis.- **Migrations, seeders e factories**: versionamento do schema do banco, massa de dados para dev e geração de registros para testes.- **Service container e injeção de dependência**: bind de interfaces para implementações, resolução automática no construtor e service providers para registrar serviços.- **Middleware**: camadas antes e depois da rota para auth, throttle, CORS e logs; grupos `web` com sessão e CSRF e `api` stateless.- **Form Requests e validação**: regras declarativas, mensagens customizadas e `authorize()` separando validação do controller.- **Policies e Gates**: autorização por recurso, respondendo quem pode ver, editar ou excluir um model específico.- **Filas e jobs**: `dispatch` de jobs assíncronos com drivers database, Redis ou SQS, retries, backoff e jobs falhos monitorados.- **Blade e componentes**: templates com escape automático, layouts, componentes e slots, além de Livewire ou Inertia quando há front reativo.- **Artisan, config e cache**: comandos geradores, `.env` por ambiente, `config:cache`, `route:cache` e cache de aplicação com Redis.
+- **Eloquent ORM**: models com relacionamentos `hasMany`, `belongsTo`, `belongsToMany`, eager loading com `with()` para evitar N+1 e scopes reutilizáveis.
+- **Migrations, seeders e factories**: versionamento do schema do banco, massa de dados para dev e geração de registros para testes.
+- **Service container e injeção de dependência**: bind de interfaces para implementações, resolução automática no construtor e service providers para registrar serviços.
+- **Middleware**: camadas antes e depois da rota para auth, throttle, CORS e logs; grupos `web` com sessão e CSRF e `api` stateless.
+- **Form Requests e validação**: regras declarativas, mensagens customizadas e `authorize()` separando validação do controller.
+- **Policies e Gates**: autorização por recurso, respondendo quem pode ver, editar ou excluir um model específico.
+- **Filas e jobs**: `dispatch` de jobs assíncronos com drivers database, Redis ou SQS, retries, backoff e jobs falhos monitorados.
+- **Blade e componentes**: templates com escape automático, layouts, componentes e slots, além de Livewire ou Inertia quando há front reativo.
+- **Artisan, config e cache**: comandos geradores, `.env` por ambiente, `config:cache`, `route:cache` e cache de aplicação com Redis.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -109,7 +117,12 @@ class StorePedidoRequest extends FormRequest
 ## Do básico ao avançado
 
 ### Básico
-- Estrutura MVC: rotas em `routes/web.php`, controllers, views Blade e models Eloquent- Artisan: `php artisan serve`, `make:controller`, `make:model -m` e `migrate`- Blade: `{{ $variavel }}` escapa HTML; diretivas `@if`, `@foreach` e layouts com `@extends`- Eloquent básico: `User::all()`, `find`, `create` com `$fillable` e relacionamentos iniciais- Validação com `$request->validate([...])` e mensagens de erro na view- `.env` para configuração, nunca versionar segredos
+- Estrutura MVC: rotas em `routes/web.php`, controllers, views Blade e models Eloquent
+- Artisan: `php artisan serve`, `make:controller`, `make:model -m` e `migrate`
+- Blade: `{{ $variavel }}` escapa HTML; diretivas `@if`, `@foreach` e layouts com `@extends`
+- Eloquent básico: `User::all()`, `find`, `create` com `$fillable` e relacionamentos iniciais
+- Validação com `$request->validate([...])` e mensagens de erro na view
+- `.env` para configuração, nunca versionar segredos
 ```php
 <?php
 // routes/web.php
@@ -132,7 +145,12 @@ Route::post('/produtos', function () {
 ```
 
 ### Intermediário
-- Relacionamentos Eloquent: `hasMany`, `belongsTo`, `belongsToMany` e eager loading com `with()` contra N+1- Form Requests, Policies/Gates para autorização e middleware de autenticação- API REST com Resources, paginação, status HTTP corretos e Sanctum para tokens- Filas (jobs), eventos/listeners, notificações e agendamento no scheduler- Testes Feature/Unit com factories, seeders e banco em memória- Upload de arquivos com Storage, cache e tradução/localização
+- Relacionamentos Eloquent: `hasMany`, `belongsTo`, `belongsToMany` e eager loading com `with()` contra N+1
+- Form Requests, Policies/Gates para autorização e middleware de autenticação
+- API REST com Resources, paginação, status HTTP corretos e Sanctum para tokens
+- Filas (jobs), eventos/listeners, notificações e agendamento no scheduler
+- Testes Feature/Unit com factories, seeders e banco em memória
+- Upload de arquivos com Storage, cache e tradução/localização
 ```php
 <?php
 namespace App\Http\Controllers;
@@ -153,7 +171,12 @@ class PedidoController extends Controller
 ```
 
 ### Avançado
-- Performance: índices, query profiling, cache Redis, filas Horizon e Octane quando fizer sentido- Arquitetura: Actions/Services, DTOs, eventos de domínio e fronteiras claras sem overengineering- Segurança: CSRF, mass assignment, SQL injection via bindings, rate limiting e auditoria- Multi-tenancy, pagamentos com webhooks idempotentes e consistência transacional- Deploy: filas/workers supervisionados, zero-downtime, logs, Sentry e health checks- Pacotes e contribuição: service providers, config publicável e testes de integração
+- Performance: índices, query profiling, cache Redis, filas Horizon e Octane quando fizer sentido
+- Arquitetura: Actions/Services, DTOs, eventos de domínio e fronteiras claras sem overengineering
+- Segurança: CSRF, mass assignment, SQL injection via bindings, rate limiting e auditoria
+- Multi-tenancy, pagamentos com webhooks idempotentes e consistência transacional
+- Deploy: filas/workers supervisionados, zero-downtime, logs, Sentry e health checks
+- Pacotes e contribuição: service providers, config publicável e testes de integração
 ```php
 <?php
 use Illuminate\Support\Facades\DB;

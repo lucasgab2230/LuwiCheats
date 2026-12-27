@@ -13,7 +13,18 @@ contributors: [luwicheats, lucasgab2230]
 TypeORM mapeia tabelas para classes TypeScript com decorators e oferece Repository, QueryBuilder e migrations, sendo comum em projetos NestJS. Dá mais controle de SQL que o Prisma e cobre bancos variados, ao custo de mais configuração e armadilhas. Exige entender relação, cascade e transação para não apagar dado sem querer. Em projeto novo, compare com Prisma e Drizzle conforme o quanto o time quer SQL explícito.
 
 ## Conceitos que o mercado pede
-- **Entity e decorators**: @Entity, @Column, @PrimaryGeneratedColumn e @CreateDateColumn descrevem a tabela na classe.- **DataSource**: Configura banco, entidades e migrations; uma instância inicializada por aplicação.- **Repository**: API pronta como find, save, update e delete por entidade, obtida do DataSource.- **Active Record x Data Mapper**: Estender BaseEntity ou usar Repository separado; o segundo testa e organiza melhor.- **Relações**: @ManyToOne, @OneToMany, @OneToOne e @ManyToMany com @JoinColumn e tabela junção.- **Cascade e eager/lazy**: cascade propaga save/remove; eager sempre traz relação e lazy retorna Promise, ambos podem custar caro.- **N+1**: Acessar relação lazy em loop ou find sem relations gera query por item; use join no QueryBuilder.- **QueryBuilder**: Monta SQL fluente com joins, where parametrizado e getMany ou getRawMany.- **Migrations**: migration:generate compara entidade e banco; revise o SQL antes de migration:run.- **Transações**: dataSource.transaction ou QueryRunner manual com commit e rollback garantidos.- **synchronize**: Sincroniza schema automaticamente e pode dropar coluna; só em estudo local.- **Soft delete**: @DeleteDateColumn com softDelete esconde registro sem apagar fisicamente.
+- **Entity e decorators**: @Entity, @Column, @PrimaryGeneratedColumn e @CreateDateColumn descrevem a tabela na classe.
+- **DataSource**: Configura banco, entidades e migrations; uma instância inicializada por aplicação.
+- **Repository**: API pronta como find, save, update e delete por entidade, obtida do DataSource.
+- **Active Record x Data Mapper**: Estender BaseEntity ou usar Repository separado; o segundo testa e organiza melhor.
+- **Relações**: @ManyToOne, @OneToMany, @OneToOne e @ManyToMany com @JoinColumn e tabela junção.
+- **Cascade e eager/lazy**: cascade propaga save/remove; eager sempre traz relação e lazy retorna Promise, ambos podem custar caro.
+- **N+1**: Acessar relação lazy em loop ou find sem relations gera query por item; use join no QueryBuilder.
+- **QueryBuilder**: Monta SQL fluente com joins, where parametrizado e getMany ou getRawMany.
+- **Migrations**: migration:generate compara entidade e banco; revise o SQL antes de migration:run.
+- **Transações**: dataSource.transaction ou QueryRunner manual com commit e rollback garantidos.
+- **synchronize**: Sincroniza schema automaticamente e pode dropar coluna; só em estudo local.
+- **Soft delete**: @DeleteDateColumn com softDelete esconde registro sem apagar fisicamente.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -112,7 +123,11 @@ await dataSource.transaction(async (manager) => {
 ## Do básico ao avançado
 
 ### Básico
-- **DataSource**: concentra conexão, entidades e sincronização; em produção prefira migrações a `synchronize`.- **Entidades**: `@Entity`, `@PrimaryGeneratedColumn` e `@Column` mapeiam classe para tabela.- **Repository**: `find`, `findOneBy`, `save` e `delete` cobrem o CRUD sem SQL manual.- **Tipos de coluna**: declarar `type`, `length`, `nullable` e `unique` explicitamente evita surpresas.- **Datas automáticas**: `@CreateDateColumn` e `@UpdateDateColumn` registram criação e alteração.
+- **DataSource**: concentra conexão, entidades e sincronização; em produção prefira migrações a `synchronize`.
+- **Entidades**: `@Entity`, `@PrimaryGeneratedColumn` e `@Column` mapeiam classe para tabela.
+- **Repository**: `find`, `findOneBy`, `save` e `delete` cobrem o CRUD sem SQL manual.
+- **Tipos de coluna**: declarar `type`, `length`, `nullable` e `unique` explicitamente evita surpresas.
+- **Datas automáticas**: `@CreateDateColumn` e `@UpdateDateColumn` registram criação e alteração.
 ```ts
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from 'typeorm'
 
@@ -133,7 +148,11 @@ export class Produto {
 ```
 
 ### Intermediário
-- **Relacionamentos**: `@ManyToOne`, `@OneToMany` e `@ManyToMany` com `@JoinColumn`/`@JoinTable` quando necessário.- **QueryBuilder**: joins, filtros dinâmicos e seleção parcial com parâmetros nomeados, nunca concatenação.- **Transações**: `dataSource.transaction` garante tudo-ou-nada usando o `manager` transacional.- **Migrações**: gerar, revisar e rodar migrações versionadas em vez de alterar o banco na mão.- **Eager/lazy loading**: carregar relações sob demanda evita consultas pesadas e N+1 escondido.
+- **Relacionamentos**: `@ManyToOne`, `@OneToMany` e `@ManyToMany` com `@JoinColumn`/`@JoinTable` quando necessário.
+- **QueryBuilder**: joins, filtros dinâmicos e seleção parcial com parâmetros nomeados, nunca concatenação.
+- **Transações**: `dataSource.transaction` garante tudo-ou-nada usando o `manager` transacional.
+- **Migrações**: gerar, revisar e rodar migrações versionadas em vez de alterar o banco na mão.
+- **Eager/lazy loading**: carregar relações sob demanda evita consultas pesadas e N+1 escondido.
 ```ts
 const produtos = await produtoRepo
   .createQueryBuilder('p')
@@ -147,7 +166,11 @@ const produtos = await produtoRepo
 ```
 
 ### Avançado
-- **Performance**: índices com `@Index`, seleção de colunas, paginação por cursor e análise do SQL gerado.- **Concorrência**: locks pessimistas/otimistas com `@VersionColumn` para evitar sobrescrita silenciosa.- **Subscribers e listeners**: `@BeforeInsert` e subscribers para auditoria, com cuidado para não esconder regra de negócio.- **Múltiplos bancos**: DataSources separados para leitura/escrita ou contextos distintos.- **Testes**: banco efêmero/Testcontainers e transações revertidas para isolar cada teste.
+- **Performance**: índices com `@Index`, seleção de colunas, paginação por cursor e análise do SQL gerado.
+- **Concorrência**: locks pessimistas/otimistas com `@VersionColumn` para evitar sobrescrita silenciosa.
+- **Subscribers e listeners**: `@BeforeInsert` e subscribers para auditoria, com cuidado para não esconder regra de negócio.
+- **Múltiplos bancos**: DataSources separados para leitura/escrita ou contextos distintos.
+- **Testes**: banco efêmero/Testcontainers e transações revertidas para isolar cada teste.
 ```ts
 await dataSource.transaction(async (manager) => {
   const conta = await manager.findOne(Conta, {

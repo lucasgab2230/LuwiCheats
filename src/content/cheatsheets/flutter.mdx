@@ -13,7 +13,16 @@ contributors: [luwicheats, lucasgab2230]
 Flutter compila um único código Dart para Android, iOS, web e desktop desenhando a própria UI com widgets, o que dá consistência visual e hot reload rápido. É forte para MVP e produto mobile com equipe pequena e design customizado. Não use quando o app exige SDK nativo muito específico, tamanho mínimo crítico ou integração profunda com acessibilidade/aparência nativa sem esforço extra; nesses casos Kotlin/Swift pode compensar.
 
 ## Conceitos que o mercado pede
-- **Widget imutável**: Tudo é widget; StatelessWidget descreve UI a partir de parâmetros e StatefulWidget guarda State mutável com setState.- **Árvore e BuildContext**: Element tree reconcilia widgets; context localiza ancestrais como Theme, MediaQuery e Provider, e não deve ser usado após dispose/await sem mounted.- **Constraints**: Pai passa constraints, filho escolhe tamanho, pai posiciona; Expanded/Flexible só funcionam dentro de Row/Column/ScrollView com eixo limitado.- **Riverpod**: Providers declaram dependências fora da árvore, com ref.watch para reagir, ref.read para ação e ref.listen para efeito colateral.- **Bloc/Cubit**: Eventos entram, estados imutáveis saem via stream; Cubit simplifica com métodos, Bloc explicita eventos e facilita auditoria.- **Navegação**: Navigator 1.0 usa pilha imperativa; go_router usa rotas declarativas, deep link, redirect de auth e ShellRoute para bottom navigation.- **Async na UI**: FutureBuilder/StreamBuilder expõem waiting/error/data; em produção prefira estado no controller para testar e evitar refetch no rebuild.- **Keys e identidade**: ValueKey preserva estado em listas reordenáveis; sem key o Flutter reutiliza elemento por posição e mistura estado.- **Performance**: const, ListView.builder, RepaintBoundary e evitar rebuild da tela inteira; profile com DevTools, nunca julgue por debug.- **Platform channels**: MethodChannel/EventChannel chamam Kotlin/Swift; plugins encapsulam isso, mas versão e permissão nativa continuam sua responsabilidade.
+- **Widget imutável**: Tudo é widget; StatelessWidget descreve UI a partir de parâmetros e StatefulWidget guarda State mutável com setState.
+- **Árvore e BuildContext**: Element tree reconcilia widgets; context localiza ancestrais como Theme, MediaQuery e Provider, e não deve ser usado após dispose/await sem mounted.
+- **Constraints**: Pai passa constraints, filho escolhe tamanho, pai posiciona; Expanded/Flexible só funcionam dentro de Row/Column/ScrollView com eixo limitado.
+- **Riverpod**: Providers declaram dependências fora da árvore, com ref.watch para reagir, ref.read para ação e ref.listen para efeito colateral.
+- **Bloc/Cubit**: Eventos entram, estados imutáveis saem via stream; Cubit simplifica com métodos, Bloc explicita eventos e facilita auditoria.
+- **Navegação**: Navigator 1.0 usa pilha imperativa; go_router usa rotas declarativas, deep link, redirect de auth e ShellRoute para bottom navigation.
+- **Async na UI**: FutureBuilder/StreamBuilder expõem waiting/error/data; em produção prefira estado no controller para testar e evitar refetch no rebuild.
+- **Keys e identidade**: ValueKey preserva estado em listas reordenáveis; sem key o Flutter reutiliza elemento por posição e mistura estado.
+- **Performance**: const, ListView.builder, RepaintBoundary e evitar rebuild da tela inteira; profile com DevTools, nunca julgue por debug.
+- **Platform channels**: MethodChannel/EventChannel chamam Kotlin/Swift; plugins encapsulam isso, mas versão e permissão nativa continuam sua responsabilidade.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -104,7 +113,11 @@ final router = GoRouter(
 ## Do básico ao avançado
 
 ### Básico
-- Flutter usa Dart e tudo é widget: `MaterialApp`, `Scaffold`, `Text`, `Column`, `Row`.- `StatelessWidget` não tem estado próprio; `build` descreve a interface a partir das entradas.- `StatefulWidget` com `setState` reconstrói a tela quando um valor local muda.- `runApp(const MeuApp())` é o ponto de entrada em `main`.- Layout com `Padding`, `SizedBox`, `Expanded` e `ListView` cobre a maioria das telas.
+- Flutter usa Dart e tudo é widget: `MaterialApp`, `Scaffold`, `Text`, `Column`, `Row`.
+- `StatelessWidget` não tem estado próprio; `build` descreve a interface a partir das entradas.
+- `StatefulWidget` com `setState` reconstrói a tela quando um valor local muda.
+- `runApp(const MeuApp())` é o ponto de entrada em `main`.
+- Layout com `Padding`, `SizedBox`, `Expanded` e `ListView` cobre a maioria das telas.
 ```dart
 import 'package:flutter/material.dart';
 void main() => runApp(const MeuApp());
@@ -123,7 +136,11 @@ class MeuApp extends StatelessWidget {
 ```
 
 ### Intermediário
-- Navegação com `Navigator.push` e `MaterialPageRoute`, ou rotas nomeadas e `go_router`.- Formulários com `Form`, `TextFormField` e `validator` retornando mensagem ou `null`.- HTTP com pacote `http`: `FutureBuilder` trata estados de espera, erro e dados.- Modelos Dart com `fromJson` tipam respostas da API em vez de mapas soltos.- Estado compartilhado com `Provider`, `Riverpod` ou `Bloc`, conforme tamanho do app.
+- Navegação com `Navigator.push` e `MaterialPageRoute`, ou rotas nomeadas e `go_router`.
+- Formulários com `Form`, `TextFormField` e `validator` retornando mensagem ou `null`.
+- HTTP com pacote `http`: `FutureBuilder` trata estados de espera, erro e dados.
+- Modelos Dart com `fromJson` tipam respostas da API em vez de mapas soltos.
+- Estado compartilhado com `Provider`, `Riverpod` ou `Bloc`, conforme tamanho do app.
 ```dart
 class Contador extends StatefulWidget {
   const Contador({super.key});
@@ -144,7 +161,11 @@ class _ContadorState extends State<Contador> {
 ```
 
 ### Avançado
-- Arquitetura em camadas: tela, controller ou bloc, repository e fonte de dados.- `const` onde possível e listas com `ListView.builder` evitam rebuild e alocação desnecessários.- Persistência local com `shared_preferences` para simples e `drift` ou `sqflite` para relacional.- Testes de widget com `testWidgets`, `WidgetTester` e `pumpWidget`; golden tests para visual.- Build de release com ofuscação, flavors por ambiente e CI gerando APK, AAB e IPA.
+- Arquitetura em camadas: tela, controller ou bloc, repository e fonte de dados.
+- `const` onde possível e listas com `ListView.builder` evitam rebuild e alocação desnecessários.
+- Persistência local com `shared_preferences` para simples e `drift` ou `sqflite` para relacional.
+- Testes de widget com `testWidgets`, `WidgetTester` e `pumpWidget`; golden tests para visual.
+- Build de release com ofuscação, flavors por ambiente e CI gerando APK, AAB e IPA.
 ```dart
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';

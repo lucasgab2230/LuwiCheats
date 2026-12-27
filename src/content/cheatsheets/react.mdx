@@ -15,7 +15,16 @@ React renderiza UI a partir de estado: componente é função, props descem, eve
 
 ## Conceitos que o mercado pede
 
-- **Hooks e regras**: Chame hooks no topo, sempre na mesma ordem; custom hook extrai lógica reutilizável com prefixo use.- **useState e batching**: Atualizações são agrupadas; forma funcional setX(prev => ...) evita valor obsoleto em sequência.- **useEffect de verdade**: Sincroniza com sistema externo (assinatura, timer, DOM); cleanup desfaz. Não é para derivar estado.- **useMemo/useCallback/memo**: Otimização pontual com custo próprio; meça antes, compilador do React reduz a necessidade manual.- **Server vs Client Components**: Server: async, acessa banco e segredo, zero JS no cliente. Client: use client, hooks e eventos.- **Suspense e streaming**: Fallback por trecho enquanto dado carrega, sem travar a página inteira.- **React Query**: Cache de estado de servidor com queryKey, staleTime, invalidação após mutation e retry; não é Redux.- **Estado: onde mora**: Local no componente, URL para filtro/página, servidor no React Query, global só para tema/sessão.- **Keys e reconciliação**: Key estável identifica item entre renders; índice como key quebra estado ao reordenar.- **Testes**: Testing Library testa comportamento visível (getByRole), MSW mocka rede; nada de testar detalhe interno.
+- **Hooks e regras**: Chame hooks no topo, sempre na mesma ordem; custom hook extrai lógica reutilizável com prefixo use.
+- **useState e batching**: Atualizações são agrupadas; forma funcional setX(prev => ...) evita valor obsoleto em sequência.
+- **useEffect de verdade**: Sincroniza com sistema externo (assinatura, timer, DOM); cleanup desfaz. Não é para derivar estado.
+- **useMemo/useCallback/memo**: Otimização pontual com custo próprio; meça antes, compilador do React reduz a necessidade manual.
+- **Server vs Client Components**: Server: async, acessa banco e segredo, zero JS no cliente. Client: use client, hooks e eventos.
+- **Suspense e streaming**: Fallback por trecho enquanto dado carrega, sem travar a página inteira.
+- **React Query**: Cache de estado de servidor com queryKey, staleTime, invalidação após mutation e retry; não é Redux.
+- **Estado: onde mora**: Local no componente, URL para filtro/página, servidor no React Query, global só para tema/sessão.
+- **Keys e reconciliação**: Key estável identifica item entre renders; índice como key quebra estado ao reordenar.
+- **Testes**: Testing Library testa comportamento visível (getByRole), MSW mocka rede; nada de testar detalhe interno.
 ## Sintaxe e comandos essenciais
 
 | Item | O que faz |
@@ -119,7 +128,11 @@ export function ListaTarefas() {
 ## Do básico ao avançado
 
 ### Básico
-- Componentes são funções que retornam JSX; nome sempre com letra maiúscula- Props são somente leitura e fluem de pai para filho; `children` compõe layout- Estado com `useState` dispara nova renderização; nunca mute estado diretamente- Eventos em camelCase (`onClick`) recebem função, não o resultado da chamada- Listas usam `.map` com `key` estável e única, nunca o índice se a lista reordena
+- Componentes são funções que retornam JSX; nome sempre com letra maiúscula
+- Props são somente leitura e fluem de pai para filho; `children` compõe layout
+- Estado com `useState` dispara nova renderização; nunca mute estado diretamente
+- Eventos em camelCase (`onClick`) recebem função, não o resultado da chamada
+- Listas usam `.map` com `key` estável e única, nunca o índice se a lista reordena
 ```jsx
 import { useState } from "react";
 
@@ -134,7 +147,12 @@ export function Contador({ inicial = 0 }) {
 ```
 
 ### Intermediário
-- `useEffect` para sincronizar com sistemas externos, sempre com cleanup e deps corretas- Formulários controlados, validação e estados de loading/erro/sucesso- `useContext` + `useReducer` para estado global simples sem biblioteca- Busca de dados com cache: TanStack Query (`useQuery`, invalidação, staleTime)- Roteamento com React Router ou framework (Next.js), rotas aninhadas e loaders- Memoização pontual: `useMemo`, `useCallback` e `memo` só onde há custo medido
+- `useEffect` para sincronizar com sistemas externos, sempre com cleanup e deps corretas
+- Formulários controlados, validação e estados de loading/erro/sucesso
+- `useContext` + `useReducer` para estado global simples sem biblioteca
+- Busca de dados com cache: TanStack Query (`useQuery`, invalidação, staleTime)
+- Roteamento com React Router ou framework (Next.js), rotas aninhadas e loaders
+- Memoização pontual: `useMemo`, `useCallback` e `memo` só onde há custo medido
 ```jsx
 import { useQuery } from "@tanstack/react-query";
 
@@ -150,7 +168,12 @@ function Produtos() {
 ```
 
 ### Avançado
-- Server Components, streaming e Suspense: dados no servidor, interatividade no cliente- Concurrent rendering: `useTransition`, `useDeferredValue` e updates otimistas com `useOptimistic`- Performance: code splitting com `lazy`, virtualização de listas e análise de re-renders- Acessibilidade e testes: Testing Library por papel/texto, Playwright para E2E- Arquitetura: feature folders, design system, estado de servidor vs. estado de UI- TypeScript estrito: props tipadas, discriminated unions e generics em hooks customizados
+- Server Components, streaming e Suspense: dados no servidor, interatividade no cliente
+- Concurrent rendering: `useTransition`, `useDeferredValue` e updates otimistas com `useOptimistic`
+- Performance: code splitting com `lazy`, virtualização de listas e análise de re-renders
+- Acessibilidade e testes: Testing Library por papel/texto, Playwright para E2E
+- Arquitetura: feature folders, design system, estado de servidor vs. estado de UI
+- TypeScript estrito: props tipadas, discriminated unions e generics em hooks customizados
 ```jsx
 import { useOptimistic, useTransition } from "react";
 

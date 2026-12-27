@@ -41,3 +41,20 @@ contributors: [seu-usuario]
 2. Mantenha o mesmo `slug`, adicione `locale: "en"` ou `locale: "es"` e use o nível no idioma (`Beginner`/`Intermediate`/`Advanced` ou `Principiante`/`Intermedio`/`Avanzado`).
 3. Traduza título, descrição, categoria e corpo. Código e comandos não mudam; comentários do código podem ser traduzidos.
 4. Rode `npm run check` e `npm run build` e abra o pull request. Um cheatsheet traduzido por PR.
+
+## Mensagens de commit (Conventional Commits)
+
+Este projeto usa [Conventional Commits](https://www.conventionalcommits.org/pt-br/), validados automaticamente pelo Husky + Commitlint no hook `commit-msg`: se a mensagem estiver fora do padrão, o commit é barrado. O hook é ativado sozinho ao rodar `npm install` (script `prepare`).
+
+Formato: `tipo(escopo opcional): descrição curta no imperativo`
+
+Tipos mais usados aqui:
+
+- `feat:` funcionalidade nova (ex.: `feat: seletor de idioma PT/EN/ES`)
+- `fix:` correção (ex.: `fix: corrige listas colapsadas dos cheatsheets`)
+- `docs:` conteúdo/documentação (ex.: `docs: adiciona cheatsheet de Redis`)
+- `chore:` manutenção, dependências e ferramentas
+- `ci:` workflows do GitHub Actions
+- `refactor:`, `style:`, `test:`, `build:`, `perf:` conforme o caso
+
+Exemplos com escopo: `docs(react): atualiza exemplos de hooks`, `fix(i18n): corrige link do seletor de idioma`.

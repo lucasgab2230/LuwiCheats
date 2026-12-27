@@ -15,7 +15,16 @@ Markdown é texto puro legível que vira HTML: ideal para README, documentação
 
 ## Conceitos que o mercado pede
 
-- **CommonMark vs GFM**: CommonMark é a especificação base; GFM soma tabela, task list, autolink e nota de rodapé.- **Títulos e âncora**: # gera id automático no GitHub; link interno usa o título em minúsculas com hífen.- **Ênfase e código inline**: **negrito**, *itálico* e crase para código; underscore no meio de palavra pode virar itálico.- **Bloco de código**: Cerca com três crases e linguagem ativa destaque de sintaxe e botão de copiar.- **Links e imagens**: Texto entre colchetes e URL entre parênteses; imagem leva ! antes e alt descritivo.- **Link de referência**: Define a URL no fim do arquivo e mantém o parágrafo limpo em texto longo.- **Tabela GFM**: Cabeçalho, linha de hífens com alinhamento por dois-pontos e pipe escapado dentro da célula.- **Lista de tarefas**: - [ ] e - [x] viram checkbox em issue e pull request do GitHub.- **Alertas do GitHub**: Blockquote com [!NOTE], [!TIP], [!WARNING] ganha destaque visual.- **Frontmatter**: Bloco YAML entre --- no topo não é Markdown padrão; quem lê é o gerador (Astro, Hugo, Jekyll).
+- **CommonMark vs GFM**: CommonMark é a especificação base; GFM soma tabela, task list, autolink e nota de rodapé.
+- **Títulos e âncora**: # gera id automático no GitHub; link interno usa o título em minúsculas com hífen.
+- **Ênfase e código inline**: **negrito**, *itálico* e crase para código; underscore no meio de palavra pode virar itálico.
+- **Bloco de código**: Cerca com três crases e linguagem ativa destaque de sintaxe e botão de copiar.
+- **Links e imagens**: Texto entre colchetes e URL entre parênteses; imagem leva ! antes e alt descritivo.
+- **Link de referência**: Define a URL no fim do arquivo e mantém o parágrafo limpo em texto longo.
+- **Tabela GFM**: Cabeçalho, linha de hífens com alinhamento por dois-pontos e pipe escapado dentro da célula.
+- **Lista de tarefas**: - [ ] e - [x] viram checkbox em issue e pull request do GitHub.
+- **Alertas do GitHub**: Blockquote com [!NOTE], [!TIP], [!WARNING] ganha destaque visual.
+- **Frontmatter**: Bloco YAML entre --- no topo não é Markdown padrão; quem lê é o gerador (Astro, Hugo, Jekyll).
 ## Sintaxe e comandos essenciais
 
 | Item | O que faz |
@@ -89,7 +98,12 @@ Consulte o [guia] antes de abrir issue.
 ## Do básico ao avançado
 
 ### Básico
-- Títulos com `#` até `######`, parágrafos separados por linha em branco e ênfase com `**negrito**` e `*itálico*`- Listas com `-` ou `1.`, subitens indentados e checklist com `- [ ]`- Links no formato `[texto](url)` e imagens `![alt](url)` com texto alternativo descritivo- Código inline entre crases e blocos cercados com a linguagem para destaque de sintaxe- Citação com `>` e linha horizontal com `---`- Escape de caracteres especiais com barra invertida quando necessário
+- Títulos com `#` até `######`, parágrafos separados por linha em branco e ênfase com `**negrito**` e `*itálico*`
+- Listas com `-` ou `1.`, subitens indentados e checklist com `- [ ]`
+- Links no formato `[texto](url)` e imagens `![alt](url)` com texto alternativo descritivo
+- Código inline entre crases e blocos cercados com a linguagem para destaque de sintaxe
+- Citação com `>` e linha horizontal com `---`
+- Escape de caracteres especiais com barra invertida quando necessário
 ```markdown
 # Título do projeto
 
@@ -108,7 +122,12 @@ Um parágrafo com **negrito**, *itálico* e `código inline`.
 ```
 
 ### Intermediário
-- Tabelas com alinhamento, cuidado com o caractere pipe dentro de células- Links de referência e âncoras para seções do próprio documento- Notas de rodapé em renderizadores que suportam, ex.: GitHub- HTML embutido pontual para detalhes recolhíveis, sabendo que nem todo lugar aceita- Diagramas Mermaid em bloco `mermaid` onde há suporte- README eficaz: instalação, uso, exemplo mínimo, contribuição e licença
+- Tabelas com alinhamento, cuidado com o caractere pipe dentro de células
+- Links de referência e âncoras para seções do próprio documento
+- Notas de rodapé em renderizadores que suportam, ex.: GitHub
+- HTML embutido pontual para detalhes recolhíveis, sabendo que nem todo lugar aceita
+- Diagramas Mermaid em bloco `mermaid` onde há suporte
+- README eficaz: instalação, uso, exemplo mínimo, contribuição e licença
 ```markdown
 | Recurso | Grátis | Pago |
 | :--- | :---: | ---: |
@@ -124,7 +143,12 @@ Conteúdo escondido até clicar.
 ```
 
 ### Avançado
-- CommonMark x GitHub Flavored Markdown: saiba qual sabor o destino usa antes de escrever- Frontmatter YAML em geradores de site, tabelas de conteúdo automáticas e includes- Acessibilidade: hierarquia de títulos sem pular níveis, alt text e link com texto significativo- Lint e formatação com markdownlint/Prettier e verificação de links no CI- Documentação como código: versionar, revisar em PR e testar exemplos executáveis- MDX e componentes quando Markdown puro não basta, com cuidado com chaves e tags
+- CommonMark x GitHub Flavored Markdown: saiba qual sabor o destino usa antes de escrever
+- Frontmatter YAML em geradores de site, tabelas de conteúdo automáticas e includes
+- Acessibilidade: hierarquia de títulos sem pular níveis, alt text e link com texto significativo
+- Lint e formatação com markdownlint/Prettier e verificação de links no CI
+- Documentação como código: versionar, revisar em PR e testar exemplos executáveis
+- MDX e componentes quando Markdown puro não basta, com cuidado com chaves e tags
 ```markdown
 ---
 title: Guia de início

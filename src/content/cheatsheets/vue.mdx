@@ -15,7 +15,16 @@ Vue combina template declarativo com reatividade fina: mudou o dado, atualiza s�
 
 ## Conceitos que o mercado pede
 
-- **Reatividade ref vs reactive**: ref embrulha valor em .value e funciona para primitivo; reactive é proxy de objeto e perde reatividade ao desestruturar.- **computed**: Valor derivado com cache; getter puro, sem efeito colateral. watch é para reagir com ação.- **watch e watchEffect**: watch observa fonte específica com valor antigo/novo; cleanup cancela busca anterior.- **Props, emits e v-model**: Props descem e são somente leitura; filho avisa com emit; defineModel simplifica v-model de componente.- **Slots**: Conteúdo passado pelo pai, inclusive slot nomeado e scoped slot que recebe dado do filho.- **Composables**: Função useX encapsula estado e efeito reutilizável, equivalente ao custom hook do React.- **Pinia**: Store oficial com state, getters e actions, tipada e sem mutations do Vuex.- **Vue Router**: Rotas com lazy loading, guards de autenticação e parâmetros tipados.- **Ciclo de vida**: onMounted acessa DOM, onUnmounted limpa listener/timer; setup roda antes da montagem.- **Nuxt e SSR**: Renderização no servidor com hidratação; cuidado com window/document fora de onMounted.
+- **Reatividade ref vs reactive**: ref embrulha valor em .value e funciona para primitivo; reactive é proxy de objeto e perde reatividade ao desestruturar.
+- **computed**: Valor derivado com cache; getter puro, sem efeito colateral. watch é para reagir com ação.
+- **watch e watchEffect**: watch observa fonte específica com valor antigo/novo; cleanup cancela busca anterior.
+- **Props, emits e v-model**: Props descem e são somente leitura; filho avisa com emit; defineModel simplifica v-model de componente.
+- **Slots**: Conteúdo passado pelo pai, inclusive slot nomeado e scoped slot que recebe dado do filho.
+- **Composables**: Função useX encapsula estado e efeito reutilizável, equivalente ao custom hook do React.
+- **Pinia**: Store oficial com state, getters e actions, tipada e sem mutations do Vuex.
+- **Vue Router**: Rotas com lazy loading, guards de autenticação e parâmetros tipados.
+- **Ciclo de vida**: onMounted acessa DOM, onUnmounted limpa listener/timer; setup roda antes da montagem.
+- **Nuxt e SSR**: Renderização no servidor com hidratação; cuidado com window/document fora de onMounted.
 ## Sintaxe e comandos essenciais
 
 | Item | O que faz |
@@ -103,7 +112,11 @@ defineProps<{ rotulo: string; erro?: string }>();
 ## Do básico ao avançado
 
 ### Básico
-- **Single File Components**: arquivos `.vue` juntam `template`, `script` e `style` do componente.- **Reatividade**: `ref` para valores e `reactive` para objetos; o template atualiza sozinho ao mudar.- **Diretivas**: `v-if`, `v-for` com `:key`, `v-model` e atalhos `:` para bind e `@` para eventos.- **Props e emits**: dados descem por props tipadas e eventos sobem com `defineEmits`.- **Computed**: valores derivados com cache, preferíveis a métodos chamados no template.
+- **Single File Components**: arquivos `.vue` juntam `template`, `script` e `style` do componente.
+- **Reatividade**: `ref` para valores e `reactive` para objetos; o template atualiza sozinho ao mudar.
+- **Diretivas**: `v-if`, `v-for` com `:key`, `v-model` e atalhos `:` para bind e `@` para eventos.
+- **Props e emits**: dados descem por props tipadas e eventos sobem com `defineEmits`.
+- **Computed**: valores derivados com cache, preferíveis a métodos chamados no template.
 ```vue
 <script setup lang="ts">
 import { ref, computed } from 'vue'
@@ -120,7 +133,11 @@ const dobro = computed(() => contador.value * 2)
 ```
 
 ### Intermediário
-- **Composables**: extrair lógica reutilizável `useFetch`, `useLocalStorage` usando Composition API.- **Ciclo de vida**: `onMounted` para efeitos no cliente e limpeza em `onUnmounted`.- **Vue Router**: rotas aninhadas, parâmetros, guards de navegação e lazy loading de páginas.- **Formulários**: `v-model` em componentes customizados e validação antes do envio.- **Slots**: conteúdo projetado pelo pai, incluindo scoped slots para listas customizáveis.
+- **Composables**: extrair lógica reutilizável `useFetch`, `useLocalStorage` usando Composition API.
+- **Ciclo de vida**: `onMounted` para efeitos no cliente e limpeza em `onUnmounted`.
+- **Vue Router**: rotas aninhadas, parâmetros, guards de navegação e lazy loading de páginas.
+- **Formulários**: `v-model` em componentes customizados e validação antes do envio.
+- **Slots**: conteúdo projetado pelo pai, incluindo scoped slots para listas customizáveis.
 ```vue
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
@@ -148,7 +165,11 @@ onMounted(async () => {
 ```
 
 ### Avançado
-- **Pinia**: stores tipadas para estado global, com actions assíncronas e devtools.- **SSR/Nuxt**: renderização no servidor, hidratação e cuidado com APIs só de navegador.- **Performance**: `v-memo`, virtualização de listas longas e code splitting por rota.- **TypeScript avançado**: generics em componentes e props com `defineProps<T>()` e defaults.- **Testes**: Vitest + Vue Test Utils para componente e Playwright para fluxo ponta a ponta.
+- **Pinia**: stores tipadas para estado global, com actions assíncronas e devtools.
+- **SSR/Nuxt**: renderização no servidor, hidratação e cuidado com APIs só de navegador.
+- **Performance**: `v-memo`, virtualização de listas longas e code splitting por rota.
+- **TypeScript avançado**: generics em componentes e props com `defineProps<T>()` e defaults.
+- **Testes**: Vitest + Vue Test Utils para componente e Playwright para fluxo ponta a ponta.
 ```ts
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'

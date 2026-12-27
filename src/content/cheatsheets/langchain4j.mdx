@@ -13,7 +13,15 @@ contributors: [luwicheats, lucasgab2230]
 LangChain4j traz para Java os padrões de aplicações com LLM: modelo de chat, AI Services declarativos, tools, memória e RAG. Use para assistentes, extração estruturada e busca semântica dentro de sistema Java existente, sem criar microsserviço Python só para isso. Não use LLM onde regra determinística, SQL ou busca textual simples resolvem com custo e previsibilidade melhores. A API evolui rápido entre versões, então confira nomes de classes na documentação da versão que o projeto usa.
 
 ## Conceitos que o mercado pede
-- **Modelo de chat**: abstração sobre OpenAI, Anthropic, Ollama e outros, com temperatura e timeout configuráveis.- **AI Services**: interface anotada com `@SystemMessage` e `@UserMessage`, implementação gerada pela biblioteca.- **Saída estruturada**: retorno como POJO/record ou enum, parseado e validado em vez de texto livre frágil.- **Tools**: métodos `@Tool` que o modelo pode chamar, ex. consultar pedido, com descrição clara dos parâmetros.- **Chat memory**: janela de mensagens por conversa, identificada por usuário/sessão para não misturar contextos.- **Embeddings**: vetor semântico de texto gerado por modelo de embedding, com dimensão fixa por modelo.- **Embedding store**: banco vetorial como pgvector, Milvus ou em memória para protótipo.- **RAG**: fatiar documento, embeddar, recuperar trechos relevantes e injetar no prompt com citação da fonte.- **Guardrails e avaliação**: validar entrada/saída, limitar tool perigosa e medir qualidade com conjunto de perguntas.
+- **Modelo de chat**: abstração sobre OpenAI, Anthropic, Ollama e outros, com temperatura e timeout configuráveis.
+- **AI Services**: interface anotada com `@SystemMessage` e `@UserMessage`, implementação gerada pela biblioteca.
+- **Saída estruturada**: retorno como POJO/record ou enum, parseado e validado em vez de texto livre frágil.
+- **Tools**: métodos `@Tool` que o modelo pode chamar, ex. consultar pedido, com descrição clara dos parâmetros.
+- **Chat memory**: janela de mensagens por conversa, identificada por usuário/sessão para não misturar contextos.
+- **Embeddings**: vetor semântico de texto gerado por modelo de embedding, com dimensão fixa por modelo.
+- **Embedding store**: banco vetorial como pgvector, Milvus ou em memória para protótipo.
+- **RAG**: fatiar documento, embeddar, recuperar trechos relevantes e injetar no prompt com citação da fonte.
+- **Guardrails e avaliação**: validar entrada/saída, limitar tool perigosa e medir qualidade com conjunto de perguntas.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -82,7 +90,12 @@ var retriever = EmbeddingStoreContentRetriever.builder()
 ## Do básico ao avançado
 
 ### Básico
-- Biblioteca Java para integrar LLMs: modelos de chat, mensagens de sistema/usuário e respostas- Dependências Maven/Gradle do provedor escolhido e chave de API via variável de ambiente- `ChatLanguageModel` (versões recentes podem usar nomes de interface atualizados; confira a versão) e chamada síncrona simples- Prompt claro: instrução, contexto, formato de saída e exemplos (few-shot)- Temperatura baixa para respostas previsíveis, alta para criatividade- Nunca exponha a chave no código nem no repositório
+- Biblioteca Java para integrar LLMs: modelos de chat, mensagens de sistema/usuário e respostas
+- Dependências Maven/Gradle do provedor escolhido e chave de API via variável de ambiente
+- `ChatLanguageModel` (versões recentes podem usar nomes de interface atualizados; confira a versão) e chamada síncrona simples
+- Prompt claro: instrução, contexto, formato de saída e exemplos (few-shot)
+- Temperatura baixa para respostas previsíveis, alta para criatividade
+- Nunca exponha a chave no código nem no repositório
 ```java
 import dev.langchain4j.model.openai.OpenAiChatModel;
 
@@ -100,7 +113,12 @@ public class Ola {
 ```
 
 ### Intermediário
-- AI Services: interface anotada com `@SystemMessage` e `@UserMessage`, implementação gerada pela lib- Memória de conversa com janela de mensagens para manter contexto sem estourar tokens- Saída estruturada: mapear resposta para record/POJO e validar antes de usar- RAG básico: embeddings, busca vetorial e injeção de trechos relevantes no prompt- Ferramentas (tools/function calling) para o modelo pedir ações do seu código- Testes com modelo fake/mock e avaliação de prompts com casos fixos
+- AI Services: interface anotada com `@SystemMessage` e `@UserMessage`, implementação gerada pela lib
+- Memória de conversa com janela de mensagens para manter contexto sem estourar tokens
+- Saída estruturada: mapear resposta para record/POJO e validar antes de usar
+- RAG básico: embeddings, busca vetorial e injeção de trechos relevantes no prompt
+- Ferramentas (tools/function calling) para o modelo pedir ações do seu código
+- Testes com modelo fake/mock e avaliação de prompts com casos fixos
 ```java
 import dev.langchain4j.service.*;
 
@@ -115,7 +133,12 @@ interface Assistente {
 ```
 
 ### Avançado
-- RAG em produção: chunking, re-ranking, filtros por metadado, citações e avaliação de recuperação- Agentes com ferramentas, limites de passos, timeout, retry e fallback de provedor/modelo- Observabilidade: tokens, custo, latência, tracing de prompts com dados sensíveis mascarados- Segurança: prompt injection, validação de saída, permissões por ferramenta e human-in-the-loop- Integração Spring Boot/Quarkus, streaming de tokens e cache de respostas/embedding- Guardrails: moderação, limites por usuário e testes de regressão de qualidade
+- RAG em produção: chunking, re-ranking, filtros por metadado, citações e avaliação de recuperação
+- Agentes com ferramentas, limites de passos, timeout, retry e fallback de provedor/modelo
+- Observabilidade: tokens, custo, latência, tracing de prompts com dados sensíveis mascarados
+- Segurança: prompt injection, validação de saída, permissões por ferramenta e human-in-the-loop
+- Integração Spring Boot/Quarkus, streaming de tokens e cache de respostas/embedding
+- Guardrails: moderação, limites por usuário e testes de regressão de qualidade
 ```java
 import dev.langchain4j.service.*;
 import dev.langchain4j.agent.tool.Tool;

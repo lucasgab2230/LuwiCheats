@@ -13,7 +13,16 @@ contributors: [luwicheats, lucasgab2230]
 Java é a base de sistemas corporativos, APIs com Spring/Quarkus, dados e agora também aplicações de IA com LangChain4j. Use quando precisa de ecossistema maduro, desempenho previsível e contratação ampla no Brasil. Não é a escolha mais leve para script rápido nem para front-end, e projeto legado em Java 8 exige plano de atualização. Em entrevista, dominar JVM, coleções, concorrência e recursos do Java 17/21 separa candidato de quem só conhece sintaxe antiga.
 
 ## Conceitos que o mercado pede
-- **JDK, JRE e JVM**: JDK compila e depura, JVM executa bytecode com JIT e garbage collector.- **Garbage collectors**: G1 é padrão equilibrado, ZGC busca pausas baixíssimas em heaps grandes.- **Records**: portadores imutáveis de dados com `equals`, `hashCode` e `toString` gerados.- **Sealed classes e pattern matching**: hierarquia fechada e `switch` exaustivo por tipo, sem `default` esquecido.- **Streams e lambdas**: `map`, `filter`, `collect`, com atenção a efeito colateral e paralelismo indevido.- **Optional**: retorno que pode estar vazio, nunca parâmetro nem campo de entidade JPA.- **Generics e type erasure**: segurança em compilação, sem tipo genérico disponível em runtime sem truque.- **Virtual threads (Java 21)**: milhões de threads leves para I/O bloqueante, sem reescrever para reativo.- **equals/hashCode e imutabilidade**: contrato essencial para `HashMap`, `HashSet` e chaves de cache.- **Checked vs. unchecked exceptions**: recuperação esperada versus erro de programação ou infraestrutura.
+- **JDK, JRE e JVM**: JDK compila e depura, JVM executa bytecode com JIT e garbage collector.
+- **Garbage collectors**: G1 é padrão equilibrado, ZGC busca pausas baixíssimas em heaps grandes.
+- **Records**: portadores imutáveis de dados com `equals`, `hashCode` e `toString` gerados.
+- **Sealed classes e pattern matching**: hierarquia fechada e `switch` exaustivo por tipo, sem `default` esquecido.
+- **Streams e lambdas**: `map`, `filter`, `collect`, com atenção a efeito colateral e paralelismo indevido.
+- **Optional**: retorno que pode estar vazio, nunca parâmetro nem campo de entidade JPA.
+- **Generics e type erasure**: segurança em compilação, sem tipo genérico disponível em runtime sem truque.
+- **Virtual threads (Java 21)**: milhões de threads leves para I/O bloqueante, sem reescrever para reativo.
+- **equals/hashCode e imutabilidade**: contrato essencial para `HashMap`, `HashSet` e chaves de cache.
+- **Checked vs. unchecked exceptions**: recuperação esperada versus erro de programação ou infraestrutura.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -72,7 +81,12 @@ try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
 ## Do básico ao avançado
 
 ### Básico
-- Tipos primitivos (`int`, `double`, `boolean`, `char`) x objetos e `String` imutável; conversão com cast e autoboxing para `Integer`- Classes, objetos, construtores, encapsulamento com `private` e getters/setters, e palavra-chave `static`- Controle de fluxo: `if/else`, `switch` expression, `for`, `while` e `for-each`- Arrays e coleções iniciais: `ArrayList<String>`, `HashMap<String, Integer>` e iteração segura- Tratamento básico de exceções com `try/catch/finally` e diferença entre checked e unchecked- Entrada/saída no console e formatação com `System.out.printf`
+- Tipos primitivos (`int`, `double`, `boolean`, `char`) x objetos e `String` imutável; conversão com cast e autoboxing para `Integer`
+- Classes, objetos, construtores, encapsulamento com `private` e getters/setters, e palavra-chave `static`
+- Controle de fluxo: `if/else`, `switch` expression, `for`, `while` e `for-each`
+- Arrays e coleções iniciais: `ArrayList<String>`, `HashMap<String, Integer>` e iteração segura
+- Tratamento básico de exceções com `try/catch/finally` e diferença entre checked e unchecked
+- Entrada/saída no console e formatação com `System.out.printf`
 ```java
 import java.util.*;
 
@@ -91,7 +105,12 @@ public class Main {
 ```
 
 ### Intermediário
-- Orientação a objetos real: herança, polimorfismo, interfaces, classes abstratas e composição preferível à herança- Generics com limites (`<T extends Number>`), wildcards (`? super T`) e type erasure- Streams e lambdas: `filter`, `map`, `collect`, `Optional<T>` para evitar `null`- Igualdade e ordenação: `equals`/`hashCode`, `Comparable` e `Comparator`- Arquivos com NIO.2 (`Path`, `Files.readString`, `Files.writeString`) e try-with-resources- Testes com JUnit 5, mocks com Mockito e build com Maven/Gradle
+- Orientação a objetos real: herança, polimorfismo, interfaces, classes abstratas e composição preferível à herança
+- Generics com limites (`<T extends Number>`), wildcards (`? super T`) e type erasure
+- Streams e lambdas: `filter`, `map`, `collect`, `Optional<T>` para evitar `null`
+- Igualdade e ordenação: `equals`/`hashCode`, `Comparable` e `Comparator`
+- Arquivos com NIO.2 (`Path`, `Files.readString`, `Files.writeString`) e try-with-resources
+- Testes com JUnit 5, mocks com Mockito e build com Maven/Gradle
 ```java
 import java.util.*;
 import java.util.stream.Collectors;
@@ -111,7 +130,12 @@ public class Relatorio {
 ```
 
 ### Avançado
-- Concorrência moderna: `ExecutorService`, `CompletableFuture`, virtual threads (Java 21) e `synchronized`/`Lock`- Memória e JVM: heap, stack, GC (G1/ZGC), flags `-Xmx` e análise com JFR/VisualVM- Reflection, annotations customizadas e processamento em tempo de compilação- Padrões em produção: injeção de dependência, SOLID, arquitetura hexagonal e mensageria idempotente- Performance: evitar boxing em loops quentes, `StringBuilder`, profiling antes de otimizar- Segurança: validação de entrada, `PreparedStatement`, secrets fora do código e atualização do JDK
+- Concorrência moderna: `ExecutorService`, `CompletableFuture`, virtual threads (Java 21) e `synchronized`/`Lock`
+- Memória e JVM: heap, stack, GC (G1/ZGC), flags `-Xmx` e análise com JFR/VisualVM
+- Reflection, annotations customizadas e processamento em tempo de compilação
+- Padrões em produção: injeção de dependência, SOLID, arquitetura hexagonal e mensageria idempotente
+- Performance: evitar boxing em loops quentes, `StringBuilder`, profiling antes de otimizar
+- Segurança: validação de entrada, `PreparedStatement`, secrets fora do código e atualização do JDK
 ```java
 import java.util.concurrent.*;
 

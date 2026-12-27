@@ -15,7 +15,20 @@ App Router é o sistema de rotas do Next.js baseado no diretório `app/`. Ele co
 
 ## Conceitos que o mercado pede
 
-- **`page.tsx`**: define a UI pública de uma rota.- **`layout.tsx`**: envolve páginas filhas e preserva estado durante navegação entre segmentos.- **`loading.tsx` e `error.tsx`**: fornecem fallback e fronteira de erro para o segmento.- **`not-found.tsx`**: define interface para recurso ou rota não encontrada.- **Segmentos dinâmicos**: `[id]` corresponde a parâmetro; `[...slug]` captura segmentos múltiplos.- **Route Groups**: `(grupo)` organizam estrutura sem entrar na URL.- **Private folders**: `_pasta` marca implementação não roteável, conforme convenção da versão.- **Server Components**: padrão; acessam recursos do servidor e não enviam código do componente ao browser.- **`'use client'`**: cria fronteira cliente para eventos e hooks; props precisam ser serializáveis.- **Server Actions**: funções assíncronas marcadas `'use server'` para mutações; ainda exigem validação e autorização.- **Route Handlers**: `route.ts` expõe handlers HTTP como `GET` e `POST`.- **Metadata**: exporte `metadata` ou `generateMetadata` para título e informações de SEO.- **Navegação**: use `Link` para navegação interna e `redirect`/`notFound` nos fluxos do servidor.- **Cache e revalidação**: configure conforme o comportamento necessário e a versão; não dependa de defaults presumidos.
+- **`page.tsx`**: define a UI pública de uma rota.
+- **`layout.tsx`**: envolve páginas filhas e preserva estado durante navegação entre segmentos.
+- **`loading.tsx` e `error.tsx`**: fornecem fallback e fronteira de erro para o segmento.
+- **`not-found.tsx`**: define interface para recurso ou rota não encontrada.
+- **Segmentos dinâmicos**: `[id]` corresponde a parâmetro; `[...slug]` captura segmentos múltiplos.
+- **Route Groups**: `(grupo)` organizam estrutura sem entrar na URL.
+- **Private folders**: `_pasta` marca implementação não roteável, conforme convenção da versão.
+- **Server Components**: padrão; acessam recursos do servidor e não enviam código do componente ao browser.
+- **`'use client'`**: cria fronteira cliente para eventos e hooks; props precisam ser serializáveis.
+- **Server Actions**: funções assíncronas marcadas `'use server'` para mutações; ainda exigem validação e autorização.
+- **Route Handlers**: `route.ts` expõe handlers HTTP como `GET` e `POST`.
+- **Metadata**: exporte `metadata` ou `generateMetadata` para título e informações de SEO.
+- **Navegação**: use `Link` para navegação interna e `redirect`/`notFound` nos fluxos do servidor.
+- **Cache e revalidação**: configure conforme o comportamento necessário e a versão; não dependa de defaults presumidos.
 ## Sintaxe e comandos essenciais
 
 | Item | O que faz |
@@ -75,7 +88,10 @@ export default async function ProductPage({ params }: Props) {
 
 ### Básico
 
-- Mapeie pastas de `app/` para segmentos de URL e reconheça os arquivos especiais.- Implemente layout compartilhado e páginas com Server Component por padrão.- Use `Link` para navegação e arquivos `loading`, `error` e `not-found` onde fizer sentido.- Separe código de acesso a dados do componente visual.
+- Mapeie pastas de `app/` para segmentos de URL e reconheça os arquivos especiais.
+- Implemente layout compartilhado e páginas com Server Component por padrão.
+- Use `Link` para navegação e arquivos `loading`, `error` e `not-found` onde fizer sentido.
+- Separe código de acesso a dados do componente visual.
 ```text
 app/
   layout.tsx
@@ -88,10 +104,16 @@ app/
 
 ### Intermediário
 
-- Crie Client Component pequeno para formulário ou interação, passando dados serializáveis.- Valide Server Action e Route Handler no servidor, sem confiar em estado da UI.- Use metadata por rota e `generateMetadata` quando depender de dado.- Defina cache e revalidação por fonte de dados e verifique os resultados com build de produção.
+- Crie Client Component pequeno para formulário ou interação, passando dados serializáveis.
+- Valide Server Action e Route Handler no servidor, sem confiar em estado da UI.
+- Use metadata por rota e `generateMetadata` quando depender de dado.
+- Defina cache e revalidação por fonte de dados e verifique os resultados com build de produção.
 ### Avançado
 
-- Projete streaming com Suspense em torno de trechos que carregam independentemente.- Use layouts aninhados para persistência de UI sem duplicar fetch desnecessário.- Trate erros por segmento e não exponha detalhes internos na resposta.- Revise barreiras de runtime, caching e invalidação após mutações em fluxos de escrita.
+- Projete streaming com Suspense em torno de trechos que carregam independentemente.
+- Use layouts aninhados para persistência de UI sem duplicar fetch desnecessário.
+- Trate erros por segmento e não exponha detalhes internos na resposta.
+- Revise barreiras de runtime, caching e invalidação após mutações em fluxos de escrita.
 ## Checklist de produção e entrevista
 
 - [ ] Estrutura de pastas mapeia URLs esperadas e não expõe arquivos internos

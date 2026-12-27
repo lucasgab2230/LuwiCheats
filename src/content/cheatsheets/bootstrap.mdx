@@ -15,7 +15,16 @@ Bootstrap é um toolkit frontend com CSS, sistema de grid, utilitários e compon
 
 ## Conceitos que o mercado pede
 
-- **Containers**: `.container`, `.container-fluid` e variantes definem largura e alinhamento do conteúdo.- **Grid**: linhas `.row` e colunas `.col-*` usam breakpoints responsivos.- **Breakpoints**: sufixos como `sm`, `md`, `lg`, `xl` e `xxl` aplicam regras a partir de larguras definidas.- **Utilities**: classes para display, espaçamento, cor, tipografia e alinhamento reduzem CSS repetido.- **Componentes**: navbar, modal, accordion e dropdown seguem estrutura e atributos documentados.- **JavaScript**: componentes interativos podem usar plugins via data attributes ou API JavaScript; alguns exigem Popper.- **Sass e temas**: variáveis Sass permitem customizar Bootstrap antes de compilar CSS.- **Acessibilidade**: estrutura, labels, foco, teclado e contraste continuam sendo responsabilidade do app.- **CSS customizado**: prefira classes semânticas e tokens de design a sobrescrever seletor interno globalmente.- **Importação**: escolha bundle completo ou componentes necessários conforme tooling e necessidade de tamanho.
+- **Containers**: `.container`, `.container-fluid` e variantes definem largura e alinhamento do conteúdo.
+- **Grid**: linhas `.row` e colunas `.col-*` usam breakpoints responsivos.
+- **Breakpoints**: sufixos como `sm`, `md`, `lg`, `xl` e `xxl` aplicam regras a partir de larguras definidas.
+- **Utilities**: classes para display, espaçamento, cor, tipografia e alinhamento reduzem CSS repetido.
+- **Componentes**: navbar, modal, accordion e dropdown seguem estrutura e atributos documentados.
+- **JavaScript**: componentes interativos podem usar plugins via data attributes ou API JavaScript; alguns exigem Popper.
+- **Sass e temas**: variáveis Sass permitem customizar Bootstrap antes de compilar CSS.
+- **Acessibilidade**: estrutura, labels, foco, teclado e contraste continuam sendo responsabilidade do app.
+- **CSS customizado**: prefira classes semânticas e tokens de design a sobrescrever seletor interno globalmente.
+- **Importação**: escolha bundle completo ou componentes necessários conforme tooling e necessidade de tamanho.
 ## Sintaxe e comandos essenciais
 
 | Item | O que faz |
@@ -92,10 +101,16 @@ Modal Bootstrap 5:
 
 ### Básico
 
-- Inclua o CSS Bootstrap na página ou bundle do app e use uma versão consistente.- Estruture layout com container, row e colunas responsivas.- Aplique utilities para espaçamento e alinhamento sem substituir HTML semântico.- Teste mobile, teclado e estados de foco.
+- Inclua o CSS Bootstrap na página ou bundle do app e use uma versão consistente.
+- Estruture layout com container, row e colunas responsivas.
+- Aplique utilities para espaçamento e alinhamento sem substituir HTML semântico.
+- Teste mobile, teclado e estados de foco.
 ### Intermediário
 
-- Use componentes oficiais com markup e atributos da mesma versão do framework.- Carregue o JavaScript necessário somente para componentes interativos usados.- Faça formulários com labels, mensagens de erro associadas e estados acessíveis.- Crie classes do projeto para conceitos de domínio em vez de espalhar sobrescritas ad hoc.
+- Use componentes oficiais com markup e atributos da mesma versão do framework.
+- Carregue o JavaScript necessário somente para componentes interativos usados.
+- Faça formulários com labels, mensagens de erro associadas e estados acessíveis.
+- Crie classes do projeto para conceitos de domínio em vez de espalhar sobrescritas ad hoc.
 ```scss
 // app.scss
 $primary: #0b6e4f;
@@ -106,7 +121,10 @@ $enable-rounded: true;
 
 ### Avançado
 
-- Personalize tema com Sass variables ou CSS variables suportadas pela versão.- Importe módulos específicos quando o bundler permitir e valide o bundle produzido.- Revise contrastes, ordem de foco, foco do modal e suporte a movimento reduzido.- Mantenha tokens do design system e Bootstrap sincronizados para evitar divergência visual.
+- Personalize tema com Sass variables ou CSS variables suportadas pela versão.
+- Importe módulos específicos quando o bundler permitir e valide o bundle produzido.
+- Revise contrastes, ordem de foco, foco do modal e suporte a movimento reduzido.
+- Mantenha tokens do design system e Bootstrap sincronizados para evitar divergência visual.
 ## Checklist de produção e entrevista
 
 - [ ] Versão do framework confirmada e exemplos compatíveis

@@ -13,7 +13,15 @@ contributors: [luwicheats, lucasgab2230]
 Cargo é a ferramenta oficial do Rust para criar projetos, resolver dependências, compilar, testar, documentar e publicar crates. Todo projeto Rust profissional vive em torno do `Cargo.toml` e do `Cargo.lock`, então dominá-lo é pré-requisito de vaga. Não substitui orquestração de monorepo poliglota nem gerencia dependência de sistema operacional, que continua a cargo do apt, brew ou imagem Docker.
 
 ## Conceitos que o mercado pede
-- **Cargo.toml**: manifesto com pacote, edição do Rust, dependências, features e perfis de compilação.- **Cargo.lock**: versões exatas resolvidas; em aplicação ele entra no Git, em biblioteca costuma ficar fora.- **Semver nas dependências**: `serde = "1.0"` aceita atualizações compatíveis; `=` trava exato e `~` limita ao patch.- **Features**: flags opcionais da crate que ligam código e dependências, ativadas com `features = ["derive"]` ou `--features`.- **Dependências por tipo**: `dependencies`, `dev-dependencies` para testes e `build-dependencies` usadas pelo `build.rs`.- **Workspaces**: vários crates num repositório com lock e `target` compartilhados, padrão em projetos Rust grandes.- **Perfis**: `dev` rápido de compilar e `release` otimizado; ajustes como `lto`, `codegen-units` e `panic = "abort"` no perfil.- **Crates.io e publicação**: `cargo publish` com nome único, licença, descrição e versão seguindo semver.- **Ferramentas do ecossistema**: `cargo fmt`, `cargo clippy`, `cargo doc`, `cargo audit` e `cargo tree` para inspecionar a árvore.
+- **Cargo.toml**: manifesto com pacote, edição do Rust, dependências, features e perfis de compilação.
+- **Cargo.lock**: versões exatas resolvidas; em aplicação ele entra no Git, em biblioteca costuma ficar fora.
+- **Semver nas dependências**: `serde = "1.0"` aceita atualizações compatíveis; `=` trava exato e `~` limita ao patch.
+- **Features**: flags opcionais da crate que ligam código e dependências, ativadas com `features = ["derive"]` ou `--features`.
+- **Dependências por tipo**: `dependencies`, `dev-dependencies` para testes e `build-dependencies` usadas pelo `build.rs`.
+- **Workspaces**: vários crates num repositório com lock e `target` compartilhados, padrão em projetos Rust grandes.
+- **Perfis**: `dev` rápido de compilar e `release` otimizado; ajustes como `lto`, `codegen-units` e `panic = "abort"` no perfil.
+- **Crates.io e publicação**: `cargo publish` com nome único, licença, descrição e versão seguindo semver.
+- **Ferramentas do ecossistema**: `cargo fmt`, `cargo clippy`, `cargo doc`, `cargo audit` e `cargo tree` para inspecionar a árvore.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -84,7 +92,11 @@ cargo run -p api --release
 ## Do básico ao avançado
 
 ### Básico
-- Cargo é o gerenciador de pacotes e sistema de build oficial do Rust- `cargo new projeto` cria a estrutura com `Cargo.toml` e `src/main.rs`- `cargo run` compila e executa, `cargo build` só compila e `cargo check` só verifica tipos- Dependências são declaradas na seção `[dependencies]` do `Cargo.toml`- `cargo add serde` adiciona dependência editando o `Cargo.toml` automaticamente
+- Cargo é o gerenciador de pacotes e sistema de build oficial do Rust
+- `cargo new projeto` cria a estrutura com `Cargo.toml` e `src/main.rs`
+- `cargo run` compila e executa, `cargo build` só compila e `cargo check` só verifica tipos
+- Dependências são declaradas na seção `[dependencies]` do `Cargo.toml`
+- `cargo add serde` adiciona dependência editando o `Cargo.toml` automaticamente
 ```toml
 [package]
 name = "meu-app"
@@ -96,7 +108,11 @@ serde = { version = "1.0", features = ["derive"] }
 ```
 
 ### Intermediário
-- Perfis `[profile.dev]` e `[profile.release]` ajustam otimização e símbolos de debug- Features opcionais ligam e desligam partes de crates com `--features`- `cargo test` roda testes unitários, de integração em `tests/` e doctests- Workspaces reúnem vários crates num só repositório com um `Cargo.lock` compartilhado- `cargo clippy` aponta lints e `cargo fmt` formata o código no padrão oficial
+- Perfis `[profile.dev]` e `[profile.release]` ajustam otimização e símbolos de debug
+- Features opcionais ligam e desligam partes de crates com `--features`
+- `cargo test` roda testes unitários, de integração em `tests/` e doctests
+- Workspaces reúnem vários crates num só repositório com um `Cargo.lock` compartilhado
+- `cargo clippy` aponta lints e `cargo fmt` formata o código no padrão oficial
 ```toml
 [workspace]
 members = ["api", "core"]
@@ -110,7 +126,11 @@ tokio = { version = "1", features = ["full"] }
 ```
 
 ### Avançado
-- Build scripts em `build.rs` geram código ou linkam bibliotecas nativas em tempo de compilação- `cargo publish` publica crate no crates.io, exigindo metadados completos no `Cargo.toml`- Cross-compilation com `--target` e `rust-toolchain.toml` fixa a versão do compilador- `cargo audit` e `cargo deny` verificam vulnerabilidades e licenças das dependências- Cache e builds incrementais, além de `sccache` para acelerar CI
+- Build scripts em `build.rs` geram código ou linkam bibliotecas nativas em tempo de compilação
+- `cargo publish` publica crate no crates.io, exigindo metadados completos no `Cargo.toml`
+- Cross-compilation com `--target` e `rust-toolchain.toml` fixa a versão do compilador
+- `cargo audit` e `cargo deny` verificam vulnerabilidades e licenças das dependências
+- Cache e builds incrementais, além de `sccache` para acelerar CI
 ```rust
 // build.rs - executado antes de compilar o crate
 fn main() {
