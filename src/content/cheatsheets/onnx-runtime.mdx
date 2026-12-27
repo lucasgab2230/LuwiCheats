@@ -13,7 +13,16 @@ contributors: [luwicheats, lucasgab2230]
 ONNX Runtime executa modelo exportado de PyTorch/TF/sklearn com otimização de grafo e providers por hardware. Use para serving CPU/GPU, edge e desacoplar treino de inferência. Não use se o modelo usa operador customizado sem suporte ou se você ainda está iterando arquitetura; treine no framework original.
 
 ## Conceitos que o mercado pede
-- **Exportação ONNX**: opset compatível, `input_names/output_names`, `dynamic_axes` para batch variável e exemplo representativo.- **InferenceSession**: carrega grafo otimizado; criar sessão é caro, reutilize uma por processo/modelo.- **Providers**: `CPUExecutionProvider`, `CUDAExecutionProvider`, `TensorRTExecutionProvider`, CoreML/DirectML; ordem é prioridade.- **Inputs/outputs**: `session.get_inputs()` expõe nome, shape com `None` dinâmico e tipo `tensor(float)`.- **Pré/pós-processamento fora do grafo**: resize, normalização NCHW, softmax/NMS precisam replicar o treino exatamente.- **SessionOptions**: `graph_optimization_level`, `intra_op_num_threads`, `inter_op_num_threads` e execution mode.- **Quantização**: dynamic para MatMul/Gemm, static int8 com calibração; meça acurácia e latência, nem sempre CPU ganha.- **IO Binding**: evita cópia CPU-GPU reutilizando buffers em inferência CUDA de alto throughput.- **ORT format e ORT Mobile**: modelo reduzido para runtime enxuto em edge.- **Validação numérica**: compare saída ONNX vs framework com `np.allclose` e tolerância por dtype.
+- **Exportação ONNX**: opset compatível, `input_names/output_names`, `dynamic_axes` para batch variável e exemplo representativo.
+- **InferenceSession**: carrega grafo otimizado; criar sessão é caro, reutilize uma por processo/modelo.
+- **Providers**: `CPUExecutionProvider`, `CUDAExecutionProvider`, `TensorRTExecutionProvider`, CoreML/DirectML; ordem é prioridade.
+- **Inputs/outputs**: `session.get_inputs()` expõe nome, shape com `None` dinâmico e tipo `tensor(float)`.
+- **Pré/pós-processamento fora do grafo**: resize, normalização NCHW, softmax/NMS precisam replicar o treino exatamente.
+- **SessionOptions**: `graph_optimization_level`, `intra_op_num_threads`, `inter_op_num_threads` e execution mode.
+- **Quantização**: dynamic para MatMul/Gemm, static int8 com calibração; meça acurácia e latência, nem sempre CPU ganha.
+- **IO Binding**: evita cópia CPU-GPU reutilizando buffers em inferência CUDA de alto throughput.
+- **ORT format e ORT Mobile**: modelo reduzido para runtime enxuto em edge.
+- **Validação numérica**: compare saída ONNX vs framework com `np.allclose` e tolerância por dtype.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -72,7 +81,11 @@ print(logits.shape)
 ## Do básico ao avançado
 
 ### Básico
-- ONNX é um formato aberto para modelos de ML; ONNX Runtime executa esse modelo em várias plataformas.- Você treina em PyTorch ou TensorFlow, exporta para `.onnx` e infere sem o framework de treino.- Conceitos: `InferenceSession` carrega o modelo, entradas e saídas têm nome, tipo e shape.- Providers de execução: CPU, CUDA, DirectML, CoreML e outros aceleradores.- Instale com `pip install onnxruntime` ou `onnxruntime-gpu` para GPU NVIDIA.
+- ONNX é um formato aberto para modelos de ML; ONNX Runtime executa esse modelo em várias plataformas.
+- Você treina em PyTorch ou TensorFlow, exporta para `.onnx` e infere sem o framework de treino.
+- Conceitos: `InferenceSession` carrega o modelo, entradas e saídas têm nome, tipo e shape.
+- Providers de execução: CPU, CUDA, DirectML, CoreML e outros aceleradores.
+- Instale com `pip install onnxruntime` ou `onnxruntime-gpu` para GPU NVIDIA.
 ```python
 import onnxruntime as ort
 import numpy as np
@@ -86,7 +99,11 @@ print(saidas[0].shape)
 ```
 
 ### Intermediário
-- Exportar do PyTorch com `torch.onnx.export`, definindo `input_names`, `output_names` e `dynamic_axes` para batch variável.- Pré e pós-processamento fora do modelo: normalização, resize e softmax devem bater com o treino.- `SessionOptions` controla threads intra e inter operação, otimização de grafo e log.- Validar paridade: comparar saída ONNX com a do framework usando tolerância numérica.- Quantização dinâmica e estática para reduzir tamanho e acelerar CPU, medindo perda de acurácia.
+- Exportar do PyTorch com `torch.onnx.export`, definindo `input_names`, `output_names` e `dynamic_axes` para batch variável.
+- Pré e pós-processamento fora do modelo: normalização, resize e softmax devem bater com o treino.
+- `SessionOptions` controla threads intra e inter operação, otimização de grafo e log.
+- Validar paridade: comparar saída ONNX com a do framework usando tolerância numérica.
+- Quantização dinâmica e estática para reduzir tamanho e acelerar CPU, medindo perda de acurácia.
 ```python
 import torch
 
@@ -101,7 +118,11 @@ torch.onnx.export(
 ```
 
 ### Avançado
-- Otimizações de grafo: fusão de operadores, constant folding e formatos otimizados por provider.- Inferência em lote, IO Binding para evitar cópias CPU-GPU e sessões reutilizadas entre requisições.- Deploy: servidor com FastAPI, navegador com ONNX Runtime Web (WASM/WebGPU) e mobile com ORT Mobile.- Modelos grandes: pesos externos, precisão mista FP16/INT8 e atenção a ops não suportadas por provider.- Observabilidade: benchmark com `onnxruntime_perf_test`, profiling de operadores e fallback entre providers.
+- Otimizações de grafo: fusão de operadores, constant folding e formatos otimizados por provider.
+- Inferência em lote, IO Binding para evitar cópias CPU-GPU e sessões reutilizadas entre requisições.
+- Deploy: servidor com FastAPI, navegador com ONNX Runtime Web (WASM/WebGPU) e mobile com ORT Mobile.
+- Modelos grandes: pesos externos, precisão mista FP16/INT8 e atenção a ops não suportadas por provider.
+- Observabilidade: benchmark com `onnxruntime_perf_test`, profiling de operadores e fallback entre providers.
 ```javascript
 import * as ort from 'onnxruntime-node';
 

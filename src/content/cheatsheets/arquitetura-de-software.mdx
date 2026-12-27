@@ -15,7 +15,16 @@ Arquitetura é o conjunto de decisões difíceis de mudar depois: fronteiras ent
 
 ## Conceitos que o mercado pede
 
-- **Atributos de qualidade**: requisitos não funcionais mensuráveis, como latência p95 abaixo de 300 ms, disponibilidade de 99,9% e RPO/RTO de recuperação; sem número, é só opinião.- **Estilos arquiteturais**: monolito modular, arquitetura em camadas, cliente-servidor, orientada a eventos, microsserviços e serverless; cada um troca simplicidade por escala e autonomia de times.- **Monolito modular**: um único deploy com módulos e fronteiras internas bem definidas; costuma ser o melhor ponto de partida e facilita extrair serviços depois.- **Trade-offs e CAP**: em sistema distribuído com partição de rede, escolhe-se entre consistência forte e disponibilidade; entrevista cobra explicar o que o usuário percebe em cada escolha.- **ADR (Architecture Decision Record)**: documento curto com contexto, decisão, alternativas e consequências; evita rediscutir a mesma decisão a cada troca de time.- **Modelo C4**: diagramas em 4 níveis — Contexto, Contêineres, Componentes e Código — para comunicar com público técnico e não técnico sem um diagrama gigante ilegível.- **Lei de Conway**: a arquitetura tende a espelhar a comunicação dos times; fronteira de serviço que corta um time ao meio gera atrito permanente.- **Fitness functions**: testes automatizados que protegem uma característica arquitetural, por exemplo impedir que o módulo de pagamento importe o módulo de relatórios.- **Strangler Fig**: migrar um legado colocando uma fachada na frente e substituindo pedaços aos poucos, em vez de reescrever tudo de uma vez.- **Fronteiras e acoplamento**: dependência deve apontar para abstrações estáveis; acoplamento temporal (precisar que o outro esteja no ar) é diferente de acoplamento de dados (compartilhar tabela).
+- **Atributos de qualidade**: requisitos não funcionais mensuráveis, como latência p95 abaixo de 300 ms, disponibilidade de 99,9% e RPO/RTO de recuperação; sem número, é só opinião.
+- **Estilos arquiteturais**: monolito modular, arquitetura em camadas, cliente-servidor, orientada a eventos, microsserviços e serverless; cada um troca simplicidade por escala e autonomia de times.
+- **Monolito modular**: um único deploy com módulos e fronteiras internas bem definidas; costuma ser o melhor ponto de partida e facilita extrair serviços depois.
+- **Trade-offs e CAP**: em sistema distribuído com partição de rede, escolhe-se entre consistência forte e disponibilidade; entrevista cobra explicar o que o usuário percebe em cada escolha.
+- **ADR (Architecture Decision Record)**: documento curto com contexto, decisão, alternativas e consequências; evita rediscutir a mesma decisão a cada troca de time.
+- **Modelo C4**: diagramas em 4 níveis — Contexto, Contêineres, Componentes e Código — para comunicar com público técnico e não técnico sem um diagrama gigante ilegível.
+- **Lei de Conway**: a arquitetura tende a espelhar a comunicação dos times; fronteira de serviço que corta um time ao meio gera atrito permanente.
+- **Fitness functions**: testes automatizados que protegem uma característica arquitetural, por exemplo impedir que o módulo de pagamento importe o módulo de relatórios.
+- **Strangler Fig**: migrar um legado colocando uma fachada na frente e substituindo pedaços aos poucos, em vez de reescrever tudo de uma vez.
+- **Fronteiras e acoplamento**: dependência deve apontar para abstrações estáveis; acoplamento temporal (precisar que o outro esteja no ar) é diferente de acoplamento de dados (compartilhar tabela).
 ## Sintaxe e comandos essenciais
 
 | Item | O que faz |
@@ -86,7 +95,11 @@ flowchart LR
 ## Do básico ao avançado
 
 ### Básico
-- Arquitetura é decisão difícil de reverter: fronteiras, comunicação e onde cada responsabilidade mora- Camadas clássicas apresentação, aplicação, domínio e infraestrutura, com dependência apontando para dentro- Monolito bem modularizado costuma ser o ponto de partida certo antes de microsserviços- Requisitos não funcionais guiam a escolha: latência, disponibilidade, custo, segurança e time- Diagramas C4: contexto, contêineres, componentes e código, cada nível para um público
+- Arquitetura é decisão difícil de reverter: fronteiras, comunicação e onde cada responsabilidade mora
+- Camadas clássicas apresentação, aplicação, domínio e infraestrutura, com dependência apontando para dentro
+- Monolito bem modularizado costuma ser o ponto de partida certo antes de microsserviços
+- Requisitos não funcionais guiam a escolha: latência, disponibilidade, custo, segurança e time
+- Diagramas C4: contexto, contêineres, componentes e código, cada nível para um público
 ```text
 [Cliente] -> [API] -> [Casos de Uso] -> [Domínio]
                           |
@@ -95,7 +108,11 @@ Regra: camadas internas nunca conhecem as externas.
 ```
 
 ### Intermediário
-- SOLID aplicado: inversão de dependência permite trocar banco, fila e provedor sem tocar no domínio- Padrões de integração: REST síncrono, mensageria assíncrona, webhook e polling, com trade-offs de acoplamento- Cache em camadas: CDN, aplicação e banco, com invalidação e TTL definidos por dado- Banco por serviço versus banco compartilhado, transações distribuídas e consistência eventual- ADRs para registrar contexto, decisão e consequências de cada escolha arquitetural
+- SOLID aplicado: inversão de dependência permite trocar banco, fila e provedor sem tocar no domínio
+- Padrões de integração: REST síncrono, mensageria assíncrona, webhook e polling, com trade-offs de acoplamento
+- Cache em camadas: CDN, aplicação e banco, com invalidação e TTL definidos por dado
+- Banco por serviço versus banco compartilhado, transações distribuídas e consistência eventual
+- ADRs para registrar contexto, decisão e consequências de cada escolha arquitetural
 ```markdown
 # ADR-003: Usar fila para envio de e-mail
 ## Contexto
@@ -107,7 +124,11 @@ Cadastro mais rápido; e-mail pode atrasar segundos; exige idempotência.
 ```
 
 ### Avançado
-- Microsserviços só com fronteiras de domínio claras, deploy independente e maturidade de observabilidade- Event-driven com outbox pattern, saga para transações longas e CQRS quando leitura e escrita divergem- Resiliência: timeout, retry com backoff e jitter, circuit breaker, bulkhead e graceful degradation- Escalabilidade horizontal stateless, sharding, leitura replicada e filas para absorver pico- FinOps e governança: custo por requisição, limites, fitness functions e testes de arquitetura automatizados
+- Microsserviços só com fronteiras de domínio claras, deploy independente e maturidade de observabilidade
+- Event-driven com outbox pattern, saga para transações longas e CQRS quando leitura e escrita divergem
+- Resiliência: timeout, retry com backoff e jitter, circuit breaker, bulkhead e graceful degradation
+- Escalabilidade horizontal stateless, sharding, leitura replicada e filas para absorver pico
+- FinOps e governança: custo por requisição, limites, fitness functions e testes de arquitetura automatizados
 ```text
 Pedido criado -> grava pedido + evento na mesma transação (outbox)
 Relay publica -> Fila -> Estoque reserva -> Pagamento cobra

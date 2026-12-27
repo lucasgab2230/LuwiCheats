@@ -15,7 +15,16 @@ UML é notação padronizada para comunicar estrutura e comportamento antes ou j
 
 ## Conceitos que o mercado pede
 
-- **Casos de uso**: Ator fora do sistema, elipse do caso dentro da fronteira; include é obrigatório, extend é opcional.- **Associação**: Linha entre classes que se conhecem; nome e multiplicidade nas pontas dizem quantos participam.- **Agregação vs composição**: Losango vazio: parte existe sem o todo (time/jogador). Losango cheio: parte morre com o todo (pedido/item).- **Herança e realização**: Seta triangular vazia aponta para a classe pai; tracejada indica implementação de interface.- **Multiplicidade**: 1, 0..1, 1..* e * quantificam a relação e viram regra de negócio e constraint no banco.- **Visibilidade**: + público, - privado, # protegido, ~ pacote; atributo sublinhado é estático.- **Sequência**: Lifeline vertical, mensagem horizontal, activation bar; alt, opt e loop são fragmentos combinados.- **Atividade**: Ação, decisão, fork/join para paralelismo; modela processo de negócio melhor que fluxograma solto.- **Estados**: Estado, transição com evento [guarda] / ação; ideal para ciclo de vida de pedido ou chamado.- **Componentes e implantação**: Componente com interface oferecida/requerida e nó físico onde roda, ponte para arquitetura.
+- **Casos de uso**: Ator fora do sistema, elipse do caso dentro da fronteira; include é obrigatório, extend é opcional.
+- **Associação**: Linha entre classes que se conhecem; nome e multiplicidade nas pontas dizem quantos participam.
+- **Agregação vs composição**: Losango vazio: parte existe sem o todo (time/jogador). Losango cheio: parte morre com o todo (pedido/item).
+- **Herança e realização**: Seta triangular vazia aponta para a classe pai; tracejada indica implementação de interface.
+- **Multiplicidade**: 1, 0..1, 1..* e * quantificam a relação e viram regra de negócio e constraint no banco.
+- **Visibilidade**: + público, - privado, # protegido, ~ pacote; atributo sublinhado é estático.
+- **Sequência**: Lifeline vertical, mensagem horizontal, activation bar; alt, opt e loop são fragmentos combinados.
+- **Atividade**: Ação, decisão, fork/join para paralelismo; modela processo de negócio melhor que fluxograma solto.
+- **Estados**: Estado, transição com evento [guarda] / ação; ideal para ciclo de vida de pedido ou chamado.
+- **Componentes e implantação**: Componente com interface oferecida/requerida e nó físico onde roda, ponte para arquitetura.
 ## Sintaxe e comandos essenciais
 
 | Item | O que faz |
@@ -112,7 +121,11 @@ end
 ## Do básico ao avançado
 
 ### Básico
-- **Diagrama de casos de uso**: atores e objetivos do sistema, sem detalhar implementação.- **Diagrama de classes**: classes, atributos, métodos e relacionamentos como associação e herança.- **Multiplicidade**: `1`, `0..1`, `1..*` e `*` indicam quantos objetos participam de cada lado.- **Diagrama de sequência**: ordem temporal das mensagens entre objetos em um cenário.- **Visibilidade**: `+` público, `-` privado e `#` protegido nos membros da classe.
+- **Diagrama de casos de uso**: atores e objetivos do sistema, sem detalhar implementação.
+- **Diagrama de classes**: classes, atributos, métodos e relacionamentos como associação e herança.
+- **Multiplicidade**: `1`, `0..1`, `1..*` e `*` indicam quantos objetos participam de cada lado.
+- **Diagrama de sequência**: ordem temporal das mensagens entre objetos em um cenário.
+- **Visibilidade**: `+` público, `-` privado e `#` protegido nos membros da classe.
 ```text
 +----------------+        1      *  +----------------+
 |    Cliente     |------------------|     Pedido     |
@@ -125,7 +138,11 @@ end
 ```
 
 ### Intermediário
-- **Composição x agregação**: composição implica ciclo de vida junto; agregação é apenas agrupamento.- **Diagrama de atividades**: fluxo, decisões, paralelismo com fork/join e raias por responsável.- **Diagrama de estados**: estados, eventos e transições de objetos com ciclo de vida relevante.- **Interfaces e realização**: classe realiza interface; dependência indica uso temporário.- **Sequência detalhada**: fragmentos `alt`, `opt` e `loop` modelam alternativas e repetições.
+- **Composição x agregação**: composição implica ciclo de vida junto; agregação é apenas agrupamento.
+- **Diagrama de atividades**: fluxo, decisões, paralelismo com fork/join e raias por responsável.
+- **Diagrama de estados**: estados, eventos e transições de objetos com ciclo de vida relevante.
+- **Interfaces e realização**: classe realiza interface; dependência indica uso temporário.
+- **Sequência detalhada**: fragmentos `alt`, `opt` e `loop` modelam alternativas e repetições.
 ```text
 Cliente -> Tela: confirmar compra
 Tela -> ServicoPedido: criar(itens)
@@ -141,7 +158,11 @@ end
 ```
 
 ### Avançado
-- **Diagrama de componentes**: módulos, interfaces providas/requeridas e dependências entre partes implantáveis.- **Diagrama de implantação**: nós, artefatos e onde cada componente roda em produção.- **Pacotes e camadas**: organizar dependências para evitar ciclos entre domínios.- **Modelagem de domínio**: invariantes, agregados e fronteiras antes de virar tabelas ou classes.- **UML como comunicação**: diagramas bons explicam decisão; excesso de detalhe vira documentação morta.
+- **Diagrama de componentes**: módulos, interfaces providas/requeridas e dependências entre partes implantáveis.
+- **Diagrama de implantação**: nós, artefatos e onde cada componente roda em produção.
+- **Pacotes e camadas**: organizar dependências para evitar ciclos entre domínios.
+- **Modelagem de domínio**: invariantes, agregados e fronteiras antes de virar tabelas ou classes.
+- **UML como comunicação**: diagramas bons explicam decisão; excesso de detalhe vira documentação morta.
 ```text
 [ Navegador ] --HTTPS--> [ API REST ]
                               |

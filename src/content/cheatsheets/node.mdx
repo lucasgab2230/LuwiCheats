@@ -13,7 +13,16 @@ contributors: [luwicheats, lucasgab2230]
 Node.js executa JavaScript fora do navegador com o motor V8 e APIs próprias para rede, arquivos e processos. É forte em APIs, CLIs, SSR, websockets e serviços com muita I/O e pouca computação pesada por requisição. Não rode CPU-bound longo no processo principal sem worker threads ou fila, pois isso trava todas as requisições. Também exige disciplina com Promises, erros e desligamento gracioso para não virar um processo frágil.
 
 ## Conceitos que o mercado pede
-- **Event loop**: Fases como timers, poll e check processam callbacks; código síncrono longo bloqueia tudo, mesmo com async/await.- **libuv e thread pool**: Rede usa I/O do sistema operacional; fs, DNS e parte de crypto usam pool de threads, configurável por UV_THREADPOOL_SIZE.- **process.nextTick x setImmediate**: nextTick roda antes de voltar ao loop e pode gerar starvation; setImmediate agenda para a fase check.- **ESM x CommonJS**: Use import/export com type module ou .mjs; require/module.exports é CommonJS, e misturar os dois gera erros de interop.- **Streams e backpressure**: Readable, Writable, Transform e Duplex processam dados em pedaços; pipeline respeita backpressure e propaga erro.- **Buffer**: Representa bytes fora da heap JS; essencial para arquivos, rede, encoding e protocolos binários.- **Worker Threads**: Threads com memória isolada para CPU-bound, comunicando por postMessage ou SharedArrayBuffer.- **EventEmitter**: Base de muitos módulos; listeners esquecidos vazam memória e erro sem listener derruba o processo.- **AsyncLocalStorage**: Propaga contexto de requisição, como requestId, sem passar parâmetro por todas as funções.- **Graceful shutdown**: Ouvir SIGTERM/SIGINT, parar de aceitar conexões, drenar requisições e fechar banco com timeout.
+- **Event loop**: Fases como timers, poll e check processam callbacks; código síncrono longo bloqueia tudo, mesmo com async/await.
+- **libuv e thread pool**: Rede usa I/O do sistema operacional; fs, DNS e parte de crypto usam pool de threads, configurável por UV_THREADPOOL_SIZE.
+- **process.nextTick x setImmediate**: nextTick roda antes de voltar ao loop e pode gerar starvation; setImmediate agenda para a fase check.
+- **ESM x CommonJS**: Use import/export com type module ou .mjs; require/module.exports é CommonJS, e misturar os dois gera erros de interop.
+- **Streams e backpressure**: Readable, Writable, Transform e Duplex processam dados em pedaços; pipeline respeita backpressure e propaga erro.
+- **Buffer**: Representa bytes fora da heap JS; essencial para arquivos, rede, encoding e protocolos binários.
+- **Worker Threads**: Threads com memória isolada para CPU-bound, comunicando por postMessage ou SharedArrayBuffer.
+- **EventEmitter**: Base de muitos módulos; listeners esquecidos vazam memória e erro sem listener derruba o processo.
+- **AsyncLocalStorage**: Propaga contexto de requisição, como requestId, sem passar parâmetro por todas as funções.
+- **Graceful shutdown**: Ouvir SIGTERM/SIGINT, parar de aceitar conexões, drenar requisições e fechar banco com timeout.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -109,7 +118,11 @@ parentPort.postMessage(fib(workerData.n));
 ## Do básico ao avançado
 
 ### Básico
-- Runtime JavaScript fora do navegador, baseado no V8 e num loop de eventos não bloqueante.- Rode com `node arquivo.js`, REPL interativo com `node` e gerencie versões com nvm ou Volta.- Módulos: CommonJS com `require` e `module.exports`, ou ESM com `import` e `export` usando `"type": "module"`.- APIs nativas: `fs`, `path`, `http`, `os`, `process.env` e `Buffer`.- Assíncrono com callbacks, Promises e `async`/`await`; nunca bloqueie o loop com trabalho pesado síncrono.
+- Runtime JavaScript fora do navegador, baseado no V8 e num loop de eventos não bloqueante.
+- Rode com `node arquivo.js`, REPL interativo com `node` e gerencie versões com nvm ou Volta.
+- Módulos: CommonJS com `require` e `module.exports`, ou ESM com `import` e `export` usando `"type": "module"`.
+- APIs nativas: `fs`, `path`, `http`, `os`, `process.env` e `Buffer`.
+- Assíncrono com callbacks, Promises e `async`/`await`; nunca bloqueie o loop com trabalho pesado síncrono.
 ```javascript
 import { readFile } from 'node:fs/promises';
 import http from 'node:http';
@@ -126,7 +139,11 @@ server.listen(3000, () => console.log('http://localhost:3000'));
 ```
 
 ### Intermediário
-- Express ou Fastify para rotas, middlewares, validação e tratamento central de erros.- Variáveis de ambiente com arquivo `.env` fora do Git e validação na inicialização.- Streams para arquivos grandes: `createReadStream`, `pipeline` e backpressure.- Testes com o runner nativo `node --test`, além de Vitest ou Jest, e mocks de módulos.- Logs estruturados com pino, health check e encerramento gracioso ao receber `SIGTERM`.
+- Express ou Fastify para rotas, middlewares, validação e tratamento central de erros.
+- Variáveis de ambiente com arquivo `.env` fora do Git e validação na inicialização.
+- Streams para arquivos grandes: `createReadStream`, `pipeline` e backpressure.
+- Testes com o runner nativo `node --test`, além de Vitest ou Jest, e mocks de módulos.
+- Logs estruturados com pino, health check e encerramento gracioso ao receber `SIGTERM`.
 ```javascript
 import express from 'express';
 const app = express();
@@ -144,7 +161,11 @@ app.listen(process.env.PORT || 3000);
 ```
 
 ### Avançado
-- Worker Threads para CPU pesada e Cluster ou PM2/containers para usar vários núcleos.- Performance: profiling com `--cpu-prof`, clinic.js, evitar vazamento de memória e consultas N+1.- Segurança: `helmet`, rate limit, validação de entrada, dependências auditadas e rodar sem root.- TypeScript com `tsx` ou build, ESM nativo, `node --watch` e permissões experimentais do runtime.- Observabilidade com OpenTelemetry, métricas Prometheus e tracing de requisições.
+- Worker Threads para CPU pesada e Cluster ou PM2/containers para usar vários núcleos.
+- Performance: profiling com `--cpu-prof`, clinic.js, evitar vazamento de memória e consultas N+1.
+- Segurança: `helmet`, rate limit, validação de entrada, dependências auditadas e rodar sem root.
+- TypeScript com `tsx` ou build, ESM nativo, `node --watch` e permissões experimentais do runtime.
+- Observabilidade com OpenTelemetry, métricas Prometheus e tracing de requisições.
 ```javascript
 import { Worker } from 'node:worker_threads';
 

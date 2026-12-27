@@ -13,7 +13,16 @@ contributors: [luwicheats, lucasgab2230]
 Use AWS CLI para automatizar e depurar a AWS pelo terminal e em scripts de CI, sem clicar no console. Não use credencial de produção solta no script: prefira SSO local e role assumida no CI, ex. OIDC do GitHub Actions. Comando destrutivo pede conferência de conta e região antes do Enter.
 
 ## Conceitos que o mercado pede
-- **Profile**: conjunto nomeado de credencial e região em `~/.aws/config`; `--profile prod` evita mexer na conta errada.- **Cadeia de credenciais**: variável de ambiente vence profile, que vence role da instância (IMDS); entender a ordem explica "funciona aqui e não lá".- **SSO**: `aws configure sso` e `aws sso login` dão credencial temporária, sem chave fixa na máquina.- **Região**: recurso mora numa região; listar na região errada parece que o recurso sumiu.- **--query JMESPath**: filtra e projeta o JSON na própria CLI, ex. só nome e estado das instâncias.- **--output**: `json` para script, `table` para ler, `text` para pegar valor cru e usar em variável de shell.- **Paginação**: lista grande vem paginada; `--max-items` e `--page-size` controlam, e script precisa tratar continuação.- **Assume role**: `sts assume-role` ou profile com `role_arn` troca para outra conta com credencial temporária.- **Dry run**: alguns comandos aceitam `--dry-run`, ex. EC2, para validar permissão sem executar.- **Pager**: saída longa abre paginador; `AWS_PAGER=""` desliga em script e CI.
+- **Profile**: conjunto nomeado de credencial e região em `~/.aws/config`; `--profile prod` evita mexer na conta errada.
+- **Cadeia de credenciais**: variável de ambiente vence profile, que vence role da instância (IMDS); entender a ordem explica "funciona aqui e não lá".
+- **SSO**: `aws configure sso` e `aws sso login` dão credencial temporária, sem chave fixa na máquina.
+- **Região**: recurso mora numa região; listar na região errada parece que o recurso sumiu.
+- **--query JMESPath**: filtra e projeta o JSON na própria CLI, ex. só nome e estado das instâncias.
+- **--output**: `json` para script, `table` para ler, `text` para pegar valor cru e usar em variável de shell.
+- **Paginação**: lista grande vem paginada; `--max-items` e `--page-size` controlam, e script precisa tratar continuação.
+- **Assume role**: `sts assume-role` ou profile com `role_arn` troca para outra conta com credencial temporária.
+- **Dry run**: alguns comandos aceitam `--dry-run`, ex. EC2, para validar permissão sem executar.
+- **Pager**: saída longa abre paginador; `AWS_PAGER=""` desliga em script e CI.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -74,7 +83,11 @@ echo "$BUCKET"
 ## Do básico ao avançado
 
 ### Básico
-- Configuração com `aws configure`, perfis nomeados em `~/.aws/credentials` e região padrão- Estrutura do comando: `aws <servico> <operacao> --opcao valor`, ajuda com `--help` em qualquer nível- Saída em JSON por padrão, trocável com `--output table` ou `--output text`- Identidade atual com `aws sts get-caller-identity`, primeiro passo para depurar permissão- S3 no dia a dia: `aws s3 ls`, `aws s3 cp` e `aws s3 sync` para pastas inteiras
+- Configuração com `aws configure`, perfis nomeados em `~/.aws/credentials` e região padrão
+- Estrutura do comando: `aws <servico> <operacao> --opcao valor`, ajuda com `--help` em qualquer nível
+- Saída em JSON por padrão, trocável com `--output table` ou `--output text`
+- Identidade atual com `aws sts get-caller-identity`, primeiro passo para depurar permissão
+- S3 no dia a dia: `aws s3 ls`, `aws s3 cp` e `aws s3 sync` para pastas inteiras
 ```bash
 aws configure --profile dev
 aws sts get-caller-identity --profile dev
@@ -83,13 +96,21 @@ aws s3 sync ./dist s3://meu-bucket/site --delete
 ```
 
 ### Intermediário
-- Filtros JMESPath com `--query` para extrair campos sem depender de ferramenta externa- Paginação automática e manual com `--page-size`, `--max-items` e token de continuação- EC2 e SSM: listar instâncias, conectar sem SSH com `aws ssm start-session`- Variáveis e arquivos de entrada com `--cli-input-json file://entrada.json` para comandos longos- Dry run onde suportado e `--debug` para ver a chamada HTTP assinada por baixo
+- Filtros JMESPath com `--query` para extrair campos sem depender de ferramenta externa
+- Paginação automática e manual com `--page-size`, `--max-items` e token de continuação
+- EC2 e SSM: listar instâncias, conectar sem SSH com `aws ssm start-session`
+- Variáveis e arquivos de entrada com `--cli-input-json file://entrada.json` para comandos longos
+- Dry run onde suportado e `--debug` para ver a chamada HTTP assinada por baixo
 ```bash
 aws ec2 describe-instances   --filters "Name=instance-state-name,Values=running"   --query "Reservations[].Instances[].{Id:InstanceId,IP:PublicIpAddress}"   --output table
 ```
 
 ### Avançado
-- Assumir role com `aws sts assume-role` e perfis encadeados com `source_profile` e `role_arn`- SSO com `aws configure sso` e `aws sso login`, sem chave de acesso de longa duração- Automação em scripts com `set -euo pipefail`, espera com `aws <servico> wait` e tratamento de erro- CloudFormation e SAM pela CLI: `aws cloudformation deploy` com parâmetros e changeset- Auditoria de custo e uso com `aws ce get-cost-and-usage` e inventário com AWS Config
+- Assumir role com `aws sts assume-role` e perfis encadeados com `source_profile` e `role_arn`
+- SSO com `aws configure sso` e `aws sso login`, sem chave de acesso de longa duração
+- Automação em scripts com `set -euo pipefail`, espera com `aws <servico> wait` e tratamento de erro
+- CloudFormation e SAM pela CLI: `aws cloudformation deploy` com parâmetros e changeset
+- Auditoria de custo e uso com `aws ce get-cost-and-usage` e inventário com AWS Config
 ```bash
 aws sso login --profile producao
 aws cloudformation deploy   --template-file infra.yaml   --stack-name app-prod   --parameter-overrides Ambiente=prod   --capabilities CAPABILITY_IAM   --profile producao

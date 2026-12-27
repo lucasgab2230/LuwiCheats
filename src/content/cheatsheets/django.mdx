@@ -13,7 +13,16 @@ contributors: [luwicheats, lucasgab2230]
 Django entrega ORM, autenticação, admin, migrations e segurança prontos para produtos web com CRUD e regras de negócio. Use quando velocidade e convenção importam mais que liberdade total. Não use para microserviço mínimo de alta performance ou API realtime pura; FastAPI/Go podem ser mais enxutos.
 
 ## Conceitos que o mercado pede
-- **MVT e apps**: Model, View, Template; divida por domínio (`accounts`, `billing`), não por camada técnica gigante.- **ORM e QuerySet lazy**: consulta só executa ao iterar, `len()`, `list()` ou fatiar; encadear `filter/exclude/annotate` monta SQL.- **select_related vs prefetch_related**: join para FK/O2O; consultas extras + cache para M2M e reverse FK, evitando N+1.- **Migrations**: `makemigrations` gera, `migrate` aplica; migration de dados com `RunPython` deve ser reversível ou documentada.- **Admin**: `ModelAdmin`, `list_display`, `search_fields`, `readonly_fields` e actions; admin não é painel do cliente final.- **DRF**: Serializer valida entrada e serializa saída, ViewSet + Router gera rotas, `permission_classes` controla acesso.- **Auth e permissões**: `User`, grupos, `permission_required`, `IsAuthenticated` e checagem de objeto contra IDOR.- **Middleware e signals**: middleware para request/response transversal; signal só quando desacoplamento vale o custo de depuração.- **Settings por ambiente**: `DEBUG=False` em produção, `ALLOWED_HOSTS`, segredos por variável de ambiente e banco via `DATABASE_URL`.- **Transações**: `transaction.atomic`, `select_for_update` para saldo/estoque e `F()` para incremento atômico no banco.
+- **MVT e apps**: Model, View, Template; divida por domínio (`accounts`, `billing`), não por camada técnica gigante.
+- **ORM e QuerySet lazy**: consulta só executa ao iterar, `len()`, `list()` ou fatiar; encadear `filter/exclude/annotate` monta SQL.
+- **select_related vs prefetch_related**: join para FK/O2O; consultas extras + cache para M2M e reverse FK, evitando N+1.
+- **Migrations**: `makemigrations` gera, `migrate` aplica; migration de dados com `RunPython` deve ser reversível ou documentada.
+- **Admin**: `ModelAdmin`, `list_display`, `search_fields`, `readonly_fields` e actions; admin não é painel do cliente final.
+- **DRF**: Serializer valida entrada e serializa saída, ViewSet + Router gera rotas, `permission_classes` controla acesso.
+- **Auth e permissões**: `User`, grupos, `permission_required`, `IsAuthenticated` e checagem de objeto contra IDOR.
+- **Middleware e signals**: middleware para request/response transversal; signal só quando desacoplamento vale o custo de depuração.
+- **Settings por ambiente**: `DEBUG=False` em produção, `ALLOWED_HOSTS`, segredos por variável de ambiente e banco via `DATABASE_URL`.
+- **Transações**: `transaction.atomic`, `select_for_update` para saldo/estoque e `F()` para incremento atômico no banco.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -75,7 +84,12 @@ class PedidoViewSet(viewsets.ModelViewSet):
 ## Do básico ao avançado
 
 ### Básico
-- Projeto contém apps; cada app concentra models, views, urls e templates de um domínio- `makemigrations` gera migrações a partir dos models e `migrate` aplica no banco- ORM usa QuerySets preguiçosos, avaliados só quando iterados ou convertidos em lista- `path()` liga URL a view; nomeie rotas com `name` para usar `reverse()`- Admin é gerado a partir dos models registrados- `DEBUG=True` só em desenvolvimento, nunca em produção
+- Projeto contém apps; cada app concentra models, views, urls e templates de um domínio
+- `makemigrations` gera migrações a partir dos models e `migrate` aplica no banco
+- ORM usa QuerySets preguiçosos, avaliados só quando iterados ou convertidos em lista
+- `path()` liga URL a view; nomeie rotas com `name` para usar `reverse()`
+- Admin é gerado a partir dos models registrados
+- `DEBUG=True` só em desenvolvimento, nunca em produção
 ```python
 # models.py
 from django.db import models
@@ -98,7 +112,12 @@ def lista(request):
 ```
 
 ### Intermediário
-- Class-based views e generic views reduzem repetição em CRUDs- Forms e ModelForms validam entrada e salvam com `is_valid()` e `save()`- `select_related` evita N+1 em FK e `prefetch_related` em relações reversas e M2M- Autenticação usa `login_required`, permissões e grupos- Settings por ambiente com variáveis de ambiente, sem segredo no código- Testes com `TestCase` e client simulam requisições sem subir servidor
+- Class-based views e generic views reduzem repetição em CRUDs
+- Forms e ModelForms validam entrada e salvam com `is_valid()` e `save()`
+- `select_related` evita N+1 em FK e `prefetch_related` em relações reversas e M2M
+- Autenticação usa `login_required`, permissões e grupos
+- Settings por ambiente com variáveis de ambiente, sem segredo no código
+- Testes com `TestCase` e client simulam requisições sem subir servidor
 ```python
 from django.db.models import Count
 from .models import Pedido
@@ -116,7 +135,12 @@ for c in clientes:
 ```
 
 ### Avançado
-- Django REST Framework adiciona serializers, viewsets, autenticação JWT e throttling- Celery com Redis processa tarefas assíncronas e agendadas fora do request- Cache com Redis em view, template fragment ou QuerySet reduz carga no banco- Transações com `transaction.atomic` e `select_for_update` evitam condição de corrida- Deploy com Gunicorn ou Uvicorn atrás de Nginx, `collectstatic` e HTTPS- Índices compostos e `EXPLAIN` resolvem queries lentas antes de escalar hardware
+- Django REST Framework adiciona serializers, viewsets, autenticação JWT e throttling
+- Celery com Redis processa tarefas assíncronas e agendadas fora do request
+- Cache com Redis em view, template fragment ou QuerySet reduz carga no banco
+- Transações com `transaction.atomic` e `select_for_update` evitam condição de corrida
+- Deploy com Gunicorn ou Uvicorn atrás de Nginx, `collectstatic` e HTTPS
+- Índices compostos e `EXPLAIN` resolvem queries lentas antes de escalar hardware
 ```python
 from django.db import transaction
 from .models import Conta

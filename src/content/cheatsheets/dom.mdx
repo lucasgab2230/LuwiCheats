@@ -15,7 +15,16 @@ O DOM é a árvore viva que o navegador monta do HTML e que JavaScript lê e alt
 
 ## Conceitos que o mercado pede
 
-- **Árvore e nós**: Elemento, texto e comentário são nós; children traz só elementos, childNodes traz todos.- **Seleção**: querySelector aceita seletor CSS e devolve o primeiro; getElementById é o mais direto para id.- **Propagação de evento**: Captura desce, alvo, bolha sobe; stopPropagation interrompe, preventDefault cancela o comportamento padrão.- **Delegação**: Um listener no pai usando event.target.closest() atende itens atuais e futuros da lista.- **Reflow e repaint**: Ler offsetHeight força layout; intercalar leitura e escrita em laço causa layout thrashing.- **IntersectionObserver**: Avisa quando elemento entra na tela: lazy load, animação e rolagem infinita sem evento de scroll.- **Mutation e ResizeObserver**: Observam mudança de DOM e de tamanho do elemento, base de widget embutível.- **classList e dataset**: Alternar classe mantém estilo no CSS; data-* carrega id e estado simples para o JS.- **Segurança e XSS**: textContent trata como texto; innerHTML interpreta marcação e executa o que vier do usuário.- **requestAnimationFrame**: Sincroniza animação com o refresco da tela, pausando em aba oculta.
+- **Árvore e nós**: Elemento, texto e comentário são nós; children traz só elementos, childNodes traz todos.
+- **Seleção**: querySelector aceita seletor CSS e devolve o primeiro; getElementById é o mais direto para id.
+- **Propagação de evento**: Captura desce, alvo, bolha sobe; stopPropagation interrompe, preventDefault cancela o comportamento padrão.
+- **Delegação**: Um listener no pai usando event.target.closest() atende itens atuais e futuros da lista.
+- **Reflow e repaint**: Ler offsetHeight força layout; intercalar leitura e escrita em laço causa layout thrashing.
+- **IntersectionObserver**: Avisa quando elemento entra na tela: lazy load, animação e rolagem infinita sem evento de scroll.
+- **Mutation e ResizeObserver**: Observam mudança de DOM e de tamanho do elemento, base de widget embutível.
+- **classList e dataset**: Alternar classe mantém estilo no CSS; data-* carrega id e estado simples para o JS.
+- **Segurança e XSS**: textContent trata como texto; innerHTML interpreta marcação e executa o que vier do usuário.
+- **requestAnimationFrame**: Sincroniza animação com o refresco da tela, pausando em aba oculta.
 ## Sintaxe e comandos essenciais
 
 | Item | O que faz |
@@ -104,7 +113,12 @@ observer.observe(sentinela);
 ## Do básico ao avançado
 
 ### Básico
-- DOM é a árvore de nós que o navegador monta a partir do HTML- `querySelector` retorna o primeiro elemento e `querySelectorAll` retorna todos- `textContent` altera texto com segurança; `innerHTML` interpreta HTML e exige cuidado- `classList.add`, `remove` e `toggle` manipulam classes sem mexer na string inteira- `addEventListener` registra reação a clique, input, submit e outros eventos- Atributos se leem com `getAttribute` e dados customizados com `dataset`
+- DOM é a árvore de nós que o navegador monta a partir do HTML
+- `querySelector` retorna o primeiro elemento e `querySelectorAll` retorna todos
+- `textContent` altera texto com segurança; `innerHTML` interpreta HTML e exige cuidado
+- `classList.add`, `remove` e `toggle` manipulam classes sem mexer na string inteira
+- `addEventListener` registra reação a clique, input, submit e outros eventos
+- Atributos se leem com `getAttribute` e dados customizados com `dataset`
 ```javascript
 const botao = document.querySelector("#salvar");
 const lista = document.querySelector("#lista");
@@ -118,7 +132,12 @@ botao.addEventListener("click", () => {
 ```
 
 ### Intermediário
-- Delegação de eventos escuta no pai e trata filhos criados depois- `event.preventDefault()` barra o comportamento padrão, como enviar formulário- `closest()` sobe a árvore até achar o ancestral que casa com o seletor- `DocumentFragment` monta vários nós fora da tela e insere de uma vez- Formulários se leem com `FormData` sem pegar campo por campo- Reflow e repaint custam caro; agrupe leituras e escritas de layout
+- Delegação de eventos escuta no pai e trata filhos criados depois
+- `event.preventDefault()` barra o comportamento padrão, como enviar formulário
+- `closest()` sobe a árvore até achar o ancestral que casa com o seletor
+- `DocumentFragment` monta vários nós fora da tela e insere de uma vez
+- Formulários se leem com `FormData` sem pegar campo por campo
+- Reflow e repaint custam caro; agrupe leituras e escritas de layout
 ```javascript
 const lista = document.querySelector("#lista");
 
@@ -138,7 +157,12 @@ lista.append(frag);
 ```
 
 ### Avançado
-- `MutationObserver` reage a mudanças na árvore sem polling- `IntersectionObserver` detecta visibilidade para lazy load e animação- Shadow DOM encapsula estilo e marcação de Web Components- `requestAnimationFrame` sincroniza animação com a taxa de atualização da tela- Virtualização renderiza só os itens visíveis de listas com milhares de linhas- Nunca monte HTML com entrada do usuário sem sanitizar, risco de XSS
+- `MutationObserver` reage a mudanças na árvore sem polling
+- `IntersectionObserver` detecta visibilidade para lazy load e animação
+- Shadow DOM encapsula estilo e marcação de Web Components
+- `requestAnimationFrame` sincroniza animação com a taxa de atualização da tela
+- Virtualização renderiza só os itens visíveis de listas com milhares de linhas
+- Nunca monte HTML com entrada do usuário sem sanitizar, risco de XSS
 ```javascript
 const imagens = document.querySelectorAll("img[data-src]");
 

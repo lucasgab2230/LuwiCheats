@@ -15,7 +15,15 @@ A Arquitetura Hexagonal, ou Ports and Adapters, coloca o domínio no centro e fa
 
 ## Conceitos que o mercado pede
 
-- **Domínio no centro**: entidades e casos de uso não importam Express, Prisma, Kafka nem SDK de nuvem; a dependência aponta sempre para dentro.- **Port de entrada (inbound)**: interface do caso de uso que o mundo chama, ex. CriarPedido; quem chama é um adapter de entrada como controller HTTP ou consumidor de fila.- **Port de saída (outbound)**: interface do que o domínio precisa, ex. PedidoRepository e PagamentoGateway; a implementação fica fora do domínio.- **Adapter**: tradução entre o mundo externo e o port, ex. controller que converte req/res, repositório Prisma, cliente HTTP do gateway de pagamento.- **Inversão de dependência**: o domínio define a interface e a infraestrutura depende dela, e não o contrário; é o D do SOLID aplicado à arquitetura.- **Testabilidade com fakes**: caso de uso testado com repositório em memória em milissegundos, sem subir banco nem mock de framework.- **DTO na fronteira**: objetos simples entram e saem do hexágono; entidade de domínio não vaza para o JSON da API nem para a tabela.- **Relação com Clean Architecture**: a hexagonal é a ideia original de Alistair Cockburn; Clean Architecture e Onion são variações com camadas nomeadas.- **Composition root**: um único lugar (main) monta os adaptadores reais e injeta nos casos de uso; o resto do código não conhece as implementações.
+- **Domínio no centro**: entidades e casos de uso não importam Express, Prisma, Kafka nem SDK de nuvem; a dependência aponta sempre para dentro.
+- **Port de entrada (inbound)**: interface do caso de uso que o mundo chama, ex. CriarPedido; quem chama é um adapter de entrada como controller HTTP ou consumidor de fila.
+- **Port de saída (outbound)**: interface do que o domínio precisa, ex. PedidoRepository e PagamentoGateway; a implementação fica fora do domínio.
+- **Adapter**: tradução entre o mundo externo e o port, ex. controller que converte req/res, repositório Prisma, cliente HTTP do gateway de pagamento.
+- **Inversão de dependência**: o domínio define a interface e a infraestrutura depende dela, e não o contrário; é o D do SOLID aplicado à arquitetura.
+- **Testabilidade com fakes**: caso de uso testado com repositório em memória em milissegundos, sem subir banco nem mock de framework.
+- **DTO na fronteira**: objetos simples entram e saem do hexágono; entidade de domínio não vaza para o JSON da API nem para a tabela.
+- **Relação com Clean Architecture**: a hexagonal é a ideia original de Alistair Cockburn; Clean Architecture e Onion são variações com camadas nomeadas.
+- **Composition root**: um único lugar (main) monta os adaptadores reais e injeta nos casos de uso; o resto do código não conhece as implementações.
 ## Sintaxe e comandos essenciais
 
 | Item | O que faz |
@@ -109,7 +117,11 @@ const pedidosFake: PedidoRepository = {
 ## Do básico ao avançado
 
 ### Básico
-- Também chamada de Ports and Adapters: o domínio fica no centro, isolado de framework e banco- Portas de entrada são casos de uso; portas de saída são interfaces como repositório e gateway de e-mail- Adaptadores implementam as portas: controller HTTP entra, JPA ou Prisma sai para o banco- Dependência sempre aponta para dentro, o núcleo não importa nada de infraestrutura- Testabilidade é o ganho imediato: domínio testado sem subir servidor nem banco
+- Também chamada de Ports and Adapters: o domínio fica no centro, isolado de framework e banco
+- Portas de entrada são casos de uso; portas de saída são interfaces como repositório e gateway de e-mail
+- Adaptadores implementam as portas: controller HTTP entra, JPA ou Prisma sai para o banco
+- Dependência sempre aponta para dentro, o núcleo não importa nada de infraestrutura
+- Testabilidade é o ganho imediato: domínio testado sem subir servidor nem banco
 ```text
         [Controller HTTP]   [CLI]   [Fila]
                  \           |       /
@@ -121,7 +133,11 @@ const pedidosFake: PedidoRepository = {
 ```
 
 ### Intermediário
-- Estrutura de pastas por domínio, aplicação com casos de uso e infraestrutura com adaptadores- DTOs na borda para não vazar entidade de domínio nem modelo de persistência para a API- Mapeamento explícito entre entidade, modelo de banco e resposta HTTP, mesmo parecendo repetitivo- Injeção de dependência monta os adaptadores na composition root, geralmente o arquivo principal- Erros de domínio próprios, traduzidos para HTTP só no adaptador de entrada
+- Estrutura de pastas por domínio, aplicação com casos de uso e infraestrutura com adaptadores
+- DTOs na borda para não vazar entidade de domínio nem modelo de persistência para a API
+- Mapeamento explícito entre entidade, modelo de banco e resposta HTTP, mesmo parecendo repetitivo
+- Injeção de dependência monta os adaptadores na composition root, geralmente o arquivo principal
+- Erros de domínio próprios, traduzidos para HTTP só no adaptador de entrada
 ```typescript
 // porta de saída
 export interface PedidoRepository {
@@ -140,7 +156,11 @@ export class CriarPedido {
 ```
 
 ### Avançado
-- Combinar com DDD: agregados, value objects, eventos de domínio e linguagem ubíqua nas portas- Trocar adaptador sem tocar no núcleo: migrar de REST para gRPC ou de SQL para NoSQL- Testes de contrato dos adaptadores e testes de arquitetura garantindo que o núcleo não importa infra- Quando não usar: CRUD simples pode virar cerimônia; hexagonal compensa com regra de negócio rica- Módulos hexagonais por bounded context em monolito modular antes de separar em serviços
+- Combinar com DDD: agregados, value objects, eventos de domínio e linguagem ubíqua nas portas
+- Trocar adaptador sem tocar no núcleo: migrar de REST para gRPC ou de SQL para NoSQL
+- Testes de contrato dos adaptadores e testes de arquitetura garantindo que o núcleo não importa infra
+- Quando não usar: CRUD simples pode virar cerimônia; hexagonal compensa com regra de negócio rica
+- Módulos hexagonais por bounded context em monolito modular antes de separar em serviços
 ```typescript
 // adaptador de saída para testes
 export class PedidoRepositoryMemoria implements PedidoRepository {

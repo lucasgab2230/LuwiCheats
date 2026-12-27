@@ -13,7 +13,16 @@ contributors: [luwicheats, lucasgab2230]
 TensorFlow com Keras cobre treino, `tf.data`, serving SavedModel e TFLite para mobile/edge. Use quando o alvo é TF Serving, Android ou pipeline já em TF. Não escolha por padrão para pesquisa nova se o time e modelos pré-treinados estão em PyTorch/Hugging Face.
 
 ## Conceitos que o mercado pede
-- **Keras Sequential/Functional/Subclassing**: Functional para múltiplas entradas/saídas, subclassing para loop customizado.- **tf.data**: `from_tensor_slices`, `shuffle`, `batch`, `prefetch(AUTOTUNE)`, `cache` e map com `num_parallel_calls`.- **Eager e tf.function**: eager depura fácil; `@tf.function` compila grafo e exige cuidado com Python side-effect.- **GradientTape**: treino customizado, GAN e loss própria; variáveis observadas automaticamente.- **Callbacks**: EarlyStopping, ModelCheckpoint, ReduceLROnPlateau e TensorBoard.- **Pré-processamento em camada**: `Rescaling`, `Normalization.adapt`, augmentação dentro do modelo evita divergência treino/serving.- **Mixed precision**: `mixed_float16` em GPU compatível, loss scaling automático no Keras.- **SavedModel e signatures**: `model.export`/`tf.saved_model.save`, assinatura `serving_default` com nomes e shapes.- **TFLite**: conversão, quantização float16/int8 com dataset representativo e teste de latência no aparelho.- **DistributionStrategy**: MirroredStrategy multi-GPU e ajuste global de batch/LR.
+- **Keras Sequential/Functional/Subclassing**: Functional para múltiplas entradas/saídas, subclassing para loop customizado.
+- **tf.data**: `from_tensor_slices`, `shuffle`, `batch`, `prefetch(AUTOTUNE)`, `cache` e map com `num_parallel_calls`.
+- **Eager e tf.function**: eager depura fácil; `@tf.function` compila grafo e exige cuidado com Python side-effect.
+- **GradientTape**: treino customizado, GAN e loss própria; variáveis observadas automaticamente.
+- **Callbacks**: EarlyStopping, ModelCheckpoint, ReduceLROnPlateau e TensorBoard.
+- **Pré-processamento em camada**: `Rescaling`, `Normalization.adapt`, augmentação dentro do modelo evita divergência treino/serving.
+- **Mixed precision**: `mixed_float16` em GPU compatível, loss scaling automático no Keras.
+- **SavedModel e signatures**: `model.export`/`tf.saved_model.save`, assinatura `serving_default` com nomes e shapes.
+- **TFLite**: conversão, quantização float16/int8 com dataset representativo e teste de latência no aparelho.
+- **DistributionStrategy**: MirroredStrategy multi-GPU e ajuste global de batch/LR.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -75,7 +84,11 @@ def passo(x, y):
 ## Do básico ao avançado
 
 ### Básico
-- **Tensores**: arrays multidimensionais com `shape` e `dtype`; operações seguem broadcasting como no NumPy.- **Keras Sequential**: empilhar camadas `Dense`, `Flatten` e ativações para modelos simples.- **Compilação**: escolher `optimizer`, `loss` e `metrics` conforme classificação ou regressão.- **Treino**: `model.fit` com épocas, `batch_size` e conjunto de validação para acompanhar generalização.- **Avaliação**: `model.evaluate` e `model.predict` em dados nunca vistos no treino.
+- **Tensores**: arrays multidimensionais com `shape` e `dtype`; operações seguem broadcasting como no NumPy.
+- **Keras Sequential**: empilhar camadas `Dense`, `Flatten` e ativações para modelos simples.
+- **Compilação**: escolher `optimizer`, `loss` e `metrics` conforme classificação ou regressão.
+- **Treino**: `model.fit` com épocas, `batch_size` e conjunto de validação para acompanhar generalização.
+- **Avaliação**: `model.evaluate` e `model.predict` em dados nunca vistos no treino.
 ```python
 import tensorflow as tf
 
@@ -97,7 +110,11 @@ print(model.evaluate(x_test, y_test))
 ```
 
 ### Intermediário
-- **CNNs**: `Conv2D`, `MaxPooling2D` e aumento de dados para imagem sem decorar o treino.- **Regularização**: `Dropout`, `BatchNormalization`, early stopping e checkpoints salvando o melhor modelo.- **Pipelines de dados**: `tf.data.Dataset` com `shuffle`, `batch`, `prefetch` e cache para não travar a GPU.- **Transfer learning**: reaproveitar rede pré-treinada congelando base e treinando só a cabeça.- **Callbacks**: `EarlyStopping`, `ModelCheckpoint` e `ReduceLROnPlateau` automatizam decisões de treino.
+- **CNNs**: `Conv2D`, `MaxPooling2D` e aumento de dados para imagem sem decorar o treino.
+- **Regularização**: `Dropout`, `BatchNormalization`, early stopping e checkpoints salvando o melhor modelo.
+- **Pipelines de dados**: `tf.data.Dataset` com `shuffle`, `batch`, `prefetch` e cache para não travar a GPU.
+- **Transfer learning**: reaproveitar rede pré-treinada congelando base e treinando só a cabeça.
+- **Callbacks**: `EarlyStopping`, `ModelCheckpoint` e `ReduceLROnPlateau` automatizam decisões de treino.
 ```python
 model = tf.keras.Sequential([
     tf.keras.layers.RandomFlip("horizontal", input_shape=(224, 224, 3)),
@@ -114,7 +131,11 @@ callbacks = [tf.keras.callbacks.EarlyStopping(patience=3, restore_best_weights=T
 ```
 
 ### Avançado
-- **API funcional e subclassing**: modelos com múltiplas entradas/saídas e camadas customizadas.- **Treino customizado**: `GradientTape` para perdas próprias, GANs e controle fino do passo de otimização.- **Distribuição**: `tf.distribute.MirroredStrategy` e mixed precision para usar hardware com eficiência.- **Serving**: exportar SavedModel, TensorFlow Serving ou converter para TFLite/ONNX conforme o destino.- **Monitoramento**: TensorBoard, detecção de drift e versionamento de dados/modelos em produção.
+- **API funcional e subclassing**: modelos com múltiplas entradas/saídas e camadas customizadas.
+- **Treino customizado**: `GradientTape` para perdas próprias, GANs e controle fino do passo de otimização.
+- **Distribuição**: `tf.distribute.MirroredStrategy` e mixed precision para usar hardware com eficiência.
+- **Serving**: exportar SavedModel, TensorFlow Serving ou converter para TFLite/ONNX conforme o destino.
+- **Monitoramento**: TensorBoard, detecção de drift e versionamento de dados/modelos em produção.
 ```python
 model = tf.keras.Sequential([tf.keras.layers.Dense(1, input_shape=(3,))])
 optimizer = tf.keras.optimizers.Adam(0.01)

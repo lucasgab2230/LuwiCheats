@@ -15,7 +15,15 @@ MVC separa a aplicação em Model (dados e regras), View (o que é exibido) e Co
 
 ## Conceitos que o mercado pede
 
-- **Model**: representa dados e regras do domínio, ex. um Pedido que sabe calcular o total e não pode ser cancelado após o envio; não é só uma tabela com getters.- **View**: apenas apresenta; template com loop e condicional simples é ok, consulta ao banco dentro da view é sinal de problema.- **Controller**: recebe a requisição, valida entrada, chama o caso de uso e escolhe a resposta (HTML, JSON, redirect); deve ser fino.- **Roteamento RESTful**: rotas por recurso e verbo HTTP, como GET /produtos, POST /produtos e DELETE /produtos/:id, em vez de /deletarProduto?id=1.- **Camada de serviço**: onde mora a regra que envolve vários models, ex. finalizar compra mexendo em estoque, pagamento e e-mail.- **DTO e validação de entrada**: objeto que define exatamente o que a API aceita; nunca passe o body inteiro direto para o model (mass assignment).- **Post/Redirect/Get (PRG)**: após um POST bem-sucedido, redirecionar para um GET evita reenvio do formulário ao atualizar a página.- **MVC vs MVVM vs MVP**: no MVVM (front moderno) a View se liga a um ViewModel observável; no MVC clássico web, o ciclo é requisição e resposta.- **Fat model, skinny controller**: heurística clássica de entrevista; regra no domínio/serviço, controller só orquestra.
+- **Model**: representa dados e regras do domínio, ex. um Pedido que sabe calcular o total e não pode ser cancelado após o envio; não é só uma tabela com getters.
+- **View**: apenas apresenta; template com loop e condicional simples é ok, consulta ao banco dentro da view é sinal de problema.
+- **Controller**: recebe a requisição, valida entrada, chama o caso de uso e escolhe a resposta (HTML, JSON, redirect); deve ser fino.
+- **Roteamento RESTful**: rotas por recurso e verbo HTTP, como GET /produtos, POST /produtos e DELETE /produtos/:id, em vez de /deletarProduto?id=1.
+- **Camada de serviço**: onde mora a regra que envolve vários models, ex. finalizar compra mexendo em estoque, pagamento e e-mail.
+- **DTO e validação de entrada**: objeto que define exatamente o que a API aceita; nunca passe o body inteiro direto para o model (mass assignment).
+- **Post/Redirect/Get (PRG)**: após um POST bem-sucedido, redirecionar para um GET evita reenvio do formulário ao atualizar a página.
+- **MVC vs MVVM vs MVP**: no MVVM (front moderno) a View se liga a um ViewModel observável; no MVC clássico web, o ciclo é requisição e resposta.
+- **Fat model, skinny controller**: heurística clássica de entrevista; regra no domínio/serviço, controller só orquestra.
 ## Sintaxe e comandos essenciais
 
 | Item | O que faz |
@@ -98,7 +106,11 @@ export class Pedido {
 ## Do básico ao avançado
 
 ### Básico
-- MVC separa aplicação em Model (dados e regras), View (tela) e Controller (recebe entrada e coordena).- O usuário interage com a View, o Controller processa, consulta o Model e escolhe a View de resposta.- Model não sabe nada de HTTP nem de HTML; Controller não deve conter regra de negócio pesada.- Em frameworks web: Rails, Laravel, Django (MTV, variação) e ASP.NET MVC seguem essa ideia.- Benefício principal: mudar a tela sem quebrar a regra, e testar regra sem subir servidor.
+- MVC separa aplicação em Model (dados e regras), View (tela) e Controller (recebe entrada e coordena).
+- O usuário interage com a View, o Controller processa, consulta o Model e escolhe a View de resposta.
+- Model não sabe nada de HTTP nem de HTML; Controller não deve conter regra de negócio pesada.
+- Em frameworks web: Rails, Laravel, Django (MTV, variação) e ASP.NET MVC seguem essa ideia.
+- Benefício principal: mudar a tela sem quebrar a regra, e testar regra sem subir servidor.
 ```text
 Requisição HTTP
       |
@@ -110,7 +122,11 @@ Requisição HTTP
 ```
 
 ### Intermediário
-- Rotas mapeiam URL e método HTTP para ação do Controller, por exemplo `GET /produtos/:id`.- Validação de entrada no Controller ou Form Request, regra de negócio no Model ou camada de serviço.- Views com templates e partials, escapando saída para evitar XSS; APIs retornam JSON via serializer.- ORM como Model ativo (ActiveRecord) versus Model anêmico mais repositórios, trade-offs de acoplamento.- Testes por camada: unitário no Model, integração no Controller, sistema na View.
+- Rotas mapeiam URL e método HTTP para ação do Controller, por exemplo `GET /produtos/:id`.
+- Validação de entrada no Controller ou Form Request, regra de negócio no Model ou camada de serviço.
+- Views com templates e partials, escapando saída para evitar XSS; APIs retornam JSON via serializer.
+- ORM como Model ativo (ActiveRecord) versus Model anêmico mais repositórios, trade-offs de acoplamento.
+- Testes por camada: unitário no Model, integração no Controller, sistema na View.
 ```javascript
 // Controller fino: valida, chama serviço, responde
 export async function criarProduto(req, res) {
@@ -122,7 +138,11 @@ export async function criarProduto(req, res) {
 ```
 
 ### Avançado
-- Variações: MVP, MVVM (front-end e mobile), Clean Architecture e hexagonal colocam MVC só na borda.- Em SPA, o Controller vira estado e eventos; frameworks reativos substituem o fluxo clássico.- Anti-padrões: fat controller, lógica na View, Model que conhece a sessão e callbacks escondidos.- CQRS separa comandos de escrita e consultas de leitura quando o CRUD clássico não escala.- DDD: entidades, agregados e casos de uso organizam o domínio além de um Model por tabela.
+- Variações: MVP, MVVM (front-end e mobile), Clean Architecture e hexagonal colocam MVC só na borda.
+- Em SPA, o Controller vira estado e eventos; frameworks reativos substituem o fluxo clássico.
+- Anti-padrões: fat controller, lógica na View, Model que conhece a sessão e callbacks escondidos.
+- CQRS separa comandos de escrita e consultas de leitura quando o CRUD clássico não escala.
+- DDD: entidades, agregados e casos de uso organizam o domínio além de um Model por tabela.
 ```text
 Camadas em projeto grande:
 HTTP -> Controller -> Caso de uso (Application)

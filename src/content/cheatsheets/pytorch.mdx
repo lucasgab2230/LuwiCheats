@@ -13,7 +13,16 @@ contributors: [luwicheats, lucasgab2230]
 PyTorch é o padrão de pesquisa e muito de produção em DL pelo modo eager, autograd dinâmico e ecossistema Hugging Face. Use para treinar/fine-tunar visão, NLP e áudio. Não use para ML tabular simples onde XGBoost resolve, nem para inferência mobile sem converter para ONNX/TFLite/CoreML.
 
 ## Conceitos que o mercado pede
-- **Tensor e device**: `torch.tensor`, `dtype`, `shape`, `.to("cuda")`; CPU/GPU misturados geram erro de device.- **Autograd**: `requires_grad`, `loss.backward()`, gradiente acumula até `optimizer.zero_grad()`.- **nn.Module**: camadas em `__init__`, fluxo em `forward`; `model.train()` vs `model.eval()` muda Dropout/BatchNorm.- **Dataset/DataLoader**: `batch_size`, `shuffle` no treino, `num_workers`, `pin_memory` e collate customizado.- **Loss e otimizador**: CrossEntropy já inclui log-softmax, AdamW com weight decay, scheduler e gradient clipping.- **Mixed precision**: `torch.autocast` + `GradScaler` em CUDA acelera e reduz memória.- **Checkpoint**: salve `state_dict`, otimizador, época e config; `torch.load(weights_only=True)` por segurança.- **Transfer learning**: backbone pré-treinado, congelar camadas, trocar head e fine-tune com LR menor.- **torch.compile**: pode acelerar treino/inferência, mas compile time e fallback precisam ser medidos.- **Exportação**: `torch.onnx.export`/`torch.export`, shapes dinâmicos e validação numérica contra o modelo original.
+- **Tensor e device**: `torch.tensor`, `dtype`, `shape`, `.to("cuda")`; CPU/GPU misturados geram erro de device.
+- **Autograd**: `requires_grad`, `loss.backward()`, gradiente acumula até `optimizer.zero_grad()`.
+- **nn.Module**: camadas em `__init__`, fluxo em `forward`; `model.train()` vs `model.eval()` muda Dropout/BatchNorm.
+- **Dataset/DataLoader**: `batch_size`, `shuffle` no treino, `num_workers`, `pin_memory` e collate customizado.
+- **Loss e otimizador**: CrossEntropy já inclui log-softmax, AdamW com weight decay, scheduler e gradient clipping.
+- **Mixed precision**: `torch.autocast` + `GradScaler` em CUDA acelera e reduz memória.
+- **Checkpoint**: salve `state_dict`, otimizador, época e config; `torch.load(weights_only=True)` por segurança.
+- **Transfer learning**: backbone pré-treinado, congelar camadas, trocar head e fine-tune com LR menor.
+- **torch.compile**: pode acelerar treino/inferência, mas compile time e fallback precisam ser medidos.
+- **Exportação**: `torch.onnx.export`/`torch.export`, shapes dinâmicos e validação numérica contra o modelo original.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -74,7 +83,12 @@ for x, y in train_loader:
 ## Do básico ao avançado
 
 ### Básico
-- Tensor é o array central, com `shape`, `dtype` e dispositivo em `device`- Operações são vetorizadas e rodam em CPU ou GPU com `.to("cuda")`- `requires_grad=True` liga o rastreio para calcular gradientes- Autograd registra operações e `backward` preenche o atributo `.grad`- `nn.Module` organiza camadas; `forward` define o caminho dos dados- Otimizador como `SGD` ou `Adam` atualiza pesos a partir dos gradientes
+- Tensor é o array central, com `shape`, `dtype` e dispositivo em `device`
+- Operações são vetorizadas e rodam em CPU ou GPU com `.to("cuda")`
+- `requires_grad=True` liga o rastreio para calcular gradientes
+- Autograd registra operações e `backward` preenche o atributo `.grad`
+- `nn.Module` organiza camadas; `forward` define o caminho dos dados
+- Otimizador como `SGD` ou `Adam` atualiza pesos a partir dos gradientes
 ```python
 import torch
 
@@ -85,7 +99,12 @@ print(y.item(), x.grad.item())
 ```
 
 ### Intermediário
-- `Dataset` e `DataLoader` entregam lotes embaralhados e em paralelo- Loop de treino: zerar gradiente, forward, loss, `backward` e `step`- `model.train()` e `model.eval()` alternam dropout e batch norm- Salvar e carregar pesos com `state_dict` e `torch.save`- Funções de perda prontas como `CrossEntropyLoss` e `MSELoss`- Aumento de dados com transforms melhora generalização em imagens
+- `Dataset` e `DataLoader` entregam lotes embaralhados e em paralelo
+- Loop de treino: zerar gradiente, forward, loss, `backward` e `step`
+- `model.train()` e `model.eval()` alternam dropout e batch norm
+- Salvar e carregar pesos com `state_dict` e `torch.save`
+- Funções de perda prontas como `CrossEntropyLoss` e `MSELoss`
+- Aumento de dados com transforms melhora generalização em imagens
 ```python
 import torch
 from torch import nn
@@ -102,7 +121,12 @@ print(perda.item())
 ```
 
 ### Avançado
-- Precisão mista com `autocast` acelera treino em GPU sem perder estabilidade- Treino distribuído com `DistributedDataParallel` em várias GPUs e nós- `torch.compile` funde operações e reduz overhead do Python- Quantização e exportação para ONNX ou TorchScript para servir o modelo- Gradient checkpointing troca computação por memória em modelos grandes- Profiling com `torch.profiler` encontra gargalo de CPU, GPU e dados
+- Precisão mista com `autocast` acelera treino em GPU sem perder estabilidade
+- Treino distribuído com `DistributedDataParallel` em várias GPUs e nós
+- `torch.compile` funde operações e reduz overhead do Python
+- Quantização e exportação para ONNX ou TorchScript para servir o modelo
+- Gradient checkpointing troca computação por memória em modelos grandes
+- Profiling com `torch.profiler` encontra gargalo de CPU, GPU e dados
 ```python
 import torch
 from torch import nn

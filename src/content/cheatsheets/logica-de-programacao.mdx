@@ -15,7 +15,18 @@ Lógica de programação é o processo de transformar uma entrada em uma saída 
 
 ## Conceitos que o mercado pede
 
-- **Variável e estado**: variável é um nome para um valor; estado é o conjunto de valores relevantes em um instante. Nomeie por intenção e unidade, como `idadeEmAnos` ou `saldoCentavos`.- **Tipos**: inteiro, real, texto, booleano e coleção representam formas diferentes de dados; erros de tipo podem causar cálculo errado ou falha em produção.- **Operadores**: aritméticos calculam, relacionais comparam e lógicos combinam condições; `&&`, `||` e `!` representam conjunção, disjunção e negação.- **Precedência**: operações seguem regras próprias; use parênteses para tornar a intenção explícita, por exemplo `(idade >= 18 && possuiDocumento)`.- **Estruturas condicionais**: `if/else` escolhe um caminho, enquanto `switch` é útil para vários valores discretos conhecidos.- **Repetição**: `for` percorre uma quantidade conhecida ou coleção; `while` repete enquanto uma condição permanece verdadeira.- **Invariantes e terminação**: toda repetição precisa alterar o estado até que a condição seja falsa, evitando loop infinito.- **Função**: recebe parâmetros, realiza uma responsabilidade e devolve ou produz efeito; entrada e saída devem ficar claras.- **Escopo**: onde um nome existe; variáveis locais evitam vazamento de estado e colisões.- **Entrada, processamento e saída**: método recomendado para analisar problemas: valide a entrada, aplique regras e produza o resultado esperado.- **Abstração e decomposição**: divida o problema em partes menores com nomes e contratos claros.- **Rastreio de execução**: acompanhar linha por linha, com valores das variáveis, revela erros de estado e fluxo.
+- **Variável e estado**: variável é um nome para um valor; estado é o conjunto de valores relevantes em um instante. Nomeie por intenção e unidade, como `idadeEmAnos` ou `saldoCentavos`.
+- **Tipos**: inteiro, real, texto, booleano e coleção representam formas diferentes de dados; erros de tipo podem causar cálculo errado ou falha em produção.
+- **Operadores**: aritméticos calculam, relacionais comparam e lógicos combinam condições; `&&`, `||` e `!` representam conjunção, disjunção e negação.
+- **Precedência**: operações seguem regras próprias; use parênteses para tornar a intenção explícita, por exemplo `(idade >= 18 && possuiDocumento)`.
+- **Estruturas condicionais**: `if/else` escolhe um caminho, enquanto `switch` é útil para vários valores discretos conhecidos.
+- **Repetição**: `for` percorre uma quantidade conhecida ou coleção; `while` repete enquanto uma condição permanece verdadeira.
+- **Invariantes e terminação**: toda repetição precisa alterar o estado até que a condição seja falsa, evitando loop infinito.
+- **Função**: recebe parâmetros, realiza uma responsabilidade e devolve ou produz efeito; entrada e saída devem ficar claras.
+- **Escopo**: onde um nome existe; variáveis locais evitam vazamento de estado e colisões.
+- **Entrada, processamento e saída**: método recomendado para analisar problemas: valide a entrada, aplique regras e produza o resultado esperado.
+- **Abstração e decomposição**: divida o problema em partes menores com nomes e contratos claros.
+- **Rastreio de execução**: acompanhar linha por linha, com valores das variáveis, revela erros de estado e fluxo.
 ## Sintaxe e comandos essenciais
 
 | Item | O que faz |
@@ -103,7 +114,11 @@ retornar media
 ## Do básico ao avançado
 
 ### Básico
-- Identifique entrada, processamento, saída e casos especiais antes de escrever código.- Use variáveis com nomes claros e inicialize estado antes da primeira leitura.- Prefira decisões lineares e `else` apenas quando representar um segundo caminho real.- Repita com `for` quando houver intervalo definido e com `while` quando houver condição.- Teste mentalmente o menor caso, o caso comum e o caso limite.
+- Identifique entrada, processamento, saída e casos especiais antes de escrever código.
+- Use variáveis com nomes claros e inicialize estado antes da primeira leitura.
+- Prefira decisões lineares e `else` apenas quando representar um segundo caminho real.
+- Repita com `for` quando houver intervalo definido e com `while` quando houver condição.
+- Teste mentalmente o menor caso, o caso comum e o caso limite.
 ```text
 1. Ler número
 2. Se número < 0: dizer "negativo"
@@ -112,7 +127,11 @@ retornar media
 ```
 
 ### Intermediário
-- Decomponha problemas em funções que tenham um único propósito.- Separe validação de regra de negócio e transformação de dados.- Use tabelas verdade para condições compostas e guard clauses para casos inválidos.- Defina pré-condições, pós-condições e casos de erro explícitos.- Compare soluções por legibilidade, correção e custo antes de microotimizar.
+- Decomponha problemas em funções que tenham um único propósito.
+- Separe validação de regra de negócio e transformação de dados.
+- Use tabelas verdade para condições compostas e guard clauses para casos inválidos.
+- Defina pré-condições, pós-condições e casos de erro explícitos.
+- Compare soluções por legibilidade, correção e custo antes de microotimizar.
 ```javascript
 function ehMaioridadeValida(idade, possuiDocumento) {
   return idade >= 18 && possuiDocumento === true;
@@ -129,7 +148,11 @@ function registrarUsuario(usuario) {
 ```
 
 ### Avançado
-- Modele estado com invariantes: condições que devem continuar verdadeiras após cada transformação.- Use recursão apenas com caso base e progresso garantido em direção a ele.- Distingua efeitos colaterais de funções puras e preserve fluxo de dados previsível.- Formule algoritmos em pseudocódigo e prove terminação e correção antes da implementação.- Trate concorrência como estados compartilhados e defina visibilidade e sincronização.
+- Modele estado com invariantes: condições que devem continuar verdadeiras após cada transformação.
+- Use recursão apenas com caso base e progresso garantido em direção a ele.
+- Distingua efeitos colaterais de funções puras e preserve fluxo de dados previsível.
+- Formule algoritmos em pseudocódigo e prove terminação e correção antes da implementação.
+- Trate concorrência como estados compartilhados e defina visibilidade e sincronização.
 ```javascript
 // Recursão progressiva: cada chamada reduz n até chegar ao caso base.
 function potencia(base, expoente) {

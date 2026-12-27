@@ -13,7 +13,18 @@ contributors: [luwicheats, lucasgab2230]
 Makefile descreve como gerar arquivos a partir de dependências e o GNU Make só reconstrói o que mudou, comparando datas. Continua padrão em C, C++, projetos embarcados e como cola de comandos em repositório de qualquer linguagem. Não é gerenciador de dependências nem substitui CMake em projeto multiplataforma grande. Em entrevista, cobram tabulação, .PHONY, variáveis automáticas e regra de padrão sem hesitar.
 
 ## Conceitos que o mercado pede
-- **Target, pré-requisito e receita**: Alvo depende de arquivos; se pré-requisito é mais novo, a receita roda para regenerar.- **Tabulação obrigatória**: Linha de receita começa com TAB de verdade; espaço gera o famoso missing separator.- **Variáveis = e :=**: = expande preguiçosamente a cada uso, := expande uma vez na definição.- **?= e +=**: ?= só define se ainda não existir, ótimo para CC e CFLAGS; += acrescenta à variável.- **Variáveis automáticas**: $@ é o alvo, $< é o primeiro pré-requisito, $^ são todos e $* é o radical da regra.- **.PHONY**: Declara alvo que não é arquivo, como all, clean e test, para rodar sempre.- **Regra de padrão**: %.o: %.c compila qualquer fonte para objeto com a mesma receita.- **Dependência de header**: -MMD -MP gera arquivo .d e o include dele faz recompilar quem usa o header mudado.- **Build paralelo**: make -j usa vários núcleos, mas exige dependências completas para não ter corrida.- **Funções do Make**: wildcard lista arquivos, patsubst troca extensão, foreach e if tratam listas.- **Cada linha é um shell**: cd numa linha não vale para a próxima; junte com && ou use .ONESHELL.- **.DELETE_ON_ERROR**: Apaga alvo parcial quando a receita falha, evitando arquivo quebrado ser tratado como pronto.
+- **Target, pré-requisito e receita**: Alvo depende de arquivos; se pré-requisito é mais novo, a receita roda para regenerar.
+- **Tabulação obrigatória**: Linha de receita começa com TAB de verdade; espaço gera o famoso missing separator.
+- **Variáveis = e :=**: = expande preguiçosamente a cada uso, := expande uma vez na definição.
+- **?= e +=**: ?= só define se ainda não existir, ótimo para CC e CFLAGS; += acrescenta à variável.
+- **Variáveis automáticas**: $@ é o alvo, $< é o primeiro pré-requisito, $^ são todos e $* é o radical da regra.
+- **.PHONY**: Declara alvo que não é arquivo, como all, clean e test, para rodar sempre.
+- **Regra de padrão**: %.o: %.c compila qualquer fonte para objeto com a mesma receita.
+- **Dependência de header**: -MMD -MP gera arquivo .d e o include dele faz recompilar quem usa o header mudado.
+- **Build paralelo**: make -j usa vários núcleos, mas exige dependências completas para não ter corrida.
+- **Funções do Make**: wildcard lista arquivos, patsubst troca extensão, foreach e if tratam listas.
+- **Cada linha é um shell**: cd numa linha não vale para a próxima; junte com && ou use .ONESHELL.
+- **.DELETE_ON_ERROR**: Apaga alvo parcial quando a receita falha, evitando arquivo quebrado ser tratado como pronto.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -102,7 +113,12 @@ docker:
 ## Do básico ao avançado
 
 ### Básico
-- Regra = alvo, pré-requisitos e receita; receitas começam obrigatoriamente com TAB- Variáveis com `=` (expansão tardia) e `:=` (imediata); uso com `$(VAR)`- Alvo padrão é o primeiro; `.PHONY` marca alvos que não são arquivos- Make só recompila se pré-requisito for mais novo que o alvo- Comentários com `#` e continuação de linha com barra invertida- Rode com `make`, `make alvo` e simule com `make -n`
+- Regra = alvo, pré-requisitos e receita; receitas começam obrigatoriamente com TAB
+- Variáveis com `=` (expansão tardia) e `:=` (imediata); uso com `$(VAR)`
+- Alvo padrão é o primeiro; `.PHONY` marca alvos que não são arquivos
+- Make só recompila se pré-requisito for mais novo que o alvo
+- Comentários com `#` e continuação de linha com barra invertida
+- Rode com `make`, `make alvo` e simule com `make -n`
 ```makefile
 CC := gcc
 CFLAGS := -Wall -O2
@@ -122,7 +138,12 @@ clean:
 ```
 
 ### Intermediário
-- Variáveis automáticas: `$@` alvo, `$<` primeiro pré-requisito, `$^` todos os pré-requisitos- Regras de padrão com `%`, ex.: `%.o: %.c`- Funções: `$(wildcard *.c)`, `$(patsubst %.c,%.o,...)`, `$(shell ...)`- Condicionais `ifeq`, includes de outros arquivos e variáveis de ambiente- Builds paralelos com `make -j` e dependências geradas com `-MMD -MP`- Alvos de projeto: `test`, `lint`, `run`, `install` com `DESTDIR`/`PREFIX`
+- Variáveis automáticas: `$@` alvo, `$<` primeiro pré-requisito, `$^` todos os pré-requisitos
+- Regras de padrão com `%`, ex.: `%.o: %.c`
+- Funções: `$(wildcard *.c)`, `$(patsubst %.c,%.o,...)`, `$(shell ...)`
+- Condicionais `ifeq`, includes de outros arquivos e variáveis de ambiente
+- Builds paralelos com `make -j` e dependências geradas com `-MMD -MP`
+- Alvos de projeto: `test`, `lint`, `run`, `install` com `DESTDIR`/`PREFIX`
 ```makefile
 SRC := $(wildcard src/*.c)
 OBJ := $(patsubst src/%.c,build/%.o,$(SRC))
@@ -143,7 +164,12 @@ test: app
 ```
 
 ### Avançado
-- Make recursivo x make único: problemas de dependências entre submódulos- Receitas silenciosas com `@`, ignorar erro com `-` e `.ONESHELL` para script único- Variáveis específicas de alvo e de padrão, ex.: `debug: CFLAGS += -g`- Geração de código, arquivos intermediários `.SECONDARY` e regras de duplo dois-pontos- Portabilidade GNU Make x BSD, e quando migrar para CMake/Ninja/Bazel- Depuração com `make -d`, `--trace` e banco de dados com `make -p`
+- Make recursivo x make único: problemas de dependências entre submódulos
+- Receitas silenciosas com `@`, ignorar erro com `-` e `.ONESHELL` para script único
+- Variáveis específicas de alvo e de padrão, ex.: `debug: CFLAGS += -g`
+- Geração de código, arquivos intermediários `.SECONDARY` e regras de duplo dois-pontos
+- Portabilidade GNU Make x BSD, e quando migrar para CMake/Ninja/Bazel
+- Depuração com `make -d`, `--trace` e banco de dados com `make -p`
 ```makefile
 .PHONY: all debug release
 all: release

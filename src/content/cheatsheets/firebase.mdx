@@ -13,7 +13,16 @@ contributors: [luwicheats, lucasgab2230]
 Firebase acelera MVP mobile/web com Auth, Firestore em tempo real, Storage e Functions gerenciadas pelo Google. Funciona bem para app com leitura intensa, sincronização simples e equipe sem backend. Não use como banco relacional de relatórios complexos, JOINs e transações longas, nem quando custo por leitura/documento ou lock-in forem inaceitáveis.
 
 ## Conceitos que o mercado pede
-- **Auth e UID**: Login e-mail, Google, Apple ou anônimo gera uid estável; esse uid é a chave de autorização nas regras, não o e-mail.- **Firestore NoSQL**: Coleções e documentos JSON, subcoleções e listeners em tempo real; modelagem é orientada à consulta, desnormalizando quando preciso.- **Regras de segurança**: Firestore/Storage Rules rodam no servidor e são a única barreira real; esconder botão no cliente não protege nada.- **Custom claims**: Papel admin via Admin SDK em token; cliente não pode se autopromover e claim novo exige refresh do token.- **Cloud Functions**: Código serverless por HTTPS, callable ou trigger do Firestore/Auth; segredo e validação crítica ficam aqui.- **Transação e batch**: Transação lê e escreve atomicamente com retry; WriteBatch agrupa até 500 escritas sem leitura prévia.- **Índices compostos**: Consulta com where + orderBy em campos diferentes exige índice composto; erro do console traz link para criar.- **Offline e cache**: SDK mobile tem cache e fila offline; conflito é last-write-wins por documento se você não modelar versão.- **Emulator Suite**: Auth, Firestore e Functions locais para testar regra com testes automatizados antes do deploy.- **Custo**: Cobra leitura, escrita, exclusão e egress; listener amplo e get em loop viram fatura, não só lentidão.
+- **Auth e UID**: Login e-mail, Google, Apple ou anônimo gera uid estável; esse uid é a chave de autorização nas regras, não o e-mail.
+- **Firestore NoSQL**: Coleções e documentos JSON, subcoleções e listeners em tempo real; modelagem é orientada à consulta, desnormalizando quando preciso.
+- **Regras de segurança**: Firestore/Storage Rules rodam no servidor e são a única barreira real; esconder botão no cliente não protege nada.
+- **Custom claims**: Papel admin via Admin SDK em token; cliente não pode se autopromover e claim novo exige refresh do token.
+- **Cloud Functions**: Código serverless por HTTPS, callable ou trigger do Firestore/Auth; segredo e validação crítica ficam aqui.
+- **Transação e batch**: Transação lê e escreve atomicamente com retry; WriteBatch agrupa até 500 escritas sem leitura prévia.
+- **Índices compostos**: Consulta com where + orderBy em campos diferentes exige índice composto; erro do console traz link para criar.
+- **Offline e cache**: SDK mobile tem cache e fila offline; conflito é last-write-wins por documento se você não modelar versão.
+- **Emulator Suite**: Auth, Firestore e Functions locais para testar regra com testes automatizados antes do deploy.
+- **Custo**: Cobra leitura, escrita, exclusão e egress; listener amplo e get em loop viram fatura, não só lentidão.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -89,7 +98,11 @@ service cloud.firestore {
 ## Do básico ao avançado
 
 ### Básico
-- Firebase é plataforma do Google: Auth, Firestore, Storage, Hosting e Functions.- No web, `initializeApp(config)` inicializa e cada produto tem seu `getAuth`, `getFirestore`.- Firestore guarda documentos em coleções; documento é mapa de campos, sem schema fixo.- `addDoc(collection(db, 'tarefas'), dados)` cria documento com ID automático.- `onSnapshot` escuta mudanças em tempo real; lembre de cancelar a inscrição ao sair da tela.
+- Firebase é plataforma do Google: Auth, Firestore, Storage, Hosting e Functions.
+- No web, `initializeApp(config)` inicializa e cada produto tem seu `getAuth`, `getFirestore`.
+- Firestore guarda documentos em coleções; documento é mapa de campos, sem schema fixo.
+- `addDoc(collection(db, 'tarefas'), dados)` cria documento com ID automático.
+- `onSnapshot` escuta mudanças em tempo real; lembre de cancelar a inscrição ao sair da tela.
 ```javascript
 import { initializeApp } from 'firebase/app';
 import { getFirestore, collection, addDoc, onSnapshot } from 'firebase/firestore';
@@ -102,7 +115,11 @@ const parar = onSnapshot(collection(db, 'tarefas'), (snap) => {
 ```
 
 ### Intermediário
-- Auth com `signInWithEmailAndPassword`, `createUserWithEmailAndPassword` e `onAuthStateChanged`.- Consultas com `query`, `where`, `orderBy` e `limit` compõem filtros no Firestore.- Segurança real fica nas Security Rules, nunca só escondendo botão no front-end.- `serverTimestamp()` usa relógio do servidor e evita horário errado do cliente.- Índices compostos são exigidos por certas combinações de `where` com `orderBy`; o erro traz link de criação.
+- Auth com `signInWithEmailAndPassword`, `createUserWithEmailAndPassword` e `onAuthStateChanged`.
+- Consultas com `query`, `where`, `orderBy` e `limit` compõem filtros no Firestore.
+- Segurança real fica nas Security Rules, nunca só escondendo botão no front-end.
+- `serverTimestamp()` usa relógio do servidor e evita horário errado do cliente.
+- Índices compostos são exigidos por certas combinações de `where` com `orderBy`; o erro traz link de criação.
 ```javascript
 import { query, collection, where, orderBy, limit, getDocs } from 'firebase/firestore';
 const q = query(
@@ -116,7 +133,11 @@ const snap = await getDocs(q);
 ```
 
 ### Avançado
-- Rules com `request.auth.uid` garantem que cada usuário só acessa os próprios documentos.- Cloud Functions `onDocumentCreated` reagem a eventos; callable functions validam `request.auth`.- Transações com `runTransaction` para contador e estoque sem condição de corrida.- Modelagem para leitura: denormalizar dados lidos juntos, pois Firestore cobra por leitura de documento.- Emulator Suite local para testar Auth, Firestore e Functions sem tocar produção.
+- Rules com `request.auth.uid` garantem que cada usuário só acessa os próprios documentos.
+- Cloud Functions `onDocumentCreated` reagem a eventos; callable functions validam `request.auth`.
+- Transações com `runTransaction` para contador e estoque sem condição de corrida.
+- Modelagem para leitura: denormalizar dados lidos juntos, pois Firestore cobra por leitura de documento.
+- Emulator Suite local para testar Auth, Firestore e Functions sem tocar produção.
 ```text
 rules_version = '2';
 service cloud.firestore {

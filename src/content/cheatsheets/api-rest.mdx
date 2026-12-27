@@ -13,7 +13,16 @@ contributors: [luwicheats, lucasgab2230]
 REST modela recursos por URL e usa semântica do HTTP para operação, cache e erro padronizado. É a escolha padrão para API pública e CRUD entre cliente e servidor. Não force REST para streaming bidirecional, RPC fortemente tipado interno ou consulta gráfica muito variável sem avaliar WebSocket, gRPC ou GraphQL.
 
 ## Conceitos que o mercado pede
-- **Recurso e URL**: Substantivo no plural, /pedidos/42/itens; verbo vai no método, não em /criarPedido.- **Métodos**: GET lê, POST cria/processa, PUT substitui, PATCH altera parcial, DELETE remove; HEAD/OPTIONS são suporte.- **Seguro e idempotente**: GET/HEAD seguro; PUT/DELETE idempotente no efeito; POST geralmente não, salvo chave de idempotência.- **Status code**: 2xx sucesso, 3xx redirect/cache, 4xx erro do cliente, 5xx servidor; 201 com Location, 204 sem corpo.- **Stateless e cache**: Cada requisição carrega contexto; ETag, Cache-Control e If-None-Match permitem 304 sem baixar corpo.- **Representação**: JSON com Content-Type, Accept para negociação; erro consistente em formato tipo RFC 9457 Problem Details.- **Paginação e filtro**: Query para filtro/ordenação; cursor escala melhor que offset e mantém estabilidade com inserção.- **Versionamento**: URL /v1, header ou mídia; mudança quebrável exige nova versão, campo novo opcional geralmente não.- **Auth**: Bearer JWT ou sessão com cookie seguro; 401 é não autenticado, 403 é autenticado sem permissão.- **Idempotency-Key**: Cliente envia chave única em POST de pagamento; servidor guarda resultado e repete sem cobrar duas vezes.
+- **Recurso e URL**: Substantivo no plural, /pedidos/42/itens; verbo vai no método, não em /criarPedido.
+- **Métodos**: GET lê, POST cria/processa, PUT substitui, PATCH altera parcial, DELETE remove; HEAD/OPTIONS são suporte.
+- **Seguro e idempotente**: GET/HEAD seguro; PUT/DELETE idempotente no efeito; POST geralmente não, salvo chave de idempotência.
+- **Status code**: 2xx sucesso, 3xx redirect/cache, 4xx erro do cliente, 5xx servidor; 201 com Location, 204 sem corpo.
+- **Stateless e cache**: Cada requisição carrega contexto; ETag, Cache-Control e If-None-Match permitem 304 sem baixar corpo.
+- **Representação**: JSON com Content-Type, Accept para negociação; erro consistente em formato tipo RFC 9457 Problem Details.
+- **Paginação e filtro**: Query para filtro/ordenação; cursor escala melhor que offset e mantém estabilidade com inserção.
+- **Versionamento**: URL /v1, header ou mídia; mudança quebrável exige nova versão, campo novo opcional geralmente não.
+- **Auth**: Bearer JWT ou sessão com cookie seguro; 401 é não autenticado, 403 é autenticado sem permissão.
+- **Idempotency-Key**: Cliente envia chave única em POST de pagamento; servidor guarda resultado e repete sem cobrar duas vezes.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -82,7 +91,11 @@ app.post("/v1/pedidos", auth, async (req, res) => {
 ## Do básico ao avançado
 
 ### Básico
-- Recursos são substantivos no plural, por exemplo `/usuarios` e `/usuarios/42`, nunca verbos como `/pegarUsuario`- Métodos HTTP com semântica: `GET` lê, `POST` cria, `PUT` substitui, `PATCH` atualiza parcial e `DELETE` remove- Status codes corretos: `200`, `201` com header `Location`, `204`, `400`, `401`, `403`, `404`, `409` e `422`- JSON como formato padrão, com `Content-Type: application/json` e datas em ISO 8601 UTC- Stateless: cada requisição carrega autenticação e contexto, sem sessão guardada no servidor
+- Recursos são substantivos no plural, por exemplo `/usuarios` e `/usuarios/42`, nunca verbos como `/pegarUsuario`
+- Métodos HTTP com semântica: `GET` lê, `POST` cria, `PUT` substitui, `PATCH` atualiza parcial e `DELETE` remove
+- Status codes corretos: `200`, `201` com header `Location`, `204`, `400`, `401`, `403`, `404`, `409` e `422`
+- JSON como formato padrão, com `Content-Type: application/json` e datas em ISO 8601 UTC
+- Stateless: cada requisição carrega autenticação e contexto, sem sessão guardada no servidor
 ```http
 POST /api/v1/pedidos HTTP/1.1
 Host: exemplo.com.br
@@ -93,7 +106,11 @@ Authorization: Bearer <token>
 ```
 
 ### Intermediário
-- Paginação com `?pagina=1&tamanho=20` ou cursor, filtros, ordenação com `?ordenar=-criadoEm` e busca- Versionamento por URI `/v1/` ou header, mantendo compatibilidade e depreciação comunicada- Erros padronizados no formato Problem Details RFC 9457, com `type`, `title`, `status` e `detail`- Autenticação com JWT ou OAuth 2.0, escopos por endpoint e autorização por recurso, não só por rota- Validação de entrada, idempotência com header `Idempotency-Key` em `POST` de pagamento e ETag para cache
+- Paginação com `?pagina=1&tamanho=20` ou cursor, filtros, ordenação com `?ordenar=-criadoEm` e busca
+- Versionamento por URI `/v1/` ou header, mantendo compatibilidade e depreciação comunicada
+- Erros padronizados no formato Problem Details RFC 9457, com `type`, `title`, `status` e `detail`
+- Autenticação com JWT ou OAuth 2.0, escopos por endpoint e autorização por recurso, não só por rota
+- Validação de entrada, idempotência com header `Idempotency-Key` em `POST` de pagamento e ETag para cache
 ```json
 {
   "type": "https://exemplo.com.br/erros/validacao",
@@ -105,7 +122,11 @@ Authorization: Bearer <token>
 ```
 
 ### Avançado
-- HATEOAS e links de navegação, quando o cliente precisa descobrir ações sem acoplar URLs- Rate limiting com headers `RateLimit-Limit` e `Retry-After`, além de quotas por chave de API- Contratos com OpenAPI 3.1, geração de clientes, testes de contrato e mock server a partir da especificação- Concorrência otimista com `If-Match` e ETag, retornando `412` quando a versão mudou- Observabilidade: `X-Request-Id`, logs estruturados, métricas por rota e tracing distribuído
+- HATEOAS e links de navegação, quando o cliente precisa descobrir ações sem acoplar URLs
+- Rate limiting com headers `RateLimit-Limit` e `Retry-After`, além de quotas por chave de API
+- Contratos com OpenAPI 3.1, geração de clientes, testes de contrato e mock server a partir da especificação
+- Concorrência otimista com `If-Match` e ETag, retornando `412` quando a versão mudou
+- Observabilidade: `X-Request-Id`, logs estruturados, métricas por rota e tracing distribuído
 ```yaml
 openapi: 3.1.0
 info: { title: Pedidos, version: 1.0.0 }

@@ -13,7 +13,16 @@ contributors: [luwicheats, lucasgab2230]
 Use Compose para descrever a stack inteira num `compose.yaml` e subir tudo com um comando: ideal para desenvolvimento local e deploy simples num servidor só. Não é orquestrador de cluster: sem alta disponibilidade entre máquinas nem escalonamento automático, para isso use Swarm ou Kubernetes. O campo `version` no topo é obsoleto e pode ser omitido.
 
 ## Conceitos que o mercado pede
-- **Service**: cada contêiner da stack, a partir de `image` pronta ou `build` do Dockerfile.- **Rede automática**: services do mesmo projeto se alcançam pelo nome, ex. app conecta em `db:5432`, sem IP fixo.- **depends_on com condition**: `service_healthy` espera o healthcheck do banco passar, não só o contêiner iniciar.- **Healthcheck**: teste que define se o service está pronto, base do `depends_on` condicional.- **Volumes nomeados**: dados persistem entre `down` e `up`; só somem com `down -v`, que apaga o banco.- **env_file e environment**: configuração por arquivo ou inline; segredo real fica fora do Git.- **ports vs expose**: `ports` publica no host, `expose` só documenta para outros services.- **Profiles**: services opcionais, ex. ferramenta de admin, que só sobem com `--profile`.- **Override**: `compose.override.yaml` ajusta o ambiente local (bind mount, porta extra) sem mexer no arquivo base.- **Project name**: prefixo de contêineres, redes e volumes; `-p` permite duas cópias da stack na mesma máquina.
+- **Service**: cada contêiner da stack, a partir de `image` pronta ou `build` do Dockerfile.
+- **Rede automática**: services do mesmo projeto se alcançam pelo nome, ex. app conecta em `db:5432`, sem IP fixo.
+- **depends_on com condition**: `service_healthy` espera o healthcheck do banco passar, não só o contêiner iniciar.
+- **Healthcheck**: teste que define se o service está pronto, base do `depends_on` condicional.
+- **Volumes nomeados**: dados persistem entre `down` e `up`; só somem com `down -v`, que apaga o banco.
+- **env_file e environment**: configuração por arquivo ou inline; segredo real fica fora do Git.
+- **ports vs expose**: `ports` publica no host, `expose` só documenta para outros services.
+- **Profiles**: services opcionais, ex. ferramenta de admin, que só sobem com `--profile`.
+- **Override**: `compose.override.yaml` ajusta o ambiente local (bind mount, porta extra) sem mexer no arquivo base.
+- **Project name**: prefixo de contêineres, redes e volumes; `-p` permite duas cópias da stack na mesma máquina.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -98,7 +107,12 @@ services:
 ## Do básico ao avançado
 
 ### Básico
-- `docker compose up` sobe os serviços e `down` derruba, `-v` apaga volumes- Cada serviço vira um container com nome DNS igual ao nome do serviço- `ports` mapeia porta do host para porta do container no formato `"8080:80"`- `environment` e `env_file` injetam variáveis sem rebuild da imagem- Volumes nomeados persistem dados; bind mount espelha pasta do host- `depends_on` ordena a subida, mas não espera o serviço ficar pronto
+- `docker compose up` sobe os serviços e `down` derruba, `-v` apaga volumes
+- Cada serviço vira um container com nome DNS igual ao nome do serviço
+- `ports` mapeia porta do host para porta do container no formato `"8080:80"`
+- `environment` e `env_file` injetam variáveis sem rebuild da imagem
+- Volumes nomeados persistem dados; bind mount espelha pasta do host
+- `depends_on` ordena a subida, mas não espera o serviço ficar pronto
 ```yaml
 services:
   web:
@@ -123,7 +137,12 @@ volumes:
 ```
 
 ### Intermediário
-- `healthcheck` com `condition: service_healthy` espera o banco aceitar conexão- Redes customizadas isolam frontend, backend e banco entre si- Profiles sobem serviços opcionais, como ferramentas de debug- `restart: unless-stopped` mantém serviço vivo após reboot do host- Arquivos override separam configuração de dev e produção- `docker compose logs -f web` e `exec web sh` são o kit de depuração diário
+- `healthcheck` com `condition: service_healthy` espera o banco aceitar conexão
+- Redes customizadas isolam frontend, backend e banco entre si
+- Profiles sobem serviços opcionais, como ferramentas de debug
+- `restart: unless-stopped` mantém serviço vivo após reboot do host
+- Arquivos override separam configuração de dev e produção
+- `docker compose logs -f web` e `exec web sh` são o kit de depuração diário
 ```yaml
 services:
   web:
@@ -143,7 +162,12 @@ services:
 ```
 
 ### Avançado
-- `deploy.resources.limits` limita CPU e memória e evita um serviço derrubar o host- Secrets e configs do Compose protegem senhas melhor que variável em texto puro- Extends e fragments YAML com âncoras evitam repetir bloco em vários serviços- Build com `target` escolhe estágio do Dockerfile multi-stage por ambiente- Em produção, prefira imagem versionada de registry a `build` no servidor- Valide com `docker compose config` antes de aplicar em CI
+- `deploy.resources.limits` limita CPU e memória e evita um serviço derrubar o host
+- Secrets e configs do Compose protegem senhas melhor que variável em texto puro
+- Extends e fragments YAML com âncoras evitam repetir bloco em vários serviços
+- Build com `target` escolhe estágio do Dockerfile multi-stage por ambiente
+- Em produção, prefira imagem versionada de registry a `build` no servidor
+- Valide com `docker compose config` antes de aplicar em CI
 ```yaml
 x-comum: &comum
   restart: unless-stopped

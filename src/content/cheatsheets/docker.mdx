@@ -13,7 +13,16 @@ contributors: [luwicheats, lucasgab2230]
 Use Docker para rodar aplicação com suas dependências isoladas do sistema: banco local igual ao de produção, app que sobe com um comando, deploy previsível. Não é máquina virtual: compartilha o kernel do host, então não isola como VM nem roda outro sistema operacional. Para orquestrar muitos contêineres em vários servidores, o passo seguinte é Swarm ou Kubernetes.
 
 ## Conceitos que o mercado pede
-- **Imagem vs contêiner**: imagem é o molde imutável em camadas; contêiner é a instância rodando, com camada de escrita descartável.- **Camadas e cache**: cada instrução do Dockerfile vira camada reaproveitável; ordem das instruções decide se o build é rápido.- **Registry**: repositório de imagens como Docker Hub, GHCR ou ECR; tag identifica versão, digest (`@sha256:...`) é imutável.- **Volume vs bind mount**: volume é gerenciado pelo Docker, ideal para dados de banco; bind mount espelha pasta do host, ideal em desenvolvimento.- **Rede bridge**: contêineres na mesma rede definida pelo usuário se acham pelo nome; a bridge padrão não tem esse DNS.- **Publicar porta**: `-p 8080:80` mapeia host para contêiner; sem isso, nada de fora acessa o serviço.- **Variáveis de ambiente**: configuração entra por `-e` ou `--env-file`, nunca assada na imagem com segredo.- **Restart policy**: `--restart unless-stopped` sobe o contêiner de novo após crash ou reboot do host.- **Usuário não-root**: rodar como root no contêiner aumenta o estrago de uma fuga; defina `USER` na imagem.- **Prune**: imagens, contêineres parados e cache de build acumulam e enchem o disco sem limpeza periódica.
+- **Imagem vs contêiner**: imagem é o molde imutável em camadas; contêiner é a instância rodando, com camada de escrita descartável.
+- **Camadas e cache**: cada instrução do Dockerfile vira camada reaproveitável; ordem das instruções decide se o build é rápido.
+- **Registry**: repositório de imagens como Docker Hub, GHCR ou ECR; tag identifica versão, digest (`@sha256:...`) é imutável.
+- **Volume vs bind mount**: volume é gerenciado pelo Docker, ideal para dados de banco; bind mount espelha pasta do host, ideal em desenvolvimento.
+- **Rede bridge**: contêineres na mesma rede definida pelo usuário se acham pelo nome; a bridge padrão não tem esse DNS.
+- **Publicar porta**: `-p 8080:80` mapeia host para contêiner; sem isso, nada de fora acessa o serviço.
+- **Variáveis de ambiente**: configuração entra por `-e` ou `--env-file`, nunca assada na imagem com segredo.
+- **Restart policy**: `--restart unless-stopped` sobe o contêiner de novo após crash ou reboot do host.
+- **Usuário não-root**: rodar como root no contêiner aumenta o estrago de uma fuga; defina `USER` na imagem.
+- **Prune**: imagens, contêineres parados e cache de build acumulam e enchem o disco sem limpeza periódica.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -72,7 +81,12 @@ docker run --rm -it --entrypoint sh app:1.0
 ## Do básico ao avançado
 
 ### Básico
-- Imagem é o molde imutável; container é a instância rodando dela- `docker run -d -p 8080:80 nginx` sobe em background mapeando porta- `docker ps` lista containers ativos e `ps -a` inclui os parados- `docker logs -f` acompanha saída e `exec -it` abre shell no container- Volumes persistem dados além da vida do container- Tag fixa a versão da imagem; `latest` muda sem aviso
+- Imagem é o molde imutável; container é a instância rodando dela
+- `docker run -d -p 8080:80 nginx` sobe em background mapeando porta
+- `docker ps` lista containers ativos e `ps -a` inclui os parados
+- `docker logs -f` acompanha saída e `exec -it` abre shell no container
+- Volumes persistem dados além da vida do container
+- Tag fixa a versão da imagem; `latest` muda sem aviso
 ```bash
 docker pull postgres:16
 
@@ -88,7 +102,12 @@ docker exec -it meu-banco psql -U postgres
 ```
 
 ### Intermediário
-- Rede bridge padrão não resolve nome; rede customizada resolve por nome do container- `--restart unless-stopped` religa o container após reboot- Limites com `--memory` e `--cpus` evitam consumo descontrolado- `docker inspect` mostra IP, mounts e variáveis de um container- Limpeza com `docker system prune` remove imagens e containers órfãos- Registry privado guarda imagens internas da empresa
+- Rede bridge padrão não resolve nome; rede customizada resolve por nome do container
+- `--restart unless-stopped` religa o container após reboot
+- Limites com `--memory` e `--cpus` evitam consumo descontrolado
+- `docker inspect` mostra IP, mounts e variáveis de um container
+- Limpeza com `docker system prune` remove imagens e containers órfãos
+- Registry privado guarda imagens internas da empresa
 ```bash
 docker network create app-net
 
@@ -103,7 +122,12 @@ docker run -d --name api --network app-net \
 ```
 
 ### Avançado
-- Rootless e usuário não-root reduzem impacto de escape de container- `--read-only` com `tmpfs` impede escrita inesperada no filesystem- Capabilities devem ser removidas com `--cap-drop ALL` e só repor o necessário- BuildKit com cache mount acelera build e cache de registry acelera CI- Scan de vulnerabilidades com Trivy ou Scout entra no pipeline- Logs estruturados e driver de log evitam disco cheio em produção
+- Rootless e usuário não-root reduzem impacto de escape de container
+- `--read-only` com `tmpfs` impede escrita inesperada no filesystem
+- Capabilities devem ser removidas com `--cap-drop ALL` e só repor o necessário
+- BuildKit com cache mount acelera build e cache de registry acelera CI
+- Scan de vulnerabilidades com Trivy ou Scout entra no pipeline
+- Logs estruturados e driver de log evitam disco cheio em produção
 ```bash
 docker run -d --name api-segura \
   --read-only \

@@ -13,7 +13,15 @@ contributors: [luwicheats, lucasgab2230]
 Chi é um roteador leve para Go que trabalha 100% sobre o `net/http`: handlers são `http.HandlerFunc` comuns e middleware são funções padrão da biblioteca. É ideal para quem quer organização de rotas, grupos e middleware sem abandonar o ecossistema padrão nem aprender um contexto novo. Não entrega binding, validação ou renderização prontos; se a equipe quer tudo embutido estilo Gin ou Echo, vai montar essas peças por conta própria.
 
 ## Conceitos que o mercado pede
-- **Router sobre net/http**: `chi.NewRouter()` implementa `http.Handler`, então entra direto em `http.ListenAndServe` e em qualquer servidor padrão.- **Handlers padrão**: assinatura `func(w http.ResponseWriter, r *http.Request)`, sem tipo de contexto proprietário.- **Middleware componível**: `r.Use(middleware.Logger)` aceita qualquer `func(http.Handler) http.Handler`, incluindo os da comunidade `net/http`.- **Parâmetros de URL**: padrão `/usuarios/{id}`, regex opcional `{id:[0-9]+}` e leitura com `chi.URLParam(r, "id")`.- **Sub-roteadores**: `r.Route("/api", func(r chi.Router) {...})` e `r.Mount("/admin", outroRouter)` para modularizar por domínio.- **Grupos e With**: `r.Group` aplica middleware a um bloco e `r.With(middleware)` a rotas específicas, sem afetar as demais.- **Middleware oficiais**: pacote `github.com/go-chi/chi/v5/middleware` com Logger, Recoverer, RequestID, Timeout, Compress e RealIP.- **JSON manual**: resposta com `encoding/json`, header `Content-Type` explícito e `http.Error` ou helper próprio para erro.- **Contexto da requisição**: valores e cancelamento via `r.Context()`, seguindo o padrão da biblioteca.
+- **Router sobre net/http**: `chi.NewRouter()` implementa `http.Handler`, então entra direto em `http.ListenAndServe` e em qualquer servidor padrão.
+- **Handlers padrão**: assinatura `func(w http.ResponseWriter, r *http.Request)`, sem tipo de contexto proprietário.
+- **Middleware componível**: `r.Use(middleware.Logger)` aceita qualquer `func(http.Handler) http.Handler`, incluindo os da comunidade `net/http`.
+- **Parâmetros de URL**: padrão `/usuarios/{id}`, regex opcional `{id:[0-9]+}` e leitura com `chi.URLParam(r, "id")`.
+- **Sub-roteadores**: `r.Route("/api", func(r chi.Router) {...})` e `r.Mount("/admin", outroRouter)` para modularizar por domínio.
+- **Grupos e With**: `r.Group` aplica middleware a um bloco e `r.With(middleware)` a rotas específicas, sem afetar as demais.
+- **Middleware oficiais**: pacote `github.com/go-chi/chi/v5/middleware` com Logger, Recoverer, RequestID, Timeout, Compress e RealIP.
+- **JSON manual**: resposta com `encoding/json`, header `Content-Type` explícito e `http.Error` ou helper próprio para erro.
+- **Contexto da requisição**: valores e cancelamento via `r.Context()`, seguindo o padrão da biblioteca.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -109,7 +117,11 @@ func Auth(next http.Handler) http.Handler {
 ## Do básico ao avançado
 
 ### Básico
-- Chi é um roteador HTTP leve e idiomático para Go, compatível com `net/http`- Handlers são funções comuns `func(w http.ResponseWriter, r *http.Request)`- `r := chi.NewRouter()` cria o roteador e `r.Get`, `r.Post` registram rotas- Parâmetros de URL usam chaves no padrão, lidos com `chi.URLParam(r, "id")`- O servidor sobe com `http.ListenAndServe` normalmente, sem framework pesado
+- Chi é um roteador HTTP leve e idiomático para Go, compatível com `net/http`
+- Handlers são funções comuns `func(w http.ResponseWriter, r *http.Request)`
+- `r := chi.NewRouter()` cria o roteador e `r.Get`, `r.Post` registram rotas
+- Parâmetros de URL usam chaves no padrão, lidos com `chi.URLParam(r, "id")`
+- O servidor sobe com `http.ListenAndServe` normalmente, sem framework pesado
 ```go
 package main
 
@@ -133,7 +145,11 @@ func main() {
 ```
 
 ### Intermediário
-- Middlewares são funções que envolvem o handler, aplicados com `r.Use`- Pacote `middleware` traz `Logger`, `Recoverer`, `Timeout` e `RequestID` prontos- `r.Route` agrupa rotas com prefixo comum e middlewares próprios do grupo- `r.Mount` monta um sub-roteador inteiro sob um caminho, útil para versionar API- Contexto da requisição carrega valores entre middleware e handler com `context.WithValue`
+- Middlewares são funções que envolvem o handler, aplicados com `r.Use`
+- Pacote `middleware` traz `Logger`, `Recoverer`, `Timeout` e `RequestID` prontos
+- `r.Route` agrupa rotas com prefixo comum e middlewares próprios do grupo
+- `r.Mount` monta um sub-roteador inteiro sob um caminho, útil para versionar API
+- Contexto da requisição carrega valores entre middleware e handler com `context.WithValue`
 ```go
 r := chi.NewRouter()
 r.Use(middleware.Logger)
@@ -151,7 +167,11 @@ r.Route("/api/v1", func(r chi.Router) {
 ```
 
 ### Avançado
-- Middleware de autenticação próprio validando token e injetando usuário no contexto- `chi.Walk` percorre todas as rotas registradas, útil para documentação e testes- Handlers testáveis com `httptest.NewRecorder` sem subir servidor real- Combinação com renderização JSON, validação e tratamento centralizado de erros- Graceful shutdown com `http.Server` e `Shutdown` ao receber sinal do sistema
+- Middleware de autenticação próprio validando token e injetando usuário no contexto
+- `chi.Walk` percorre todas as rotas registradas, útil para documentação e testes
+- Handlers testáveis com `httptest.NewRecorder` sem subir servidor real
+- Combinação com renderização JSON, validação e tratamento centralizado de erros
+- Graceful shutdown com `http.Server` e `Shutdown` ao receber sinal do sistema
 ```go
 func Autenticar(proximo http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

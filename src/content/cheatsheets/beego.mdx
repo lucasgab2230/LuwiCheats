@@ -13,7 +13,15 @@ contributors: [luwicheats, lucasgab2230]
 Beego é um framework Go full-stack no estilo MVC, com controllers, ORM próprio, sessões, cache, templates e a ferramenta de linha de comando `bee` para gerar e rodar o projeto. Faz sentido em sistemas corporativos que querem convenção e bateria inclusa, comum em empresas com legado Beego. Não é a escolha natural para APIs enxutas novas, onde Gin, Echo ou Chi dão menos acoplamento, nem para quem quer ficar perto do `net/http` padrão.
 
 ## Conceitos que o mercado pede
-- **Controllers**: structs que embutem `web.Controller` e implementam métodos `Get`, `Post`, `Put` e `Delete` conforme o verbo HTTP.- **Roteamento**: `web.Router("/usuarios/:id", &controllers.UsuarioController{})` em `routers/router.go`, além de anotações e namespaces.- **Namespaces**: `web.NewNamespace("/api/v1", ...)` agrupa rotas e filtros por versão ou área do sistema.- **Filtros**: `web.InsertFilter` registra middleware em pontos como `BeforeRouter`, `BeforeExec` e `AfterExec`, para auth e log.- **ORM do Beego**: models registrados com `orm.RegisterModel`, queries com `QueryTable`, filtros e relacionamentos, parecido com Django ORM.- **Configuração**: `conf/app.conf` com `appname`, `httpport`, `runmode` e leitura via `web.AppConfig`.- **Respostas**: `c.Data["json"] = resp` seguido de `c.ServeJSON()`, ou `c.Ctx.Output.JSON` direto no contexto.- **Validação**: pacote `validation` com struct tags e checagem de erros acumulados.- **Ferramenta bee**: `bee new`, `bee run` com hot reload e `bee generate` para scaffolding de models e controllers.
+- **Controllers**: structs que embutem `web.Controller` e implementam métodos `Get`, `Post`, `Put` e `Delete` conforme o verbo HTTP.
+- **Roteamento**: `web.Router("/usuarios/:id", &controllers.UsuarioController{})` em `routers/router.go`, além de anotações e namespaces.
+- **Namespaces**: `web.NewNamespace("/api/v1", ...)` agrupa rotas e filtros por versão ou área do sistema.
+- **Filtros**: `web.InsertFilter` registra middleware em pontos como `BeforeRouter`, `BeforeExec` e `AfterExec`, para auth e log.
+- **ORM do Beego**: models registrados com `orm.RegisterModel`, queries com `QueryTable`, filtros e relacionamentos, parecido com Django ORM.
+- **Configuração**: `conf/app.conf` com `appname`, `httpport`, `runmode` e leitura via `web.AppConfig`.
+- **Respostas**: `c.Data["json"] = resp` seguido de `c.ServeJSON()`, ou `c.Ctx.Output.JSON` direto no contexto.
+- **Validação**: pacote `validation` com struct tags e checagem de erros acumulados.
+- **Ferramenta bee**: `bee new`, `bee run` com hot reload e `bee generate` para scaffolding de models e controllers.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -106,7 +114,11 @@ func init() {
 ## Do básico ao avançado
 
 ### Básico
-- Framework web em Go no estilo MVC: controllers, models, views e roteamento centralizado- Estrutura gerada pela ferramenta `bee`: pastas `controllers`, `models`, `routers` e `conf/app.conf`- Controller embutindo `web.Controller`, com métodos `Get()`, `Post()`, `Put()` e `Delete()`- Rotas registradas com `web.Router("/usuarios", &controllers.UsuarioController{})`- Resposta JSON com `c.Data["json"] = dados` seguida de `c.ServeJSON()`
+- Framework web em Go no estilo MVC: controllers, models, views e roteamento centralizado
+- Estrutura gerada pela ferramenta `bee`: pastas `controllers`, `models`, `routers` e `conf/app.conf`
+- Controller embutindo `web.Controller`, com métodos `Get()`, `Post()`, `Put()` e `Delete()`
+- Rotas registradas com `web.Router("/usuarios", &controllers.UsuarioController{})`
+- Resposta JSON com `c.Data["json"] = dados` seguida de `c.ServeJSON()`
 ```go
 package controllers
 
@@ -121,7 +133,11 @@ func (c *UsuarioController) Get() {
 ```
 
 ### Intermediário
-- ORM próprio com `orm.RegisterModel`, `QueryTable`, filtros e relacionamentos entre modelos- Validação com pacote `validation` e leitura de corpo JSON com `json.Unmarshal(c.Ctx.Input.RequestBody, &v)`- Filtros e middlewares com `web.InsertFilter` para autenticação, log e CORS- Sessões e cookies habilitados no `app.conf`, com `c.SetSession` e `c.GetSession`- Configuração por ambiente em `conf/app.conf` e leitura com `web.AppConfig.String("chave")`
+- ORM próprio com `orm.RegisterModel`, `QueryTable`, filtros e relacionamentos entre modelos
+- Validação com pacote `validation` e leitura de corpo JSON com `json.Unmarshal(c.Ctx.Input.RequestBody, &v)`
+- Filtros e middlewares com `web.InsertFilter` para autenticação, log e CORS
+- Sessões e cookies habilitados no `app.conf`, com `c.SetSession` e `c.GetSession`
+- Configuração por ambiente em `conf/app.conf` e leitura com `web.AppConfig.String("chave")`
 ```go
 func (c *UsuarioController) Post() {
     var u models.Usuario
@@ -139,7 +155,11 @@ func (c *UsuarioController) Post() {
 ```
 
 ### Avançado
-- Anotações de rota em comentários e geração automática de documentação Swagger com `bee generate docs`- Cache com pacote `cache` usando Redis ou memória, e tarefas agendadas com pacote `task`- Testes com `httptest` sobre `web.BeeApp.Handlers`, sem subir servidor de verdade- Deploy do binário único com `bee pack`, variáveis de ambiente e proxy reverso na frente- Avaliar manutenção: para APIs novas, comparar com Gin, Echo ou Fiber, mais leves e ativos
+- Anotações de rota em comentários e geração automática de documentação Swagger com `bee generate docs`
+- Cache com pacote `cache` usando Redis ou memória, e tarefas agendadas com pacote `task`
+- Testes com `httptest` sobre `web.BeeApp.Handlers`, sem subir servidor de verdade
+- Deploy do binário único com `bee pack`, variáveis de ambiente e proxy reverso na frente
+- Avaliar manutenção: para APIs novas, comparar com Gin, Echo ou Fiber, mais leves e ativos
 ```go
 // @router /:id [get]
 func (c *UsuarioController) Buscar() {

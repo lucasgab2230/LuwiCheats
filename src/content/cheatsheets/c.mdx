@@ -13,7 +13,18 @@ contributors: [luwicheats, lucasgab2230]
 C é a linguagem de sistemas operacionais, embarcados, drivers e bibliotecas que outras linguagens chamam por baixo. Dá controle total de memória e layout, sem coletor de lixo nem rede de segurança. Não use para aplicação de negócio comum se uma linguagem gerenciada resolve, pois cada erro de memória vira falha de segurança. Em entrevista, esperam ponteiros, stack x heap, strings e comportamento indefinido na ponta da língua.
 
 ## Conceitos que o mercado pede
-- **Ponteiros**: Variável que guarda endereço; * desreferencia, & pega endereço e aritmética anda por elementos.- **Stack x heap**: Variável local vive na stack e morre ao sair da função; malloc aloca na heap até o free.- **Arrays e decay**: Array decai para ponteiro do primeiro elemento ao passar para função, perdendo o tamanho.- **Strings**: Sequência de char terminada em byte zero; sem ele, printf e strlen leem além do buffer.- **Struct e padding**: Compilador insere espaços por alinhamento; ordem dos campos muda sizeof da struct.- **malloc, calloc, realloc**: Alocam memória não inicializada, zerada ou redimensionada; sempre confira NULL retornado.- **Comportamento indefinido**: Use-after-free, overflow de sinal e acesso fora do array podem fazer qualquer coisa.- **Header e linkage**: .h declara, .c define; static limita ao arquivo e extern compartilha entre unidades.- **const e restrict**: const promete não modificar pelo ponteiro; restrict promete não haver aliasing.- **Ponteiro de função**: Permite callback e tabela de operações, base de qsort e de polimorfismo manual.- **FILE e errno**: fopen, fread e fclose com checagem; errno explica a falha da chamada de sistema.- **Sanitizers**: AddressSanitizer e UndefinedBehaviorSanitizer acham erro de memória em teste.
+- **Ponteiros**: Variável que guarda endereço; * desreferencia, & pega endereço e aritmética anda por elementos.
+- **Stack x heap**: Variável local vive na stack e morre ao sair da função; malloc aloca na heap até o free.
+- **Arrays e decay**: Array decai para ponteiro do primeiro elemento ao passar para função, perdendo o tamanho.
+- **Strings**: Sequência de char terminada em byte zero; sem ele, printf e strlen leem além do buffer.
+- **Struct e padding**: Compilador insere espaços por alinhamento; ordem dos campos muda sizeof da struct.
+- **malloc, calloc, realloc**: Alocam memória não inicializada, zerada ou redimensionada; sempre confira NULL retornado.
+- **Comportamento indefinido**: Use-after-free, overflow de sinal e acesso fora do array podem fazer qualquer coisa.
+- **Header e linkage**: .h declara, .c define; static limita ao arquivo e extern compartilha entre unidades.
+- **const e restrict**: const promete não modificar pelo ponteiro; restrict promete não haver aliasing.
+- **Ponteiro de função**: Permite callback e tabela de operações, base de qsort e de polimorfismo manual.
+- **FILE e errno**: fopen, fread e fclose com checagem; errno explica a falha da chamada de sistema.
+- **Sanitizers**: AddressSanitizer e UndefinedBehaviorSanitizer acham erro de memória em teste.
 ## Sintaxe e comandos essenciais
 | Item | O que faz |
 | --- | --- |
@@ -104,7 +115,11 @@ int main(void) {
 ## Do básico ao avançado
 
 ### Básico
-- Todo programa começa em `main`, e cada comando termina com ponto e vírgula- Tipos primitivos: `int`, `char`, `float`, `double` e o modificador `unsigned`- `printf` e `scanf` da biblioteca `stdio.h` fazem entrada e saída formatada- Condicionais com `if`/`else`, laços com `for`, `while` e `do while`- Vetores têm tamanho fixo e índices começando em zero, sem verificação de limites
+- Todo programa começa em `main`, e cada comando termina com ponto e vírgula
+- Tipos primitivos: `int`, `char`, `float`, `double` e o modificador `unsigned`
+- `printf` e `scanf` da biblioteca `stdio.h` fazem entrada e saída formatada
+- Condicionais com `if`/`else`, laços com `for`, `while` e `do while`
+- Vetores têm tamanho fixo e índices começando em zero, sem verificação de limites
 ```c
 #include <stdio.h>
 
@@ -120,7 +135,11 @@ int main(void) {
 ```
 
 ### Intermediário
-- Ponteiros guardam endereços: `&` pega o endereço e `*` acessa o valor apontado- Strings são vetores de `char` terminados em `\0`, manipuladas com `string.h`- `struct` agrupa campos de tipos diferentes e `typedef` cria apelidos de tipo- Memória dinâmica com `malloc`, `calloc`, `realloc` e liberação obrigatória com `free`- Arquivos com `fopen`, `fprintf`, `fgets` e `fclose`, sempre checando retorno `NULL`
+- Ponteiros guardam endereços: `&` pega o endereço e `*` acessa o valor apontado
+- Strings são vetores de `char` terminados em `\0`, manipuladas com `string.h`
+- `struct` agrupa campos de tipos diferentes e `typedef` cria apelidos de tipo
+- Memória dinâmica com `malloc`, `calloc`, `realloc` e liberação obrigatória com `free`
+- Arquivos com `fopen`, `fprintf`, `fgets` e `fclose`, sempre checando retorno `NULL`
 ```c
 #include <stdio.h>
 #include <stdlib.h>
@@ -143,7 +162,11 @@ int main(void) {
 ```
 
 ### Avançado
-- Ponteiros para função permitem callbacks, como o comparador do `qsort`- Pré-processador: `#define`, macros com parâmetros e compilação condicional com `#ifdef`- Ponteiros duplos e matrizes dinâmicas para estruturas como listas ligadas e árvores- `const`, `static`, `extern` e `volatile` controlam imutabilidade, escopo e visibilidade- Depuração e segurança com Valgrind, AddressSanitizer e cuidado com buffer overflow
+- Ponteiros para função permitem callbacks, como o comparador do `qsort`
+- Pré-processador: `#define`, macros com parâmetros e compilação condicional com `#ifdef`
+- Ponteiros duplos e matrizes dinâmicas para estruturas como listas ligadas e árvores
+- `const`, `static`, `extern` e `volatile` controlam imutabilidade, escopo e visibilidade
+- Depuração e segurança com Valgrind, AddressSanitizer e cuidado com buffer overflow
 ```c
 #include <stdio.h>
 #include <stdlib.h>
