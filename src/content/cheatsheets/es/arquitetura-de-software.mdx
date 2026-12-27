@@ -1,0 +1,148 @@
+---
+title: "Arquitectura de Software"
+slug: "arquitetura-de-software"
+locale: "es"
+category: "Arquitectura y calidad"
+level: "Avanzado"
+description: "Cómo elegir estilos arquitectónicos, documentar decisiones con ADR y C4 y equilibrar atributos de calidad sin overengineering."
+tags: [arquitetura, adr, c4, escalabilidade, trade-offs]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+La arquitectura es el conjunto de decisiones difíciles de cambiar después: fronteras entre módulos, forma de comunicación, dónde quedan los datos y cómo falla el sistema. Usa pensamiento arquitectónico explícito cuando hay requisitos de escala, disponibilidad, integración o un equipo grande, registrando el porqué de la decisión. No uses microservicios, colas y caché distribuido solo por moda en un CRUD pequeño, pues cada pieza nueva cobra un costo de despliegue, observabilidad y consistencia.
+
+## Conceptos que pide el mercado
+
+- **Atributos de calidad**: requisitos no funcionales medibles, como latencia p95 por debajo de 300 ms, disponibilidad del 99,9% y RPO/RTO de recuperación; sin un número, es solo una opinión.
+- **Estilos arquitectónicos**: monolito modular, arquitectura en capas, cliente-servidor, orientada a eventos, microservicios y serverless; cada uno intercambia simplicidad por escala y autonomía de los equipos.
+- **Monolito modular**: un único despliegue con módulos y fronteras internas bien definidas; suele ser el mejor punto de partida y facilita extraer servicios después.
+- **Trade-offs y CAP**: en un sistema distribuido con partición de red, se elige entre consistencia fuerte y disponibilidad; la entrevista exige explicar qué percibe el usuario en cada elección.
+- **ADR (Architecture Decision Record)**: documento corto con contexto, decisión, alternativas y consecuencias; evita volver a discutir la misma decisión en cada cambio de equipo.
+- **Modelo C4**: diagramas en 4 niveles — Contexto, Contenedores, Componentes y Código — para comunicar con público técnico y no técnico sin un diagrama gigante ilegible.
+- **Ley de Conway**: la arquitectura tiende a reflejar la comunicación de los equipos; una frontera de servicio que corta un equipo por la mitad genera fricción permanente.
+- **Fitness functions**: pruebas automatizadas que protegen una característica arquitectónica, por ejemplo impedir que el módulo de pagos importe el módulo de informes.
+- **Strangler Fig**: migrar un legado poniendo una fachada delante y sustituyendo pedazos poco a poco, en vez de reescribir todo de una vez.
+- **Fronteras y acoplamiento**: la dependencia debe apuntar a abstracciones estables; el acoplamiento temporal (necesitar que el otro esté en línea) es distinto del acoplamiento de datos (compartir una tabla).
+
+## Sintaxis y comandos esenciales
+
+| Item | Qué hace |
+| --- | --- |
+| ADR: Contexto / Decisión / Consecuencias | Formato mínimo para registrar por qué se hizo una elección y cuánto cuesta |
+| C4 Nivel 1 - Contexto | Muestra el sistema, los usuarios y los sistemas externos, sin detalle de tecnología |
+| C4 Nivel 2 - Contenedores | Muestra aplicaciones y bases de datos desplegables, ej. API, worker, PostgreSQL, cola |
+| C4 Nivel 3 - Componentes | Detalla los componentes internos de un contenedor y sus responsabilidades |
+| p50 / p95 / p99 de latencia | Percentiles que revelan la experiencia de la cola, oculta por el promedio |
+| RTO y RPO | Tiempo máximo para volver y pérdida máxima de datos aceptable en un desastre |
+| Fitness function en CI | Falla el build si se rompe una regla arquitectónica |
+| Diagrama de secuencia | Muestra el orden de las llamadas en un flujo crítico, como el checkout |
+
+## Ejemplos
+
+ADR real, corto y revisable en un pull request:
+
+```markdown
+# ADR-007: Cola para envío de e-mails
+
+## Contexto
+El registro responde en 900 ms en el p95 porque espera al proveedor
+de e-mail. En picos de campaña, los timeouts generan registros duplicados.
+
+## Decisión
+Publicar el evento UsuarioCadastrado en una cola y enviar el e-mail
+en un worker, con retry exponencial y dead-letter queue.
+
+## Alternativas consideradas
+- Aumentar el timeout: mantiene al usuario esperando.
+- Enviar en un hilo en el mismo proceso: pierde el job si el proceso cae.
+
+## Consecuencias
++ El registro vuelve a responder en menos de 200 ms.
+- El e-mail puede tardar algunos segundos; exige monitorear la DLQ.
+```
+
+C4 nivel de contenedores en Mermaid, versionable junto al código:
+
+```mermaid
+flowchart LR
+    usuario[Usuario] --> web[Web App - Next.js]
+    web --> api[API - Node.js]
+    api --> db[(PostgreSQL)]
+    api --> fila[Cola - SQS]
+    fila --> worker[Worker de e-mails]
+    worker --> provedor[Proveedor de e-mail externo]
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Arquitectura de Software**, considera un cambio que necesita pasar por una revisión con responsabilidades y criterios claros.
+
+**Tarea:** Separa requisitos, límites del módulo, dependencias permitidas y el comportamiento que no puede cambiar.
+
+**Resultado verificable:** Revisa el diff, ejecuta las pruebas relevantes y explica cómo quedó aislada cada responsabilidad.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Diseñar para millones de usuarios antes de tener los primeros mil, pagando complejidad sin validar el producto.
+- Confundir un diagrama bonito con arquitectura: si no hay decisión sobre fallas, datos y despliegue, es solo un dibujo.
+- Compartir la misma base de datos entre servicios y llamarlo microservicios; se convierte en un monolito distribuido, lo peor de ambos mundos.
+- Registrar una decisión sin alternativas ni consecuencias, convirtiendo el ADR en un acta que nadie puede cuestionar después.
+- Ignorar el costo operativo: cada tecnología nueva exige backup, monitoreo, actualización y alguien que sepa depurarla a las 3 de la mañana.
+
+## De lo básico a lo avanzado
+
+### Básico
+- La arquitectura es una decisión difícil de revertir: fronteras, comunicación y dónde vive cada responsabilidad
+- Capas clásicas presentación, aplicación, dominio e infraestructura, con la dependencia apuntando hacia dentro
+- Un monolito bien modularizado suele ser el punto de partida correcto antes de los microservicios
+- Los requisitos no funcionales guían la elección: latencia, disponibilidad, costo, seguridad y equipo
+- Diagramas C4: contexto, contenedores, componentes y código, cada nivel para un público
+```text
+[Cliente] -> [API] -> [Casos de Uso] -> [Dominio]
+                          |
+                     [Repositorios] -> [Base de Datos]
+Regla: las capas internas nunca conocen las externas.
+```
+
+### Intermedio
+- SOLID aplicado: la inversión de dependencias permite cambiar base de datos, cola y proveedor sin tocar el dominio
+- Patrones de integración: REST síncrono, mensajería asíncrona, webhook y polling, con trade-offs de acoplamiento
+- Caché en capas: CDN, aplicación y base de datos, con invalidación y TTL definidos por dato
+- Base de datos por servicio frente a base compartida, transacciones distribuidas y consistencia eventual
+- ADRs para registrar contexto, decisión y consecuencias de cada elección arquitectónica
+```markdown
+# ADR-003: Usar cola para envío de e-mail
+## Contexto
+El envío síncrono aumenta la latencia del registro y falla sin retry.
+## Decisión
+Publicar el evento UsuarioCadastrado en una cola; el worker envía con retry.
+## Consecuencias
+Registro más rápido; el e-mail puede tardar segundos; exige idempotencia.
+```
+
+### Avanzado
+- Microservicios solo con fronteras de dominio claras, despliegue independiente y madurez de observabilidad
+- Event-driven con outbox pattern, saga para transacciones largas y CQRS cuando lectura y escritura divergen
+- Resiliencia: timeout, retry con backoff y jitter, circuit breaker, bulkhead y graceful degradation
+- Escalabilidad horizontal stateless, sharding, lectura replicada y colas para absorber picos
+- FinOps y gobernanza: costo por solicitud, límites, fitness functions y pruebas de arquitectura automatizadas
+```text
+Pedido creado -> guarda pedido + evento en la misma transacción (outbox)
+Relay publica -> Cola -> Inventario reserva -> Pago cobra
+Falla en el pago -> evento compensatorio -> Inventario libera la reserva (saga)
+```
+
+## Checklist de producción y entrevista
+
+- [ ] Sé explicar el trade-off de mi elección, no solo su ventaja
+- [ ] Los atributos de calidad tienen número: latencia, disponibilidad, volumen esperado
+- [ ] Las decisiones relevantes están en ADRs versionados con el código
+- [ ] Existe un diagrama C4 de contexto y de contenedores actualizado
+- [ ] Sé qué pasa cuando cae cada dependencia externa
+- [ ] Puedo defender por qué no usar microservicios en este caso
+- [ ] Las fitness functions o el lint de dependencias protegen las fronteras de los módulos

@@ -1,0 +1,164 @@
+---
+title: "C# y .NET"
+slug: "csharp-dotnet"
+locale: "es"
+category: ".NET"
+level: "Intermedio"
+description: "Lenguaje C# moderno y plataforma .NET para APIs, servicios y aplicaciones multiplataforma con rendimiento y tipado fuerte."
+tags: [csharp, dotnet, backend]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+C# es el lenguaje principal de .NET para APIs ASP.NET Core, microservicios, workers, escritorio y juegos con Unity. Úsalo cuando el equipo ya está en el ecosistema Microsoft y necesita tipado fuerte, buen rendimiento y herramientas maduras como Visual Studio, Rider y EF Core. No es la primera opción para scripts desechables ni para front-end web sin Blazor, donde JavaScript/TypeScript suele ser más directo. En entrevistas, esperan dominio de async/await, LINQ, generics y gestión de memoria, no solo sintaxis básica.
+
+## Conceptos que pide el mercado
+- **Tipos de valor vs. referencia**: `struct`/`record struct` copian el valor; `class`/`record` referencian el heap, afectando la asignación y la igualdad.
+- **Nullable reference types**: con `<Nullable>enable</Nullable>`, `string` y `string?` son contratos diferentes verificados por el compilador.
+- **Records e inmutabilidad**: `record Pessoa(string Nome)` genera igualdad por valor, `with` para copia modificada y deconstrucción.
+- **Pattern matching**: `switch` por tipo, propiedades y guardas con `when`, reduciendo cadenas de `if` y casts.
+- **LINQ con ejecución diferida**: `Where`/`Select` solo se ejecutan al enumerar; `ToList()` materializa y evita consultas repetidas.
+- **async/await y Task**: la E/S asíncrona libera el hilo; `CancellationToken` debe atravesar controlador, servicio y repositorio.
+- **Generics y colecciones**: `List<T>`, `Dictionary<TKey,TValue>`, `IEnumerable<T>` para lectura e `IReadOnlyList<T>` para exponer sin mutación.
+- **Delegates, eventos y lambdas**: base de callbacks, LINQ y handlers; las capturas en bucles merecen atención con variables mutables.
+- **Span y memoria**: `Span<T>`/`ReadOnlySpan<T>` permiten segmentar sin asignar, relevante en código de alto rendimiento.
+- **Garbage Collector**: generaciones 0, 1 y 2; los objetos grandes van al Large Object Heap y las recolecciones gen2 son las caras.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `dotnet new console -n App` | Crea un proyecto de consola con csproj SDK-style |
+| `dotnet build` / `dotnet run` | Compila / compila y ejecuta |
+| `dotnet test` | Ejecuta pruebas xUnit/NUnit/MSTest |
+| `dotnet add package Serilog` | Añade un paquete NuGet al proyecto |
+| `var nome = pessoa?.Nome ?? "sin nombre"` | Null-conditional con valor por defecto |
+| `using var stream = File.OpenRead(path);` | Descarta el recurso al salir del ámbito |
+| `items.Where(x => x.Ativo).Select(x => x.Id)` | Filtra y proyecta con LINQ |
+| `await http.GetStringAsync(url, ct)` | E/S asíncrona cancelable |
+
+## Ejemplos
+```csharp
+public record Pedido(decimal Total, bool Pago);
+public abstract record Resultado;
+public record Sucesso(string Id) : Resultado;
+public record Falha(string Motivo) : Resultado;
+
+static string Descrever(Resultado r) => r switch
+{
+    Sucesso { Id: var id } => $"OK: {id}",
+    Falha { Motivo: "inventario" } => "Sin stock",
+    Falha f => $"Error: {f.Motivo}",
+    _ => "Desconocido"
+};
+```
+
+```csharp
+public async Task<List<string>> BuscarNomesAsync(
+    HttpClient http, CancellationToken ct)
+{
+    var usuarios = await http.GetFromJsonAsync<List<Usuario>>(
+        "https://api.exemplo.com/usuarios", ct) ?? [];
+    return usuarios
+        .Where(u => u.Ativo)
+        .OrderBy(u => u.Nome)
+        .Select(u => u.Nome)
+        .ToList();
+}
+public record Usuario(string Nome, bool Ativo);
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **C# y .NET**, considera una funcionalidad que necesita exponerse en una aplicación .NET con entrada, salida y error consistentes.
+
+**Tarea:** Modela tipos, inyecta dependencias, aplica validación y preserva el contrato público existente.
+
+**Resultado verificable:** Ejecuta las pruebas unitarias y de integración relevantes; revisa la compilación, el tipado, los logs y la respuesta de la API o la interfaz.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Usar `async void` fuera de un event handler: las excepciones no son observables y derriban el proceso.
+- Bloquear con `.Result` o `.Wait()` en ASP.NET: riesgo de deadlock y agotamiento del thread pool.
+- Enumerar un `IEnumerable` de EF Core varias veces: genera varias consultas SQL sin darte cuenta.
+- Comparar `decimal` de dinero con `double`: usa `decimal` para valores monetarios.
+- Olvidar `Equals`/`GetHashCode` coherentes al usar un objeto como clave de `Dictionary` o en `HashSet`.
+- Capturar una excepción genérica y tragar el error, perdiendo el stack trace y dificultando la observabilidad.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Los programas .NET se crean con `dotnet new console` y se ejecutan con `dotnet run`
+- Tipos fuertes: `int`, `string`, `bool`, `decimal` para dinero y `var` con inferencia
+- `Console.WriteLine` con interpolación usando `$"Hola, {nome}"`
+- Colecciones habituales: `List<T>`, `Dictionary<TKey, TValue>` y arrays
+- Clases, propiedades automáticas con `{ get; set; }` y métodos
+```csharp
+using System;
+using System.Collections.Generic;
+
+var notas = new List<int> { 7, 8, 9, 10 };
+int soma = 0;
+foreach (var nota in notas) soma += nota;
+Console.WriteLine($"Promedio: {soma / (double)notas.Count}");
+```
+
+### Intermedio
+- LINQ consulta colecciones con `Where`, `Select`, `OrderBy` y `GroupBy`
+- `async`/`await` con `Task` para llamadas HTTP y a base de datos sin bloquear el hilo
+- Interfaces e inyección de dependencias con `IServiceCollection` en ASP.NET Core
+- Records inmutables con `record Pessoa(string Nome, int Idade);`
+- Nullable reference types con `string?` evitan `NullReferenceException`
+```csharp
+using System.Linq;
+
+record Produto(string Nome, decimal Preco);
+
+var produtos = new[]
+{
+    new Produto("Teclado", 199m),
+    new Produto("Mouse", 89m),
+    new Produto("Monitor", 899m),
+};
+
+var baratos = produtos
+    .Where(p => p.Preco < 200m)
+    .OrderBy(p => p.Preco)
+    .Select(p => p.Nome);
+
+Console.WriteLine(string.Join(", ", baratos));
+```
+
+### Avanzado
+- Minimal APIs y controladores en ASP.NET Core con pipeline de middleware
+- Entity Framework Core mapea clases a tablas con migrations
+- Generics, delegates, eventos y expresiones para código reutilizable y testeable
+- `Span<T>`, `Memory<T>` y `ArrayPool` para rendimiento sin asignaciones
+- Pruebas con xUnit, mocks con Moq y publicación AOT o en contenedor
+```csharp
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddDbContext<AppDb>(o =>
+    o.UseSqlServer(builder.Configuration.GetConnectionString("Padrao")));
+var app = builder.Build();
+
+app.MapGet("/produtos", async (AppDb db) =>
+    await db.Produtos.AsNoTracking().ToListAsync());
+
+app.MapPost("/produtos", async (Produto p, AppDb db) =>
+{
+    db.Produtos.Add(p);
+    await db.SaveChangesAsync();
+    return Results.Created($"/produtos/{p.Id}", p);
+});
+
+app.Run();
+```
+
+## Checklist de producción y entrevista
+- [ ] Explicar tipos de valor, referencia, boxing y cuándo usar `record struct`
+- [ ] Propagar `CancellationToken` y evitar `async void` y `.Result`
+- [ ] Activar nullable reference types y tratar los avisos como errores en CI
+- [ ] Materializar LINQ conscientemente y conocer la ejecución diferida
+- [ ] Usar `IHttpClientFactory` en vez de `new HttpClient()` por petición
+- [ ] Configurar pruebas, lint con analyzers y compilación reproducible con `global.json`

@@ -1,0 +1,207 @@
+---
+title: "Prisma ORM"
+slug: "prisma"
+locale: "es"
+category: "Backend JS/TS"
+level: "Intermedio"
+description: "ORM type-safe con schema declarativo, migraciones y cliente generado para TypeScript."
+tags: [prisma, orm, bases-de-datos, typescript]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+Prisma describe la base de datos en un schema declarativo y genera un cliente TypeScript tipado a partir de él, reduciendo errores de consulta en tiempo de compilación. Es muy demandado en puestos Node con PostgreSQL, MySQL o SQLite y acelera el CRUD con relaciones. No sustituye el conocimiento de SQL: los índices, el plan de ejecución y el N+1 siguen siendo tu responsabilidad. Para consultas muy específicas o informes pesados, el SQL puro parametrizado puede ser más claro.
+
+## Conceptos que pide el mercado
+
+- **Schema de Prisma**: Los bloques datasource, generator y model definen la conexión, el cliente generado y las tablas.
+- **Modelos y campos**: Tipos como String, Int, DateTime, Decimal y atributos @id, @unique, @default y @updatedAt.
+- **Relaciones**: @relation con fields y references enlaza tablas; la relación implícita many-to-many crea una tabla de unión.
+- **Migraciones**: migrate dev crea y aplica en desarrollo; migrate deploy solo aplica en producción y CI.
+- **Prisma Client**: Consultas tipadas como findMany, create, upsert y deleteMany generadas desde el schema.
+- **select vs include**: select elige campos, include trae relaciones; traer todo siempre cuesta red y memoria.
+- **N+1**: Un bucle que llama findUnique por elemento genera muchas consultas; resuélvelo con include, in o una relación de una vez.
+- **Transacciones**: $transaction agrupa operaciones atómicas, en array o en función interactiva con tx.
+- **Paginación**: skip/take es simple, cursor con id es estable y rápido en listas grandes.
+- **Índices**: @@index y @@unique en el schema se convierten en índices reales; sin ellos, filtrar una tabla grande hace seq scan.
+- **Pool de conexiones**: connection_limit en la URL y PgBouncer en serverless evitan agotar las conexiones de Postgres.
+- **Raw query segura**: $queryRaw con template parametrizado; $queryRawUnsafe con string construida abre la puerta a SQL injection.
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| `npx prisma init` | Crea prisma/schema.prisma y .env con DATABASE_URL. |
+| `npx prisma migrate dev --name cria_usuarios` | Genera la migración, la aplica en la base de desarrollo y regenera el cliente. |
+| `npx prisma migrate deploy` | Aplica las migraciones pendientes en producción, sin generar nuevas. |
+| `npx prisma generate` | Regenera el cliente tras cambiar el schema, común en build y Docker. |
+| `npx prisma studio` | Abre una interfaz visual para inspeccionar y editar datos locales. |
+| `npx prisma db push` | Sincroniza el schema sin migración; solo para prototipos, nunca producción. |
+| `prisma.user.findMany({ where, select })` | Consulta tipada con filtro y proyección de campos. |
+| `prisma.$transaction([...])` | Ejecuta operaciones en una transacción atómica. |
+
+## Ejemplos
+
+**Schema con relación uno a muchos e índice**
+
+```prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  nome      String
+  posts     Post[]
+  createdAt DateTime @default(now())
+}
+
+model Post {
+  id        Int      @id @default(autoincrement())
+  titulo    String
+  publicado Boolean  @default(false)
+  autor     User     @relation(fields: [autorId], references: [id])
+  autorId   Int
+  createdAt DateTime @default(now())
+
+  @@index([autorId, publicado])
+}
+```
+
+**Consulta sin N+1, paginación por cursor y transacción**
+
+```ts
+import { PrismaClient } from "@prisma/client";
+
+const prisma = new PrismaClient();
+
+const posts = await prisma.post.findMany({
+  where: { publicado: true },
+  select: {
+    id: true,
+    titulo: true,
+    autor: { select: { nome: true, email: true } },
+  },
+  orderBy: { id: "desc" },
+  take: 20,
+  cursor: { id: 100 },
+  skip: 1,
+});
+
+await prisma.$transaction(async (tx) => {
+  const autor = await tx.user.create({
+    data: { nome: "Ana", email: "ana@exemplo.com" },
+  });
+  await tx.post.create({
+    data: { titulo: "Primera publicación", autorId: autor.id },
+  });
+});
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Prisma ORM**, considera un endpoint o módulo que necesita manejar entrada válida, entrada inválida y fallo externo.
+
+**Tarea:** Define el contrato, la validación, el manejo de errores y el resultado observable antes de implementar.
+
+**Resultado verificable:** Ejecuta el test unitario y el test de integración relacionados; comprueba el estado, el cuerpo de la respuesta y la ausencia de datos sensibles.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Usar db push en producción y perder el historial de migraciones de la base de datos.
+- Editar una migración ya aplicada en vez de crear una nueva que corrija la anterior.
+- Hacer un bucle con findUnique dentro y generar N+1 sin darse cuenta en el log de consultas.
+- Usar include trayendo una relación entera cuando bastaba select de dos campos.
+- Olvidar prisma generate en Docker y subir un cliente desactualizado respecto al schema.
+- Construir $queryRawUnsafe con entrada del usuario y abrir la puerta a SQL injection.
+- No paginar findMany de una tabla que crece y agotar la memoria de la API.
+
+## De lo básico a lo avanzado
+
+### Básico
+
+- El schema en `schema.prisma` declara datasource, generator y models
+- Un model se convierte en tabla; los campos tienen tipo, `@id`, `@default` y `@unique`
+- `prisma migrate dev` crea y aplica la migración desde el schema
+- El cliente generado ofrece consultas tipadas como `prisma.user.findMany`
+- Las relaciones con `@relation` enlazan models por clave foránea
+- `DATABASE_URL` en `.env` apunta a la base de datos de cada entorno
+
+```prisma
+model User {
+  id    Int    @id @default(autoincrement())
+  email String @unique
+  nome  String
+  posts Post[]
+}
+
+model Post {
+  id      Int  @id @default(autoincrement())
+  titulo  String
+  autor   User @relation(fields: [autorId], references: [id])
+  autorId Int
+}
+```
+
+### Intermedio
+
+- Filtros con `where`, ordenación con `orderBy` y paginación con `take` y `skip`
+- `include` y `select` controlan las relaciones y campos devueltos
+- La escritura anidada crea el registro y la relación en la misma operación
+- Las transacciones con `prisma.$transaction` agrupan operaciones atómicas
+- `upsert` crea o actualiza según exista la clave única
+- Prisma Studio inspecciona y edita datos en el navegador en desarrollo
+
+```typescript
+const posts = await prisma.post.findMany({
+  where: { autor: { email: { endsWith: "@empresa.com" } } },
+  include: { autor: { select: { nome: true } } },
+  orderBy: { id: "desc" },
+  take: 10,
+});
+console.log(posts[0].autor.nome);
+```
+
+### Avanzado
+
+- `prisma migrate deploy` aplica migraciones en producción sin generar nuevas
+- Pool de conexiones y Prisma Accelerate para entornos serverless
+- Las extensiones del cliente añaden caché, auditoría o soft delete tipados
+- `$queryRaw` con template parametrizado para SQL específico sin injection
+- Índices y constraints declarados en el schema con `@@index` y `@@unique`
+- Multi-schema y vistas con soporte de `@@schema` en bases de datos grandes
+
+```typescript
+const total = await prisma.$transaction(async (tx) => {
+  const pedido = await tx.post.create({
+    data: { titulo: "Lanzamiento", autorId: 1 },
+  });
+  await tx.user.update({
+    where: { id: 1 },
+    data: { nome: "Ana Actualizada" },
+  });
+  return pedido.id;
+});
+console.log("creado", total);
+```
+
+## Checklist de producción y entrevista
+
+- [ ] Versionar el schema y la carpeta de migraciones junto al código
+- [ ] Aplicar migrate deploy en el pipeline, nunca migrate dev en producción
+- [ ] Revisar el SQL generado antes de aplicar una migración destructiva
+- [ ] Crear índices para columnas frecuentes de filtro y clave foránea
+- [ ] Evitar N+1 con include/select y comprobar las consultas en el log de desarrollo
+- [ ] Paginar todo listado, prefiriendo cursor en listas grandes
+- [ ] Configurar pool y PgBouncer cuando haya muchas instancias o serverless
+- [ ] Ejecutar una seed separada e idempotente, fuera de la migración

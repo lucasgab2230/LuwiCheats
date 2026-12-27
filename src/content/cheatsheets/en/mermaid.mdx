@@ -1,0 +1,181 @@
+---
+title: "Mermaid"
+slug: "mermaid"
+locale: "en"
+category: "Documentation & Diagrams"
+level: "Beginner"
+description: "Diagrams as code in Markdown: versioned flow, sequence, class and ER diagrams."
+tags: [mermaid, diagrams, architecture]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+Mermaid describes a diagram as text inside a code block and GitHub/GitLab renders it on the spot, so the drawing goes into the diff and the review. It works for flows, sequences between services, data models and state machines. It is not a free-form drawing tool: layout is automatic and a giant diagram becomes unreadable, so split it into smaller views.
+
+## Concepts the market asks for
+
+- **Flowchart**: flowchart TD or LR with nodes, a diamond decision and a labeled arrow; subgraph groups by layer.
+
+- **Sequence diagram**: participant, call arrow, dashed return, alt/opt/loop for conditions and repetition.
+
+- **Class diagram**: Classes with attributes, methods and inheritance, composition and association relationships.
+
+- **ER diagram**: Entity, attributes with PK/FK and cardinality such as `||--o{` for one-to-many.
+
+- **State diagram**: stateDiagram-v2 models statuses and transitions, great for orders and payments.
+
+- **Gantt and gitGraph**: Task schedules and branch history for planning and presentations.
+
+- **Theme and directive**: A comment with init configures the theme and font per diagram.
+
+- **Accessibility**: accTitle and accDescr give the SVG a title and description for screen readers.
+
+- **Where it renders**: GitHub, GitLab, Notion and docs with a plugin; elsewhere, export SVG at build time with mermaid-cli.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| `flowchart TD` | Top-down flow; LR goes left to right |
+| `A[Start] --> B{Valid?}` | Rectangular node, diamond decision |
+| `B -- yes --> C[Save]` | Arrow with a condition label |
+| `sequenceDiagram and participant API` | Declares the sequence participants |
+| `Client->>API: POST /login` | Synchronous call with a message |
+| `API-->>Client: 200 + token` | Return as a dashed arrow |
+| `erDiagram and USUARIO \|\|--o{ PEDIDO : makes` | One user, many orders |
+| `%% comment` | Comment ignored when rendering |
+
+## Examples
+
+```mermaid
+flowchart TD
+    A[User submits login] --> B{Valid credentials?}
+    B -- no --> C[Show generic error]
+    C --> A
+    B -- yes --> D[MFA enabled?]
+    D -- yes --> E[Ask for app code]
+    E --> F{ Correct code? }
+    F -- no --> C
+    F -- yes --> G[Create session]
+    D -- no --> G
+    G --> H[Redirect to dashboard]
+```
+
+```mermaid
+sequenceDiagram
+    accTitle: Checkout flow
+    participant C as Client
+    participant API
+    participant PG as Payment gateway
+    participant DB as Database
+
+    C->>API: POST /pedidos
+    API->>DB: Insert order (pending)
+    API->>PG: Charge card
+    alt Payment approved
+        PG-->>API: approved
+        API->>DB: Update order (paid)
+        API-->>C: 201 Order created
+    else Declined
+        PG-->>API: declined
+        API-->>C: 402 Payment declined
+    end
+```
+
+## Complete real-world example
+
+**Scenario:** In **Mermaid**, consider a technical decision that needs to be explained so the team understands it before implementation.
+
+**Task:** Choose the smallest diagram, define participants or entities and also represent the error path.
+
+**Verifiable result:** Render the document, review names and relationships and confirm the diagram matches the real flow or model.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases and clearly state when there is not enough evidence.
+
+## Common pitfalls
+
+- Using a reserved word as a node id, such as end, and the diagram not rendering.
+- Parentheses and accents in a label without quotes breaking the parser; use A["Text (detail)"].
+- An id with a space instead of a short id and a label in brackets.
+- A single diagram with 80 unreadable nodes; break it down by context and link the views.
+- Assuming every platform renders it; check the version supported by GitHub.
+- Drawing a sequence without an error return, hiding the path that matters most.
+
+## From basics to advanced
+
+### Basic
+- Diagram as code: you write text and Mermaid renders SVG in the browser, GitHub, GitLab and Obsidian.
+
+- `flowchart TD` creates a top-down flowchart; `LR` goes left to right.
+
+- Nodes with `A[Text]` are rectangles, `B(Text)` rounded, `C{Decision}` a diamond and `D((Circle))` a circle.
+
+- Arrows: `-->` with a head, `---` without a head, `-.->` dashed and `==>` thick.
+
+- Arrow labels with `A -->|yes| B` and subgraphs with `subgraph`.
+
+```mermaid
+flowchart TD
+    A[Start] --> B{Logged in?}
+    B -->|yes| C[Dashboard]
+    B -->|no| D[Login]
+    D --> B
+    C --> E[End]
+```
+
+### Intermediate
+- `sequenceDiagram` models calls between services: `participant`, `->>` synchronous, `-->>` response and `activate`/`deactivate`.
+
+- `classDiagram` shows classes, attributes, methods and relationships such as inheritance `--|>` and composition `*--`.
+
+- `erDiagram` documents tables and cardinality, for example `CLIENTE ||--o{ PEDIDO : makes`.
+
+- `stateDiagram-v2` describes state machines with transitions labeled by events.
+
+- Themes and styling: the `%%{init: ...}%%` directive, `classDef` and `class` to color nodes by type.
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant API
+    participant DB as Database
+    U->>API: POST /login
+    activate API
+    API->>DB: look up user
+    DB-->>API: record
+    API-->>U: JWT token
+    deactivate API
+```
+
+### Advanced
+- `gitGraph` documents branch strategy, `gantt` schedules and `journey` the user journey.
+
+- `C4Context` and architecture diagrams communicate system, containers and components to stakeholders.
+
+- Docs-as-code integration: the Mermaid CLI `mmdc` generates SVG/PNG in CI and fails if the syntax breaks.
+
+- Accessibility and maintenance: titles with `accTitle`, stable ids and small diagrams per context, not a monolith.
+
+- Interactivity: `click A href "url"` in renderings that allow it, and `linkStyle` to highlight critical paths.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pendente
+    Pendente --> Pago: payment confirmed
+    Pendente --> Cancelado: timeout
+    Pago --> Enviado: pick stock
+    Enviado --> Entregue: confirmation
+    Entregue --> [*]
+    Cancelado --> [*]
+```
+
+## Production and interview checklist
+
+- [ ] Diagram alongside the code or doc it explains, in the same PR
+- [ ] Labels in clear English and short ids without spaces
+- [ ] Error path and conditions represented, not just the happy path
+- [ ] accTitle/accDescr on important diagrams
+- [ ] Rendering checked on GitHub before merging
+- [ ] One diagram per question: flow, sequence or data

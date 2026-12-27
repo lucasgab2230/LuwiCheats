@@ -1,0 +1,200 @@
+---
+title: "Makefile"
+slug: "makefile"
+locale: "en"
+category: "Languages & Systems"
+level: "Intermediate"
+description: "Build automation with targets, variables, pattern rules and dependencies."
+tags: [makefile, build, automation, gnu-make]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+A Makefile describes how to generate files from dependencies and GNU Make only rebuilds what changed, comparing timestamps. It remains the standard in C, C++, embedded projects and as command glue in a repository of any language. It is not a dependency manager nor does it replace CMake in a large cross-platform project. In interviews, they ask about tabs, .PHONY, automatic variables and pattern rules without hesitation.
+
+## Concepts the market asks for
+- **Target, prerequisite and recipe**: The target depends on files; if a prerequisite is newer, the recipe runs to regenerate it.
+- **Mandatory tab**: A recipe line starts with a real TAB; a space produces the famous missing separator.
+- **Variables = and :=**: = expands lazily on each use, := expands once at definition.
+- **?= and +=**: ?= only defines if it does not exist yet, great for CC and CFLAGS; += appends to the variable.
+- **Automatic variables**: $@ is the target, $< is the first prerequisite, $^ is all of them and $* is the stem of the rule.
+- **.PHONY**: Declares a target that is not a file, such as all, clean and test, so it always runs.
+- **Pattern rule**: %.o: %.c compiles any source into an object with the same recipe.
+- **Header dependency**: -MMD -MP generates a .d file and including it recompiles whoever uses the changed header.
+- **Parallel build**: make -j uses several cores, but requires complete dependencies to avoid races.
+- **Make functions**: wildcard lists files, patsubst swaps extensions, foreach and if handle lists.
+- **Each line is a shell**: cd on one line does not apply to the next; join with && or use .ONESHELL.
+- **.DELETE_ON_ERROR**: Deletes a partial target when the recipe fails, preventing a broken file from being treated as ready.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `make -j$(nproc)` | Compiles in parallel using all cores. |
+| `make -n` | Shows the commands without executing them, to debug the rule. |
+| `make CFLAGS='-O0 -g'` | Overrides a variable from the command line. |
+| `SRC := $(wildcard src/*.c)` | Collects sources automatically at definition. |
+| `OBJ := $(patsubst src/%.c,build/%.o,$(SRC))` | Swaps the path and extension of each source. |
+| `%.o: %.c` | Pattern rule linking an object to the corresponding source. |
+| `.PHONY: all clean test` | Marks targets that must always execute. |
+| `$(CC) $(CFLAGS) -c $< -o $@` | Typical recipe using the first prerequisite and the target. |
+
+## Examples
+**Building a C project with separate objects and header dependencies**
+
+```makefile
+CC      ?= gcc
+CFLAGS  ?= -O2 -Wall -Wextra -std=c17
+CPPFLAGS += -MMD -MP
+
+SRC := $(wildcard src/*.c)
+OBJ := $(patsubst src/%.c,build/%.o,$(SRC))
+DEP := $(OBJ:.o=.d)
+BIN := build/app
+
+.PHONY: all clean test
+all: $(BIN)
+
+$(BIN): $(OBJ)
+	$(CC) $(CFLAGS) $^ -o $@
+
+build/%.o: src/%.c | build
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+build:
+	mkdir -p build
+
+test: $(BIN)
+	./$(BIN) --self-test
+
+clean:
+	rm -rf build
+
+-include $(DEP)
+.DELETE_ON_ERROR:
+```
+
+**Makefile as project command glue**
+
+```makefile
+.PHONY: dev test lint docker
+
+dev:
+	docker compose up -d db
+	npm run dev
+
+test:
+	npm test
+
+lint:
+	npm run lint
+
+docker:
+	docker build -t minha-api:latest .
+```
+
+## Complete real-world example
+
+**Scenario:** In **Makefile**, consider a problem that needs to be solved with clear types and predictable behavior.
+
+**Task:** Implement the smallest program that receives known input, produces observable output and handles the invalid case.
+
+**Verifiable result:** Compile or run it with the normal case and an edge case; check memory, types, errors and expected output.
+
+**Completion criterion:** the solution must be reproducible by another person, use explicit data or cases and clearly state when there is not enough evidence.
+
+## Common pitfalls
+- Replacing the recipe TAB with spaces and getting missing separator without understanding why.
+- Not declaring clean as .PHONY and it stopping running when a file named clean exists.
+- Forgetting a header dependency and the binary keeping an old struct after changing the .h.
+- Doing cd on one recipe line and expecting the next line to stay in the folder.
+- Creating the output directory inside the parallel recipe without an order-only prerequisite and getting a race with -j.
+- Using = with a heavy $(shell ...) and paying the cost every time the variable is expanded.
+- Listing sources manually and forgetting the new file that never enters the build.
+
+## From basics to advanced
+
+### Basics
+- Rule = target, prerequisites and recipe; recipes mandatorily start with a TAB
+- Variables with `=` (late expansion) and `:=` (immediate); use with `$(VAR)`
+- The default target is the first one; `.PHONY` marks targets that are not files
+- Make only recompiles if a prerequisite is newer than the target
+- Comments with `#` and line continuation with a backslash
+- Run with `make`, `make target` and simulate with `make -n`
+
+```makefile
+CC := gcc
+CFLAGS := -Wall -O2
+
+app: main.o util.o
+	$(CC) $(CFLAGS) -o app main.o util.o
+
+main.o: main.c util.h
+	$(CC) $(CFLAGS) -c main.c
+
+util.o: util.c util.h
+	$(CC) $(CFLAGS) -c util.c
+
+.PHONY: clean
+clean:
+	rm -f app *.o
+```
+
+### Intermediate
+- Automatic variables: `$@` target, `$<` first prerequisite, `$^` all prerequisites
+- Pattern rules with `%`, e.g. `%.o: %.c`
+- Functions: `$(wildcard *.c)`, `$(patsubst %.c,%.o,...)`, `$(shell ...)`
+- Conditionals `ifeq`, includes of other files and environment variables
+- Parallel builds with `make -j` and dependencies generated with `-MMD -MP`
+- Project targets: `test`, `lint`, `run`, `install` with `DESTDIR`/`PREFIX`
+
+```makefile
+SRC := $(wildcard src/*.c)
+OBJ := $(patsubst src/%.c,build/%.o,$(SRC))
+DEP := $(OBJ:.o=.d)
+
+app: $(OBJ)
+	$(CC) $(OBJ) -o $@
+
+build/%.o: src/%.c
+	@mkdir -p $(dir $@)
+	$(CC) -MMD -MP -c $< -o $@
+
+-include $(DEP)
+
+.PHONY: test
+test: app
+	./app --test
+```
+
+### Advanced
+- Recursive make vs single make: dependency problems between submodules
+- Silent recipes with `@`, ignoring errors with `-` and `.ONESHELL` for a single script
+- Target-specific and pattern-specific variables, e.g. `debug: CFLAGS += -g`
+- Code generation, intermediate files `.SECONDARY` and double-colon rules
+- GNU Make vs BSD portability, and when to migrate to CMake/Ninja/Bazel
+- Debugging with `make -d`, `--trace` and the database with `make -p`
+
+```makefile
+.PHONY: all debug release
+all: release
+
+debug: CFLAGS += -g -O0 -DDEBUG
+debug: app
+
+release: CFLAGS += -O2
+release: app
+
+app: main.c
+	$(CC) $(CFLAGS) $< -o $@
+	@echo "build ready: $@"
+```
+
+## Production and interview checklist
+- [ ] Declare .PHONY for all, clean, test and any target without a file
+- [ ] Generate header dependencies with -MMD -MP and include the .d files
+- [ ] Use ?= for compiler and flags overridable by the environment
+- [ ] Test a clean build and a parallel build with make -j from scratch
+- [ ] Add .DELETE_ON_ERROR to avoid keeping a partial target
+- [ ] Separate the install target with PREFIX and DESTDIR when applicable
+- [ ] Keep the recipe short and push complex logic to a versioned script

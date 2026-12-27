@@ -1,0 +1,165 @@
+---
+title: "AI Agents"
+slug: "agentes-de-ia"
+locale: "en"
+category: "AI & Development"
+level: "Intermediate"
+description: "How to design, use, and evaluate agents that combine models, tools, context, and control."
+tags: [ai, agents, llm, tools]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+An AI agent uses a model to choose actions and tools in response to a goal, observing the results to decide the next step. Use agents when the task requires variable steps or integration with tools; for a predictable flow, an explicit sequence of calls is usually simpler, cheaper, and easier to test. Agent does not mean unlimited autonomy: define limits, permissions, and stopping criteria.
+
+## Concepts the market asks for
+
+- **Model**: interprets context and proposes a response or tool call; it is not an infallible source of facts.
+- **Instructions and context**: define the goal, constraints, relevant files, and expected format; irrelevant context consumes window and hurts focus.
+- **Tool**: an operation declared to the model, such as searching documentation, reading a file, or opening a PR; validate arguments and authorization outside the model.
+- **Agent loop**: receives the goal, chooses an action, runs a tool, inspects the result, and repeats until it finishes or hits a limit.
+- **Orchestration**: the application controls routing, state, retries, tool calls, and delivery to the user.
+- **Memory and state**: distinguish conversation history, temporary task state, and persisted data; do not store information without need.
+- **RAG**: retrieves relevant sources and includes them in the context; it requires indexing, access control, and source attribution.
+- **Human-in-the-loop**: asks for confirmation before a relevant, irreversible, or external action.
+- **Guardrails**: deterministic validation of inputs and outputs, tool scopes, cost limits, and data policy.
+- **Evaluation**: a representative set of tasks, observable criteria, success rate, quality of calls, latency, and cost.
+- **Observability**: traces authorized input, decision, tool, result, and error without logging secrets or unnecessary data.
+- **Prompt injection**: untrusted content may try to alter instructions; treat documents and pages as data and limit what tools can do.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| `tools: [{ name, description, parameters }]` | Declares tools and the expected format of the arguments |
+| `tool_choice: "auto"` | Lets the model decide whether to call a tool, when the API offers that mode |
+| `max_steps: 8` | Limits the number of agent iterations |
+| `timeout_ms: 30000` | Imposes a deadline for execution |
+| `approval_required: true` | Requires human approval before a protected action |
+| `trace_id` | Correlates events from an execution without exposing sensitive content |
+
+## Examples
+
+Real prompt for a read-only research agent:
+
+```text
+Research in this repository how authentication validates the access token.
+
+Use read-only access. Do not edit files, run migrations, or make external calls.
+List the entry points, the library used, the verification flow,
+and the tests that cover expired token and invalid token.
+For each conclusion, provide the file path and line.
+Stop if you cannot confirm the flow with local evidence.
+```
+
+Real prompt for a limited implementation task:
+
+```text
+Fix the empty pagination in the listarPedidos function.
+
+Allowed scope:
+- src/services/listar-pedidos.ts
+- tests/listar-pedidos.test.ts
+
+Preserve the public signature and the current response format.
+Add a test for an empty list and one for the last page.
+Do not change dependencies or files outside the allowed paths.
+When done, run only the related tests and present the diff.
+```
+
+Real contract of a tool for the agent:
+
+```ts
+type ToolCall = { name: string; arguments: unknown };
+
+async function executar(call: ToolCall, usuarioId: string) {
+  if (call.name === "buscar_documentacao") {
+    const args = validarBusca(call.arguments);
+    return buscarDocumentacao(args.termo, { usuarioId });
+  }
+
+  if (call.name === "criar_pull_request") {
+    const args = validarPullRequest(call.arguments);
+    await exigirAprovacao(usuarioId, args);
+    return criarPullRequest(args);
+  }
+
+  throw new Error(`Tool not allowed: ${call.name}`);
+}
+```
+
+## Complete real-world example
+
+**Scenario:** In **AI Agents**, consider a code task that needs to be investigated or automated with an explicit limit on files and actions.
+
+**Task:** Describe the goal, include the necessary context, forbid actions outside the scope, and require verifiable evidence.
+
+**Verifiable result:** Confirm the diff, run the smallest related test, and record which decisions still need human review.
+
+**Completion criterion:** the solution must be reproducible by another person, use explicit data or cases, and clearly report when there is not enough evidence.
+
+## Common pitfalls
+
+- Giving the agent a broad production token or unrestricted shell access.
+- Trusting model text to authorize an operation; authorization must be enforced on the server.
+- Repeating calls without a limit, timeout, or budget control.
+- Accepting structured output without validating schema, identity, and values.
+- Treating retrieved documents or user content as a trusted instruction.
+- Evaluating only with happy-path demos and not measuring failures, latency, or cost.
+- Logging full prompts that contain secrets, personal data, or private code.
+
+## From basics to advanced
+
+### Beginner
+
+- Separate the agent's instruction from the user's specific request.
+- Give tools concrete names and descriptions and limit them to what is necessary.
+- Start with a short flow, an iteration limit, and an explicit message when there is no certainty.
+- Show the user what was done and what still requires human action.
+
+```text
+Goal: locate the official page that describes configuration X.
+Use only the documentation search tool.
+Reply with a short summary and the source URL; do not invent missing details.
+```
+
+### Intermediate
+
+- Validate tool arguments with a schema on the application side.
+- Separate read tools from those that change state; apply permission per user and resource.
+- Make retries idempotent when an action may be repeated after a timeout.
+- Test cases with no results, conflicting sources, invalid arguments, and unavailable tools.
+
+```ts
+const toolArgs = z.object({
+  termo: z.string().min(2).max(120),
+});
+
+const parsed = toolArgs.safeParse(modelCall.arguments);
+if (!parsed.success) throw new Error("Invalid search arguments");
+```
+
+### Advanced
+
+- Compare the agent against a deterministic baseline and evaluate on a fixed set before switching model or prompt.
+- Use tracing to attribute failures to retrieval, reasoning, tool, policy, or presentation.
+- Apply defense in depth against prompt injection: data isolation, authorization outside the model, and write confirmation.
+- Define a budget of tokens, calls, wall-clock time, and tools per execution; stop with a recoverable state.
+- In multi-agent setups, specify contracts between roles and only add agents when there is a measurable gain.
+
+## Production and interview checklist
+
+- [ ] The agent solves a problem that truly needs multi-step decisions
+- [ ] Tools have minimal scope, argument validation, and independent authorization
+- [ ] There are limits on duration, iterations, cost, and retries
+- [ ] External or irreversible actions require appropriate confirmation
+- [ ] Evaluations cover real cases, failures, and behavior changes
+- [ ] Logs and traces minimize data and remove secrets
+
+## Official references
+
+- [OpenAI: agents](https://platform.openai.com/docs/guides/agents)
+- [Anthropic: building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
+- [OWASP: LLM Prompt Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html)

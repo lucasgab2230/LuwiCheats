@@ -1,0 +1,200 @@
+---
+title: "Makefile"
+slug: "makefile"
+locale: "es"
+category: "Lenguajes y sistemas"
+level: "Intermedio"
+description: "Automatización de build con targets, variables, reglas de patrón y dependencias."
+tags: [makefile, build, automatización, gnu-make]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+Makefile describe cómo generar archivos a partir de dependencias y GNU Make solo reconstruye lo que cambió, comparando fechas. Sigue siendo el estándar en C, C++, proyectos embebidos y como pegamento de comandos en un repositorio de cualquier lenguaje. No es un gestor de dependencias ni sustituye a CMake en un proyecto multiplataforma grande. En la entrevista piden tabulación, .PHONY, variables automáticas y regla de patrón sin dudar.
+
+## Conceptos que pide el mercado
+- **Target, prerrequisito y receta**: El objetivo depende de archivos; si un prerrequisito es más nuevo, la receta corre para regenerarlo.
+- **Tabulación obligatoria**: La línea de receta empieza con un TAB de verdad; un espacio genera el famoso missing separator.
+- **Variables = y :=**: = se expande perezosamente en cada uso, := se expande una vez en la definición.
+- **?= y +=**: ?= solo define si todavía no existe, ideal para CC y CFLAGS; += añade a la variable.
+- **Variables automáticas**: $@ es el objetivo, $< es el primer prerrequisito, $^ son todos y $* es la raíz de la regla.
+- **.PHONY**: Declara un objetivo que no es un archivo, como all, clean y test, para que corra siempre.
+- **Regla de patrón**: %.o: %.c compila cualquier fuente a objeto con la misma receta.
+- **Dependencia de header**: -MMD -MP genera un archivo .d y su include hace recompilar a quien usa el header cambiado.
+- **Build paralelo**: make -j usa varios núcleos, pero exige dependencias completas para no tener carreras.
+- **Funciones de Make**: wildcard lista archivos, patsubst cambia la extensión, foreach e if tratan listas.
+- **Cada línea es un shell**: cd en una línea no vale para la siguiente; únelas con && o usa .ONESHELL.
+- **.DELETE_ON_ERROR**: Borra el objetivo parcial cuando la receta falla, evitando que un archivo roto sea tratado como listo.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `make -j$(nproc)` | Compila en paralelo usando todos los núcleos. |
+| `make -n` | Muestra los comandos sin ejecutar, para depurar la regla. |
+| `make CFLAGS='-O0 -g'` | Sobrescribe una variable por la línea de comandos. |
+| `SRC := $(wildcard src/*.c)` | Recoge las fuentes automáticamente en la definición. |
+| `OBJ := $(patsubst src/%.c,build/%.o,$(SRC))` | Cambia la ruta y la extensión de cada fuente. |
+| `%.o: %.c` | Regla de patrón que vincula el objeto a la fuente correspondiente. |
+| `.PHONY: all clean test` | Marca objetivos que siempre deben ejecutarse. |
+| `$(CC) $(CFLAGS) -c $< -o $@` | Receta típica usando el primer prerrequisito y el objetivo. |
+
+## Ejemplos
+**Build de proyecto C con objetos separados y dependencias de header**
+
+```makefile
+CC      ?= gcc
+CFLAGS  ?= -O2 -Wall -Wextra -std=c17
+CPPFLAGS += -MMD -MP
+
+SRC := $(wildcard src/*.c)
+OBJ := $(patsubst src/%.c,build/%.o,$(SRC))
+DEP := $(OBJ:.o=.d)
+BIN := build/app
+
+.PHONY: all clean test
+all: $(BIN)
+
+$(BIN): $(OBJ)
+	$(CC) $(CFLAGS) $^ -o $@
+
+build/%.o: src/%.c | build
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+build:
+	mkdir -p build
+
+test: $(BIN)
+	./$(BIN) --self-test
+
+clean:
+	rm -rf build
+
+-include $(DEP)
+.DELETE_ON_ERROR:
+```
+
+**Makefile como pegamento de comandos del proyecto**
+
+```makefile
+.PHONY: dev test lint docker
+
+dev:
+	docker compose up -d db
+	npm run dev
+
+test:
+	npm test
+
+lint:
+	npm run lint
+
+docker:
+	docker build -t minha-api:latest .
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Makefile**, considera un problema que necesita ser resuelto con tipos claros y comportamiento predecible.
+
+**Tarea:** Implementa el menor programa que reciba una entrada conocida, produzca una salida observable y trate el caso inválido.
+
+**Resultado verificable:** Compila o ejecuta con el caso normal y un caso límite; verifica memoria, tipos, errores y salida esperada.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Cambiar el TAB de la receta por espacios y recibir missing separator sin entender el porqué.
+- No declarar clean como .PHONY y que deje de correr cuando exista un archivo llamado clean.
+- Olvidar una dependencia de header y que el binario quede con un struct antiguo tras cambiar el .h.
+- Hacer cd en una línea de la receta y esperar que la línea siguiente siga en la carpeta.
+- Crear el directorio de salida dentro de la receta paralela sin prerrequisito order-only y tener una carrera en el -j.
+- Usar = con un $(shell ...) pesado y pagar el costo cada vez que la variable se expande.
+- Listar las fuentes manualmente y olvidar el archivo nuevo que nunca entra en el build.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Regla = objetivo, prerrequisitos y receta; las recetas empiezan obligatoriamente con TAB
+- Variables con `=` (expansión tardía) y `:=` (inmediata); uso con `$(VAR)`
+- El objetivo por defecto es el primero; `.PHONY` marca objetivos que no son archivos
+- Make solo recompila si un prerrequisito es más nuevo que el objetivo
+- Comentarios con `#` y continuación de línea con barra invertida
+- Corre con `make`, `make objetivo` y simula con `make -n`
+
+```makefile
+CC := gcc
+CFLAGS := -Wall -O2
+
+app: main.o util.o
+	$(CC) $(CFLAGS) -o app main.o util.o
+
+main.o: main.c util.h
+	$(CC) $(CFLAGS) -c main.c
+
+util.o: util.c util.h
+	$(CC) $(CFLAGS) -c util.c
+
+.PHONY: clean
+clean:
+	rm -f app *.o
+```
+
+### Intermedio
+- Variables automáticas: `$@` objetivo, `$<` primer prerrequisito, `$^` todos los prerrequisitos
+- Reglas de patrón con `%`, p. ej. `%.o: %.c`
+- Funciones: `$(wildcard *.c)`, `$(patsubst %.c,%.o,...)`, `$(shell ...)`
+- Condicionales `ifeq`, includes de otros archivos y variables de entorno
+- Builds paralelos con `make -j` y dependencias generadas con `-MMD -MP`
+- Objetivos de proyecto: `test`, `lint`, `run`, `install` con `DESTDIR`/`PREFIX`
+
+```makefile
+SRC := $(wildcard src/*.c)
+OBJ := $(patsubst src/%.c,build/%.o,$(SRC))
+DEP := $(OBJ:.o=.d)
+
+app: $(OBJ)
+	$(CC) $(OBJ) -o $@
+
+build/%.o: src/%.c
+	@mkdir -p $(dir $@)
+	$(CC) -MMD -MP -c $< -o $@
+
+-include $(DEP)
+
+.PHONY: test
+test: app
+	./app --test
+```
+
+### Avanzado
+- Make recursivo vs make único: problemas de dependencias entre submódulos
+- Recetas silenciosas con `@`, ignorar errores con `-` y `.ONESHELL` para un único script
+- Variables específicas de objetivo y de patrón, p. ej. `debug: CFLAGS += -g`
+- Generación de código, archivos intermedios `.SECONDARY` y reglas de doble dos puntos
+- Portabilidad GNU Make vs BSD, y cuándo migrar a CMake/Ninja/Bazel
+- Depuración con `make -d`, `--trace` y base de datos con `make -p`
+
+```makefile
+.PHONY: all debug release
+all: release
+
+debug: CFLAGS += -g -O0 -DDEBUG
+debug: app
+
+release: CFLAGS += -O2
+release: app
+
+app: main.c
+	$(CC) $(CFLAGS) $< -o $@
+	@echo "build listo: $@"
+```
+
+## Checklist de producción y entrevista
+- [ ] Declarar .PHONY para all, clean, test y cualquier objetivo sin archivo
+- [ ] Generar dependencias de header con -MMD -MP e incluir los .d
+- [ ] Usar ?= para compilador y flags sobrescribibles por el entorno
+- [ ] Probar el build limpio y el build paralelo con make -j desde cero
+- [ ] Agregar .DELETE_ON_ERROR para no guardar un objetivo parcial
+- [ ] Separar el objetivo de instalación con PREFIX y DESTDIR cuando aplique
+- [ ] Mantener la receta corta y empujar la lógica compleja a un script versionado

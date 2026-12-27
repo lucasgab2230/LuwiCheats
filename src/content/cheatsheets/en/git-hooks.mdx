@@ -1,0 +1,161 @@
+---
+title: "Git Hooks"
+slug: "git-hooks"
+locale: "en"
+category: "DevOps & Cloud"
+level: "Intermediate"
+description: "Scripts Git runs on events like commit and push to block errors before they leave your machine."
+tags: [git, hooks, automation]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+Use hooks to validate quickly and locally: format staged code, check the commit message, and run a light test before pushing. Do not replace CI with a hook: a local hook can be skipped with `--no-verify` and not everyone installs it; the real guarantee lives on the server and in CI.
+
+## Concepts the market asks for
+- **Client-side vs server-side**: pre-commit and pre-push run on your machine; pre-receive runs on the server and can reject the push for everyone.
+
+- **pre-commit**: runs before the commit is created; a non-zero exit aborts it. Ideal for lint and formatting of what is staged.
+
+- **commit-msg**: receives the message file and validates its format, e.g. Conventional Commits.
+
+- **prepare-commit-msg**: edits the message before the editor opens, e.g. prefixing it with the ticket number from the branch.
+
+- **pre-push**: runs before sending; good for a quick test, bad if it takes minutes and blocks the flow.
+
+- **core.hooksPath**: points hooks to a versioned folder in the repo, instead of `.git/hooks`, which is not committed.
+
+- **Staged files**: a serious hook validates only the staged content (`git diff --cached`), not the whole folder with half-finished work.
+
+- **Bypass**: `--no-verify` skips pre-commit and commit-msg; that is why a hook is a convenience, not a security control.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `ls .git/hooks` | Shows available hooks and `.sample` examples |
+| `chmod +x .git/hooks/pre-commit` | Makes the hook executable, otherwise Git ignores it |
+| `git config core.hooksPath .githooks` | Uses versioned hooks from the `.githooks` folder |
+| `git diff --cached --name-only` | Lists staged files for the hook to validate |
+| `git commit --no-verify` | Skips pre-commit and commit-msg (use consciously) |
+| `git push --no-verify` | Skips pre-push |
+| `exit 1` in the script | Aborts the operation; `exit 0` lets it proceed |
+
+## Examples
+Versioned pre-commit that blocks secrets and runs lint only on staged files:
+
+```bash
+#!/bin/sh
+# .githooks/pre-commit
+if git diff --cached | grep -qiE "aws_secret|private.key"; then
+  echo "Possible secret in the commit. Aborting."
+  exit 1
+fi
+npx lint-staged
+```
+
+commit-msg validating Conventional Commits with no extra tooling:
+
+```bash
+#!/bin/sh
+# .githooks/commit-msg
+msg=$(head -n1 "$1")
+echo "$msg" | grep -qE "^(feat|fix|docs|chore|refactor|test|ci)(\(.+\))?!?: .+" || {
+  echo "Message does not match the pattern: type(scope): description"
+  exit 1
+}
+```
+
+Activating the versioned hooks for the team:
+
+```bash
+git config core.hooksPath .githooks
+chmod +x .githooks/pre-commit .githooks/commit-msg
+```
+
+## Complete real-world example
+
+**Scenario:** In **Git Hooks**, consider a service that needs to be packaged, run, and diagnosed in an isolated environment.
+
+**Task:** Define configuration, ports, dependencies, restart, and health check with the least privilege possible.
+
+**Verifiable result:** Build it, bring up the environment, run a functional request, and review logs, status, and resource cleanup.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+- Hook without execute permission or with CRLF line endings on Windows: Git ignores it or fails with a strange interpreter error.
+- Validating the whole folder instead of the staged content: it blocks a commit over a file that is not even going along.
+- Slow hook running the full suite in pre-commit: the team starts using `--no-verify` for everything and the hook loses its point.
+- Keeping the hook only in `.git/hooks`: it is not versioned, and each person has a different version.
+- Thinking a local hook is a security barrier: anyone who wants to skips it; secrets and quality need CI and server-side protection.
+- Modifying a file in pre-commit without re-adding it to the stage: the commit goes out with the old version and the formatted one stays out.
+
+## From basics to advanced
+
+### Basic
+- Hooks are scripts Git executes on events like commit, push, and merge.
+
+- They live in `.git/hooks` by default and need execute permission with `chmod +x`.
+
+- `pre-commit` runs before creating the commit; exiting with a non-zero code blocks it.
+
+- `commit-msg` receives the message path as its first argument and can validate the format.
+
+- Local hooks are not versioned or sent to the remote automatically.
+
+```bash
+#!/bin/sh
+# .git/hooks/pre-commit
+if git diff --cached | grep -q 'console.log'; then
+  echo 'Remove console.log before committing'
+  exit 1
+fi
+exit 0
+```
+
+### Intermediate
+- `core.hooksPath` points to a versioned folder, e.g. `.githooks`, sharing it with the team.
+
+- `pre-push` runs tests or lint before sending and receives refs via standard input.
+
+- Tools like Husky, pre-commit, and Lefthook install and manage hooks through the project.
+
+- A fast hook is essential: formatting and lint only on staged files, not the whole repo.
+
+- `git commit --no-verify` skips local hooks, which is why CI remains the real barrier.
+
+```bash
+#!/bin/sh
+# .githooks/commit-msg
+msg=$(head -n 1 "$1")
+echo "$msg" | grep -Eq '^(feat|fix|docs|refactor|test|chore)(\(.+\))?: .+' || {
+  echo 'Use Conventional Commits, e.g.: feat: add login'
+  exit 1
+}
+```
+
+### Advanced
+- Server hooks like `pre-receive` and `update` run on the remote and can truly reject a push.
+
+- `prepare-commit-msg` injects a template or issue number from the branch name.
+
+- Caching and parallelism in Lefthook or pre-commit avoid a slow hook that everyone disables.
+
+- Secrets: `gitleaks` or `detect-secrets` in `pre-commit` and also in CI.
+
+- Hooks should be idempotent and not change files without warning the developer.
+
+```bash
+git config core.hooksPath .githooks
+chmod +x .githooks/pre-commit .githooks/commit-msg .githooks/pre-push
+git config --get core.hooksPath
+```
+
+## Production and interview checklist
+- [ ] Hooks versioned in `.githooks` or via Husky, with installation instructions in the README
+- [ ] Fast pre-commit: lint and formatting only on staged files
+- [ ] commit-msg validating the message pattern agreed by the team
+- [ ] CI repeating the validations, because a local hook can be skipped
+- [ ] Executable scripts with shebang, tested on Windows, macOS, and Linux
+- [ ] Know how to name pre-commit, commit-msg, pre-push, and pre-receive and where each one runs

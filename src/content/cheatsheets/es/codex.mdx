@@ -1,0 +1,142 @@
+---
+title: "Codex"
+slug: "codex"
+locale: "es"
+category: "IA y desarrollo"
+level: "Intermedio"
+description: "Uso de Codex en el desarrollo de software con instrucciones de proyecto, tareas aisladas y revisión."
+tags: [codex, openai, ia, agentes]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+Codex es la familia de herramientas de programación de OpenAI; la experiencia puede variar entre la CLI, un entorno alojado e integraciones. El principio de trabajo es el mismo: dar contexto y una tarea delimitada, permitir acciones compatibles con el nivel de acceso y verificar el resultado. Confirma la documentación de la modalidad y la versión utilizadas antes de depender de flags o configuraciones específicas.
+
+## Conceptos que pide el mercado
+
+- **`AGENTS.md`**: instrucciones de proyecto que las herramientas compatibles pueden leer; describe comandos, arquitectura y restricciones observables.
+- **Tarea**: objetivo, contexto, comportamiento esperado, alcance y criterio de finalización.
+- **Sandbox y aprobaciones**: controlan qué rutas y operaciones puede acceder el agente; la configuración concreta depende de la interfaz.
+- **CLI y modo no interactivo**: permiten encajar tareas en scripts, pero la automatización debe verificar el código de salida, el diff y los artefactos.
+- **Delegación en la nube**: los entornos aislados pueden trabajar en tareas paralelas y entregar cambios para revisión.
+- **Contexto**: las referencias de archivos y los resultados de tests son más útiles que instrucciones genéricas largas.
+- **Parche revisable**: mantén los cambios pequeños y trazables; prueba antes de integrar.
+- **Secretos**: no incluyas tokens ni credenciales en el prompt, en `AGENTS.md`, en logs ni en archivos que el agente pueda leer sin necesidad.
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| `codex` | Inicia la CLI interactiva, cuando está instalada |
+| `codex --help` | Muestra las opciones válidas para la versión instalada |
+| `codex exec "..."` | Ejecuta una tarea no interactiva en versiones de la CLI que ofrecen este comando |
+| `AGENTS.md` | Registra contexto y convenciones útiles en el repositorio |
+| `git diff --check` | Detecta problemas comunes de espacios en blanco en el parche |
+| `git status --short` | Comprueba qué archivos fueron modificados |
+
+## Ejemplos
+
+Solicitud real para ejecutar una corrección delimitada:
+
+```text
+corrige la paginación vacía en src/services/paginacao.ts
+
+1. Conserva la firma actual y la respuesta pública.
+2. Añade el caso vacío y la última página en tests/paginacao.test.ts.
+3. No modifiques package.json, lockfiles ni archivos fuera de esas dos rutas.
+4. Ejecuta npm test -- tests/paginacao.test.ts.
+5. Presenta el diff final e informa cualquier fallo o limitación.
+```
+
+Solicitud real para investigar antes de implementar:
+
+```text
+Investiga por qué el filtro de estado no se aplica en la ruta /pedidos.
+
+No edites archivos en esta etapa.
+Localiza el controlador, la consulta y los tests relacionados.
+Informa la causa probable con ruta y línea y el test mínimo para reproducirlo.
+```
+
+Instrucciones reales de proyecto centradas en el trabajo cotidiano:
+
+```md
+# Instrucciones para agentes
+- Antes de editar, localiza la implementación y los tests relacionados.
+- Ejecuta `npm run check` y `npm test` cuando un cambio afecte al comportamiento.
+- Mantén los cambios dentro del alcance solicitado; no actualices dependencias de forma incidental.
+- Nunca pongas secretos en código, logs o ejemplos.
+```
+
+Solicitud con criterios verificables:
+
+```text
+Corrige el cálculo de paginación cuando la lista esté vacía.
+Conserva la respuesta pública de la función.
+Añade un test para la lista vacía y otro para la última página.
+Al final, informa los archivos modificados, los comandos ejecutados y cualquier limitación.
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Codex**, considera una tarea de código que necesita ser investigada o automatizada con un límite explícito de archivos y acciones.
+
+**Tarea:** Describe el objetivo, incluye el contexto necesario, prohíbe acciones fuera del alcance y exige evidencias verificables.
+
+**Resultado verificable:** Confirma el diff, ejecuta el test relacionado más pequeño y registra qué decisiones aún necesitan revisión humana.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Suponer que toda superficie llamada Codex tiene la misma CLI, flags y modelo de aislamiento.
+- Tratar el sandbox como sustituto de la revisión humana o de los permisos correctos.
+- Crear un `AGENTS.md` muy largo o con instrucciones que entren en conflicto con scripts y tests.
+- Pedir un cambio amplio y aceptar muchos archivos sin revisar el alcance.
+- Automatizar la ejecución de comandos sin inspeccionar la salida, el estado y los cambios.
+- Enviar código propietario o datos sensibles a un entorno sin autorización.
+
+## De lo básico a lo avanzado
+
+### Básico
+
+- Confirma qué interfaz y versión de Codex estás usando.
+- Empieza en el directorio correcto, comprueba la rama y mantén Git limpio antes de la tarea.
+- Pide un cambio pequeño e incluye el comportamiento esperado y los tests.
+- Revisa el diff independientemente de la descripción producida por la herramienta.
+
+```bash
+git status --short
+codex --help
+# Usa la interfaz instalada para iniciar una tarea con alcance definido.
+```
+
+### Intermedio
+
+- Mantén `AGENTS.md` alineado con los comandos y las convenciones existentes en el repositorio.
+- Solicita investigación sin edición cuando aún estés definiendo el enfoque.
+- Declara los archivos que no deben modificarse, especialmente manifiestos y lockfiles.
+- Comprueba tests, errores de lint y cambios indirectos antes de considerar la tarea terminada.
+
+### Avanzado
+
+- Para trabajos alojados o paralelos, asigna tareas independientes e integra los cambios mediante un diff revisable.
+- En scripts, pasa el contexto por entradas controladas; verifica los códigos de salida y no ejecutes contenido arbitrario generado.
+- Evalúa la configuración de red, el sandbox, el acceso a credenciales y la retención de datos según la política de la organización.
+- Compara la calidad con tareas de referencia y mide la tasa de finalización, el retrabajo y los defectos, no solo la velocidad.
+
+## Checklist de producción y entrevista
+
+- [ ] La interfaz, la versión y los límites del entorno han sido identificados
+- [ ] Las instrucciones del proyecto corresponden a los comandos y prácticas reales
+- [ ] La tarea describe el resultado, el alcance y la validación
+- [ ] El sandbox, la red y el acceso a datos respetan la política organizacional
+- [ ] El parche y los resultados se revisan antes de integrar
+
+## Referencias oficiales
+
+- [OpenAI Codex](https://openai.com/codex/)
+- [Documentación de OpenAI](https://platform.openai.com/docs/)
+- [Codex CLI en GitHub](https://github.com/openai/codex)

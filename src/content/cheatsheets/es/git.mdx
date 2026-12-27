@@ -1,0 +1,175 @@
+---
+title: "Git"
+slug: "git"
+locale: "es"
+category: "DevOps y cloud"
+level: "Intermedio"
+description: "Control de versiones distribuido para crear branches, reescribir el historial local y recuperar trabajo perdido."
+tags: [git, versionado, branches]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+Usa Git en prácticamente todo proyecto de código: guarda snapshots (commits), permite branches baratas para feature y hotfix y funciona sin conexión. No lo uses como copia de seguridad de binarios grandes ni para guardar secretos: para archivos grandes usa Git LFS o almacenamiento de objetos, y un secreto commiteado debe rotarse, no solo borrarse.
+
+## Conceptos que pide el mercado
+- **Staging area (index)**: área entre el working tree y el commit; `git add -p` permite commitear solo parte de un archivo.
+
+- **HEAD**: puntero al commit actual; detached HEAD es estar en un commit sin branch, y los commits ahí desaparecen si cambias sin crear una branch.
+
+- **Branch**: puntero móvil a un commit, no copia de carpeta; crear una branch es casi instantáneo.
+
+- **Merge vs rebase**: merge preserva el historial y crea un merge commit; rebase reaplica tus commits sobre otra base, generando un historial lineal pero reescribiendo hashes.
+
+- **Fast-forward**: cuando la base no avanzó, el puntero solo se mueve; `--no-ff` fuerza un merge commit para registrar la feature.
+
+- **Remote tracking branch**: `origin/main` es tu copia local de lo que viste del remoto en el último fetch, no el estado en vivo.
+
+- **Reflog**: registro local de dónde han apuntado HEAD y las branches; es la red de seguridad para recuperar un commit tras un reset o rebase equivocado.
+
+- **Stash**: pila de cambios sin commitear guardados para cambiar de contexto sin commitear a medias.
+
+- **Cherry-pick**: aplica el diff de un commit específico en otra branch, útil para llevar un hotfix de main a release.
+
+- **Bisect**: búsqueda binaria automatizada del commit que introdujo un bug, usando un comando de prueba.
+
+## Sintaxis y comandos esenciales
+| Item | Qué hace |
+| --- | --- |
+| `git status -sb` | Resumen del estado: branch, ahead/behind y archivos |
+| `git add -p` | Stage por trozos (hunks), revisando cada cambio |
+| `git diff --staged` | Muestra exactamente qué irá en el próximo commit |
+| `git log --oneline --graph --all -20` | Historial visual corto de todas las branches |
+| `git switch -c feat/login` | Crea y entra en una branch nueva (sustituye a checkout) |
+| `git rebase -i HEAD~3` | Reordena, fusiona (squash/fixup) y edita los últimos 3 commits |
+| `git cherry-pick abc1234` | Aplica un commit aislado en la branch actual |
+| `git stash push -u -m "wip"` | Guarda cambios incluyendo archivos nuevos (untracked) |
+| `git reflog` | Lista posiciones anteriores de HEAD para recuperación |
+| `git push --force-with-lease` | Force push que aborta si alguien pusheó algo que no viste |
+
+## Ejemplos
+Flujo de feature con rebase antes del PR:
+
+```bash
+git switch main
+git pull --ff-only
+git switch -c feat/recuperar-senha
+# ... trabajas y commiteas ...
+git add -p
+git commit -m "feat(auth): añade flujo de recuperar contraseña"
+git fetch origin
+git rebase origin/main
+git push -u origin feat/recuperar-senha
+```
+
+Encontrar el commit que rompió la prueba con bisect y recuperar trabajo con reflog:
+
+```bash
+git bisect start
+git bisect bad HEAD
+git bisect good v1.4.0
+git bisect run npm test -- auth.spec.ts
+git bisect reset
+
+# Recuperé un commit perdido tras reset --hard:
+git reflog
+git switch -c recuperado HEAD@{2}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Git**, considera un servicio que necesita empaquetarse, ejecutarse y diagnosticarse en un entorno aislado.
+
+**Tarea:** Define configuración, puertos, dependencias, reinicio y health check con el menor privilegio posible.
+
+**Resultado verificable:** Haz el build, levanta el entorno, ejecuta una petición funcional y revisa logs, estado y limpieza de los recursos.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Rebase en una branch pública/compartida: reescribe hashes y rompe el clon de todo el mundo; rebase solo en tu historial local.
+- `git push --force` puro en vez de `--force-with-lease`: sobrescribe el trabajo de otra persona sin aviso.
+- `git reset --hard` para "limpiar" sin stash: el cambio sin commitear no va al reflog y se pierde.
+- Añadir al `.gitignore` un archivo ya commiteado: sigue versionado hasta `git rm --cached arquivo`.
+- Commitear `.env` y solo borrarlo después: el secreto sigue en el historial; rota la credencial y limpia con filter-repo si es necesario.
+- Resolver un conflicto aceptando todo de un lado (`--ours`/`--theirs`) sin leer: en el rebase, ours/theirs se invierte respecto al merge.
+
+## De lo básico a lo avanzado
+
+### Básico
+- El repositorio local guarda el historial en `.git`; área de trabajo, staging area y commit son tres estados distintos.
+
+- `git init`, `git status`, `git add` y `git commit -m "..."` forman el ciclo diario de versionado.
+
+- Una branch es un puntero móvil a un commit; `HEAD` apunta a la branch actual.
+
+- `git log --oneline --graph` muestra el historial; `git diff` compara el trabajo con staging y `git diff --staged` compara staging con el último commit.
+
+- `.gitignore` evita versionar dependencias, builds y secretos como `.env`.
+
+- El remoto por defecto suele ser `origin`; `git push` envía y `git pull` descarga e integra.
+
+```bash
+git init
+git add README.md
+git commit -m "feat: añade README"
+git branch -M main
+git remote add origin https://github.com/usuario/repo.git
+git push -u origin main
+git log --oneline --graph --all
+```
+
+### Intermedio
+- Merge integra branches creando un merge commit cuando hay divergencia; fast-forward solo avanza el puntero.
+
+- Rebase reaplica commits sobre otra base para un historial lineal, pero reescribe hashes y no debe usarse en una branch compartida.
+
+- El conflicto aparece con marcadores en el archivo; resuélvelo, haz `git add` y concluye con un commit o `git rebase --continue`.
+
+- `git stash push -m "..."` guarda trabajo sin commit; `git stash pop` lo restaura.
+
+- `git cherry-pick <hash>` copia un commit específico; `git restore` y `git reset --soft` deshacen sin borrar trabajo.
+
+- Los tags anotados marcan releases con `git tag -a v1.0.0 -m "release"`.
+
+```bash
+git switch -c feature/login
+git add src/login.js
+git commit -m "feat: añade login"
+git switch main
+git pull --rebase origin main
+git merge --no-ff feature/login
+git push origin main
+```
+
+### Avanzado
+- El rebase interactivo con `git rebase -i HEAD~5` permite squash, reword, edit y drop para limpiar el historial antes del PR.
+
+- `git bisect` hace búsqueda binaria para encontrar el commit que introdujo un bug, automatizable con `git bisect run`.
+
+- `git reflog` recupera commits perdidos tras un reset o rebase, mientras los objetos aún existan.
+
+- Los worktrees permiten varias copias de trabajo del mismo repositorio en branches diferentes sin clonar de nuevo.
+
+- Los hooks en `.git/hooks` y `core.hooksPath` automatizan lint y pruebas antes del commit y el push.
+
+- La firma de commits con GPG o SSH y `git log --show-signature` aumenta la confianza en las releases.
+
+```bash
+git rebase -i HEAD~4
+git bisect start
+git bisect bad HEAD
+git bisect good v1.2.0
+git bisect run npm test
+git worktree add ../repo-hotfix hotfix/urgente
+git reflog
+```
+
+## Checklist de producción y entrevista
+- [ ] Explicar la diferencia entre `reset --soft`, `--mixed` y `--hard` y qué hace cada uno con el index y el working tree
+- [ ] Saber recuperar un commit perdido con `reflog` y deshacer un merge ya pusheado con `revert` (no reset)
+- [ ] Usar `--force-with-lease` y nunca hacer rebase en una branch compartida
+- [ ] Revisar `git diff --staged` antes de commitear y mantener commits pequeños y atómicos
+- [ ] Configurar `pull.rebase` o `--ff-only` conscientemente para evitar merge commits accidentales
+- [ ] Saber usar bisect, cherry-pick y stash con `-u` en un escenario real de hotfix

@@ -1,0 +1,180 @@
+---
+title: "Docker Swarm"
+slug: "docker-swarm"
+locale: "es"
+category: "DevOps y cloud"
+level: "Avanzado"
+description: "Orquestación nativa de Docker con services, stacks, overlay network y rolling update entre varios nodos."
+tags: [docker-swarm, orquestación, cluster]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+Usa Swarm cuando necesites réplicas y despliegues sin downtime en pocos servidores, reutilizando el formato de Compose, sin la complejidad de Kubernetes. No lo uses si necesitas un ecosistema rico de operadores, autoscaling avanzado o multi-cloud compleja: ahí Kubernetes compensa. Para un solo servidor, Compose puro es más simple.
+
+## Conceptos que pide el mercado
+
+- **Manager vs worker**: el manager guarda el estado del cluster y programa las tareas; el worker solo las ejecuta. El manager también puede ejecutar tareas.
+- **Quórum Raft**: los managers deciden por mayoría; usa un número impar, 3 o 5, para tolerar fallas sin split-brain.
+- **Service, task, contenedor**: el service es lo deseado (imagen y réplicas), la task es la unidad programada en un nodo y se convierte en un contenedor.
+- **Stack**: conjunto de services de un archivo Compose desplegado junto con `docker stack deploy`.
+- **Overlay network**: red virtual entre nodos; los services se encuentran por el nombre incluso en máquinas diferentes.
+- **Routing mesh**: el puerto publicado responde en cualquier nodo del cluster y reenvía a una réplica sana.
+- **Secrets y configs**: el secreto se monta como archivo en `/run/secrets`, fuera de la imagen y del YAML en texto claro.
+- **Rolling update y rollback**: la actualización cambia las réplicas poco a poco con `update_config`; si falla, `service rollback` vuelve atrás.
+- **Placement constraints**: reglas de dónde puede ejecutarse la task, por ejemplo solo en un nodo con la etiqueta `disco=ssd` o solo en un manager.
+- **Replicated vs global**: replicated mantiene N réplicas; global ejecuta una task por nodo, típico de un agente de monitoreo.
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| `docker swarm init --advertise-addr IP` | Crea el cluster en este nodo como manager |
+| `docker swarm join-token worker` | Muestra el comando para que un nodo entre como worker |
+| `docker node ls` | Lista los nodos, el rol y la disponibilidad |
+| `docker stack deploy -c compose.yaml app` | Despliega o actualiza toda la stack |
+| `docker stack ps app` | Las tasks de la stack y en qué nodo están |
+| `docker service scale app_web=3` | Ajusta las réplicas de un service |
+| `docker service update --image app:1.1 app_web` | Rolling update a una imagen nueva |
+| `docker service rollback app_web` | Vuelve a la especificación anterior |
+| `docker node update --availability drain no2` | Vacía el nodo para mantenimiento |
+
+## Ejemplos
+
+Stack con réplicas, actualización gradual y secreto:
+
+```yaml
+services:
+  web:
+    image: registry.empresa.com/app:1.0
+    ports:
+      - "80:3000"
+    secrets:
+      - db_password
+    deploy:
+      replicas: 3
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+      restart_policy:
+        condition: on-failure
+      placement:
+        constraints:
+          - node.role == worker
+secrets:
+  db_password:
+    external: true
+```
+
+Operación del cluster en el día a día:
+
+```bash
+echo "contraseña-fuerte" | docker secret create db_password -
+docker stack deploy -c compose.yaml app
+docker service ls
+docker service logs -f app_web
+docker service update --image registry.empresa.com/app:1.1 app_web
+docker service ps app_web
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Docker Swarm**, considera un servicio que necesita empaquetarse, ejecutarse y diagnosticarse en un entorno aislado.
+
+**Tarea:** Define la configuración, los puertos, las dependencias, el reinicio y el health check con el menor privilegio posible.
+
+**Resultado verificable:** Haz el build, levanta el entorno, ejecuta una petición funcional y revisa los logs, el estado y la limpieza de los recursos.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Esperar que `build` y `depends_on` funcionen en la stack: Swarm ignora ambos; la imagen debe estar en un registry y la app debe tolerar que la base de datos suba después.
+- Un volumen local creyendo que es compartido: cada nodo tiene su disco; una réplica en otro nodo ve el volumen vacío sin almacenamiento distribuido.
+- Un número par de managers o un único manager en producción: si pierdes el quórum, pierdes el control del cluster.
+- Publicar un puerto y creer que solo ese nodo responde: el routing mesh abre el puerto en todos los nodos, cuidado con el firewall.
+- Actualizar un secret en el lugar: el secret es inmutable; crea `db_password_v2` y actualiza el service.
+- Ejecutar una base de datos con réplicas sin replicación de verdad: Swarm reinicia contenedores, no replica datos.
+
+## De lo básico a lo avanzado
+
+### Básico
+
+- Swarm transforma varios hosts en un cluster con managers y workers
+- `docker swarm init` crea el cluster y genera un token para `docker swarm join`
+- El service es la declaración deseada; las tasks son los contenedores que la cumplen
+- `docker service create --replicas 3` mantiene tres copias en ejecución
+- La red overlay conecta contenedores en hosts diferentes
+- El routing mesh expone el puerto publicado en cualquier nodo del cluster
+
+```bash
+docker swarm init --advertise-addr 192.168.1.10
+
+docker service create \
+  --name web \
+  --replicas 3 \
+  --publish 8080:80 \
+  nginx:alpine
+
+docker service ls
+docker service ps web
+```
+
+### Intermedio
+
+- El stack deploy aplica un archivo Compose adaptado con `docker stack deploy`
+- `update_config` controla el rolling update con paralelismo y delay
+- Las constraints colocan el servicio solo en nodos con etiqueta, como `node.labels.tipo == ssd`
+- Los secrets y configs se distribuyen cifrados a los nodos que los necesitan
+- `docker service scale web=5` ajusta las réplicas sin downtime
+- El healthcheck hace que Swarm reemplace una task trabada automáticamente
+
+```yaml
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    deploy:
+      replicas: 3
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+      placement:
+        constraints:
+          - node.role == worker
+```
+
+### Avanzado
+
+- Los managers en número impar, tres o cinco, mantienen el quórum de Raft
+- La pérdida de quórum impide cambios, pero las tasks existentes siguen en ejecución
+- El modo global ejecuta una task por nodo, ideal para un agente de logs y monitoreo
+- `rollback_config` y `docker service rollback` revierten un despliegue malo
+- Autolock protege las claves del manager después de un reinicio
+- Para autoscaling y un ecosistema mayor, el mercado migró en gran medida a Kubernetes
+
+```bash
+# Despliegue de stack y rollback en caso de problema
+docker stack deploy -c docker-compose.yml minhaapp
+docker stack services minhaapp
+
+docker service update --image nginx:1.27 minhaapp_web
+docker service rollback minhaapp_web
+
+# Una task por nodo para la recolección de logs
+docker service create --mode global --name agente fluent/fluent-bit
+```
+
+## Checklist de producción y entrevista
+
+- [ ] 3 managers en producción, copia de seguridad del estado de Swarm y token guardado con seguridad
+- [ ] Imágenes en un registry con etiqueta de versión, nada de build local en la stack
+- [ ] `update_config` con paralelismo bajo y rollback automático ante una falla
+- [ ] Secrets mediante Docker secrets, nunca una contraseña en el environment del YAML
+- [ ] Healthcheck en la imagen para que Swarm sepa cuándo la task está lista
+- [ ] Saber explicar manager, worker, task, overlay y routing mesh

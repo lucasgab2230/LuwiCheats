@@ -1,0 +1,131 @@
+---
+title: "AWS CLI"
+slug: "aws-cli"
+locale: "es"
+category: "DevOps y cloud"
+level: "Intermedio"
+description: "Línea de comandos de AWS con profiles, SSO, --query JMESPath y formatos de salida para automatización."
+tags: [aws-cli, automatización, jmespath]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+Usa AWS CLI para automatizar y depurar AWS desde la terminal y en scripts de CI, sin hacer clic en la consola. No uses una credencial de producción suelta en el script: prefiere SSO local y un rol asumido en CI, p. ej. OIDC de GitHub Actions. Un comando destructivo pide verificar la cuenta y la región antes de pulsar Enter.
+
+## Conceptos que pide el mercado
+- **Profile**: conjunto con nombre de credencial y región en `~/.aws/config`; `--profile prod` evita tocar la cuenta equivocada.
+- **Cadena de credenciales**: la variable de entorno gana al profile, que gana al rol de la instancia (IMDS); entender el orden explica el "funciona aquí y no allá".
+- **SSO**: `aws configure sso` y `aws sso login` dan credencial temporal, sin clave fija en la máquina.
+- **Región**: el recurso vive en una región; listar en la región equivocada parece que el recurso desapareció.
+- **--query JMESPath**: filtra y proyecta el JSON en la propia CLI, p. ej. solo el nombre y el estado de las instancias.
+- **--output**: `json` para script, `table` para leer, `text` para tomar un valor crudo y usarlo en una variable de shell.
+- **Paginación**: una lista grande viene paginada; `--max-items` y `--page-size` la controlan, y el script necesita tratar la continuación.
+- **Assume role**: `sts assume-role` o un profile con `role_arn` cambia a otra cuenta con credencial temporal.
+- **Dry run**: algunos comandos aceptan `--dry-run`, p. ej. EC2, para validar el permiso sin ejecutar.
+- **Pager**: la salida larga abre un paginador; `AWS_PAGER=""` lo desactiva en script y CI.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `aws sts get-caller-identity` | Muestra la cuenta y la identidad actuales: verifícalo antes que todo |
+| `aws configure sso` y `aws sso login --profile dev` | Configura y renueva el login temporal |
+| `aws s3 ls` y `aws s3 sync ./dist s3://bucket/` | Lista buckets y sincroniza una carpeta con el bucket |
+| `aws ec2 describe-instances --query ...` | Lista instancias filtrando la salida |
+| `aws logs tail /aws/lambda/app --follow` | Sigue el log de una función o servicio |
+| `aws lambda invoke --function-name app out.json` | Ejecuta la función y guarda la respuesta |
+| `aws eks update-kubeconfig --name cluster` | Configura kubectl para el clúster EKS |
+| `aws --profile prod --region sa-east-1 s3 ls` | Fuerza profile y región en ese comando |
+
+## Ejemplos
+Verificando la identidad y listando instancias de forma legible:
+
+```bash
+export AWS_PAGER=""
+aws sts get-caller-identity --profile dev
+aws ec2 describe-instances --profile dev --region sa-east-1 \
+  --query "Reservations[].Instances[].{Nombre:Tags[?Key=='Name']|[0].Value,Estado:State.Name,IP:PublicIpAddress}" \
+  --output table
+```
+
+Publicando un sitio estático e invalidando la caché:
+
+```bash
+aws s3 sync ./dist s3://meu-site --delete --profile prod
+aws cloudfront create-invalidation \
+  --distribution-id E123ABC --paths "/*" --profile prod
+```
+
+Tomando un valor para usarlo en el script:
+
+```bash
+BUCKET=$(aws ssm get-parameter --name /app/bucket \
+  --query "Parameter.Value" --output text --profile dev)
+echo "$BUCKET"
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **AWS CLI**, considera un servicio que necesita ser empaquetado, ejecutado y diagnosticado en un entorno aislado.
+
+**Tarea:** Define configuración, puertos, dependencias, reinicio y health check con el menor privilegio posible.
+
+**Resultado verificable:** Haz el build, levanta el entorno, ejecuta una petición funcional y revisa logs, estado y limpieza de los recursos.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Ejecutar un comando destructivo en el profile por defecto pensando que es dev: verifica `sts get-caller-identity` y nombra los profiles con claridad.
+- Olvidar la región y concluir que el recurso fue borrado: está en otra región.
+- Script que se rompe porque la salida vino paginada o con un pager esperando una tecla: trata la paginación y desactiva el pager.
+- Poner una clave fija en una variable de CI: usa OIDC con un rol de corta duración y menor privilegio.
+- `s3 sync --delete` en la carpeta equivocada borrando el bucket: ejecútalo antes con `--dryrun` para ver qué cambia.
+- Filtrar JSON con grep en vez de `--query`: se rompe cuando cambia el orden de los campos.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Configuración con `aws configure`, perfiles con nombre en `~/.aws/credentials` y región por defecto
+- Estructura del comando: `aws <servicio> <operacion> --opcion valor`, ayuda con `--help` en cualquier nivel
+- Salida en JSON por defecto, cambiable con `--output table` o `--output text`
+- Identidad actual con `aws sts get-caller-identity`, primer paso para depurar permisos
+- S3 en el día a día: `aws s3 ls`, `aws s3 cp` y `aws s3 sync` para carpetas enteras
+
+```bash
+aws configure --profile dev
+aws sts get-caller-identity --profile dev
+aws s3 ls s3://meu-bucket --profile dev
+aws s3 sync ./dist s3://meu-bucket/site --delete
+```
+
+### Intermedio
+- Filtros JMESPath con `--query` para extraer campos sin depender de una herramienta externa
+- Paginación automática y manual con `--page-size`, `--max-items` y token de continuación
+- EC2 y SSM: listar instancias, conectar sin SSH con `aws ssm start-session`
+- Variables y archivos de entrada con `--cli-input-json file://entrada.json` para comandos largos
+- Dry run donde está soportado y `--debug` para ver la llamada HTTP firmada por debajo
+
+```bash
+aws ec2 describe-instances   --filters "Name=instance-state-name,Values=running"   --query "Reservations[].Instances[].{Id:InstanceId,IP:PublicIpAddress}"   --output table
+```
+
+### Avanzado
+- Asumir un rol con `aws sts assume-role` y perfiles encadenados con `source_profile` y `role_arn`
+- SSO con `aws configure sso` y `aws sso login`, sin clave de acceso de larga duración
+- Automatización en scripts con `set -euo pipefail`, espera con `aws <servicio> wait` y manejo de errores
+- CloudFormation y SAM por la CLI: `aws cloudformation deploy` con parámetros y changeset
+- Auditoría de costo y uso con `aws ce get-cost-and-usage` e inventario con AWS Config
+
+```bash
+aws sso login --profile producao
+aws cloudformation deploy   --template-file infra.yaml   --stack-name app-prod   --parameter-overrides Ambiente=prod   --capabilities CAPABILITY_IAM   --profile producao
+aws cloudformation wait stack-create-complete --stack-name app-prod --profile producao
+```
+
+## Checklist de producción y entrevista
+- [ ] Profiles con nombre por cuenta y entorno, con el por defecto apuntando a dev
+- [ ] Login vía SSO local y OIDC con rol en CI, sin clave fija
+- [ ] `get-caller-identity` antes de un comando que altera o borra un recurso
+- [ ] `--query` y `--output text` en script, nada de parsear tablas
+- [ ] `--dryrun` o `--dry-run` antes de sync con delete y cambios masivos
+- [ ] Saber explicar la cadena de credenciales y la diferencia entre profile y rol

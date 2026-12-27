@@ -1,0 +1,125 @@
+---
+title: "Assembly x86-64 con NASM"
+slug: "assembly"
+locale: "es"
+category: "Sistemas y bajo nivel"
+level: "Intermedio"
+description: "Registros, instrucciones, convención de llamadas y un programa mínimo en Assembly x86-64 para Linux con NASM."
+tags: [assembly, x86-64, nasm, linux, sistemas]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+Assembly es una familia de lenguajes de bajo nivel: las instrucciones, los registros y las convenciones dependen de la arquitectura y del sistema operativo. Esta guía usa la sintaxis de NASM para x86-64 en Linux y llamadas al sistema de Linux; no se debe mezclar este ejemplo con código ARM, sintaxis Intel en el ensamblador de GNU o convenciones de otros sistemas. Assembly es útil para estudiar arquitectura, depurar código generado por compiladores y optimizar fragmentos medidos; para la mayoría de las aplicaciones, un lenguaje de nivel más alto es más seguro y productivo.
+
+## Conceptos que pide el mercado
+
+- **Registros**: almacenamiento rápido dentro de la CPU. En x86-64, los nombres comunes incluyen `rax`, `rbx`, `rcx`, `rdx`, `rsi`, `rdi` y `rsp`.
+- **Tamaño de los datos**: `al`/`ah` tienen 8 bits, `ax` 16, `eax` 32 y `rax` 64; escribir en un registro de 32 bits pone a cero los 32 bits superiores del correspondiente de 64 bits.
+- **Memoria y direcciones**: los corchetes acceden a la memoria, como `[rax]`; `lea` calcula una dirección sin leer el contenido apuntado.
+- **Flags**: las instrucciones aritméticas y de comparación actualizan flags como zero y carry; los saltos condicionales usan esas flags.
+- **Stack**: `rsp` apunta a la cima. `call` guarda la dirección de retorno en la pila y `ret` la recupera.
+- **ABI y llamadas al sistema**: la convención System V AMD64 pasa los argumentos de función en registros definidos; la convención `syscall` de Linux tiene reglas propias. No son intercambiables.
+- **Ensamblado y enlazado**: NASM transforma el archivo en objeto y el enlazador produce el ejecutable; los errores de cada etapa tienen causas diferentes.
+
+## Sintaxis y comandos esenciales
+
+| Instrucción o directiva | Qué hace |
+| --- | --- |
+| `mov destino, origem` | Copia un valor; no acepta dos operandos de memoria |
+| `lea destino, [expressao]` | Calcula una dirección efectiva |
+| `add destino, origem` / `sub destino, origem` | Suma o resta y actualiza las flags |
+| `cmp a, b` | Actualiza las flags como si calculara `a - b`, sin guardar el resultado |
+| `jmp rotulo` | Salta sin condición |
+| `je`, `jne`, `jl`, `jg` | Saltos condicionales basados en las flags |
+| `push` / `pop` | Apila o desapila un valor |
+| `call` / `ret` | Llama a una rutina y regresa |
+| `section .text` / `section .data` / `section .bss` | Declaraciones de sección para código, datos inicializados y datos no inicializados |
+| `global nome` | Exporta un símbolo para el enlazador |
+
+Para ensamblar y enlazar el ejemplo siguiente en un entorno Linux con NASM y GNU binutils:
+
+```sh
+nasm -f elf64 hello.asm -o hello.o
+ld hello.o -o hello
+./hello
+```
+
+## Ejemplos
+
+Programa mínimo que escribe `Hola` y termina con estado cero usando llamadas al sistema de Linux x86-64:
+
+```asm
+default rel
+global _start
+
+section .rodata
+mensagem: db "Hola", 10
+tamanho equ $ - mensagem
+
+section .text
+_start:
+    mov eax, 1          ; SYS_write
+    mov edi, 1          ; stdout
+    lea rsi, [mensagem]
+    mov edx, tamanho
+    syscall
+
+    mov eax, 60         ; SYS_exit
+    xor edi, edi        ; status 0
+    syscall
+```
+
+Ejemplo de comparación y salto: `cmp` define las flags y `je` salta cuando los operandos son iguales.
+
+```asm
+    cmp rdi, 0
+    je .zero
+    mov eax, 1
+    jmp .fim
+.zero:
+    xor eax, eax
+.fim:
+```
+
+<Callout type="warning">
+  El ejemplo de salida usa syscalls específicas de Linux x86-64. Al llamar funciones de C, sigue la ABI System V AMD64; al llamar al kernel, sigue la convención de syscalls de Linux.
+</Callout>
+
+## Ejemplo real completo
+
+**Escenario:** En **Assembly x86-64 con NASM**, considera un programa que necesita transformar la entrada en un resultado cercano al hardware.
+
+**Tarea:** Define la ABI, los registros, la memoria, las convenciones y el valor de retorno antes de escribir el programa.
+
+**Resultado verificable:** Ensambla, enlaza y ejecuta en una arquitectura compatible; comprueba el retorno, los registros modificados y el tratamiento de errores.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Tratar Assembly como un único lenguaje; la ISA, el ensamblador, la ABI y el sistema operativo cambian el código.
+- Intentar usar `mov` entre dos operandos de memoria; carga uno de ellos en un registro.
+- Confundir la dirección calculada por `lea` con la lectura del valor almacenado en esa dirección.
+- Hacer un salto condicional sin verificar qué flags modificó la instrucción anterior.
+- Olvidar qué registros debe preservar una función según la ABI.
+- Ignorar la alineación de la stack, especialmente antes de llamar funciones de biblioteca.
+- Esperar que el ejecutable funcione en otro sistema operativo solo porque usa la misma arquitectura.
+- Optimizar Assembly sin medir; los compiladores modernos suelen generar código mejor y más portable.
+
+## Checklist de producción y entrevista
+
+- [ ] Sé nombrar la arquitectura, la sintaxis del ensamblador, el formato del objeto, la ABI y el sistema operativo del ejemplo.
+- [ ] Puedo leer y explicar instrucciones, el ancho de los registros y los modos de direccionamiento.
+- [ ] Sé distinguir `lea` de una lectura de memoria y `cmp` de una resta que guarda el resultado.
+- [ ] Entiendo el papel de las flags en los saltos condicionales.
+- [ ] Sé diferenciar la convención de llamada de la ABI y la convención de syscall.
+- [ ] Medí la rutina antes de atribuir una ganancia a una optimización manual.
+
+## Referencias oficiales
+
+- [Documentación de NASM](https://www.nasm.us/doc/)
+- [Intel 64 and IA-32 Architectures Software Developer Manuals](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html)
+- [syscall(2) — Linux manual page](https://man7.org/linux/man-pages/man2/syscall.2.html)

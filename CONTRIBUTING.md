@@ -34,3 +34,10 @@ contributors: [seu-usuario]
 ```
 
 `level` aceita apenas `Iniciante`, `Intermediário` ou `Avançado`.
+
+## Traduzir um cheatsheet (English / Español)
+
+1. Copie `src/content/cheatsheets/<slug>.mdx` para `src/content/cheatsheets/en/<slug>.mdx` ou `src/content/cheatsheets/es/<slug>.mdx`.
+2. Mantenha o mesmo `slug`, adicione `locale: "en"` ou `locale: "es"` e use o nível no idioma (`Beginner`/`Intermediate`/`Advanced` ou `Principiante`/`Intermedio`/`Avanzado`).
+3. Traduza título, descrição, categoria e corpo. Código e comandos não mudam; comentários do código podem ser traduzidos.
+4. Rode `npm run check` e `npm run build` e abra o pull request. Um cheatsheet traduzido por PR.

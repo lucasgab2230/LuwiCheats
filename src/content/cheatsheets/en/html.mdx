@@ -1,0 +1,196 @@
+---
+title: "HTML"
+slug: "html"
+locale: "en"
+category: "Frontend"
+level: "Beginner"
+description: "Semantic structure, accessible forms and metadata that every frontend job asks for."
+tags: [html, semantics, accessibility]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+HTML defines meaning and structure, not appearance: use semantic elements so the browser, screen reader and search engine understand the page without CSS. It is the foundation of accessibility, SEO and forms that work even when JavaScript fails. Don't use HTML for table-based layout or generic divs where a dedicated element exists, and don't try to solve application state with markup alone.
+
+## Concepts the market asks for
+
+- **Semantics**: header, nav, main, article, section, aside and footer describe the role of the content; a single main per page.
+- **Heading hierarchy**: a single h1 summarizing the page and h2/h3 in logical order, without skipping levels just to change font size.
+- **Accessibility and ARIA**: First rule: use the native element (button, a, input) before role; ARIA complements, it doesn't fix a clickable div.
+- **Native forms**: associated label, correct type (email, tel, number), required, autocomplete and browser validation before JS.
+- **Links vs buttons**: a navigates to a URL (works with middle-click and copy link); button performs an action on the page.
+- **Responsive media**: picture and srcset/sizes deliver the image by width and format (WebP/AVIF) without downloading a huge file on mobile.
+- **Head and SEO**: title, meta description, canonical, Open Graph and lang on the html element; charset and viewport right at the start of the head.
+- **Performance in HTML**: loading=lazy below the fold, fetchpriority=high on the main image, width/height to avoid CLS.
+- **data-* and templates**: data attributes store data for JS/CSS; template stores inert markup that can be cloned without rendering.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| `<!DOCTYPE html>` | Enables standards mode; without it the browser enters quirks mode |
+| `<meta name="viewport" content="width=device-width, initial-scale=1">` | Real responsive layout on mobile |
+| `<label for="email">E-mail</label>` | Associates the label with the field; clicking focuses it and screen readers announce it |
+| `<input type="email" required autocomplete="email">` | Right keyboard, validation and autofill |
+| `<button type="button">` | Avoids accidental submit inside a form, where the default is type=submit |
+| `<a href="/x" target="_blank" rel="noopener">` | New tab without giving access to window.opener |
+| `<img srcset="a-480.jpg 480w, a-960.jpg 960w" sizes="100vw" alt="...">` | The browser picks the image by displayed size |
+| `<details><summary>More</summary>...</details>` | Native accessible accordion without JavaScript |
+
+## Examples
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Products | Example Store</title>
+  <meta name="description" content="Product catalog with delivery across the whole country.">
+</head>
+<body>
+  <header><nav aria-label="Main"><a href="/">Home</a></nav></header>
+  <main>
+    <h1>Products</h1>
+    <article>
+      <h2>Mechanical keyboard</h2>
+      <img src="teclado-960.jpg" srcset="teclado-480.jpg 480w, teclado-960.jpg 960w"
+           sizes="(min-width: 768px) 50vw, 100vw" width="960" height="640"
+           alt="Black mechanical keyboard on a wooden desk">
+      <button type="button">Add to cart</button>
+    </article>
+  </main>
+  <footer><small>© 2026 Example Store</small></footer>
+</body>
+</html>
+```
+
+```html
+<form action="/cadastro" method="post">
+  <label for="nome">Full name</label>
+  <input id="nome" name="nome" autocomplete="name" required>
+
+  <label for="email">E-mail</label>
+  <input id="email" name="email" type="email" autocomplete="email"
+         aria-describedby="email-ajuda" required>
+  <p id="email-ajuda">We only use it to confirm your registration.</p>
+
+  <fieldset>
+    <legend>Plan</legend>
+    <label><input type="radio" name="plano" value="basico" checked> Basic</label>
+    <label><input type="radio" name="plano" value="pro"> Pro</label>
+  </fieldset>
+
+  <button type="submit">Sign up</button>
+</form>
+```
+
+## Complete real-world example
+
+**Scenario:** In **HTML**, consider a screen that needs to implement behavior with loading, success, empty and error states.
+
+**Task:** Define the initial state, the user interaction and the interface update with real data or controlled mocks.
+
+**Verifiable result:** Test the happy path, an empty input and a failure; check keyboard use, responsiveness and absence of console warnings.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases and clearly state when there is not enough evidence.
+
+## Common pitfalls
+
+- Div soup: a clickable div with no keyboard focus, no Enter/Space and invisible to screen readers; use button.
+- Placeholder as a label: it disappears when typing and doesn't replace an associated label.
+- Generic alt such as imagem1.jpg, or alt filled in on a decorative image that should have empty alt.
+- Jumping from h1 to h4 for the visual size; size is CSS, order is structure.
+- Forgetting type=button and having the secondary button submit the form.
+- target=_blank without rel=noopener and without warning that it opens a new tab.
+
+## From basics to advanced
+
+### Basics
+- HTML structures content with elements such as `<h1>`, `<p>`, `<a>` and `<img>`, each with opening and closing tags when applicable.
+- A document starts with `<!DOCTYPE html>`, then `<html lang="en">`, `<head>` with metadata and `<body>` with the visible content.
+- Attributes configure elements: `href` on links, `src` and `alt` on images, unique `id` and reusable `class`.
+- Lists use `<ul>` or `<ol>` with `<li>`; tables use `<table>`, `<tr>`, `<th>` and `<td>` only for tabular data.
+- Forms collect data with `<form>`, `<label>`, `<input>`, `<select>` and `<button type="submit">`.
+- Alternative text in `alt` and a correct heading hierarchy help accessibility and SEO.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My page</title>
+  </head>
+  <body>
+    <h1>Hello, world</h1>
+    <p>See <a href="https://example.com">this site</a>.</p>
+    <img src="foto.jpg" alt="Photo of the team together" />
+  </body>
+</html>
+```
+
+### Intermediate
+- Semantic HTML uses `<header>`, `<nav>`, `<main>`, `<article>`, `<section>`, `<aside>` and `<footer>` instead of only `<div>`.
+- Input types such as `email`, `date`, `number` and attributes `required`, `pattern` and `minlength` validate without JavaScript.
+- Responsive images with `srcset` and `sizes` and the `<picture>` element deliver the right size for each screen.
+- `<video>` and `<audio>` embed media with `<source>` and captions via `<track>`.
+- Open Graph meta tags control how the link appears when shared on social networks.
+- `<details>` and `<summary>` create a native accordion; `<dialog>` creates a modal with browser support.
+
+```html
+<main>
+  <article>
+    <h2>HTML Guide</h2>
+    <picture>
+      <source srcset="capa-grande.webp" media="(min-width: 800px)" />
+      <img src="capa.webp" alt="Guide cover" loading="lazy" />
+    </picture>
+    <details>
+      <summary>Prerequisites</summary>
+      <p>A text editor and a browser.</p>
+    </details>
+  </article>
+  <form action="/inscrever" method="post">
+    <label for="email">E-mail</label>
+    <input id="email" name="email" type="email" required />
+    <button type="submit">Subscribe</button>
+  </form>
+</main>
+```
+
+### Advanced
+- Advanced accessibility combines landmarks, visible focus, tab order and ARIA only when native HTML isn't enough.
+- Performance uses `loading="lazy"`, `fetchpriority`, `preconnect` and image dimensions to avoid layout shift.
+- `<template>` stores inert markup to clone via JavaScript and Web Components encapsulate with shadow DOM.
+- Content Security Policy via `<meta>` or header reduces XSS risk by restricting script sources.
+- Complex forms use `autocomplete`, `inputmode` and validation with the Constraint Validation API.
+- Structured data in JSON-LD inside `<script type="application/ld+json">` helps search engines understand the page.
+
+```html
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<template id="card-usuario">
+  <article>
+    <h3></h3>
+    <p></p>
+  </article>
+</template>
+<script>
+  const tpl = document.querySelector("#card-usuario");
+  const clone = tpl.content.cloneNode(true);
+  clone.querySelector("h3").textContent = "Ana";
+  clone.querySelector("p").textContent = "Front-end developer";
+  document.body.appendChild(clone);
+</script>
+```
+
+## Production and interview checklist
+
+- [ ] One h1, one main and landmarks (header/nav/footer) present
+- [ ] Every input with proper label, type, name and autocomplete
+- [ ] Full navigation with keyboard only and visible focus
+- [ ] Images with useful alt, dimensions and srcset when large
+- [ ] title, meta description, lang and viewport checked
+- [ ] Validation in the W3C validator and testing with a screen reader (NVDA/VoiceOver)

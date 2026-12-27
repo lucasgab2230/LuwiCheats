@@ -1,0 +1,231 @@
+---
+title: "CSS"
+slug: "css"
+locale: "es"
+category: "Frontend"
+level: "Intermedio"
+description: "Flex, grid, cascade layers y container queries para layout responsivo sin guerra de especificidad."
+tags: [css, layout, responsivo]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+El CSS moderno resuelve el layout con flexbox (una dimensión) y grid (dos dimensiones), prescinde de frameworks para la responsividad y organiza la cascada con layers y variables. Usa media query para el viewport y container query para el componente reutilizable en contextos de anchos diferentes. No uses !important ni selectores cada vez más específicos para vencer una regla antigua: eso indica una cascada mal organizada.
+
+## Conceptos que pide el mercado
+
+- **Cascada y especificidad**: Origen, layer, especificidad (ID > clase > elemento) y orden deciden el ganador; :where() tiene especificidad cero.
+
+- **Cascade layers**: @layer define prioridad explícita (reset, base, componentes, utilidades) independiente del orden de importación.
+
+- **Box model**: box-sizing: border-box hace que width incluya padding y borde; margin colapsa entre hermanos verticales.
+
+- **Flexbox**: Eje principal con justify-content, cruzado con align-items; flex: 1 distribuye espacio, gap espacia sin margin.
+
+- **Grid**: grid-template-columns con fr, repeat(auto-fit, minmax(240px, 1fr)) crea una cuadrícula responsiva sin media query.
+
+- **Container queries**: @container reacciona al ancho del padre, ideal para una card usada en sidebar y en área principal.
+
+- **Custom properties**: las --variables heredan, cambian en runtime y viabilizan tema oscuro sin recompilar Sass.
+
+- **Selectores modernos**: :has() selecciona al padre por el hijo, :is() agrupa, :focus-visible muestra el foco solo en el teclado.
+
+- **Stacking context**: z-index solo compite dentro del mismo contexto; transform, opacity < 1 y position + z-index crean un contexto nuevo.
+
+- **Movimiento accesible**: prefers-reduced-motion desactiva la animación; transiciona transform/opacity, no width/top.
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| `display: flex; gap: 1rem` | Fila flexible con espaciado consistente |
+| `grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))` | Columnas que se quiebran solas según el espacio |
+| `@layer reset, base, componentes;` | Declara el orden de prioridad de las layers |
+| `container-type: inline-size` | Marca al padre como contenedor consultable |
+| `@container (min-width: 480px)` | Estilo cuando el contenedor, no la pantalla, es ancho |
+| `font-size: clamp(1rem, 2.5vw, 1.5rem)` | Tipografía fluida con mínimo y máximo |
+| `:root { --cor-marca: #2563eb } y var(--cor-marca)` | Token de diseño reutilizable y tematizable |
+| `.card:has(img) { padding-top: 0 }` | Padre estilizado según el contenido |
+
+## Ejemplos
+
+```css
+@layer reset, base, componentes;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; }
+}
+
+@layer base {
+  :root {
+    --cor-marca: #2563eb;
+    --fundo: #ffffff;
+    --texto: #111827;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fundo: #111827; --texto: #f9fafb; }
+  }
+  body { background: var(--fundo); color: var(--texto); font-family: system-ui, sans-serif; }
+}
+
+@layer componentes {
+  .grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+  .botao { background: var(--cor-marca); color: #fff; }
+  .botao:focus-visible { outline: 3px solid var(--cor-marca); outline-offset: 2px; }
+}
+```
+
+```css
+/* Card que se adapta al espacio donde está, no a la pantalla */
+.card-wrap { container-type: inline-size; }
+
+.card { display: flex; flex-direction: column; gap: .75rem; }
+.card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+
+@container (min-width: 480px) {
+  .card { flex-direction: row; align-items: center; }
+  .card img { width: 200px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none; transition: none; }
+}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **CSS**, considera una pantalla que necesita implementar el comportamiento con estado de carga, éxito, vacío y error.
+
+**Tarea:** Define el estado inicial, la interacción del usuario y la actualización de la interfaz con datos reales o mocks controlados.
+
+**Resultado verificable:** Prueba el camino feliz, una entrada vacía y un fallo; confirma teclado, responsividad y ausencia de avisos en la consola.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Ítem flex desbordando al padre: falta min-width: 0, pues el mínimo por defecto es el contenido.
+- height: 100vh cortando contenido en móvil; prefiere min-height: 100dvh.
+- z-index: 9999 sin efecto porque el elemento está en otro stacking context.
+- Centrar con margin negativo y position absolute teniendo flex/grid disponible.
+- Especificidad creciente e !important para corregir una regla que debía estar en otra layer.
+- Animar width/height/top causando layout en cada frame; usa transform.
+
+## De lo básico a lo avanzado
+
+### Principiante
+
+- Selectores por elemento, clase con `.nome`, id con `#nome` y combinadores como descendiente
+
+- Box model: contenido, `padding`, `border` y `margin`, controlado por `box-sizing: border-box`
+
+- Colores, fuentes y espaciado con `color`, `font-family`, `font-size` y `line-height`
+
+- Unidades relativas `rem`, `em`, `%` y `vh`/`vw` escalan mejor que solo `px`
+
+- La especificidad decide qué regla vence: inline gana a id, que gana a clase
+
+```css
+* {
+  box-sizing: border-box;
+}
+
+.cartao {
+  max-width: 24rem;
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 0.75rem;
+  font-family: system-ui, sans-serif;
+}
+
+.cartao h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+```
+
+### Intermedio
+
+- Flexbox alinea en una dirección con `display: flex`, `justify-content` y `align-items`
+
+- Grid organiza en dos dimensiones con `grid-template-columns` y `gap`
+
+- Responsividad con media queries y enfoque mobile-first
+
+- Variables CSS con `--cor-primaria` y uso vía `var(--cor-primaria)`
+
+- Pseudo-clases como `:hover`, `:focus-visible` y `:nth-child` para estados y patrones
+
+```css
+:root {
+  --cor-primaria: #2563eb;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 48rem) {
+  .grade {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.botao {
+  background: var(--cor-primaria);
+  color: #fff;
+}
+.botao:hover {
+  filter: brightness(1.1);
+}
+```
+
+### Avanzado
+
+- Las container queries responden al tamaño del componente, no solo de la pantalla
+
+- `:has()` selecciona al padre a partir del hijo, antes imposible sin JavaScript
+
+- Cascade layers con `@layer` organizan la prioridad entre reset, componentes y utilidades
+
+- Animaciones performantes con `transform` y `opacity`, respetando `prefers-reduced-motion`
+
+- Funciones modernas `clamp()`, `min()`, `color-mix()` y nesting nativo
+
+```css
+@layer base, componentes;
+
+@layer componentes {
+  .cartao {
+    container-type: inline-size;
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+  }
+  .cartao:has(img) {
+    padding-top: 0;
+  }
+  @container (min-width: 30rem) {
+    .cartao .acoes {
+      display: flex;
+      justify-content: flex-end;
+    }
+  }
+}
+```
+
+## Checklist de producción y entrevista
+
+- [ ] border-box global y tokens en custom properties
+- [ ] Layout probado en 320px, tablet y desktop sin scroll horizontal
+- [ ] Foco visible con :focus-visible y contraste mínimo 4.5:1
+- [ ] prefers-reduced-motion y prefers-color-scheme respetados
+- [ ] Sin !important fuera de utilidad o excepción documentada
+- [ ] Explicar en entrevista: flex vs grid, especificidad y container query

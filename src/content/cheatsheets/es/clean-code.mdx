@@ -1,0 +1,194 @@
+---
+title: "Clean Code"
+slug: "clean-code"
+locale: "es"
+category: "Arquitectura y calidad"
+level: "Principiante"
+description: "Nombres, funciones pequeñas, guard clauses y refactorización antes/después para código que otro dev puede mantener."
+tags: [clean-code, refatoracao, legibilidade, boas-praticas]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+Clean Code es escribir para el próximo lector: nombres que revelan intención, funciones pequeñas con un nivel de abstracción y errores tratados de forma explícita. Úsalo siempre que el código vaya a vivir más de una semana, es decir, casi siempre, porque leer cuesta mucho más tiempo que escribir. No lo uses como excusa para refactorizar sin pruebas ni para discutir un estilo que un formateador como Prettier y un linter ya resuelven solos.
+
+## Conceptos que pide el mercado
+
+- **Nombres que revelan intención**: diasDesdeUltimoLogin en vez de d; el nombre de una función es un verbo, el de una variable es un sustantivo, un booleano empieza con is/has/pode.
+
+- **Funciones pequeñas y una responsabilidad**: si necesitas un comentario separando bloques dentro de la función, probablemente son dos funciones.
+
+- **Un nivel de abstracción por función**: mezclar reglas de negocio con detalle de SQL en la misma función obliga al lector a cambiar de contexto en cada línea.
+
+- **Guard clauses**: validar y retornar temprano arriba evita la pirámide de if/else anidado y deja recto el camino feliz.
+
+- **DRY, KISS y YAGNI**: no repetir conocimiento, mantenerlo simple y no construir para un futuro imaginario; la abstracción equivocada cuesta más que la duplicación.
+
+- **El comentario explica el porqué, no el qué**: el código dice qué hace; un buen comentario registra una decisión, una limitación externa o un enlace a la regla.
+
+- **Manejo de errores explícito**: excepción con contexto o resultado tipado, nunca un catch vacío tragándose una falla en producción.
+
+- **Número mágico con nombre**: 86400 se convierte en SEGUNDOS_POR_DIA; el nombre carga la unidad y evita errores de interpretación.
+
+- **Regla del boy scout**: dejar el archivo un poco mejor de lo que lo encontraste, en cambios pequeños y seguros.
+
+- **Code smell**: función larga, lista enorme de parámetros, clase Dios y envidia de datos son señales que la entrevista pide identificar y refactorizar.
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| Guard clause (return temprano) | Trata el caso inválido arriba y aplana el resto de la función |
+| Extraer función | Da nombre a un bloque y aísla un nivel de abstracción |
+| Renombrar variable/función | La refactorización más barata y de mayor impacto en la lectura |
+| Objeto de parámetros | Cambia 6 parámetros sueltos por un objeto con nombre y tipado |
+| Constante con nombre | Sustituye un número/string mágico por un nombre con unidad |
+| Prettier / ESLint | Automatiza el formato y detecta smells simples en el editor y en CI |
+| Early return en un bucle | continue/break explícito en vez de una bandera de control confusa |
+| Prueba de caracterización | Fija el comportamiento actual antes de refactorizar código sin pruebas |
+
+## Ejemplos
+
+Antes: anidado, nombres vagos y número mágico.
+
+```javascript
+function calc(u, v) {
+  if (u) {
+    if (u.ativo) {
+      if (v > 100) {
+        return v * 0.9;
+      } else {
+        return v;
+      }
+    } else {
+      return v;
+    }
+  } else {
+    return v;
+  }
+}
+```
+
+Después: guard clauses, nombres claros y regla con nombre.
+
+```javascript
+const VALOR_MINIMO_DESCONTO_CENTAVOS = 10000;
+const DESCONTO_CLIENTE_ATIVO = 0.1;
+
+function aplicarDesconto(usuario, valorCentavos) {
+  if (!usuario?.ativo) return valorCentavos;
+  if (valorCentavos <= VALOR_MINIMO_DESCONTO_CENTAVOS) return valorCentavos;
+  return Math.round(valorCentavos * (1 - DESCONTO_CLIENTE_ATIVO));
+}
+```
+
+Extrayendo una función y nombrando la intención en vez de comentar:
+
+```javascript
+// mal: comentario explicando código confuso
+// verifica si puede
+if (u.idade >= 18 && u.documento && !u.bloqueado) { /* ... */ }
+
+// bien: el nombre carga la regla
+function podeContratar(usuario) {
+  return usuario.idade >= 18 && Boolean(usuario.documento) && !usuario.bloqueado;
+}
+if (podeContratar(usuario)) { /* ... */ }
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Clean Code**, considera un cambio que debe pasar por una revisión con responsabilidades y criterios claros.
+
+**Tarea:** Separa requisitos, límites del módulo, dependencias permitidas y el comportamiento que no puede cambiar.
+
+**Resultado verificable:** Revisa el diff, ejecuta las pruebas relevantes y explica cómo quedó aislada cada responsabilidad.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Refactorizar código sin pruebas y cambiar el comportamiento junto, sin darse cuenta.
+- Abstraer en la primera duplicación y crear una función genérica que sirve mal a ambos casos.
+- Comentario desactualizado mintiendo sobre el código, peor que ningún comentario.
+- Función que valida, busca en la base de datos, calcula y envía e-mail, imposible de probar aislada.
+- Discutir tabs vs espacios en review mientras el nombre de la función sigue siendo processaDados2.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Los nombres revelan intención: `diasDesdeUltimoAcesso` en vez de `d` o `temp`
+
+- Las funciones pequeñas hacen una sola cosa y caben en una pantalla sin hacer scroll
+
+- Evita comentarios que repiten el código; el código debe explicarse solo
+
+- Las constantes con nombre sustituyen los números mágicos sueltos por el código
+
+- Formato consistente y automático con el formateador del lenguaje
+
+```python
+# Mal
+def calc(x):
+    return x * 0.9 if x > 100 else x
+
+# Bien
+LIMITE_DESCONTO = 100
+TAXA_DESCONTO = 0.10
+
+def preco_com_desconto(preco):
+    if preco > LIMITE_DESCONTO:
+        return preco * (1 - TAXA_DESCONTO)
+    return preco
+```
+
+### Intermedio
+- DRY sin exagerar: la duplicación de conocimiento es un problema, la semejanza accidental no
+
+- Funciones con pocos parámetros; muchos parámetros piden un objeto de configuración
+
+- Trata los errores con excepciones o resultados explícitos, nunca retornando un `null` escondido
+
+- Las pruebas legibles siguen Arrange, Act, Assert y un concepto por prueba
+
+- Regla del boy scout: deja el archivo un poco mejor de lo que lo encontraste
+
+```text
+Arrange -> prepara datos y dependencias
+Act     -> ejecuta la acción probada (una sola)
+Assert  -> verifica el resultado esperado
+
+Buena prueba: el nombre dice el escenario y lo esperado
+ej.: desconto_aplicado_quando_preco_acima_do_limite
+```
+
+### Avanzado
+- SOLID en la práctica: responsabilidad única, abierto/cerrado, sustitución, segregación e inversión de dependencia
+
+- Los code smells guían la refactorización: función larga, clase Dios, lista larga de parámetros, envidia de recurso
+
+- La arquitectura limpia separa el dominio de la infraestructura con dependencias apuntando hacia adentro
+
+- Refactorizar con seguridad exige pruebas que cubran el comportamiento antes de tocar la estructura
+
+- La revisión de código se enfoca en legibilidad y riesgo, no en gusto personal, apoyada por linters
+
+```text
+Presentación -> Aplicación -> Dominio
+Infraestructura -> Aplicación -> Dominio
+
+Regla: las capas externas conocen las internas,
+el dominio no conoce base de datos, HTTP ni framework.
+Cambiar la base de datos no debe tocar la regla de negocio.
+```
+
+## Checklist de producción y entrevista
+
+- [ ] Los nombres revelan intención y unidad (centavos, ms, kg) cuando importa
+- [ ] Funciones pequeñas, un nivel de abstracción, guard clauses arriba
+- [ ] Sin catch vacío y sin número mágico suelto
+- [ ] Formato y lint automatizados, fuera de la discusión de review
+- [ ] Refactorización hecha con pruebas que cubren el comportamiento
+- [ ] Sé señalar code smells y la refactorización correspondiente

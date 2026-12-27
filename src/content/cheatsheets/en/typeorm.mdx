@@ -1,0 +1,200 @@
+---
+title: "TypeORM"
+slug: "typeorm"
+locale: "en"
+category: "Backend JS/TS"
+level: "Intermediate"
+description: "ORM for TypeScript with decorator-based entities, repositories and migrations."
+tags: [typeorm, orm, typescript, databases]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+TypeORM maps tables to TypeScript classes with decorators and offers Repository, QueryBuilder and migrations, and is common in NestJS projects. It gives more SQL control than Prisma and covers varied databases, at the cost of more configuration and pitfalls. It requires understanding relations, cascade and transactions so you don't delete data by accident. In a new project, compare it with Prisma and Drizzle depending on how much explicit SQL the team wants.
+
+## Concepts the market asks for
+- **Entity and decorators**: @Entity, @Column, @PrimaryGeneratedColumn and @CreateDateColumn describe the table in the class.
+- **DataSource**: Configures the database, entities and migrations; one initialized instance per application.
+- **Repository**: Ready-made API such as find, save, update and delete per entity, obtained from the DataSource.
+- **Active Record vs. Data Mapper**: Extending BaseEntity or using a separate Repository; the second tests and organizes better.
+- **Relations**: @ManyToOne, @OneToMany, @OneToOne and @ManyToMany with @JoinColumn and a join table.
+- **Cascade and eager/lazy**: cascade propagates save/remove; eager always loads the relation and lazy returns a Promise, both can be expensive.
+- **N+1**: Accessing a lazy relation in a loop or find without relations generates a query per item; use a join in QueryBuilder.
+- **QueryBuilder**: Builds fluent SQL with joins, parameterized where and getMany or getRawMany.
+- **Migrations**: migration:generate compares entity and database; review the SQL before migration:run.
+- **Transactions**: dataSource.transaction or a manual QueryRunner with guaranteed commit and rollback.
+- **synchronize**: Synchronizes the schema automatically and can drop columns; only for local study.
+- **Soft delete**: @DeleteDateColumn with softDelete hides a record without physically deleting it.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `new DataSource({ type: 'postgres', entities: [User] })` | Configures the application's connection and entities. |
+| `await dataSource.initialize()` | Opens the pool and validates the mapping at startup. |
+| `dataSource.getRepository(User)` | Gets the entity's typed repository. |
+| `repo.find({ where: { ativo: true }, relations: { posts: true } })` | Searches with a filter and the relation loaded at once. |
+| `repo.createQueryBuilder('u').where('u.id = :id', { id })` | Query with a named parameter, without concatenating strings. |
+| `npm run typeorm migration:generate -- src/migrations/CriaUsers` | Generates a migration from the entity vs. database diff. |
+| `dataSource.transaction(async (manager) => {})` | Runs a block in a transaction with a transactional manager. |
+| `@Index(['email'], { unique: true })` | Creates a unique index declared on the entity. |
+
+## Examples
+**Entities with a relation and an index**
+
+```ts
+import {
+  Entity, PrimaryGeneratedColumn, Column,
+  ManyToOne, OneToMany, CreateDateColumn, Index,
+} from "typeorm";
+
+@Entity("users")
+export class User {
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @Index({ unique: true })
+  @Column()
+  email: string;
+
+  @Column()
+  nome: string;
+
+  @OneToMany(() => Post, (post) => post.autor)
+  posts: Post[];
+}
+
+@Entity("posts")
+export class Post {
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @Column()
+  titulo: string;
+
+  @Column({ default: false })
+  publicado: boolean;
+
+  @ManyToOne(() => User, (user) => user.posts, { onDelete: "CASCADE" })
+  autor: User;
+
+  @CreateDateColumn()
+  createdAt: Date;
+}
+```
+
+**QueryBuilder without N+1 and a transaction**
+
+```ts
+const posts = await postRepo
+  .createQueryBuilder("post")
+  .innerJoinAndSelect("post.autor", "autor")
+  .where("post.publicado = :publicado", { publicado: true })
+  .orderBy("post.id", "DESC")
+  .take(20)
+  .getMany();
+
+await dataSource.transaction(async (manager) => {
+  const autor = await manager.save(User, {
+    nome: "Ana",
+    email: "ana@exemplo.com",
+  });
+  await manager.save(Post, { titulo: "Hello", autor });
+});
+```
+
+## Complete real-world example
+
+**Scenario:** In **TypeORM**, consider an endpoint or module that needs to handle valid input, invalid input and external failure.
+
+**Task:** Define the contract, validation, error handling and observable result before implementing.
+
+**Verifiable result:** Run the related unit test and integration test; check status, response body and absence of sensitive data.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases and clearly state when there is not enough evidence.
+
+## Common pitfalls
+- Leaving synchronize true in production and losing a column when renaming an entity field.
+- Using cascade remove without understanding it and deleting children along with the parent.
+- Loading eager relations everywhere and turning every query into a giant tree.
+- Interpolating a variable directly into the QueryBuilder where and opening up SQL injection.
+- Applying a generated migration without reading it, including dropping a table or column with data.
+- A circular import between entities that makes the decorator receive undefined at initialization.
+- Saving a partial object with save and overwriting fields you didn't mean to touch.
+
+## From basics to advanced
+
+### Basic
+- **DataSource**: centralizes connection, entities and synchronization; in production prefer migrations over `synchronize`.
+- **Entities**: `@Entity`, `@PrimaryGeneratedColumn` and `@Column` map a class to a table.
+- **Repository**: `find`, `findOneBy`, `save` and `delete` cover CRUD without manual SQL.
+- **Column types**: declaring `type`, `length`, `nullable` and `unique` explicitly avoids surprises.
+- **Automatic dates**: `@CreateDateColumn` and `@UpdateDateColumn` record creation and updates.
+
+```ts
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn } from 'typeorm'
+
+@Entity('produtos')
+export class Produto {
+  @PrimaryGeneratedColumn()
+  id!: number
+
+  @Column({ length: 120 })
+  nome!: string
+
+  @Column('decimal', { precision: 10, scale: 2 })
+  preco!: string
+
+  @CreateDateColumn()
+  criadoEm!: Date
+}
+```
+
+### Intermediate
+- **Relationships**: `@ManyToOne`, `@OneToMany` and `@ManyToMany` with `@JoinColumn`/`@JoinTable` when needed.
+- **QueryBuilder**: joins, dynamic filters and partial selection with named parameters, never concatenation.
+- **Transactions**: `dataSource.transaction` guarantees all-or-nothing using the transactional `manager`.
+- **Migrations**: generate, review and run versioned migrations instead of changing the database by hand.
+- **Eager/lazy loading**: loading relations on demand avoids heavy queries and hidden N+1.
+
+```ts
+const produtos = await produtoRepo
+  .createQueryBuilder('p')
+  .leftJoinAndSelect('p.categoria', 'c')
+  .where('p.ativo = :ativo', { ativo: true })
+  .andWhere('p.nome ILIKE :termo', { termo: `%${termo}%` })
+  .orderBy('p.preco', 'ASC')
+  .skip((pagina - 1) * 20)
+  .take(20)
+  .getManyAndCount()
+```
+
+### Advanced
+- **Performance**: indexes with `@Index`, column selection, cursor pagination and analysis of the generated SQL.
+- **Concurrency**: pessimistic/optimistic locks with `@VersionColumn` to avoid silent overwrites.
+- **Subscribers and listeners**: `@BeforeInsert` and subscribers for auditing, carefully so as not to hide business rules.
+- **Multiple databases**: separate DataSources for read/write or distinct contexts.
+- **Tests**: ephemeral database/Testcontainers and rolled-back transactions to isolate each test.
+
+```ts
+await dataSource.transaction(async (manager) => {
+  const conta = await manager.findOne(Conta, {
+    where: { id: contaId },
+    lock: { mode: 'pessimistic_write' },
+  })
+  if (!conta || conta.saldo < valor) throw new Error('insufficient balance')
+  conta.saldo -= valor
+  await manager.save(conta)
+  await manager.save(manager.create(Lancamento, { contaId, valor: -valor }))
+})
+```
+
+## Production and interview checklist
+- [ ] Turn off synchronize outside study and use versioned migrations
+- [ ] Review the SQL of every generated migration before running it
+- [ ] Parameterize every where, never concatenate user input
+- [ ] Define onDelete and cascade consciously per relation
+- [ ] Avoid N+1 with relations or a join and check the query log
+- [ ] Use a transaction in operations that write to more than one table
+- [ ] Create an index on foreign keys and frequently filtered columns
+- [ ] Test migration up and down on a disposable database

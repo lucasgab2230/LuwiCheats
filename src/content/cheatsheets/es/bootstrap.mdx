@@ -1,0 +1,146 @@
+---
+title: "Bootstrap"
+slug: "bootstrap"
+locale: "es"
+category: "Frontend"
+level: "Principiante"
+description: "Grid responsivo, utilidades, componentes y JavaScript de Bootstrap en interfaces web."
+tags: [bootstrap, css, frontend, responsividad]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+Bootstrap es un toolkit frontend con CSS, sistema de grid, utilidades y componentes JavaScript. Es útil para montar interfaces responsivas rápidamente con convenciones conocidas; personaliza el tema y los componentes para evitar una UI genérica. La documentación cambia entre versiones mayores: comprueba que los ejemplos correspondan a la versión instalada y no mezcles markup de Bootstrap 4 y 5.
+
+## Conceptos que pide el mercado
+
+- **Containers**: `.container`, `.container-fluid` y variantes definen el ancho y la alineación del contenido.
+- **Grid**: filas `.row` y columnas `.col-*` usan breakpoints responsivos.
+- **Breakpoints**: sufijos como `sm`, `md`, `lg`, `xl` y `xxl` aplican reglas a partir de anchos definidos.
+- **Utilities**: clases para display, espaciado, color, tipografía y alineación reducen el CSS repetido.
+- **Componentes**: navbar, modal, accordion y dropdown siguen la estructura y los atributos documentados.
+- **JavaScript**: los componentes interactivos pueden usar plugins mediante data attributes o la API de JavaScript; algunos requieren Popper.
+- **Sass y temas**: las variables Sass permiten personalizar Bootstrap antes de compilar el CSS.
+- **Accesibilidad**: la estructura, los labels, el foco, el teclado y el contraste siguen siendo responsabilidad de la app.
+- **CSS personalizado**: prefiere clases semánticas y tokens de diseño antes que sobrescribir selectores internos globalmente.
+- **Importación**: elige el bundle completo o solo los componentes necesarios según el tooling y la necesidad de tamaño.
+
+## Sintaxis y comandos esenciales
+
+| Item | Qué hace |
+| --- | --- |
+| `.container` | Contenido centrado con ancho responsivo |
+| `.row` + `.col-md-6` | Dos columnas a partir del breakpoint `md` |
+| `.d-flex` + `.gap-3` | Layout flexible con espacio entre elementos |
+| `.p-3` + `.mt-4` | Padding y margen usando la escala de spacing |
+| `data-bs-toggle="modal"` | Activa la interacción declarativa en Bootstrap 5 |
+| `npm install bootstrap` | Instala el paquete Bootstrap mediante npm |
+| `@import "bootstrap/scss/bootstrap"` | Importa el Sass del paquete según la configuración del bundler |
+
+## Ejemplos
+
+Grid responsivo con formulario accesible:
+
+```html
+<main class="container py-4">
+  <div class="row g-3">
+    <section class="col-12 col-md-8">
+      <h1 class="h2">Preferencias</h1>
+      <label class="form-label" for="email">E-mail</label>
+      <input class="form-control" id="email" type="email" autocomplete="email">
+    </section>
+    <aside class="col-12 col-md-4">
+      <div class="card">
+        <div class="card-body">Resumen de la cuenta</div>
+      </div>
+    </aside>
+  </div>
+</main>
+```
+
+Modal de Bootstrap 5:
+
+```html
+<button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#confirmacao">
+  Abrir confirmación
+</button>
+<div class="modal fade" id="confirmacao" tabindex="-1" aria-labelledby="titulo-modal" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="titulo-modal">Confirmar acción</h2>
+        <button class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">Revisa la acción antes de continuar.</div>
+    </div>
+  </div>
+</div>
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Bootstrap**, considera una pantalla que necesita implementar el comportamiento con estado de carga, éxito, vacío y error.
+
+**Tarea:** Define el estado inicial, la interacción del usuario y la actualización de la interfaz con datos reales o mocks controlados.
+
+**Resultado verificable:** Prueba el camino feliz, una entrada vacía y un fallo; confirma teclado, responsividad y ausencia de avisos en la consola.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Copiar una clase de una versión diferente y esperar el mismo comportamiento.
+- Olvidar que las columnas deben estar dentro de `.row` para usar correctamente los gutters y el grid.
+- Usar clases visuales sin semántica HTML, labels o foco de teclado.
+- Incluir JavaScript y dependencias de Popper sin necesidad, o incluir más de un bundle.
+- Sobrescribir los estilos globales del framework y crear una especificidad difícil de mantener.
+- Depender solo de los breakpoints por defecto sin probar contenido real en pantallas estrechas.
+- Usar un modal para flujos largos o no disponibles mediante teclado y lector de pantalla.
+
+## De lo básico a lo avanzado
+
+### Básico
+
+- Incluye el CSS de Bootstrap en la página o en el bundle de la app y usa una versión consistente.
+- Estructura el layout con container, row y columnas responsivas.
+- Aplica utilities para espaciado y alineación sin sustituir el HTML semántico.
+- Prueba mobile, teclado y estados de foco.
+
+### Intermedio
+
+- Usa componentes oficiales con markup y atributos de la misma versión del framework.
+- Carga el JavaScript necesario solo para los componentes interactivos utilizados.
+- Haz formularios con labels, mensajes de error asociados y estados accesibles.
+- Crea clases del proyecto para conceptos de dominio en vez de dispersar sobrescrituras ad hoc.
+
+```scss
+// app.scss
+$primary: #0b6e4f;
+$enable-rounded: true;
+
+@import "bootstrap/scss/bootstrap";
+```
+
+### Avanzado
+
+- Personaliza el tema con variables Sass o variables CSS soportadas por la versión.
+- Importa módulos específicos cuando el bundler lo permita y valida el bundle producido.
+- Revisa contrastes, orden de foco, foco del modal y soporte a movimiento reducido.
+- Mantén sincronizados los tokens del design system y Bootstrap para evitar divergencia visual.
+
+## Checklist de producción y entrevista
+
+- [ ] Versión del framework confirmada y ejemplos compatibles
+- [ ] El grid se adapta al contenido y a anchos pequeños
+- [ ] Los componentes interactivos funcionan con teclado y tecnologías asistivas
+- [ ] JavaScript y dependencias se incluyen solo cuando son necesarios
+- [ ] Las personalizaciones tienen alcance definido y siguen los tokens de diseño del producto
+- [ ] El CSS final y el layout se revisaron en navegadores y breakpoints soportados
+
+## Referencias oficiales
+
+- [Documentación de Bootstrap](https://getbootstrap.com/docs/)
+- [Bootstrap: grid system](https://getbootstrap.com/docs/5.3/layout/grid/)
+- [Bootstrap: JavaScript](https://getbootstrap.com/docs/5.3/getting-started/javascript/)

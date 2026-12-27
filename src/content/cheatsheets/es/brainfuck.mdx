@@ -1,0 +1,103 @@
+---
+title: "Brainfuck"
+slug: "brainfuck"
+locale: "es"
+category: "Lenguajes y paradigmas"
+level: "Principiante"
+description: "Los ocho comandos, el modelo de memoria y ejemplos cortos para entender y escribir programas en Brainfuck."
+tags: [brainfuck, esolang, logica, lenguajes]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+Brainfuck es un lenguaje esotérico creado por Urban Müller en 1993. Su modelo simple — una cinta de celdas, un puntero y ocho comandos — es útil para estudiar interpretación, máquinas de estado y límites de las abstracciones. No es una opción práctica para software de producción; úsalo como ejercicio o curiosidad, y revisa las reglas del intérprete que estés usando, ya que detalles como el tamaño de las celdas y el tratamiento del fin de la entrada pueden variar.
+
+## Conceptos que pide el mercado
+
+- **Cinta de memoria**: secuencia de celdas; el programa modifica una celda por vez.
+
+- **Puntero de datos**: apunta a la celda actual y se mueve a la izquierda o a la derecha.
+
+- **Puntero de instrucción**: avanza por el código y salta entre los corchetes de un bucle.
+
+- **Bucles**: `[` inicia un bucle si la celda actual es distinta de cero; `]` vuelve al inicio si todavía es distinta de cero.
+
+- **Entrada y salida**: `,` lee un carácter en la celda actual y `.` escribe el carácter correspondiente.
+
+- **Variaciones de implementación**: las celdas pueden tener 8 bits con wraparound, un ancho diferente o valores sin límite; la cinta también puede tener límites o crecer dinámicamente.
+
+## Sintaxis y comandos esenciales
+
+| Comando | Qué hace |
+| --- | --- |
+| `>` | Mueve el puntero una celda a la derecha |
+| `<` | Mueve el puntero una celda a la izquierda |
+| `+` | Incrementa el valor de la celda actual |
+| `-` | Decrementa el valor de la celda actual |
+| `.` | Escribe el carácter de la celda actual |
+| `,` | Lee un carácter en la celda actual |
+| `[` | Inicia un bucle; salta después de `]` si la celda actual es cero |
+| `]` | Cierra el bucle; vuelve a `[` si la celda actual no es cero |
+
+Cualquier carácter que no sea uno de los ocho comandos suele ignorarse y puede servir como comentario, pero eso depende del intérprete.
+
+## Ejemplos
+
+Este programa escribe `A` en implementaciones con celdas de 8 bits:
+
+```text
+++++++++[>++++++++<-]>+.
+```
+
+El primer bucle suma ocho a la celda siguiente ocho veces, formando el valor ASCII 64. Después, `+` llega a 65 (`A`) y `.` escribe el carácter.
+
+Este bucle pone a cero la celda actual:
+
+```text
+[-]
+```
+
+Para hacer eco de caracteres hasta que el intérprete señale el fin de la entrada:
+
+```text
+,[.,]
+```
+
+El comportamiento de `,` al final de la entrada no es uniforme; confirma la convención de la implementación antes de usar este ejemplo como programa completo.
+
+<Callout type="warning">
+  Revisa la posición final del puntero en cada bucle. Un `>` o `<` de más puede hacer que el programa lea o modifique otra celda sin que eso sea obvio en el código.
+</Callout>
+
+## Ejemplo real completo
+
+**Escenario:** En **Brainfuck**, considera un programa pequeño que necesita demostrar el modelo de ejecución del lenguaje.
+
+**Tarea:** Escribe el caso más pequeño que produzca una salida verificable y sigue el estado, los punteros o el flujo manualmente.
+
+**Resultado verificable:** Ejecútalo en el intérprete o compilador usado y compara entrada, estado intermedio y salida final.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e indicar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Suponer que toda implementación usa celdas de 8 bits o hace wraparound en 0 y 255.
+- Desbalancear `[` y `]`; cada apertura necesita un cierre correspondiente.
+- Dejar un bucle sin progreso: si la celda evaluada nunca cambia, el programa no termina.
+- Confundir el puntero de datos, que recorre la cinta, con el puntero de instrucción, que recorre el programa.
+- Esperar que `,` trate EOF como cero; la regla varía entre intérpretes.
+- Usar `.` para imprimir números decimales: escribe un carácter, no la representación textual del número.
+
+## Checklist de producción y entrevista
+
+- [ ] Sé explicar la cinta, los dos punteros y los ocho comandos.
+- [ ] Puedo seguir manualmente la cinta y el puntero durante un bucle.
+- [ ] Verifiqué el tamaño de las celdas, el wraparound, los límites de la cinta y el comportamiento de EOF en el intérprete usado.
+- [ ] Sé reconocer un bucle que no termina y justificar por qué progresa.
+- [ ] Sé que Brainfuck es un ejercicio de computación, no una opción adecuada para sistemas de producción.
+
+## Referencias oficiales
+
+- [Brainfuck — Esolang Wiki](https://esolangs.org/wiki/Brainfuck) (descripción del lenguaje y variaciones de implementación)

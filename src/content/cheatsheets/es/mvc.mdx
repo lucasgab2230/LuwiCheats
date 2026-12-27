@@ -1,0 +1,164 @@
+---
+title: "MVC"
+slug: "mvc"
+locale: "es"
+category: "Arquitectura y calidad"
+level: "Principiante"
+description: "Model, View y Controller en la práctica: responsabilidades, flujo de una petición y cómo no convertir el controller en un Dios."
+tags: [mvc, backend, frameworks, rutas, templates]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+MVC separa la aplicación en Model (datos y reglas), View (lo que se muestra) y Controller (quien recibe la petición y coordina la respuesta), y es la base de frameworks como Rails, Django, Laravel y ASP.NET. Úsalo cuando haya una interfaz renderizada en el servidor o una API organizada por recursos, pues la convención acelera al equipo. No fuerces MVC puro en una SPA compleja o un dominio muy rico sin una capa de servicio, porque el controller se convierte en un depósito de reglas de negocio.
+
+## Conceptos que pide el mercado
+
+- **Model**: representa datos y reglas del dominio, p. ej. un Pedido que sabe calcular el total y no puede cancelarse tras el envío; no es solo una tabla con getters.
+- **View**: solo presenta; una plantilla con bucle y condicional simple está bien, consultar la base de datos dentro de la view es señal de problema.
+- **Controller**: recibe la petición, valida la entrada, llama al caso de uso y elige la respuesta (HTML, JSON, redirect); debe ser fino.
+- **Enrutamiento RESTful**: rutas por recurso y verbo HTTP, como GET /produtos, POST /produtos y DELETE /produtos/:id, en vez de /deletarProduto?id=1.
+- **Capa de servicio**: donde vive la regla que involucra varios models, p. ej. finalizar una compra tocando stock, pago y correo.
+- **DTO y validación de entrada**: objeto que define exactamente lo que acepta la API; nunca pases el body entero directo al model (mass assignment).
+- **Post/Redirect/Get (PRG)**: tras un POST exitoso, redirigir a un GET evita reenviar el formulario al actualizar la página.
+- **MVC vs MVVM vs MVP**: en MVVM (front moderno) la View se enlaza a un ViewModel observable; en el MVC web clásico, el ciclo es petición y respuesta.
+- **Fat model, skinny controller**: heurística clásica de entrevista; la regla en el dominio/servicio, el controller solo orquesta.
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| GET /produtos | Lista recursos, sin efectos secundarios y cacheable |
+| POST /produtos | Crea un recurso; responder 201 con el recurso creado |
+| PUT/PATCH /produtos/:id | PUT sustituye el recurso, PATCH altera parte de él |
+| DELETE /produtos/:id | Elimina el recurso; responder 204 sin cuerpo |
+| 400 / 401 / 403 / 404 / 422 | Error de sintaxis, no autenticado, sin permiso, no encontrado, validación |
+| res.render(view, dados) | El controller entrega datos listos para que la View renderice |
+| res.redirect(url) | Implementa el PRG tras un POST exitoso |
+| Middleware | Código que corre antes del controller: autenticación, log, parseo del body |
+
+## Ejemplos
+
+Controller fino en Express llamando a un servicio, con validación y códigos de estado correctos:
+
+```javascript
+// controllers/produtosController.js
+import { criarProduto } from "../services/produtosService.js";
+
+export async function store(req, res) {
+  const { nome, precoCentavos } = req.body;
+
+  if (!nome || !Number.isInteger(precoCentavos) || precoCentavos <= 0) {
+    return res.status(422).json({ erro: "nome y precoCentavos válidos son obligatorios" });
+  }
+
+  const produto = await criarProduto({ nome, precoCentavos, donoId: req.usuario.id });
+  return res.status(201).json(produto);
+}
+```
+
+Model con regla de dominio y View que solo presenta:
+
+```javascript
+// models/Pedido.js
+export class Pedido {
+  constructor(itens, status = "aberto") {
+    this.itens = itens;
+    this.status = status;
+  }
+  get totalCentavos() {
+    return this.itens.reduce((soma, item) => soma + item.precoCentavos * item.quantidade, 0);
+  }
+  cancelar() {
+    if (this.status === "enviado") throw new Error("Un pedido enviado no puede cancelarse");
+    this.status = "cancelado";
+  }
+}
+```
+
+```html
+<!-- views/produtos.ejs : solo presentación, ninguna consulta aquí -->
+<ul>
+  <% produtos.forEach((produto) => { %>
+    <li><%= produto.nome %> - R$ <%= (produto.precoCentavos / 100).toFixed(2) %></li>
+  <% }) %>
+</ul>
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **MVC**, considera un cambio que necesita pasar por una revisión con responsabilidades y criterios claros.
+
+**Tarea:** Separa requisitos, límites del módulo, dependencias permitidas y el comportamiento que no puede cambiar.
+
+**Resultado verificable:** Revisa el diff, ejecuta las pruebas relevantes y explica cómo quedó aislada cada responsabilidad.
+
+**Criterio de conclusión:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Controller de 300 líneas haciendo SQL, regla de precios y envío de correo; cualquier prueba se convierte en una prueba de integración lenta.
+- View ejecutando consultas o calculando reglas, generando un N+1 oculto en la plantilla.
+- Aceptar el req.body entero en el model y permitir que el cliente envíe un campo como isAdmin: true.
+- Devolver 200 para todo, incluido un error de validación, rompiendo clientes y monitoreo.
+- Model anémico: solo campos públicos y toda la regla repartida entre los controllers, perdiendo el beneficio del patrón.
+
+## De lo básico a lo avanzado
+
+### Básico
+- MVC separa la aplicación en Model (datos y reglas), View (pantalla) y Controller (recibe la entrada y coordina).
+- El usuario interactúa con la View, el Controller procesa, consulta el Model y elige la View de respuesta.
+- El Model no sabe nada de HTTP ni de HTML; el Controller no debe contener reglas de negocio pesadas.
+- En frameworks web: Rails, Laravel, Django (MTV, variación) y ASP.NET MVC siguen esta idea.
+- Beneficio principal: cambiar la pantalla sin romper la regla, y probar la regla sin levantar un servidor.
+```text
+Petición HTTP
+      |
+      v
+ Controller ----> Model ----> Base de datos
+      |
+      v
+    View (HTML/JSON) ----> Respuesta al usuario
+```
+
+### Intermedio
+- Las rutas mapean URL y método HTTP a una acción del Controller, por ejemplo `GET /produtos/:id`.
+- Validación de entrada en el Controller o Form Request, regla de negocio en el Model o capa de servicio.
+- Views con plantillas y partials, escapando la salida para evitar XSS; las APIs devuelven JSON vía serializer.
+- ORM como Model activo (ActiveRecord) frente a Model anémico más repositorios, trade-offs de acoplamiento.
+- Pruebas por capa: unitaria en el Model, integración en el Controller, sistema en la View.
+```javascript
+// Controller fino: valida, llama al servicio, responde
+export async function criarProduto(req, res) {
+  const dados = validarProduto(req.body);
+  if (!dados.ok) return res.status(422).json({ erros: dados.erros });
+  const produto = await produtoService.criar(dados.valor);
+  return res.status(201).json(produto);
+}
+```
+
+### Avanzado
+- Variaciones: MVP, MVVM (front-end y móvil), Clean Architecture y hexagonal ponen MVC solo en el borde.
+- En una SPA, el Controller se convierte en estado y eventos; los frameworks reactivos sustituyen el flujo clásico.
+- Antipatrones: fat controller, lógica en la View, Model que conoce la sesión y callbacks ocultos.
+- CQRS separa comandos de escritura y consultas de lectura cuando el CRUD clásico no escala.
+- DDD: entidades, agregados y casos de uso organizan el dominio más allá de un Model por tabla.
+```text
+Capas en un proyecto grande:
+HTTP -> Controller -> Caso de uso (Application)
+                        -> Dominio (entidades y reglas)
+                        -> Repositorio (interfaz)
+                              -> Implementación SQL/NoSQL
+View/JSON <- DTO montado por el Controller
+```
+
+## Checklist de producción y entrevista
+
+- [ ] Controller fino: valida la entrada, llama al servicio, monta la respuesta
+- [ ] Regla de negocio comprobable sin levantar un servidor HTTP
+- [ ] Rutas RESTful con verbos y códigos de estado correctos
+- [ ] Entrada validada con DTO/schema, sin mass assignment
+- [ ] View sin consultas a la base de datos y sin reglas de negocio
+- [ ] Sé explicar la diferencia entre MVC, MVVM y arquitectura en capas

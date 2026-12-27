@@ -1,0 +1,103 @@
+---
+title: "Brainfuck"
+slug: "brainfuck"
+locale: "en"
+category: "Languages & Paradigms"
+level: "Beginner"
+description: "The eight commands, the memory model, and short examples for understanding and writing Brainfuck programs."
+tags: [brainfuck, esolang, logic, languages]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+Brainfuck is an esoteric language created by Urban Müller in 1993. Its simple model — a tape of cells, a pointer, and eight commands — is useful for studying interpretation, state machines, and the limits of abstractions. It is not a practical choice for production software; use it as an exercise or curiosity, and check the rules of the interpreter you are using, since details such as cell size and end-of-input handling can vary.
+
+## Concepts the market asks for
+
+- **Memory tape**: a sequence of cells; the program changes one cell at a time.
+
+- **Data pointer**: points to the current cell and moves left or right.
+
+- **Instruction pointer**: advances through the code and jumps between the brackets of a loop.
+
+- **Loops**: `[` starts a loop if the current cell is nonzero; `]` returns to the start if it is still nonzero.
+
+- **Input and output**: `,` reads a character into the current cell and `.` writes the corresponding character.
+
+- **Implementation variations**: cells may be 8 bits with wraparound, a different width, or unbounded values; the tape may also have limits or grow dynamically.
+
+## Essential syntax and commands
+
+| Command | What it does |
+| --- | --- |
+| `>` | Moves the pointer one cell to the right |
+| `<` | Moves the pointer one cell to the left |
+| `+` | Increments the value of the current cell |
+| `-` | Decrements the value of the current cell |
+| `.` | Writes the character of the current cell |
+| `,` | Reads a character into the current cell |
+| `[` | Starts a loop; skips past `]` if the current cell is zero |
+| `]` | Ends the loop; returns to `[` if the current cell is nonzero |
+
+Any character that is not one of the eight commands is usually ignored and can serve as a comment, but that depends on the interpreter.
+
+## Examples
+
+This program writes `A` in implementations with 8-bit cells:
+
+```text
+++++++++[>++++++++<-]>+.
+```
+
+The first loop adds eight to the next cell eight times, forming the ASCII value 64. Then `+` reaches 65 (`A`) and `.` writes the character.
+
+This loop zeroes the current cell:
+
+```text
+[-]
+```
+
+To echo characters until the interpreter signals end of input:
+
+```text
+,[.,]
+```
+
+The behavior of `,` at end of input is not uniform; confirm the implementation's convention before using this example as a complete program.
+
+<Callout type="warning">
+  Check the final pointer position in each loop. One extra `>` or `<` can make the program read or change a different cell without that being obvious in the code.
+</Callout>
+
+## Complete real-world example
+
+**Scenario:** In **Brainfuck**, consider a small program that needs to demonstrate the language's execution model.
+
+**Task:** Write the smallest case that produces verifiable output and track state, pointers, or flow manually.
+
+**Verifiable result:** Run it in the interpreter or compiler used and compare input, intermediate state, and final output.
+
+**Completion criteria:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+
+- Assuming every implementation uses 8-bit cells or wraps around at 0 and 255.
+- Unbalancing `[` and `]`; each opening needs a matching closing.
+- Leaving a loop without progress: if the tested cell never changes, the program does not terminate.
+- Confusing the data pointer, which walks the tape, with the instruction pointer, which walks the program.
+- Expecting `,` to treat EOF as zero; the rule varies between interpreters.
+- Using `.` to print decimal numbers: it writes a character, not the textual representation of the number.
+
+## Production and interview checklist
+
+- [ ] I can explain the tape, the two pointers, and the eight commands.
+- [ ] I can manually track the tape and the pointer during a loop.
+- [ ] I checked cell size, wraparound, tape limits, and EOF behavior in the interpreter used.
+- [ ] I can recognize a loop that does not terminate and justify why it makes progress.
+- [ ] I know Brainfuck is a computing exercise, not a suitable choice for production systems.
+
+## Official references
+
+- [Brainfuck — Esolang Wiki](https://esolangs.org/wiki/Brainfuck) (language description and implementation variations)

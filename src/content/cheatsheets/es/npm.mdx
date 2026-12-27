@@ -1,0 +1,150 @@
+---
+title: "npm"
+slug: "npm"
+locale: "es"
+category: "Backend JS/TS"
+level: "Principiante"
+description: "Gestor de paquetes predeterminado de Node con package.json, lockfile y scripts."
+tags: [npm, nodejs, paquetes, package-json]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+npm es el gestor predeterminado del ecosistema JavaScript: instala dependencias del registry, ejecuta scripts y publica paquetes. Todo empleo de Node espera que leas package.json, entiendas el lockfile y diferencies dependencia de producción y de desarrollo. No es la mejor opción para un monorepo grande ni para una instalación estricta, donde pnpm suele ganar. Aun así, dominar npm ci, semver y audit es un requisito básico de entrevista.
+
+## Conceptos que pide el mercado
+- **package.json**: Manifiesto con nombre, versión, scripts, dependencias, engines y type module o commonjs.
+- **package-lock.json**: Congela el árbol exacto instalado; debe versionarse para un build reproducible.
+- **Semver**: MAJOR rompe, MINOR agrega sin romper, PATCH corrige; ^ acepta minor/patch y ~ solo patch.
+- **dependencies x devDependencies**: Producción necesita la primera; pruebas, lint y build quedan en la segunda y pueden podarse.
+- **peerDependencies**: Una biblioteca declara con qué versión del host funciona, como React en un plugin.
+- **optional y bundled**: optional puede fallar sin romper la instalación; bundled va dentro del tarball publicado.
+- **Scripts y lifecycle**: pre/post se ejecutan alrededor del script; prepare se ejecuta en la instalación local y al publicar desde git.
+- **npx y npm exec**: Ejecuta un binario de node_modules/.bin o descarga uno temporal sin instalar global.
+- **Workspaces**: Un package.json raíz gestiona varios paquetes con enlaces simbólicos entre ellos.
+- **Registry y .npmrc**: Define registry público o privado, token por ámbito y strict-ssl; el token nunca va a git.
+- **files y publish**: El campo files controla qué entra en el paquete; sin él, entra casi todo lo que no está en el ignore.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `npm ci` | Instala exactamente desde el lockfile y borra node_modules; es el comando de CI. |
+| `npm install express` | Agrega una dependencia de producción y actualiza package.json y el lock. |
+| `npm install -D vitest` | Agrega en devDependencies. |
+| `npm run build` | Ejecuta el script build; start, test y similares no necesitan run. |
+| `npm exec tsc -- --version` | Ejecuta un binario local pasando argumentos después de --. |
+| `npm outdated` | Muestra la versión actual, la deseada por el rango y la última de cada paquete. |
+| `npm audit` | Lista vulnerabilidades conocidas del árbol instalado. |
+| `npm version patch` | Sube la versión, crea commit y tag de git siguiendo semver. |
+| `npm pkg set scripts.dev='node --watch src/index.js'` | Edita package.json desde la CLI sin abrir el archivo. |
+
+## Ejemplos
+**package.json ligero de API**
+
+```json
+{
+  "name": "minha-api",
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "test": "node --test",
+    "lint": "eslint src"
+  },
+  "dependencies": { "express": "^4.19.2" },
+  "devDependencies": { "eslint": "^9.0.0" }
+}
+```
+
+**Flujo seguro en CI y publicación**
+
+```bash
+# CI: reproducible, sin alterar el lockfile
+npm ci
+npm test
+npm audit --omit=dev
+
+# Antes de publicar una biblioteca: revisa el contenido del tarball
+npm pack --dry-run
+npm publish --access public
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **npm**, considera un endpoint o módulo que necesita manejar entrada válida, entrada inválida y fallo externo.
+
+**Tarea:** Define contrato, validación, manejo de errores y resultado observable antes de implementar.
+
+**Resultado verificable:** Ejecuta la prueba unitaria y la prueba de integración relacionadas; revisa estado, cuerpo de la respuesta y ausencia de datos sensibles.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e indicar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Ejecutar npm install en CI y dejar que el lockfile cambie en medio del pipeline en vez de npm ci.
+- Versionar node_modules o borrar el package-lock creyendo que es descartable.
+- Instalar una herramienta de build como dependencia de producción e inflar la imagen final.
+- Usar ^ en un paquete que rompe minor con frecuencia sin probar la actualización.
+- Publicar sin campo files y filtrar .env, pruebas o código fuente interno en el tarball.
+- Poner un token de registry privado directamente en el .npmrc versionado.
+- Script con sintaxis de shell Unix que se rompe para quien desarrolla en Windows.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Gestor de paquetes de Node: instala dependencias del registro npm y ejecuta scripts.
+- `npm init -y` crea el `package.json`, que lista dependencias, scripts y metadatos del proyecto.
+- `npm install pacote` guarda en `dependencies`; con `-D` va a `devDependencies` (solo desarrollo).
+- `npm install` sin argumentos instala todo lo del `package.json` y genera `package-lock.json`.
+- Scripts con `npm run dev`, `npm test` y `npm start`; `npx pacote` ejecuta sin instalar global.
+```bash
+npm init -y
+npm install express
+npm install -D nodemon vitest
+npm run dev
+npx eslint .
+```
+
+### Intermedio
+- Semver: `^1.2.3` acepta minor y patch, `~1.2.3` solo patch, un número exacto fija la versión.
+- `package-lock.json` bloquea el árbol exacto; haz commit siempre y usa `npm ci` en CI para una instalación limpia.
+- Auditoría con `npm audit` y corrección con `npm audit fix`, evaluando rupturas de major.
+- Actualizar con `npm outdated` y `npm update`; un major exige leer el changelog y probar.
+- Workspaces para monorepo: varios paquetes en un repositorio con un único lockfile.
+```json
+{
+  "name": "minha-api",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "test": "vitest run",
+    "start": "node src/index.js"
+  },
+  "dependencies": { "express": "^4.19.2" }
+}
+```
+
+### Avanzado
+- Publicar un paquete: nombre con ámbito `@usuario/pacote`, campo `files`, `exports` para ESM/CJS y `prepublishOnly`.
+- Registro privado y `.npmrc` con token por variable de entorno, nunca un token en commit.
+- Procedencia y 2FA en la publicación, paquetes firmados y verificación de integridad del lockfile.
+- Scripts de ciclo de vida `prepare`, `preinstall` y riesgos de seguridad del `postinstall` de terceros.
+- Alternativas y compatibilidad: pnpm y Yarn leen el mismo `package.json`, pero los lockfiles difieren.
+```bash
+npm version minor
+npm publish --access public
+npm view express version
+npm ls express
+npm cache verify
+```
+
+## Checklist de producción y entrevista
+- [ ] Versionar package-lock.json y usar npm ci en CI y Docker
+- [ ] Separar dependencies de devDependencies correctamente
+- [ ] Declarar engines y fijar la versión de Node en el entorno
+- [ ] Revisar npm audit sin ejecutar audit fix a ciegas en producción
+- [ ] Definir files antes de publicar cualquier biblioteca
+- [ ] Mantener scripts cortos y nombrar dev, build, test y start de forma predecible
+- [ ] Usar token de registry mediante variable de entorno, nunca en commit

@@ -1,0 +1,162 @@
+---
+title: "Python"
+slug: "python"
+locale: "es"
+category: "Python e IA/ML"
+level: "Principiante"
+description: "Lenguaje, tipado, async, pruebas y empaquetado para backend, automatización e IA."
+tags: [python, backend, async, pytest]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+Python es la base del backend, la automatización, los datos y la IA por su sintaxis legible y su ecosistema enorme. Úsalo para APIs, scripts, pipelines y prototipado rápido de modelos. No es ideal para código CPU-bound de baja latencia sin optimización, ni para apps móviles nativas; en esos casos considera Go, Rust, Kotlin o Swift y llama a Python como servicio.
+
+## Conceptos que pide el mercado
+- **venv y pyproject.toml**: entorno aislado por proyecto y metadatos/dependencias declarados; evita instalar todo en el Python global.
+- **Tipado**: `list[int]`, `dict[str, Any]`, `Optional`/`X | None`, `Protocol` y `TypedDict` mejoran la revisión y el IDE, pero no validan en runtime por sí solos.
+- **Dataclasses**: `@dataclass(slots=True, frozen=True)` genera `__init__`, `__repr__` e igualdad; ideal para DTOs internos sin validación pesada.
+- **Mutable vs inmutable**: `list/dict/set` son mutables y se pasan por referencia; `tuple/str/frozenset` son inmutables y hasheables cuando sus elementos lo son.
+- **Comprehensions y generadores**: `[x*2 for x in xs if x]` crea una lista; `(x*2 for x in xs)` es perezoso y ahorra memoria en streams.
+- **Decoradores y context managers**: `@functools.wraps`, `with open(...)`, `contextlib.contextmanager` para log, reintentos, transacciones y cierre garantizado.
+- **Async/await**: `asyncio` es concurrencia cooperativa para I/O; no acelera la CPU y una llamada bloqueante traba el event loop.
+- **GIL**: los hilos no paralelizan la CPU en el CPython clásico; usa `multiprocessing`, workers o librerías que liberan el GIL como NumPy.
+- **Excepciones**: captura una excepción específica, preserva la causa con `raise ... from e` y nunca uses un `except:` genérico que oculte un bug.
+- **Pytest**: fixtures, `parametrize`, mocks con `monkeypatch` y pruebas de integración separadas de las unitarias.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `python -m venv .venv` | Crea el entorno virtual |
+| `pip install -e .` | Instala el proyecto en modo editable desde el pyproject |
+| `python -m pytest -q` | Ejecuta las pruebas con salida resumida |
+| `mypy src/` / `pyright` | Comprobación estática de tipos |
+| `ruff check . && ruff format .` | Lint y formateo rápidos |
+| `enumerate(xs, start=1)` | Índice + valor sin contador manual |
+| `zip(a, b, strict=True)` | Empareja iterables y falla si los tamaños difieren |
+| `pathlib.Path("a.txt").read_text(encoding="utf-8")` | Archivos sin el verboso `os.path` |
+
+## Ejemplos
+```python
+from dataclasses import dataclass
+
+@dataclass(slots=True, frozen=True)
+class Pedido:
+    id: int
+    total: float
+    itens: tuple[str, ...] = ()
+
+def filtrar(pedidos: list[Pedido], minimo: float) -> list[Pedido]:
+    return [p for p in pedidos if p.total >= minimo]
+```
+
+```python
+import asyncio, httpx
+
+async def buscar(client: httpx.AsyncClient, url: str) -> int:
+    resp = await client.get(url, timeout=10)
+    resp.raise_for_status()
+    return resp.status_code
+
+async def main() -> None:
+    async with httpx.AsyncClient() as client:
+        print(await asyncio.gather(*(buscar(client, u) for u in ["https://example.com"])))
+```
+
+```python
+import pytest
+@pytest.mark.parametrize("entrada,esperado", [("a", 1), ("abc", 3)])
+def test_len(entrada, esperado):
+    assert len(entrada) == esperado
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Python**, considera un flujo de datos que necesita producir un resultado repetible y detectable en casos normales y límite.
+
+**Tarea:** Separa entrada, procesamiento y salida; valida tipos y trata archivos o modelos ausentes con un error claro.
+
+**Resultado verificable:** Ejecuta el caso normal y al menos un caso límite; registra dependencias, el comando usado y la forma de la salida.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e indicar claramente cuándo no hay evidencia suficiente.
+
+## Errores comunes
+- Un argumento por defecto mutable `def f(xs=[])` comparte la misma lista entre llamadas; usa `None` y créala dentro.
+- Comparar con `== None` o usar `is` para strings/números; usa `is None` y `==` para valores.
+- Mezclar `async def` con `requests.get` o `time.sleep`, bloqueando todas las corrutinas.
+- Importación circular por poner reglas de negocio en `__init__.py` o un modelo que importa una vista.
+- Confiar solo en el tipado para la entrada externa; valida con Pydantic en el borde de la API.
+
+## De lo básico a lo avanzado
+
+### Básico
+- La indentación define los bloques; las variables no declaran tipo y usan `snake_case`
+- Tipos centrales: `int`, `float`, `str`, `bool`, `list`, `dict`, `tuple` y `set`
+- Las f-strings formatean texto, por ejemplo `f"ola {nome}"`
+- `if`, `elif`, `for` y `while` controlan el flujo; `range` genera secuencias
+- Funciones con `def`, parámetros por defecto y retorno con `return`
+- Las list comprehensions crean listas filtrando y transformando en una línea
+
+```python
+def media(notas):
+    return sum(notas) / len(notas)
+
+alunos = [{"nome": "Ana", "notas": [8, 9, 10]}, {"nome": "Beto", "notas": [5, 6, 7]}]
+aprovados = [a["nome"] for a in alunos if media(a["notas"]) >= 7]
+print(aprovados)
+```
+
+### Intermedio
+- Entorno virtual con `venv` y dependencias fijadas en `pyproject.toml`
+- Clases con `__init__`, métodos y `@dataclass` para objetos de datos
+- Excepciones con `try`, `except` específico y `finally` para limpieza
+- Generadores con `yield` procesan flujos grandes sin cargar todo en memoria
+- Los decoradores envuelven funciones para log, caché y validación
+- Las anotaciones de tipo como `list[int]` ayudan al editor y a herramientas como mypy
+
+```python
+from dataclasses import dataclass
+from functools import lru_cache
+
+@dataclass
+class Produto:
+    nome: str
+    preco: float
+
+@lru_cache(maxsize=None)
+def imposto(preco: float) -> float:
+    return round(preco * 0.17, 2)
+
+print(Produto("Teclado", 199.9), imposto(199.9))
+```
+
+### Avanzado
+- `asyncio` con `async` y `await` para muchas operaciones de red concurrentes
+- Los context managers con `with` garantizan el cierre de archivos y conexiones
+- Metaclases, descriptores y `__slots__` para frameworks y optimización de memoria
+- Multiprocessing esquiva el GIL en tareas pesadas de CPU
+- Pruebas con pytest, fixtures y cobertura; lint y formateo con Ruff
+- Empaquetado con build de wheel y publicación controlada de versiones
+
+```python
+import asyncio
+
+async def buscar(nome: str, atraso: float) -> str:
+    await asyncio.sleep(atraso)
+    return f"{nome} pronto"
+
+async def main() -> None:
+    resultados = await asyncio.gather(buscar("a", 0.2), buscar("b", 0.1))
+    print(resultados)
+
+asyncio.run(main())
+```
+
+## Checklist de producción y entrevista
+- [ ] El proyecto tiene `pyproject.toml`, lockfile y versión de Python fijada
+- [ ] Sé explicar el GIL, async vs hilo vs proceso con ejemplos de I/O y CPU
+- [ ] Las pruebas cubren el camino feliz, errores y bordes con fixtures reutilizables
+- [ ] Logs estructurados, timeout en toda llamada externa y secretos fuera del código
+- [ ] Lint, formato y comprobación de tipos corren en CI antes del merge
+- [ ] Dependencias auditadas e imágenes Docker sin caché de pip innecesaria

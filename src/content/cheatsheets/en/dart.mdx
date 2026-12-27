@@ -1,0 +1,215 @@
+---
+title: "Dart"
+slug: "dart"
+locale: "en"
+category: "Languages & Systems"
+level: "Intermediate"
+description: "Dart with null safety, async, streams, and records, the foundation of Flutter and cross-platform CLIs."
+tags: [dart, flutter, mobile]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+Dart is the language of Flutter, typed, with mandatory null safety, AOT compilation for mobile, and JIT for development with hot reload. It also works for CLIs, scripts, and lightweight back-ends with shelf, sharing code between app and server. Outside the Flutter ecosystem adoption is lower, so for a pure back-end or data science other languages have more libraries and market.
+
+## Concepts the market asks for
+- **Null safety**: types do not accept null by default; `String?` can be null, `!` forces the conversion, and `late` promises initialization before use.
+
+- **Async and Future**: `async` and `await` over `Future<T>`, with `Future.wait` to parallelize and error handling with try/catch.
+
+- **Streams**: an asynchronous sequence of events with `listen`, `await for`, `map`, and `where`; a broadcast stream accepts multiple listeners.
+
+- **Classes and mixins**: single inheritance, `mixin` to reuse behavior, and `extension` to add a method to an existing type.
+
+- **Collections**: `List`, `Map`, and `Set` with literals, spread `...`, collection if, and collection for inside the literal.
+
+- **Records and patterns**: Dart 3 brought records as typed tuples and pattern matching with exhaustive `switch` over sealed classes.
+
+- **Generics**: `List<int>`, generic functions, and bounds with `extends`, with no erasure at runtime.
+
+- **Isolates**: concurrency units with isolated memory and message passing, since Dart does not share memory between threads.
+
+- **Pub and packages**: `pubspec.yaml` declares dependencies, `dart pub get` resolves them, and pub.dev hosts the packages.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `dart create meu_app` | Creates a Dart project with the standard structure |
+| `dart run bin/main.dart` | Runs the program |
+| `dart pub add http` | Adds a dependency to the pubspec |
+| `dart analyze` | Static analysis with the configured lints |
+| `dart format .` | Formats the code to the official standard |
+| `dart test` | Runs the test suite |
+| `nome ?? 'sem nome'` | Uses the default when the value is null |
+| `usuario?.endereco?.cidade` | Safe chained access with no null exception |
+
+## Examples
+Null safety with a class, required, and a default value:
+```dart
+class Usuario {
+  final int id;
+  final String nome;
+  final String? apelido;
+
+  const Usuario({required this.id, required this.nome, this.apelido});
+
+  String get exibicao => apelido ?? nome;
+}
+
+void main() {
+  const usuario = Usuario(id: 1, nome: 'Ana');
+  print(usuario.exibicao);
+  print(usuario.apelido?.length ?? 0);
+}
+```
+
+Future, Stream, and record with pattern matching:
+```dart
+Future<String> buscarNome(int id) async {
+  await Future<void>.delayed(const Duration(milliseconds: 100));
+  return 'user $id';
+}
+
+Stream<int> contagem(int ate) async* {
+  for (var i = 1; i <= ate; i++) {
+    yield i;
+  }
+}
+
+Future<void> main() async {
+  final nome = await buscarNome(7);
+  print(nome);
+
+  await for (final numero in contagem(3)) {
+    print(numero);
+  }
+
+  final (sucesso, mensagem) = (true, 'ok');
+  final texto = switch ((sucesso, mensagem)) {
+    (true, final m) => 'it worked: $m',
+    (false, final m) => 'it failed: $m',
+  };
+  print(texto);
+}
+```
+
+## Complete real-world example
+
+**Scenario:** In **Dart**, consider a problem that needs to be solved with clear types and predictable behavior.
+
+**Task:** Implement the smallest program that receives known input, produces observable output, and handles the invalid case.
+
+**Verifiable result:** Compile or run it with the normal case and an edge case; check memory, types, errors, and expected output.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+- Overusing the `!` operator to silence the compiler and recreating the null crash that null safety was meant to avoid.
+- Forgetting `await` and treating a `Future` as if it were the ready value, printing Instance of Future.
+- Listening to a single-subscription stream twice and getting an error; for multiple listeners, use broadcast.
+- Not canceling a `StreamSubscription` in a Flutter screen and leaking a listener that calls `setState` after dispose.
+- Using `late` without guaranteeing initialization and getting a `LateInitializationError` at runtime.
+- Blocking the main isolate with heavy computation and freezing the interface; heavy work calls for `compute` or an isolate.
+
+## From basics to advanced
+
+### Basic
+- The language of Flutter, strongly typed, with `void main()` as the entry point
+
+- Variables with `var`, `final` for a single value, and `const` for a compile-time constant
+
+- Null safety: `String?` can be null and `!` asserts it is not, with runtime risk
+
+- Literal collections: a list with brackets, a set and a map with braces
+
+- String interpolation with `$nome` and `${expressao}`
+
+```dart
+void main() {
+  final notas = <int>[7, 8, 9, 10];
+  final soma = notas.reduce((a, b) => a + b);
+  final media = soma / notas.length;
+  print('Average: $media');
+
+  String? apelido;
+  print(apelido ?? 'no nickname');
+}
+```
+
+### Intermediate
+- Classes with named constructors, `factory`, and required named parameters with `required`
+
+- `Future` and `async`/`await` for asynchronous operations such as HTTP calls
+
+- `Stream` delivers multiple values over time, the basis of many patterns in Flutter
+
+- Mixins with `mixin` and `with` reuse behavior without multiple inheritance
+
+- Extension methods add methods to existing types without subclassing
+
+```dart
+class Usuario {
+  final String nome;
+  final int idade;
+  const Usuario({required this.nome, required this.idade});
+
+  factory Usuario.deJson(Map<String, dynamic> json) {
+    return Usuario(nome: json['nome'] as String, idade: json['idade'] as int);
+  }
+}
+
+Future<Usuario> buscarUsuario() async {
+  await Future.delayed(const Duration(milliseconds: 300));
+  return Usuario.deJson({'nome': 'Ana', 'idade': 30});
+}
+
+void main() async {
+  final usuario = await buscarUsuario();
+  print('${usuario.nome}, ${usuario.idade} years old');
+}
+```
+
+### Advanced
+- Records and pattern matching with exhaustive `switch` over `sealed` classes
+
+- Isolates run code in true parallel, with no shared memory
+
+- Generics with `extends` constraints and function typedefs for safe APIs
+
+- Code generation with `build_runner` for json_serializable, freezed, and riverpod
+
+- Tests with `package:test`, mocks, and strict static analysis via `analysis_options.yaml`
+
+```dart
+sealed class Resultado {}
+
+class Sucesso extends Resultado {
+  final String dados;
+  Sucesso(this.dados);
+}
+
+class Falha extends Resultado {
+  final String erro;
+  Falha(this.erro);
+}
+
+String descrever(Resultado r) => switch (r) {
+      Sucesso(dados: final d) => 'OK: $d',
+      Falha(erro: final e) => 'Error: $e',
+    };
+
+void main() {
+  print(descrever(Sucesso('ready')));
+  print(descrever(Falha('no network')));
+}
+```
+
+## Production and interview checklist
+- [ ] `dart analyze` with no warnings and the official package lints enabled
+- [ ] No `!` without a clear justification in the code
+- [ ] Stream subscriptions canceled on dispose and futures with errors handled
+- [ ] Dependencies locked in `pubspec.lock` for an application
+- [ ] Tests with `dart test` or `flutter test` covering business rules
+- [ ] Heavy computation outside the main isolate
+- [ ] I can explain null safety, the difference between Future and Stream, and the role of isolates

@@ -1,0 +1,180 @@
+---
+title: "Lógica de Programación"
+slug: "logica-de-programacao"
+locale: "es"
+category: "Fundamentos"
+level: "Principiante"
+description: "Variables, operadores, decisiones, repeticiones, funciones y abstracción para resolver problemas antes del lenguaje."
+tags: [logica, pseudocodigo, variaveis, estruturas-de-controle]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+La lógica de programación es el proceso de transformar una entrada en una salida correcta mediante datos e instrucciones ordenadas. Úsala antes de implementar cualquier algoritmo: describe el estado, las decisiones y el fin de la repetición en pseudocódigo o diagrama. No confundas la sintaxis del lenguaje con el razonamiento; una buena lógica puede escribirse en JavaScript, Python, Java o cualquier otro lenguaje.
+
+## Conceptos que pide el mercado
+
+- **Variable y estado**: la variable es un nombre para un valor; el estado es el conjunto de valores relevantes en un instante. Nombra por intención y unidad, como `idadeEmAnos` o `saldoCentavos`.
+- **Tipos**: entero, real, texto, booleano y colección representan formas diferentes de datos; los errores de tipo pueden causar un cálculo incorrecto o un fallo en producción.
+- **Operadores**: los aritméticos calculan, los relacionales comparan y los lógicos combinan condiciones; `&&`, `||` y `!` representan conjunción, disyunción y negación.
+- **Precedencia**: las operaciones siguen reglas propias; usa paréntesis para hacer explícita la intención, por ejemplo `(idade >= 18 && possuiDocumento)`.
+- **Estructuras condicionales**: `if/else` elige un camino, mientras que `switch` es útil para varios valores discretos conocidos.
+- **Repetición**: `for` recorre una cantidad conocida o una colección; `while` repite mientras una condición permanece verdadera.
+- **Invariantes y terminación**: toda repetición necesita cambiar el estado hasta que la condición sea falsa, evitando un bucle infinito.
+- **Función**: recibe parámetros, realiza una responsabilidad y devuelve un valor o produce un efecto; la entrada y la salida deben quedar claras.
+- **Alcance**: dónde existe un nombre; las variables locales evitan fugas de estado y colisiones.
+- **Entrada, procesamiento y salida**: método recomendado para analizar problemas: valida la entrada, aplica las reglas y produce el resultado esperado.
+- **Abstracción y descomposición**: divide el problema en partes menores con nombres y contratos claros.
+- **Rastreo de ejecución**: seguir línea por línea, con los valores de las variables, revela errores de estado y de flujo.
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| `valor = expressão` | Calcula y guarda un nuevo valor en una variable |
+| `+ - * / %` | Suma, resta, multiplica, divide y obtiene el resto |
+| `== != < <= > >=` | Compara valores o produce una expresión booleana |
+| `&&` / `||` / `!` | Combina condiciones; las reglas varían según el lenguaje |
+| `if (condicao) { } else { }` | Ejecuta caminos diferentes según una condición |
+| `for (i = inicio; i < fim; i++)` | Recorre un intervalo definido |
+| `while (condicao) { }` | Repite mientras la condición sea verdadera |
+| `break` | Termina inmediatamente el bucle actual |
+| `continue` | Salta a la siguiente iteración |
+| `function nome(parametros) { return resultado }` | Encapsula una operación reutilizable |
+
+## Ejemplos
+
+Flujo de decisión con validación al inicio:
+
+```javascript
+function podeAcessar(usuario) {
+  if (!usuario) return false;
+  if (usuario.bloqueado) return false;
+  if (!usuario.verificado) return false;
+  return usuario.idade >= 18;
+}
+
+console.log(podeAcessar({ idade: 20, verificado: true, bloqueado: false }));
+```
+
+Conteo y acumulación:
+
+```javascript
+function somarPares(numeros) {
+  let soma = 0;
+
+  for (const numero of numeros) {
+    if (numero % 2 !== 0) continue;
+    soma += numero;
+  }
+
+  return soma;
+}
+
+console.log(somarPares([1, 2, 3, 4, 6])); // 12
+```
+
+Pseudocódigo independiente del lenguaje:
+
+```text
+entrada: lista notas
+somatorio <- 0
+quantidade <- tamanho(notas)
+
+si quantidade == 0:
+  retornar error "lista vacía"
+
+para cada nota en notas:
+  somatorio <- somatorio + nota
+
+media <- somatorio / quantidade
+retornar media
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Lógica de Programación**, considera un problema que necesita resolverse con una secuencia lógica clara y un resultado comprobable.
+
+**Tarea:** Enumera entrada, salida, precondiciones, pasos y casos especiales antes de elegir la implementación.
+
+**Resultado verificable:** Prueba entradas mínima, típica y límite; revisa la complejidad y explica por qué la salida es correcta.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e indicar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Confundir asignación (`=`) con comparación (`==` o `===`) y cambiar la variable dentro de la condición.
+- Olvidar el incremento o decremento en `while`, creando un bucle infinito.
+- Usar un índice después del fin de la colección o empezar en `1` en un lenguaje que indexa en `0`.
+- Negar una expresión compuesta sin paréntesis e invertir la regla sin intención.
+- Devolver el promedio de una lista vacía o dividir por cero sin validar el caso.
+- Mezclar entrada, procesamiento y salida en una única función difícil de probar.
+- Optimizar antes de garantizar primero que el algoritmo produce el resultado correcto.
+
+## De lo básico a lo avanzado
+
+### Básico
+
+- Identifica entrada, procesamiento, salida y casos especiales antes de escribir código.
+- Usa variables con nombres claros e inicializa el estado antes de la primera lectura.
+- Prefiere decisiones lineales y usa `else` solo cuando represente un segundo camino real.
+- Repite con `for` cuando haya un intervalo definido y con `while` cuando haya una condición.
+- Prueba mentalmente el caso más pequeño, el caso común y el caso límite.
+
+```text
+1. Leer número
+2. Si número < 0: decir "negativo"
+3. Si no, si número == 0: decir "cero"
+4. Si no: decir "positivo"
+```
+
+### Intermedio
+
+- Descompón los problemas en funciones que tengan un único propósito.
+- Separa la validación de la regla de negocio y de la transformación de datos.
+- Usa tablas de verdad para condiciones compuestas y guard clauses para casos inválidos.
+- Define precondiciones, poscondiciones y casos de error explícitos.
+- Compara soluciones por legibilidad, corrección y costo antes de microoptimizar.
+
+```javascript
+function ehMaioridadeValida(idade, possuiDocumento) {
+  return idade >= 18 && possuiDocumento === true;
+}
+
+// Las guard clauses hacen explícitos los casos inválidos.
+function registrarUsuario(usuario) {
+  if (!usuario) throw new Error("Usuario obligatorio");
+  if (typeof usuario.nome !== "string" || !usuario.nome.trim()) {
+    throw new Error("Nombre obligatorio");
+  }
+  return { ...usuario, ativo: true };
+}
+```
+
+### Avanzado
+
+- Modela el estado con invariantes: condiciones que deben seguir siendo verdaderas tras cada transformación.
+- Usa la recursión solo con caso base y progreso garantizado hacia él.
+- Distingue los efectos secundarios de las funciones puras y preserva un flujo de datos predecible.
+- Formula algoritmos en pseudocódigo y demuestra terminación y corrección antes de la implementación.
+- Trata la concurrencia como estados compartidos y define visibilidad y sincronización.
+
+```javascript
+// Recursión progresiva: cada llamada reduce n hasta llegar al caso base.
+function potencia(base, expoente) {
+  if (expoente === 0) return 1;
+  if (expoente < 0) throw new RangeError("el exponente debe ser no negativo");
+  return base * potencia(base, expoente - 1);
+}
+```
+
+## Checklist de producción y entrevista
+
+- [ ] Entendí entrada, salida, restricciones y casos límite antes de programar
+- [ ] Toda repetición tiene condición de término y actualización de estado
+- [ ] Los operadores compuestos tienen paréntesis donde la intención pueda ser ambigua
+- [ ] Las funciones tienen responsabilidad única y casos de error explícitos
+- [ ] Las colecciones se validan antes de acceder a un índice o calcular el promedio
+- [ ] Puedo explicar la solución en pseudocódigo y justificar sus decisiones

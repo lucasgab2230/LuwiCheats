@@ -1,0 +1,167 @@
+---
+title: "Bun"
+slug: "bun"
+locale: "es"
+category: "Backend JS/TS"
+level: "Intermedio"
+description: "Runtime JavaScript rápido con bundler, test runner y gestor integrados."
+tags: [bun, runtime, javascript, typescript]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+Bun es un runtime JavaScript basado en JavaScriptCore que junta ejecución, instalación de paquetes, bundler y test runner en un solo binario. Brilla en scripts, CLIs, prototipos y servicios que aprovechan APIs propias como Bun.serve y bun:sqlite. La compatibilidad con Node es alta, pero no total, así que una biblioteca con addon nativo o API oscura necesita probarse. En producción crítica, evalúa la madurez de observabilidad y el soporte del equipo antes de cambiar Node.
+
+## Conceptos que pide el mercado
+- **Runtime JavaScriptCore**: El mismo motor de Safari, con inicio rápido y soporte nativo de TypeScript y JSX sin build.
+- **Bun.serve**: Servidor HTTP propio con rutas, websocket y TLS, generalmente más rápido que node:http.
+- **APIs Bun.***: Bun.file, Bun.write, Bun.password, Bun.spawn y Bun.env cubren tareas comunes sin dependencias.
+- **bun:sqlite**: Base de datos SQLite integrada y síncrona, ideal para CLI, caché local y servicio pequeño.
+- **Gestor de paquetes**: bun install rápido, con lockfile bun.lock en texto en las versiones recientes para facilitar el diff.
+- **Bundler**: bun build empaqueta para browser, bun o node y puede generar un ejecutable con --compile.
+- **Test runner**: bun test es compatible con el estilo Jest, con mock, snapshot y cobertura.
+- **Compatibilidad Node**: Muchos módulos node: funcionan; los addons nativos y las APIs raras son el punto de atención.
+- **--hot vs. --watch**: --hot recarga módulos manteniendo el estado cuando es posible; --watch reinicia el proceso.
+- **bunfig.toml**: Configura install, test y runtime por proyecto, incluidos registry y preload.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `bun run dev` | Ejecuta un script de package.json o un archivo directo con bun arquivo.ts. |
+| `bun install` | Instala dependencias generando bun.lock. |
+| `bunx tsc --version` | Ejecuta un binario temporal, equivalente a npx. |
+| `bun test` | Ejecuta pruebas *.test.ts con el runner integrado. |
+| `bun build src/index.ts --outdir dist --target bun` | Empaqueta la aplicación para el runtime Bun. |
+| `bun build --compile src/cli.ts --outfile minha-cli` | Genera un ejecutable único para distribuir una CLI. |
+| `bun --hot src/server.ts` | Recarga al guardar manteniendo el proceso vivo. |
+| `Bun.password.hash(senha)` | Hash de contraseña con argon2 o bcrypt sin biblioteca externa. |
+
+## Ejemplos
+**API con Bun.serve y rutas tipadas**
+
+```ts
+const server = Bun.serve({
+  port: 3000,
+  routes: {
+    "/health": () => Response.json({ ok: true }),
+    "/usuarios/:id": (req) =>
+      Response.json({ id: req.params.id }),
+  },
+  fetch() {
+    return new Response("no encontrado", { status: 404 });
+  },
+});
+
+console.log(`escuchando en ${server.url}`);
+```
+
+**SQLite integrado y prueba con bun test**
+
+```ts
+import { Database } from "bun:sqlite";
+
+const db = new Database("app.db");
+db.run("CREATE TABLE IF NOT EXISTS tarefas (id INTEGER PRIMARY KEY, titulo TEXT)");
+
+const inserir = db.prepare("INSERT INTO tarefas (titulo) VALUES (?)");
+inserir.run("estudiar Bun");
+
+const tarefas = db.query("SELECT * FROM tarefas").all();
+console.log(tarefas);
+```
+
+```ts
+import { expect, test } from "bun:test";
+
+test("suma simple", () => {
+  expect(1 + 1).toBe(2);
+});
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Bun**, considera un endpoint o módulo que necesita manejar entrada válida, entrada inválida y fallo externo.
+
+**Tarea:** Define contrato, validación, manejo de errores y resultado observable antes de implementar.
+
+**Resultado verificable:** Ejecuta la prueba unitaria y la prueba de integración relacionadas; revisa el estado, el cuerpo de la respuesta y la ausencia de datos sensibles.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Asumir compatibilidad total con Node y descubrir en producción que un addon nativo no carga.
+- Usar una API exclusiva de Bun en una biblioteca que otras personas ejecutarán en Node.
+- Mezclar bun install con npm en el mismo proyecto y duplicar lockfiles.
+- No versionar bun.lock o tratarlo como archivo desechable.
+- Confiar solo en un benchmark de hello world sin probar tu carga real de base de datos y red.
+- Olvidar que TypeScript se transpila sin comprobación de tipos; ejecuta tsc --noEmit en CI.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Runtime JavaScript/TypeScript rápido, alternativa a Node, con bundler, transpiler y gestor de paquetes integrados
+- `bun run arquivo.ts` ejecuta TypeScript directamente, sin etapa de build separada
+- `bun install` y `bun add pacote` gestionan dependencias usando `package.json` y el lockfile `bun.lock`
+- APIs web estándar como `fetch`, `Request` y `Response` ya vienen integradas
+- `Bun.file()` y `Bun.write()` leen y escriben archivos de forma simple y asíncrona
+```ts
+const servidor = Bun.serve({
+  port: 3000,
+  fetch(req) {
+    const url = new URL(req.url);
+    if (url.pathname === "/") return new Response("¡Hola desde Bun!");
+    return new Response("No encontrado", { status: 404 });
+  },
+});
+console.log(`Ejecutándose en http://localhost:${servidor.port}`);
+```
+
+### Intermedio
+- `bun test` es el test runner integrado, compatible con la API de Jest como `describe`, `test` y `expect`
+- `bun build` empaqueta para navegador, Node o ejecutable único con `--compile`
+- Las variables de entorno se leen de `.env` automáticamente y se accede a ellas vía `process.env` o `Bun.env`
+- `Bun.$` ejecuta comandos del shell de forma segura dentro del script
+- Workspaces y scripts de `package.json` funcionan con `bun run nome-do-script`
+```ts
+import { test, expect } from "bun:test";
+
+function somar(a: number, b: number) {
+  return a + b;
+}
+
+test("suma dos números", () => {
+  expect(somar(2, 3)).toBe(5);
+});
+
+// En la terminal: bun test
+// Shell: const saida = await Bun.$`ls -la`.text();
+```
+
+### Avanzado
+- `Bun.serve` con rutas, WebSockets nativos y TLS para servidores de alto rendimiento
+- FFI con `bun:ffi` llama a bibliotecas nativas en C sin escribir un addon en Node
+- SQLite integrado vía `bun:sqlite`, síncrono y muy rápido para uso local
+- Workers y `Bun.spawn` para paralelismo y subprocesos controlados
+- Macros y plugins de bundler para transformar código en tiempo de build
+```ts
+import { Database } from "bun:sqlite";
+
+const db = new Database(":memory:");
+db.run("CREATE TABLE usuarios (id INTEGER PRIMARY KEY, nome TEXT)");
+const inserir = db.prepare("INSERT INTO usuarios (nome) VALUES (?)");
+inserir.run("Ana");
+inserir.run("Bruno");
+
+const linhas = db.query("SELECT * FROM usuarios").all();
+console.log(linhas);
+```
+
+## Checklist de producción y entrevista
+- [ ] Probar dependencias nativas y APIs node: usadas antes de migrar
+- [ ] Ejecutar tsc --noEmit por separado, pues Bun no valida tipos
+- [ ] Versionar bun.lock y fijar la versión de Bun en CI y en Docker
+- [ ] Medir el rendimiento con una carga parecida a la de producción
+- [ ] Confirmar logs, métricas y healthcheck en la plataforma de despliegue
+- [ ] Aislar las APIs Bun.* detrás de un módulo propio si importa la portabilidad
+- [ ] Mantener un plan de vuelta a Node en un servicio crítico recién migrado

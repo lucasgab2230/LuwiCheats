@@ -1,0 +1,195 @@
+---
+title: "Husky and Commitlint"
+slug: "husky-commitlint"
+locale: "en"
+category: "DevOps & Cloud"
+level: "Beginner"
+description: "Versioned hooks with Husky and Conventional Commits validation with Commitlint in Node projects."
+tags: [husky, commitlint, conventional-commits]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+Use Husky to version Git hooks inside the repo and Commitlint to enforce a standardized commit message, the basis for automatic changelogs and semantic versioning. It makes sense in a Node project; in a repo without Node, plain hooks with `core.hooksPath` avoid dragging in a dependency. Do not treat it as a barrier: `--no-verify` skips everything, so repeat the validation in CI.
+
+## Concepts the market asks for
+- **Husky**: creates the versioned `.husky/` folder and configures `core.hooksPath` via the `prepare` script on `npm install`.
+
+- **Prepare script**: runs after install and installs the hooks; without it, whoever clones gets no hooks at all.
+
+- **Conventional Commits**: `type(scope): description` format, e.g. `feat(auth): add Google login`.
+
+- **Types**: `feat` (feature), `fix` (bug fix), `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, and `chore`.
+
+- **Breaking change**: `feat!:` or a `BREAKING CHANGE:` footer indicates a compatibility break and bumps the major version.
+
+- **Commitlint**: validates the message against rules; `@commitlint/config-conventional` is the default preset.
+
+- **Common rules**: `type-enum` limits types, `subject-case` controls the description's casing, and `header-max-length` limits the title.
+
+- **lint-staged**: runs lint and formatting only on staged files, called by Husky's pre-commit hook.
+
+- **commit-msg vs pre-commit**: formatting and lint in pre-commit; message validation in commit-msg, which receives the message file.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `npm i -D husky @commitlint/cli @commitlint/config-conventional` | Installs the tools as devDependencies |
+| `npx husky init` | Creates `.husky/` and the prepare script (Husky 9+) |
+| `echo "npx --no -- commitlint --edit \$1" > .husky/commit-msg` | Hook that validates the typed message |
+| `npx commitlint --from HEAD~1 --to HEAD` | Validates the last commit, useful in CI |
+| `git commit --no-verify` | Skips the hooks; an emergency, not a routine |
+| `feat(api)!: remove legacy field` | Example with a breaking change via `!` |
+
+## Examples
+Complete installation and hooks:
+
+```bash
+npm i -D husky lint-staged @commitlint/cli @commitlint/config-conventional
+npx husky init
+echo "npx lint-staged" > .husky/pre-commit
+echo 'npx --no -- commitlint --edit "$1"' > .husky/commit-msg
+```
+
+Commitlint and lint-staged configuration:
+
+```js
+// commitlint.config.js
+export default {
+  extends: ["@commitlint/config-conventional"],
+  rules: {
+    "header-max-length": [2, "always", 100],
+    "scope-case": [2, "always", "kebab-case"],
+  },
+};
+```
+
+```json
+{
+  "scripts": { "prepare": "husky" },
+  "lint-staged": {
+    "*.{js,ts,tsx}": ["eslint --fix", "prettier --write"],
+    "*.{json,md}": ["prettier --write"]
+  }
+}
+```
+
+Valid and invalid messages:
+
+```text
+feat(cart): add discount coupon
+fix: fix total with duplicated discount
+feat(api)!: remove orders v1 endpoint
+
+add coupon                <- no type, rejected
+Feat: add coupon          <- capitalized type, rejected
+```
+
+## Complete real-world example
+
+**Scenario:** In **Husky and Commitlint**, consider a service that needs to be packaged, run, and diagnosed in an isolated environment.
+
+**Task:** Define configuration, ports, dependencies, restart, and health check with the least privilege possible.
+
+**Verifiable result:** Build it, bring the environment up, run a functional request, and review logs, status, and resource cleanup.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly report when there is not enough evidence.
+
+## Common pitfalls
+- Forgetting the `prepare` script: it works on your machine and nobody else on the team gets the hooks.
+- Husky in CI breaking install: use a tolerant `prepare` or a variable to skip it, e.g. only run outside CI.
+- Hook without execute permission when committing from Windows: check `git ls-files -s .husky` showing mode 100755.
+- Rules too strict without agreeing with the team: everyone starts using `--no-verify` and standardization dies.
+- Validating only locally: a PR with an off-standard commit gets in via the web interface; run commitlint in CI too.
+- Confusing `chore` with anything: a change that affects the user is feat or fix, otherwise it disappears from the changelog.
+
+## From basics to advanced
+
+### Basic
+- Husky manages the project's Git hooks, such as `pre-commit` and `commit-msg`, versioned in the repository.
+
+- A hook is a script Git runs at points in the flow; if it exits with an error, the action is blocked.
+
+- Commitlint validates the commit message against a standard, usually Conventional Commits.
+
+- Conventional Commits uses the `type(scope): description` format, with types such as `feat`, `fix`, `docs`, and `chore`.
+
+- Typical installation: `npm install -D husky @commitlint/cli @commitlint/config-conventional`.
+
+- `npx husky init` creates the `.husky/` folder and the preparation script in `package.json`.
+
+```bash
+npm install -D husky @commitlint/cli @commitlint/config-conventional
+npx husky init
+echo "npx --no -- commitlint --edit \$1" > .husky/commit-msg
+git commit -m "feat(login): add sign-in screen"
+```
+
+### Intermediate
+- The `commitlint.config.js` file extends `@commitlint/config-conventional` and adjusts the team's rules.
+
+- Common rules: `type-enum` limits types, `subject-case` standardizes casing, and `header-max-length` limits the title.
+
+- The `pre-commit` hook runs lint and fast tests, ideally only on changed files with lint-staged.
+
+- lint-staged maps file patterns to commands, such as ESLint and Prettier on staged files.
+
+- A message with `!` or a `BREAKING CHANGE:` footer indicates an incompatible change and bumps the major version.
+
+- The `Closes #123` footer links the commit to the issue and closes it automatically on merge.
+
+```javascript
+// commitlint.config.js
+export default {
+  extends: ["@commitlint/config-conventional"],
+  rules: {
+    "type-enum": [
+      2,
+      "always",
+      ["feat", "fix", "docs", "refactor", "test", "chore", "ci"],
+    ],
+    "header-max-length": [2, "always", 72],
+    "subject-case": [2, "never", ["upper-case", "pascal-case"]],
+  },
+};
+```
+
+### Advanced
+- Hooks can be bypassed with `--no-verify`, so the same validation must run in CI to truly count.
+
+- In a monorepo, scopes per package and `scope-enum` keep history filterable by area.
+
+- Commitlint can validate a range in CI with `--from` and `--to` to check all PR commits.
+
+- Automated release with semantic-release or release-please reads the types and generates version and changelog.
+
+- An interactive prompt with Commitizen guides beginners to build the message in the right format.
+
+- Slow hooks drive the team away: keep `pre-commit` within seconds and leave the full suite to CI.
+
+```yaml
+# .github/workflows/commitlint.yml
+name: commitlint
+on: [pull_request]
+jobs:
+  commitlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+        fetch-depth: 0
+    - uses: actions/setup-node@v4
+        with:
+        node-version: 20
+    - run: npm ci
+      - run: npx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
+```
+
+## Production and interview checklist
+- [ ] `prepare` installing Husky and hooks versioned in `.husky/`
+- [ ] pre-commit with fast lint-staged and commit-msg with Commitlint
+- [ ] Conventional preset with types and scopes agreed with the team
+- [ ] CI validating PR commit messages, not just the local hook
+- [ ] Able to explain feat, fix, breaking change, and the relationship with SemVer
+- [ ] Changelog or automated release from commits, e.g. semantic-release

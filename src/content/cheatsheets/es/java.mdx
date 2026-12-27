@@ -1,0 +1,165 @@
+---
+title: "Java"
+slug: "java"
+locale: "es"
+category: "Java e IA"
+level: "Intermedio"
+description: "Java moderno de la JVM a los virtual threads: records, sealed classes, streams, concurrencia y lo que pide la entrevista."
+tags: [java, jvm, backend]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+Java es la base de sistemas corporativos, APIs con Spring/Quarkus, datos y ahora también aplicaciones de IA con LangChain4j. Úsalo cuando necesitas un ecosistema maduro, rendimiento predecible y contratación amplia en Brasil. No es la opción más ligera para un script rápido ni para el front-end, y un proyecto legado en Java 8 exige un plan de actualización. En la entrevista, dominar la JVM, las colecciones, la concurrencia y los recursos de Java 17/21 separa al candidato de quien solo conoce la sintaxis antigua.
+
+## Conceptos que pide el mercado
+- **JDK, JRE y JVM**: el JDK compila y depura, la JVM ejecuta bytecode con JIT y garbage collector.
+- **Garbage collectors**: G1 es el estándar equilibrado, ZGC busca pausas bajísimas en heaps grandes.
+- **Records**: portadores inmutables de datos con `equals`, `hashCode` y `toString` generados.
+- **Sealed classes y pattern matching**: jerarquía cerrada y `switch` exhaustivo por tipo, sin `default` olvidado.
+- **Streams y lambdas**: `map`, `filter`, `collect`, con atención al efecto colateral y al paralelismo indebido.
+- **Optional**: retorno que puede estar vacío, nunca parámetro ni campo de entidad JPA.
+- **Generics y type erasure**: seguridad en compilación, sin tipo genérico disponible en runtime sin trucos.
+- **Virtual threads (Java 21)**: millones de threads ligeros para I/O bloqueante, sin reescribir a reactivo.
+- **equals/hashCode e inmutabilidad**: contrato esencial para `HashMap`, `HashSet` y claves de caché.
+- **Checked vs. unchecked exceptions**: recuperación esperada frente a error de programación o de infraestructura.
+
+## Sintaxis y comandos esenciales
+| Item | Qué hace |
+| --- | --- |
+| `javac Main.java && java Main` | Compila y ejecuta por la línea de comandos |
+| `jshell` | REPL para probar fragmentos rápidamente |
+| `var lista = new ArrayList<String>();` | Inferencia de tipo local, Java 10+ |
+| `record Ponto(int x, int y) {}` | Tipo de dato inmutable conciso |
+| `try (var in = Files.newInputStream(p)) {}` | Cierra el recurso automáticamente |
+| `lista.stream().filter(Objects::nonNull).toList()` | Pipeline de stream inmutable |
+| `Executors.newVirtualThreadPerTaskExecutor()` | Executor con virtual threads |
+| `./mvnw test` / `./gradlew test` | Pruebas vía el wrapper de Maven o Gradle |
+
+## Ejemplos
+```java
+sealed interface Pagamento permits Pix, Cartao {}
+record Pix(String chave) implements Pagamento {}
+record Cartao(String ultimos4) implements Pagamento {}
+
+static String descrever(Pagamento p) {
+    return switch (p) {
+        case Pix pix -> "Pix a " + pix.chave();
+        case Cartao c -> "Tarjeta terminada en " + c.ultimos4();
+    };
+}
+```
+
+```java
+try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+    var futuros = urls.stream()
+        .map(url -> executor.submit(() -> buscar(url)))
+        .toList();
+    for (var f : futuros) {
+        System.out.println(f.get());
+    }
+}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Java**, considera una aplicación Java que necesita integrar el comportamiento sin acoplar la implementación técnica al dominio.
+
+**Tarea:** Define interfaz, configuración, tratamiento de errores y prueba con una implementación sustituible.
+
+**Resultado verificable:** Ejecuta la prueba del módulo, el build configurado y la integración mínima; revisa el contrato y los recursos liberados.
+
+**Criterio de conclusión:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Comparar `String` con `==` en vez de `equals`, funcionando solo por interning accidental.
+- Usar un objeto mutable como clave de `HashMap` y nunca más encontrar el valor.
+- Reutilizar el mismo `Stream` dos veces y recibir `IllegalStateException`.
+- Confiar en la caché de `Integer` fuera de -128 a 127 al comparar con `==`.
+- Tragarse `InterruptedException` sin restaurar el flag con `Thread.currentThread().interrupt()`.
+- Crear un thread de plataforma por petición en un servicio de alto I/O sin evaluar virtual threads.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Tipos primitivos (`int`, `double`, `boolean`, `char`) vs. objetos y `String` inmutable; conversión con cast y autoboxing a `Integer`
+- Clases, objetos, constructores, encapsulación con `private` y getters/setters, y la palabra clave `static`
+- Control de flujo: `if/else`, `switch` expression, `for`, `while` y `for-each`
+- Arrays y colecciones iniciales: `ArrayList<String>`, `HashMap<String, Integer>` e iteración segura
+- Tratamiento básico de excepciones con `try/catch/finally` y diferencia entre checked y unchecked
+- Entrada/salida en consola y formato con `System.out.printf`
+
+```java
+import java.util.*;
+
+public class Main {
+    record Produto(String nome, double preco) {}
+    public static void main(String[] args) {
+        List<Produto> produtos = List.of(new Produto("Teclado", 199.9), new Produto("Mouse", 89.9));
+        double total = 0;
+        for (Produto p : produtos) {
+            System.out.printf("%s: R$ %.2f%n", p.nome(), p.preco());
+            total += p.preco();
+        }
+        System.out.printf("Total: R$ %.2f%n", total);
+    }
+}
+```
+
+### Intermedio
+- Orientación a objetos real: herencia, polimorfismo, interfaces, clases abstractas y composición preferible a la herencia
+- Generics con límites (`<T extends Number>`), wildcards (`? super T`) y type erasure
+- Streams y lambdas: `filter`, `map`, `collect`, `Optional<T>` para evitar `null`
+- Igualdad y ordenación: `equals`/`hashCode`, `Comparable` y `Comparator`
+- Archivos con NIO.2 (`Path`, `Files.readString`, `Files.writeString`) y try-with-resources
+- Pruebas con JUnit 5, mocks con Mockito y build con Maven/Gradle
+
+```java
+import java.util.*;
+import java.util.stream.Collectors;
+
+record Pedido(String cliente, double valor, boolean pago) {}
+
+public class Relatorio {
+    public static void main(String[] args) {
+        List<Pedido> pedidos = List.of(
+            new Pedido("Ana", 120, true), new Pedido("Ana", 80, false), new Pedido("Bruno", 200, true));
+        Map<String, Double> pagosPorCliente = pedidos.stream()
+            .filter(Pedido::pago)
+            .collect(Collectors.groupingBy(Pedido::cliente, Collectors.summingDouble(Pedido::valor)));
+        System.out.println(pagosPorCliente); // {Ana=120.0, Bruno=200.0}
+    }
+}
+```
+
+### Avanzado
+- Concurrencia moderna: `ExecutorService`, `CompletableFuture`, virtual threads (Java 21) y `synchronized`/`Lock`
+- Memoria y JVM: heap, stack, GC (G1/ZGC), flags `-Xmx` y análisis con JFR/VisualVM
+- Reflection, annotations personalizadas y procesamiento en tiempo de compilación
+- Patrones en producción: inyección de dependencias, SOLID, arquitectura hexagonal y mensajería idempotente
+- Rendimiento: evitar boxing en loops calientes, `StringBuilder`, profiling antes de optimizar
+- Seguridad: validación de entrada, `PreparedStatement`, secrets fuera del código y actualización del JDK
+
+```java
+import java.util.concurrent.*;
+
+public class VirtualThreads {
+    public static void main(String[] args) throws Exception {
+        try (ExecutorService exec = Executors.newVirtualThreadPerTaskExecutor()) {
+            var futures = java.util.stream.IntStream.range(0, 5)
+                .mapToObj(i -> exec.submit(() -> { Thread.sleep(100); return "tarea " + i; }))
+                .toList();
+            for (Future<String> f : futures) System.out.println(f.get());
+        }
+    }
+}
+```
+
+## Checklist de producción y entrevista
+- [ ] Explicar JVM, JIT, heap, stack y elección de GC
+- [ ] Usar un Java LTS actual, 17 o 21, y conocer los recursos de cada versión
+- [ ] Dominar colecciones, complejidad y el contrato equals/hashCode
+- [ ] Tratar excepciones sin tragárselas y cerrar recursos con try-with-resources
+- [ ] Medir con profiler antes de optimizar y ajustar `-Xmx` con base en datos
+- [ ] Escribir pruebas JUnit 5 y usar el wrapper de Maven/Gradle en el CI

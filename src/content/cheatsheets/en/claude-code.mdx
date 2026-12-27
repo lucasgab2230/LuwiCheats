@@ -1,0 +1,157 @@
+---
+title: "Claude Code"
+slug: "claude-code"
+locale: "en"
+category: "AI & Development"
+level: "Intermediate"
+description: "A practical Claude Code-assisted development workflow with context, permissions, and verification."
+tags: [claude-code, ai, terminal, agents]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+Claude Code is a coding agent that can understand a repository, edit files, and use tools in the development workflow. Use it to investigate, implement, and review changes with a clear scope; keep technical decisions and review under human control. Read the permissions and the effects of each action before authorizing commands or writes.
+
+## Concepts the market asks for
+
+- **Repository context**: the files, instructions, and conversation that guide the work; include only the context that is needed.
+
+- **`CLAUDE.md`**: versionable project instructions, such as test commands and conventions; keep them concise and verifiable.
+
+- **Plan mode**: lets you structure a change before editing; useful for tasks spanning several files or with ambiguous requirements.
+
+- **Tools and permissions**: access to reading, editing, shell, and integrations should follow the least-privilege principle.
+
+- **Hooks**: local commands that automate actions on workflow events; they are executable code and should be reviewed like any script.
+
+- **MCP**: a protocol for connecting external tools and sources; connected servers expand access and also the risk surface.
+
+- **Subagents**: delegate bounded tasks; deliverables and limits need to be clear to avoid duplicated work or excessive context.
+
+- **Diff and validation**: review changes, run the relevant tests, and check the Git state before finishing.
+
+- **Session and memory**: resume conversations with context, but do not assume a previous session represents the current state of the branch.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| `claude` | Starts an interactive session in the terminal |
+| `/help` | Shows the commands and features available in the installed version |
+| `/init` | Helps create initial instructions for the repository |
+| `/clear` | Clears the current conversation context |
+| `/compact` | Summarizes the context when the conversation has grown |
+| `claude --continue` | Continues the most recent session, when available |
+| `claude -p "..."` | Runs a non-interactive request and prints the response |
+
+## Examples
+
+A real non-interactive prompt for investigation:
+
+```text
+claude -p "Investigate the address form validation in src/.
+Do not change any files.
+List the components involved, the order of the validations, the errors shown
+and the existing tests. Cite the path and line for each conclusion."
+```
+
+A real prompt for implementation with explicit criteria:
+
+```text
+In the HTTP client, handle HTTP 429 with Retry-After.
+
+Allow at most two attempts on idempotent calls.
+Respect a Retry-After of up to 30 seconds and throw a clear error if the limit
+is exceeded.
+Update only src/http-client.ts and tests/http-client.test.ts.
+Do not change dependencies.
+Run only the HTTP client test and the diff check.
+```
+
+A real concise instruction file at the root:
+
+```md
+# Repository conventions
+- Read the related code and tests before changing behavior.
+- Use `npm run check` and `npm run build` to validate Astro changes.
+- Do not add dependencies without need, and explain any schema change.
+```
+
+## Complete real-world example
+
+**Scenario:** In **Claude Code**, consider a code task that needs to be investigated or automated with an explicit limit on files and actions.
+
+**Task:** Describe the goal, include the necessary context, forbid out-of-scope actions, and require verifiable evidence.
+
+**Verifiable result:** Confirm the diff, run the smallest related test, and record which decisions still need human review.
+
+**Completion criteria:** the solution must be reproducible by someone else, use explicit data or cases, and clearly report when there is not enough evidence.
+
+## Common pitfalls
+
+- Authorizing a broad command without reading what it will do or which files it will affect.
+- Putting long, duplicated, or contradictory instructions in `CLAUDE.md`.
+- Treating the model's response or diff as evidence that the test passed.
+- Installing an MCP server without reviewing its origin, scope, permissions, and the data it sends.
+- Using hooks for destructive actions without validation and confirmation.
+- Asking to "improve everything" instead of stating the expected behavior, limits, and acceptance criteria.
+
+## From basics to advanced
+
+### Beginner
+
+- Start at the right root and check the branch and Git state.
+
+- First ask for a summary of the flow and the relevant files if you do not yet know the area.
+
+- Define whether the agent may edit, which paths are allowed, and what must be validated.
+
+- Inspect the final diff and run the tests in your environment.
+
+```bash
+git status --short
+claude
+# In the session, describe the goal and ask it to inspect the tests before changing anything.
+```
+
+### Intermediate
+
+- Use `CLAUDE.md` for durable commands and shared instructions, not to repeat all the documentation.
+
+- Do small tasks with an explicit scope: outcome, out-of-scope files, and expected validation.
+
+- Use planning mode for changes with dependencies or decisions not yet resolved.
+
+- Configure permissions per tool and review local and shared settings before using them.
+
+```text
+Add handling for a 429 response in the HTTP client.
+Preserve the public API. Update the related unit tests and run only that set.
+Do not change dependencies or configuration files.
+```
+
+### Advanced
+
+- Integrate hooks, MCP, and subagents only when they reduce repetitive work with explicit limits.
+
+- Use non-interactive execution for controlled automation; validate input, output, and process status in the caller.
+
+- For parallel tasks, delimit files and contracts and integrate the results into a single diff review.
+
+- Separate global instructions, project instructions, and personal settings to avoid leaking local policy.
+
+## Production and interview checklist
+
+- [ ] The repository instructions are short, versioned, and match the real commands
+- [ ] Permissions and connected servers were reviewed for the task
+- [ ] Scope and acceptance criteria were defined before editing
+- [ ] Diff, tests, and Git state were verified by a person
+- [ ] Hooks and external commands do not run unexpected actions
+
+## Official references
+
+- [Claude Code documentation](https://docs.anthropic.com/en/docs/claude-code/overview)
+- [Claude Code: settings](https://docs.anthropic.com/en/docs/claude-code/settings)
+- [Claude Code: memory](https://docs.anthropic.com/en/docs/claude-code/memory)

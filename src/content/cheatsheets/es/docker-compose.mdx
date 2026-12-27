@@ -1,0 +1,203 @@
+---
+title: "Docker Compose"
+slug: "docker-compose"
+locale: "es"
+category: "DevOps y cloud"
+level: "Intermedio"
+description: "Varios contenedores declarados en un YAML: app, base de datos y caché suben juntos con red y volúmenes."
+tags: [docker-compose, containers, yaml]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+Usa Compose para describir toda la stack en un `compose.yaml` y subir todo con un comando: ideal para desarrollo local y despliegue simple en un solo servidor. No es un orquestador de clúster: sin alta disponibilidad entre máquinas ni escalado automático; para eso, usa Swarm o Kubernetes. El campo `version` al principio está obsoleto y puede omitirse.
+
+## Conceptos que pide el mercado
+- **Service**: cada contenedor de la stack, a partir de una `image` lista o del `build` del Dockerfile.
+- **Red automática**: los services del mismo proyecto se alcanzan por el nombre, p. ej. la app se conecta a `db:5432`, sin IP fija.
+- **depends_on con condition**: `service_healthy` espera a que pase el healthcheck de la base de datos, no solo a que inicie el contenedor.
+- **Healthcheck**: prueba que define si el service está listo, base del `depends_on` condicional.
+- **Volúmenes con nombre**: los datos persisten entre `down` y `up`; solo desaparecen con `down -v`, que borra la base de datos.
+- **env_file y environment**: configuración por archivo o inline; el secreto real queda fuera de Git.
+- **ports vs expose**: `ports` publica en el host, `expose` solo documenta para otros services.
+- **Profiles**: services opcionales, p. ej. una herramienta de admin, que solo suben con `--profile`.
+- **Override**: `compose.override.yaml` ajusta el entorno local (bind mount, puerto extra) sin tocar el archivo base.
+- **Project name**: prefijo de contenedores, redes y volúmenes; `-p` permite dos copias de la stack en la misma máquina.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `docker compose up -d --build` | Construye y sube la stack en segundo plano |
+| `docker compose ps` | Estado y puertos de cada service |
+| `docker compose logs -f app` | Sigue el log de un service |
+| `docker compose exec db psql -U postgres` | Ejecuta un comando dentro del service |
+| `docker compose run --rm app npm test` | Contenedor suelto para una tarea puntual |
+| `docker compose config` | Muestra el YAML final ya fusionado e interpolado |
+| `docker compose down` | Detiene y elimina contenedores y red, mantiene los volúmenes |
+| `docker compose down -v` | Igual, pero borra los volúmenes: destruye los datos |
+
+## Ejemplos
+App con Postgres y Redis, esperando a que la base de datos esté saludable:
+
+```yaml
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgres://app:dev123@db:5432/app
+      REDIS_URL: redis://cache:6379
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_started
+    restart: unless-stopped
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: dev123
+      POSTGRES_DB: app
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  cache:
+    image: redis:7-alpine
+volumes:
+  pgdata:
+```
+
+Override solo para desarrollo, con el código montado desde el host:
+
+```yaml
+# compose.override.yaml
+services:
+  app:
+    command: npm run dev
+    volumes:
+      - .:/app
+      - /app/node_modules
+    ports:
+      - "9229:9229"
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Docker Compose**, considera un servicio que necesita empaquetarse, ejecutarse y diagnosticarse en un entorno aislado.
+
+**Tarea:** Define configuración, puertos, dependencias, reinicio y health check con el menor privilegio posible.
+
+**Resultado verificable:** Haz el build, sube el entorno, ejecuta una petición funcional y revisa logs, estado y limpieza de los recursos.
+
+**Criterio de conclusión:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- `depends_on` simple pensando que espera a que la base de datos acepte conexiones: solo espera a que inicie el contenedor; sin healthcheck, la app se cae al subir.
+- Ejecutar `down -v` para "reiniciar limpio" y borrar el volumen de la base de datos de desarrollo con datos importantes.
+- Conectarse en la app usando `localhost` para hablar con la base de datos: dentro del contenedor, localhost es él mismo; usa el nombre del service.
+- Publicar el puerto de la base de datos en el host sin necesidad en un servidor, exponiendo Postgres a internet.
+- Contraseña real commiteada en el YAML: usa `.env` fuera de Git y referencia `${VAR}` con valor por defecto solo para dev.
+- Bind mount sobre `/app` ocultando el `node_modules` de la imagen: protégelo con un volumen anónimo como en el ejemplo.
+
+## De lo básico a lo avanzado
+
+### Básico
+- `docker compose up` sube los servicios y `down` los derriba, `-v` borra los volúmenes
+- Cada servicio se convierte en un contenedor con nombre DNS igual al nombre del servicio
+- `ports` mapea el puerto del host al puerto del contenedor en formato `"8080:80"`
+- `environment` y `env_file` inyectan variables sin rebuild de la imagen
+- Los volúmenes con nombre persisten datos; el bind mount refleja una carpeta del host
+- `depends_on` ordena la subida, pero no espera a que el servicio esté listo
+```yaml
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=1
+    volumes:
+      - .:/app
+    depends_on:
+      - db
+  db:
+    image: postgres:16
+    environment:
+      - POSTGRES_PASSWORD=senha
+    volumes:
+      - dados:/var/lib/postgresql/data
+
+volumes:
+  dados:
+```
+
+### Intermedio
+- `healthcheck` con `condition: service_healthy` espera a que la base de datos acepte conexiones
+- Las redes personalizadas aíslan frontend, backend y base de datos entre sí
+- Los profiles suben servicios opcionales, como herramientas de debug
+- `restart: unless-stopped` mantiene el servicio vivo tras un reinicio del host
+- Los archivos override separan la configuración de dev y producción
+- `docker compose logs -f web` y `exec web sh` son el kit de depuración diario
+```yaml
+services:
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:16
+    environment:
+      - POSTGRES_PASSWORD=senha
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+```
+
+### Avanzado
+- `deploy.resources.limits` limita CPU y memoria y evita que un servicio derribe el host
+- Los secrets y configs de Compose protegen contraseñas mejor que una variable en texto plano
+- Extends y fragmentos YAML con anclas evitan repetir un bloque en varios servicios
+- El build con `target` elige la etapa del Dockerfile multi-stage por entorno
+- En producción, prefiere una imagen versionada de un registry a `build` en el servidor
+- Valida con `docker compose config` antes de aplicar en CI
+```yaml
+x-comum: &comum
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  api:
+    <<: *comum
+    image: minha/api:1.4.0
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+  worker:
+    <<: *comum
+    image: minha/api:1.4.0
+    command: ["python", "worker.py"]
+```
+
+## Checklist de producción y entrevista
+- [ ] Healthcheck en los services de infraestructura y `depends_on` con condition
+- [ ] Volúmenes con nombre para los datos y conciencia de lo que borra `down -v`
+- [ ] Secretos vía `.env` no commiteado, nunca una contraseña real en el YAML
+- [ ] Solo el puerto de la app publicado; base de datos y caché solo en la red interna
+- [ ] `restart: unless-stopped` en despliegue de servidor único
+- [ ] Saber explicar la red del proyecto y la resolución por nombre del service

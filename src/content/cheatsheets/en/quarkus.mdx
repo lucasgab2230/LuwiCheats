@@ -1,0 +1,167 @@
+---
+title: "Quarkus"
+slug: "quarkus"
+locale: "en"
+category: "Java & AI"
+level: "Intermediate"
+description: "Cloud-native Java with dev mode, Panache, CDI, and GraalVM native image for fast startup and low memory."
+tags: [quarkus, java, native]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+Quarkus is a Java framework designed for containers and Kubernetes, moving work to build time and reducing startup and memory. Use it in microservices, functions, and APIs where cold start matters, or when the team wants dev mode with live reload and Dev Services. It is not an automatic win for a legacy monolith full of dynamic reflection without testing the native image. In an interview, compare it with Spring Boot in execution model, CDI versus Spring, and native build cost.
+
+## Concepts the market asks for
+
+- **Build-time augmentation**: metadata and proxies generated at compile time, less reflection at runtime.
+- **GraalVM native image**: a native binary with startup in milliseconds, slow build, and reflection restrictions.
+- **Dev mode**: `quarkus:dev` with live reload, Dev UI, and continuous test restart.
+- **Dev Services**: database, Kafka, and other services come up via Testcontainers automatically in dev/test.
+- **CDI with ArC**: `@Inject`, `@ApplicationScoped`, `@RequestScoped` as the standard DI model.
+- **Quarkus REST**: reactive Jakarta REST, `@Path`, `@GET`, Jackson serialization, and integrated validation.
+- **Panache**: Active Record with `PanacheEntity` or Repository, simplifying CRUD on top of Hibernate ORM.
+- **SmallRye configuration**: `application.properties`, `%dev`/`%prod` profiles, and `@ConfigProperty`.
+- **Reactive with Mutiny**: `Uni` for a single item and `Multi` for a stream, without blocking the event loop.
+- **Extensions**: each capability is an optimized extension, from `quarkus-hibernate-orm-panache` to `quarkus-langchain4j`.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| `./mvnw quarkus:dev` | Dev mode with live reload and Dev UI |
+| `./mvnw package -Dnative` | Builds a GraalVM native executable |
+| `@Path("/produtos")` + `@GET` | Jakarta REST endpoint |
+| `@Inject ProdutoService service;` | CDI injection |
+| `Produto.findById(id)` | Panache Active Record lookup |
+| `@ConfigProperty(name = "app.nome")` | Reads typed configuration |
+| `%prod.quarkus.http.port=8080` | Property only in the prod profile |
+| `./mvnw quarkus:add-extension -Dextensions=rest-jackson` | Adds an extension to the project |
+
+## Examples
+
+```java
+@Entity
+public class Produto extends PanacheEntity {
+    public String nome;
+    public BigDecimal preco;
+    public static List<Produto> porNome(String termo) {
+        return list("lower(nome) like ?1",
+            "%" + termo.toLowerCase() + "%");
+    }
+}
+```
+
+```java
+@Path("/produtos")
+@Produces(MediaType.APPLICATION_JSON)
+public class ProdutoResource {
+    @GET
+    @Path("/{id}")
+    @Transactional
+    public Response buscar(@PathParam("id") Long id) {
+        Produto p = Produto.findById(id);
+        return p == null
+            ? Response.status(404).build()
+            : Response.ok(p).build();
+    }
+}
+```
+
+## Complete real-world example
+
+**Scenario:** In **Quarkus**, consider a Java application that needs to integrate the behavior without coupling the technical implementation to the domain.
+
+**Task:** Define the interface, configuration, error handling, and test with a replaceable implementation.
+
+**Verifiable result:** Run the module test, the configured build, and the minimal integration; check the contract and released resources.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly report when there is not enough evidence.
+
+## Common pitfalls
+
+- Using reflection, dynamic proxies, or classpath resources without registering them for the native image.
+- Blocking the event loop with JDBC or `Thread.sleep` in a reactive endpoint.
+- Forgetting `@Transactional` when persisting with Panache outside a transactional method.
+- Confusing the `%dev` profile with a regular property and leaking development config into production.
+- Exposing a Panache entity directly and coupling the API contract to the database schema.
+- Measuring only startup and ignoring native build time in the CI pipeline.
+
+## From basics to advanced
+
+### Basic
+- Java framework for Kubernetes: fast startup, low consumption, and native image with GraalVM
+- JAX-RS/RESTEasy Reactive: `@Path`, `@GET`, `@Produces` for REST endpoints
+- CDI/ArC: `@Inject`, `@ApplicationScoped`, `@RequestScoped` for dependency injection
+- Config with MicroProfile Config: `application.properties` and `@ConfigProperty`
+- Dev mode with live reload: `./mvnw quarkus:dev` and Dev UI at `/q/dev`
+
+```java
+@Path("/ola")
+public class OlaResource {
+    @GET
+    @Produces(MediaType.TEXT_PLAIN)
+    public String ola(@QueryParam("nome") @DefaultValue("world") String nome) {
+        return "Hello, " + nome;
+    }
+}
+```
+
+### Intermediate
+- Panache ORM: active entities (`PanacheEntity`) or repository, with HQL and pagination
+- Validation with Hibernate Validator (`@Valid`, `@NotBlank`) and handling with `ExceptionMapper`
+- OIDC/JWT security (`quarkus-oidc`), `@RolesAllowed`, and SmallRye JWT
+- Reactive messaging with SmallRye Reactive Messaging (Kafka, AMQP) via `@Incoming`/`@Outgoing`
+- Tests with `@QuarkusTest`, RestAssured, and Testcontainers/Dev Services
+- Health, metrics, and OpenAPI: SmallRye Health, Micrometer, and `/q/openapi`
+
+```java
+@Entity
+public class Produto extends PanacheEntity {
+    @NotBlank public String nome;
+    public BigDecimal preco;
+}
+
+@Path("/produtos")
+@Produces(MediaType.APPLICATION_JSON)
+public class ProdutoResource {
+    @GET public List<Produto> listar() { return Produto.listAll(Sort.by("nome")); }
+
+    @POST @Transactional
+    public Response criar(@Valid Produto p) {
+        p.persist();
+        return Response.created(URI.create("/produtos/" + p.id)).entity(p).build();
+    }
+}
+```
+
+### Advanced
+- Reactive programming with Mutiny (`Uni`/`Multi`), Vert.x, and Hibernate Reactive without blocking the event loop
+- Native image: reflection config, `@RegisterForReflection`, build with `-Dnative`, and `@QuarkusIntegrationTest` tests
+- Custom Quarkus extensions: deployment + runtime, build steps, and bytecode recording
+- Resilience: Fault Tolerance (`@Retry`, `@CircuitBreaker`, `@Bulkhead`) and gRPC
+- Tuning: Agroal connection pool, cache with Caffeine/Redis, virtual threads with `@RunOnVirtualThread`
+- Kubernetes/OpenShift deploy with `quarkus-kubernetes`, probes, config maps, and secrets
+
+```java
+@Path("/precos")
+public class PrecoResource {
+    @GET @Path("/{id}")
+    @Retry(maxRetries = 3, delay = 200)
+    @CircuitBreaker(requestVolumeThreshold = 10, failureRatio = 0.5)
+    public Uni<Produto> buscar(@PathParam("id") long id) {
+        return Produto.findById(id); // reactive variant with Hibernate Reactive
+    }
+}
+```
+
+## Production and interview checklist
+
+- [ ] Compare JVM and native modes in startup, memory, build, and debugging
+- [ ] Choose Panache Active Record or Repository with justification
+- [ ] Use Dev Services and Testcontainers for real integration tests
+- [ ] Register reflection and resources required by the native image
+- [ ] Configure health, metrics, and structured logs for Kubernetes
+- [ ] Define container CPU/memory limits based on measurement

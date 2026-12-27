@@ -1,0 +1,234 @@
+---
+title: "Design Patterns"
+slug: "design-patterns"
+locale: "en"
+category: "Architecture & Quality"
+level: "Intermediate"
+description: "GoF patterns interviews actually ask about — Strategy, Factory, Adapter, Decorator, Observer and others — with code and when to avoid them."
+tags: [design-patterns, gof, strategy, factory, observer]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+Design Patterns are named solutions to recurring object-oriented design problems, catalogued by the GoF as creational, structural and behavioral. Use a pattern when its problem actually shows up, such as swapping an algorithm at runtime or adapting an external API, and the name helps the team communicate. Do not use a pattern in anticipation: Singleton, Factory and extra layers in simple code only hide the flow and make testing harder.
+
+## Concepts the market asks for
+
+- **Strategy (behavioral)**: encapsulates interchangeable algorithms behind an interface, e.g. shipping calculation per carrier; it eliminates a giant if/else and is the most asked-about pattern.
+
+- **Factory Method / Abstract Factory (creational)**: centralizes the creation of objects whose concrete class varies, e.g. creating an email, SMS or push notifier depending on the channel.
+
+- **Builder (creational)**: assembles a complex object step by step with fluent reading, common in query builders and test request configuration.
+
+- **Singleton (creational)**: a single global instance; interviews ask about the downside — hidden global state, hard testing and concurrency.
+
+- **Adapter (structural)**: translates the interface of an external system to the interface your code expects, isolating a payment or email SDK.
+
+- **Decorator (structural)**: adds behavior by wrapping the object, e.g. cache or logging around a repository without changing the original class.
+
+- **Facade (structural)**: a simple interface for a complex subsystem, e.g. finalizarCompra hiding inventory, payment and antifraud.
+
+- **Observer (behavioral)**: interested parties are notified when something changes; it is the basis of events, pub/sub and front-end framework reactivity.
+
+- **Command (behavioral)**: encapsulates an action as an object, enabling queues, undo and operation logging.
+
+- **Template Method (behavioral)**: an algorithm skeleton in the base class with steps overridden by subclasses, common in file importers.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| Strategy | Interface + swappable implementations injected into the user |
+| Factory | Function/class that decides which concrete implementation to create |
+| Adapter | Class that implements your interface by calling the external API |
+| Decorator | Same interface as the wrapped object, adding behavior |
+| Facade | One simple method hiding several internal calls |
+| Observer | subscribe/emit: publish an event without knowing the listeners |
+| Builder | Chainable methods that assemble and validate the final object |
+| Singleton | Single instance; prefer dependency injection in most cases |
+
+## Examples
+
+Strategy replacing the shipping if/else:
+
+```typescript
+interface FreteStrategy {
+  calcular(pesoKg: number): number; // returns cents
+}
+
+class FreteCorreios implements FreteStrategy {
+  calcular(pesoKg: number) { return 1500 + pesoKg * 300; }
+}
+class FreteMotoboy implements FreteStrategy {
+  calcular(pesoKg: number) { return pesoKg <= 5 ? 1200 : 2500; }
+}
+
+class Checkout {
+  constructor(private readonly frete: FreteStrategy) {}
+  total(subtotalCentavos: number, pesoKg: number) {
+    return subtotalCentavos + this.frete.calcular(pesoKg);
+  }
+}
+
+// swapping the rule means swapping the injected object, without touching Checkout
+const checkout = new Checkout(new FreteMotoboy());
+```
+
+Simple Observer and notifier Factory:
+
+```typescript
+type Ouvinte = (evento: { pedidoId: string }) => void;
+
+class PedidoEventos {
+  private ouvintes: Ouvinte[] = [];
+  assinar(ouvinte: Ouvinte) { this.ouvintes.push(ouvinte); }
+  publicar(evento: { pedidoId: string }) {
+    this.ouvintes.forEach((ouvinte) => ouvinte(evento));
+  }
+}
+
+function criarNotificador(canal: "email" | "sms" | "push") {
+  switch (canal) {
+    case "email": return new NotificadorEmail();
+    case "sms": return new NotificadorSms();
+    case "push": return new NotificadorPush();
+  }
+}
+```
+
+## Complete real-world example
+
+**Scenario:** In **Design Patterns**, consider a change that needs to go through a review with clear responsibilities and criteria.
+
+**Task:** Separate requirements, module boundaries, allowed dependencies and the behavior that must not change.
+
+**Verifiable result:** Review the diff, run the relevant tests and explain how each responsibility was isolated.
+
+**Completion criterion:** the solution must be reproducible by another person, use explicit data or cases and clearly state when there is not enough evidence.
+
+## Common pitfalls
+
+- Applying five patterns to a CRUD and nobody being able to follow the flow without opening ten files.
+- Singleton for connection, config and cache becoming a global variable impossible to replace in tests.
+- Strategy with a single implementation that never changes: it was just a function.
+- Observer without handling listener errors, where a broken subscriber takes down whoever published the event.
+- Memorizing the pattern name for the interview without knowing the problem it solves and the cost it charges.
+
+## From basics to advanced
+
+### Basics
+- GoF patterns are divided into creational, structural and behavioral
+
+- Singleton guarantees a single instance, but makes testing harder and should be avoided as global state
+
+- Factory Method delegates object creation to subclasses or factory methods
+
+- Observer decouples whoever emits events from whoever reacts to them
+
+- Strategy swaps algorithms at runtime without `if` chains
+
+- Prefer composition over inheritance to reuse behavior
+
+```python
+from typing import Protocol
+
+class Frete(Protocol):
+    def calcular(self, peso: float) -> float: ...
+
+class Sedex:
+    def calcular(self, peso: float) -> float:
+        return 20 + peso * 5
+
+class Pac:
+    def calcular(self, peso: float) -> float:
+        return 12 + peso * 3
+
+def total(frete: Frete, peso: float) -> float:
+    return frete.calcular(peso)
+
+print(total(Sedex(), 2))  # 30
+print(total(Pac(), 2))    # 18
+```
+
+### Intermediate
+- Adapter translates an incompatible interface, common when integrating external APIs
+
+- Decorator adds behavior by wrapping the object, such as cache and retry
+
+- Facade simplifies complex subsystems behind a single API
+
+- Repository isolates persistence and makes it easy to swap the database for a fake in tests
+
+- Dependency Injection delivers ready-made dependencies instead of creating them inside the class
+
+- Command encapsulates an action as an object, enabling queues, undo and logging
+
+```python
+import functools, time
+
+def com_cache(fn):
+    cache = {}
+    @functools.wraps(fn)
+    def wrapper(chave):
+        if chave not in cache:
+            cache[chave] = fn(chave)
+        return cache[chave]
+    return wrapper
+
+@com_cache
+def buscar_usuario(id_):
+    time.sleep(0.1)
+    return {"id": id_, "nome": "Ana"}
+
+print(buscar_usuario(1))
+print(buscar_usuario(1))  # comes from the cache
+```
+
+### Advanced
+- Circuit Breaker avoids repeatedly calling a broken service and releases after a timeout
+
+- Saga coordinates distributed transactions with compensating actions
+
+- CQRS separates writing and reading when the models have very different needs
+
+- Event Sourcing stores events instead of just the final state, enabling auditing and replay
+
+- Anti-corruption Layer protects the domain from legacy or third-party models
+
+- Evaluate the cost: a pattern without a real problem becomes unnecessary complexity
+
+```python
+import time
+
+class CircuitBreaker:
+    def __init__(self, limite=3, espera=30):
+        self.falhas = 0
+        self.limite = limite
+        self.espera = espera
+        self.abriu_em = None
+
+    def chamar(self, fn):
+        if self.abriu_em and time.time() - self.abriu_em < self.espera:
+            raise RuntimeError("circuit open")
+        try:
+            resultado = fn()
+            self.falhas = 0
+            self.abriu_em = None
+            return resultado
+        except Exception:
+            self.falhas += 1
+            if self.falhas >= self.limite:
+                self.abriu_em = time.time()
+            raise
+```
+
+## Production and interview checklist
+
+- [ ] I can classify the pattern as creational, structural or behavioral
+- [ ] I explain the problem before naming the pattern
+- [ ] Strategy and Adapter appear where there is variation and external integration
+- [ ] I avoid global Singleton; I prefer dependency injection
+- [ ] A new pattern only comes in when the second variation appears
+- [ ] I can show the before with if/else and the after with the pattern

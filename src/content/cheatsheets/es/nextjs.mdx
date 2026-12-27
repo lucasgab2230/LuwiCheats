@@ -1,0 +1,150 @@
+---
+title: "Next.js"
+slug: "nextjs"
+locale: "es"
+category: "Frontend"
+level: "Intermedio"
+description: "Visión práctica de Next.js: renderizado, data fetching, caché, rendimiento y despliegue."
+tags: [nextjs, react, frontend, fullstack]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+Next.js es un framework de React para aplicaciones web con renderizado en el servidor, generación estática, navegación y endpoints en el servidor. Úsalo cuando necesites esas capacidades integradas; para aplicaciones pequeñas y puramente client-side, compara el coste del framework con una configuración más simple. Next.js ofrece App Router y Pages Router: elige el estándar del proyecto y consulta la documentación de la versión instalada, pues las APIs de caché y las convenciones evolucionan.
+
+## Conceptos que pide el mercado
+
+- **App Router y Pages Router**: dos sistemas de rutas coexisten; App Router usa la estructura `app/`, Pages Router usa `pages/`.
+
+- **Server Components**: estándar en el App Router; renderizan en el servidor y reducen el JavaScript enviado al navegador.
+
+- **Client Components**: marcados con `'use client'` para hooks, estado, eventos y APIs del navegador.
+
+- **SSR, SSG, ISR**: estrategias distintas de renderizado; elige según la necesidad de frescura, coste y personalización.
+
+- **Data fetching y caché**: el comportamiento depende de la versión y de las opciones usadas; declara explícitamente cuándo un dato debe almacenarse o revalidarse.
+
+- **Route Handlers/API Routes**: endpoints HTTP adecuados para integraciones y lógica ligera; no sustituyen automáticamente a un backend dedicado.
+
+- **Streaming y Suspense**: envían partes de la interfaz a medida que están listas, con un fallback planificado.
+
+- **Metadata e imágenes**: APIs propias ayudan al SEO y la optimización, siempre que la configuración y las dimensiones sean correctas.
+
+- **Environment variables**: las variables `NEXT_PUBLIC_` se exponen al navegador; el secreto queda solo en el servidor.
+
+- **Despliegue**: el runtime de Node y los recursos de la plataforma pueden diferir de una exportación estática; valida en el entorno objetivo.
+
+- **Observabilidad y seguridad**: trata errores, validación, autenticación y autorización en el servidor; ocultar la UI no protege un endpoint.
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| `npx create-next-app@latest` | Crea una app con opciones interactivas de la versión actual |
+| `npm run dev` | Inicia el servidor de desarrollo |
+| `npm run build` | Compila la aplicación para producción |
+| `npm start` | Inicia el servidor de producción tras el build |
+| `export const revalidate = 60` | Configura la revalidación en rutas que admiten esta opción |
+| `export const dynamic = "force-dynamic"` | Solicita renderizado dinámico en la configuración admitida por la versión |
+| `'use client'` | Marca la frontera de Client Component en el App Router |
+
+## Ejemplos
+
+Fetch con política explícita para un dato revalidado periódicamente:
+
+```tsx
+async function listarArtigos() {
+  const response = await fetch("https://api.example.com/articles", {
+    next: { revalidate: 300 },
+  });
+  if (!response.ok) throw new Error("No se pudieron cargar los artículos");
+  return response.json() as Promise<Array<{ id: string; title: string }>>;
+}
+
+export default async function ArticlesPage() {
+  const articles = await listarArtigos();
+  return (
+    <ul>
+      {articles.map((article) => (
+        <li key={article.id}>{article.title}</li>
+      ))}
+    </ul>
+  );
+}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Next.js**, considera una pantalla que necesita implementar el comportamiento con estado de carga, éxito, vacío y error.
+
+**Tarea:** Define el estado inicial, la interacción del usuario y la actualización de la interfaz con datos reales o mocks controlados.
+
+**Resultado verificable:** Prueba el camino feliz, una entrada vacía y un fallo; confirma teclado, responsividad y ausencia de avisos en la consola.
+
+**Criterio de conclusión:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Mezclar `app/` y `pages/` sin entender qué sistema controla cada ruta.
+- Usar `'use client'` en todo el layout y enviar código innecesario al navegador.
+- Suponer que toda llamada `fetch` tiene siempre la misma política de caché en todas las versiones.
+- Poner un secreto en una variable `NEXT_PUBLIC_` o importada por un componente cliente.
+- Implementar la autorización solo en la interfaz y dejar el Route Handler sin comprobación.
+- Probar solo en dev e ignorar el build/ejecución de producción.
+- Ejecutar lógica de larga duración en una función serverless sin considerar timeout y límites de la plataforma.
+
+## De lo básico a lo avanzado
+
+### Básico
+
+- Crea la app con la versión deseada y registra scripts y dependencias en el lockfile.
+
+- Identifica si el proyecto usa App Router o Pages Router antes de añadir una ruta.
+
+- Separa la lógica de servidor y la interfaz interactiva.
+
+- Ejecuta el build de producción y verifica las rutas principales en el entorno local.
+
+```bash
+npx create-next-app@latest minha-aplicacao
+cd minha-aplicacao
+npm run dev
+npm run build
+```
+
+### Intermedio
+
+- Define la política de caché por tipo de dato: estático, revalidado o dinámico.
+
+- Usa Server Components para lectura segura y Client Components solo para interacción.
+
+- Añade estados de carga, error y vacío y elige Suspense cuando el streaming mejore la UX.
+
+- Usa Route Handlers para HTTP y mantén la validación y la autorización en el servidor.
+
+### Avanzado
+
+- Mide bundle, web vitals y tiempos de servidor antes de optimizar.
+
+- Revisa runtime y región de ejecución para dependencias nativas, base de datos y APIs externas.
+
+- Evalúa la exportación estática solo si la aplicación y las integraciones no dependen de recursos de servidor.
+
+- Prueba caché, revalidación, auth y fallbacks con comportamiento de producción, no solo en modo dev.
+
+## Checklist de producción y entrevista
+
+- [ ] Versión de Next.js y enrutador principal conocidos
+- [ ] La frontera Server/Client minimiza el JavaScript cliente y protege los secretos
+- [ ] Caché y revalidación definidos intencionalmente por dato/ruta
+- [ ] Las APIs validan la entrada y aplican autenticación y autorización en el servidor
+- [ ] Build, runtime y plataforma de despliegue han sido probados
+- [ ] Metadata, accesibilidad, carga y errores están cubiertos
+
+## Referencias oficiales
+
+- [Documentación de Next.js](https://nextjs.org/docs)
+- [Next.js: rendering](https://nextjs.org/docs/app/building-your-application/rendering)
+- [Next.js: data fetching](https://nextjs.org/docs/app/building-your-application/data-fetching)

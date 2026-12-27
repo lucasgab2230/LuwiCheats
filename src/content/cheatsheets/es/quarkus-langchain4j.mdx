@@ -1,0 +1,167 @@
+---
+title: "Quarkus LangChain4j"
+slug: "quarkus-langchain4j"
+locale: "es"
+category: "Java e IA"
+level: "Avanzado"
+description: "LangChain4j como extensión de Quarkus: AI Services vía CDI, configuración por properties, tools, RAG y observabilidad."
+tags: [quarkus, langchain4j, ia]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+Quarkus LangChain4j es la extensión que integra LangChain4j al modelo CDI y de configuración de Quarkus, con AI Services inyectables como beans. Úsala cuando la aplicación ya es Quarkus y quiere asistente, tools o RAG sin montar un cliente de LLM a mano. No agregues la extensión solo por moda si el caso es clasificación simple o búsqueda textual: el costo de tokens y de operación necesita justificarse. Comprueba la versión de la extensión compatible con tu Quarkus, pues la API acompaña la evolución de LangChain4j.
+
+## Conceptos que pide el mercado
+
+- **@RegisterAiService**: la interfaz se convierte en un bean CDI gestionado, inyectable en un resource REST o servicio.
+- **Configuración por properties**: proveedor, modelo, clave y timeout en `application.properties` por perfil.
+- **Modelos nombrados**: más de un modelo configurado, p. ej. chat rápido y embedding, seleccionado por nombre.
+- **Tools CDI**: un bean con métodos `@Tool` puede usar el repositorio y los servicios de la aplicación con transacción.
+- **Chat memory por usuario**: `@MemoryId` separa conversaciones y evita fugas entre sesiones.
+- **RAG integrado**: `RetrievalAugmentor` producido como bean, conectado al AI Service en la anotación.
+- **Embedding store**: pgvector, Redis, Milvus y otros vía extensiones, con Dev Services en desarrollo.
+- **Guardrails**: validación de entrada y salida del modelo dentro del flujo del AI Service.
+- **Observabilidad**: métricas y tracing de llamadas al modelo para costo, latencia y error.
+
+## Sintaxis y comandos esenciales
+
+| Item | Qué hace |
+| --- | --- |
+| `quarkus-langchain4j-openai` | Extensión del proveedor OpenAI, cámbiala por tu proveedor |
+| `quarkus.langchain4j.openai.api-key=${OPENAI_API_KEY}` | Clave proveniente de una variable de entorno |
+| `quarkus.langchain4j.openai.chat-model.model-name=...` | Modelo de chat configurado |
+| `@RegisterAiService` | Registra la interfaz como AI Service CDI |
+| `@SystemMessage` / `@UserMessage` | Prompt de sistema y del usuario |
+| `@MemoryId String usuarioId` | Aísla la memoria por usuario |
+| `@Tool("Busca cliente por CPF")` | Método llamable por el modelo |
+| `./mvnw quarkus:dev` | Dev mode con la Dev UI de la extensión |
+
+## Ejemplos
+
+```properties
+quarkus.langchain4j.openai.api-key=${OPENAI_API_KEY}
+quarkus.langchain4j.openai.chat-model.model-name=gpt-4o-mini
+quarkus.langchain4j.openai.chat-model.temperature=0.2
+quarkus.langchain4j.openai.timeout=30s
+```
+
+```java
+@RegisterAiService(tools = PedidoTools.class)
+public interface Assistente {
+    @SystemMessage("Atiendes clientes en español y usas tools para datos reales.")
+    String responder(@MemoryId String usuarioId,
+                     @UserMessage String pergunta);
+}
+
+@Path("/assistente")
+public class AssistenteResource {
+    @Inject Assistente assistente;
+
+    @POST
+    public String perguntar(Pergunta req) {
+        return assistente.responder(req.usuarioId(), req.texto());
+    }
+    public record Pergunta(String usuarioId, String texto) {}
+}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Quarkus LangChain4j**, considera una aplicación Java que necesita integrar el comportamiento sin acoplar la implementación técnica al dominio.
+
+**Tarea:** Define interfaz, configuración, manejo de errores y test con una implementación sustituible.
+
+**Resultado verificable:** Ejecuta el test del módulo, el build configurado y la integración mínima; comprueba el contrato y los recursos liberados.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Poner una clave real en un `application.properties` commiteado en vez de `${VARIAVEL}` del entorno.
+- Omitir `@MemoryId` en una aplicación multiusuario y mezclar el historial de conversaciones.
+- Crear una tool que altera la base de datos sin autorización del usuario autenticado y sin auditoría.
+- Apuntar a un embedding store con una dimensión diferente a la del modelo de embedding configurado.
+- Ignorar el timeout y el retry del proveedor, trabando el hilo de la petición indefinidamente.
+- Asumir que native image funciona sin probar la reflexión y los recursos de la extensión en el build nativo.
+
+## De lo básico a lo avanzado
+
+### Básico
+
+- La extensión `quarkus-langchain4j-openai` (u otro provider) agrega IA declarativa a Quarkus vía CDI.
+- Una interfaz anotada con `@RegisterAiService` se convierte en un bean inyectable, sin implementarla a mano.
+- `@SystemMessage` define el papel y las reglas, `@UserMessage` define el prompt del usuario.
+- Configuración en `application.properties`: clave, modelo y temperatura.
+- Los métodos retornan `String`, POJO/record o `Multi<String>` para streaming.
+
+```properties
+quarkus.langchain4j.openai.api-key=${OPENAI_API_KEY}
+quarkus.langchain4j.openai.chat-model.model-name=gpt-4o-mini
+quarkus.langchain4j.openai.chat-model.temperature=0.2
+```
+
+```java
+@RegisterAiService
+public interface Assistente {
+    @SystemMessage("Eres un atendente objetivo. Responde en es-ES.")
+    String responder(@UserMessage String pergunta);
+}
+// uso: @Inject Assistente assistente; assistente.responder("¿Cuál es el plazo?");
+```
+
+### Intermedio
+
+- Salida estructurada: retornar un `record` genera un schema y hace parse/validación automática.
+- `@Tool` expone métodos Java para que el modelo los llame (function calling), p. ej.: consultar un pedido.
+- Memoria de conversación con `@MemoryId` y `ChatMemoryProvider` por sesión/usuario.
+- RAG: `EmbeddingStore` (pgvector, Redis, Infinispan) + documentos vía `DocumentIngestor`.
+- Guardrails con `@InputGuardrails` y `@OutputGuardrails` para validar entrada/salida.
+- Fallback y timeout del provider con SmallRye Fault Tolerance (`@Timeout`, `@Retry`).
+
+```java
+public record Resumo(String titulo, List<String> pontos, int sentimento) {}
+
+@RegisterAiService
+public interface Analisador {
+    @SystemMessage("Extrae título, puntos principales y sentimiento de -1 a 1.")
+    @UserMessage("Analiza: {texto}")
+    Resumo analisar(String texto);
+}
+
+@ApplicationScoped
+public class PedidoTools {
+    @Tool("Consulta el estado de un pedido por el id")
+    String statusPedido(long id) { return "Pedido " + id + ": enviado"; }
+}
+```
+
+### Avanzado
+
+- RAG avanzado: chunking, reranking, filtros por metadatos y `RetrievalAugmentor` personalizado.
+- Agentes y workflows con LangGraph4j / patrón ReAct, planificación y llamadas encadenadas de tools.
+- Observabilidad: métricas de tokens, tracing OpenTelemetry y logs de prompt sin filtrar PII.
+- Evaluación (evals): datasets dorados, tests con modelo mock/WireMock y regresión de calidad.
+- Multimodelo: enrutamiento por costo/latencia, caché semántica y límites por tenant.
+- Seguridad: prompt injection, aislamiento de tools, aprobación humana para acciones destructivas.
+
+```java
+@RegisterAiService(tools = PedidoTools.class)
+public interface Suporte {
+    @SystemMessage("Usa las herramientas antes de afirmar el estado de un pedido.")
+    String atender(@MemoryId String sessao, @UserMessage String msg);
+}
+// Un RetrievalAugmentor personalizado inyecta fragmentos del EmbeddingStore
+// filtrando por tenant antes de la llamada al modelo.
+```
+
+## Checklist de producción y entrevista
+
+- [ ] Mostrar un AI Service inyectado vía CDI y configurado solo por properties
+- [ ] Separar la memoria por usuario y definir la expiración de la conversación
+- [ ] Conectar RAG con fuente citable y reindexación planificada
+- [ ] Proteger el endpoint del asistente con autenticación y rate limit
+- [ ] Medir tokens, costo por petición y latencia del proveedor
+- [ ] Probar con un modelo fake/mock y con preguntas de evaluación fijas

@@ -1,0 +1,175 @@
+---
+title: "Tailwind CSS"
+slug: "tailwind-css"
+locale: "es"
+category: "Frontend"
+level: "Principiante"
+description: "Utility-first con tokens, variantes y dark mode sin CSS muerto ni guerras de especificidad."
+tags: [tailwind, css, design-system]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+Tailwind compone estilos con clases utilitarias de responsabilidad única, generando solo el CSS usado a partir del escaneo de los archivos. Brilla con un design system y prototipado rápido, manteniendo la decisión visual en el markup. No es para construir nombres de clase dinámicamente ni para esconder todo en @apply recreando CSS semántico con otro nombre.
+
+## Conceptos que pide el mercado
+
+- **Utility-first**: flex, items-center, gap-4 describen el layout en el HTML; sin inventar un nombre de clase para cada caja.
+
+- **Tokens y tema (v4)**: @theme define --color-marca y --font-sans generando utilidades como bg-marca y font-sans.
+
+- **Variantes**: hover:, focus-visible:, md:, dark: y group-hover: componen estado y breakpoint sin media queries manuales.
+
+- **Responsivo mobile-first**: La clase sin prefijo vale para el móvil; md: y lg: sobrescriben hacia arriba.
+
+- **Valores arbitrarios**: w-[37rem] y grid-cols-[200px_1fr] escapan de la escala puntualmente; el uso frecuente pide un token.
+
+- **Preflight**: Reset opinativo que pone margin a cero y convierte la imagen en block; sabe que existe al depurar.
+
+- **Composición y conflicto**: p-4 y p-2 juntos: vence el orden en el CSS generado, no en class; tailwind-merge lo resuelve en componentes.
+
+- **Container queries**: @container en el padre y @md: en el hijo adaptan el componente al espacio, no al viewport.
+
+- **Extracción de componentes**: Si repetiste un botón 5 veces, extrae un componente React/Vue, no una clase CSS gigante.
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| `flex items-center justify-between gap-4` | Fila flexible espaciada, estándar de header/card |
+| `grid gap-4 sm:grid-cols-2 lg:grid-cols-3` | Rejilla responsiva por breakpoint |
+| `hover:bg-blue-700 focus-visible:ring-2` | Estado interactivo con foco visible en el teclado |
+| `dark:bg-gray-900 dark:text-gray-100` | Tema oscuro por variante |
+| `group e group-hover:opacity-100` | El hijo reacciona al hover del padre |
+| `text-sm text-gray-500 truncate` | Texto secundario cortado con puntos suspensivos |
+| `@import "tailwindcss";` | Entrada de Tailwind v4 en el CSS |
+| `@theme { --color-marca-600: #2563eb; }` | Token que se convierte en bg-marca-600, text-marca-600, etc. |
+
+## Ejemplos
+
+```html
+<article class="group overflow-hidden rounded-2xl border border-gray-200
+                bg-white shadow-sm transition hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
+  <img class="aspect-video w-full object-cover" src="/teclado.jpg"
+       alt="Teclado mecánico negro sobre una mesa">
+  <div class="space-y-2 p-4">
+    <h3 class="font-semibold text-gray-900 dark:text-white">Teclado mecánico</h3>
+    <p class="line-clamp-2 text-sm text-gray-500">Switch silencioso y layout ABNT2.</p>
+    <button class="w-full rounded-lg bg-marca-600 px-4 py-2 font-medium text-white
+                   hover:bg-marca-700 focus-visible:outline-none focus-visible:ring-2
+                   focus-visible:ring-marca-600 focus-visible:ring-offset-2">
+      Añadir al carrito
+    </button>
+  </div>
+</article>
+```
+
+```css
+@import "tailwindcss";
+
+@theme {
+  --color-marca-600: oklch(0.55 0.2 260);
+  --color-marca-700: oklch(0.48 0.2 260);
+  --font-sans: "Inter", system-ui, sans-serif;
+  --radius-card: 1rem;
+}
+
+/* Utilidad propia solo cuando se repite y no cabe en un componente */
+@utility texto-equilibrado {
+  text-wrap: balance;
+}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Tailwind CSS**, considera una pantalla que necesita implementar el comportamiento con estado de carga, éxito, vacío y error.
+
+**Tarea:** Define el estado inicial, la interacción del usuario y la actualización de la interfaz con datos reales o mocks controlados.
+
+**Resultado verificable:** Prueba el camino feliz, una entrada vacía y un fallo; confirma el teclado, la responsividad y la ausencia de avisos en la consola.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Construir una clase con template string (`bg-${cor}-500`): el escaneo no la ve y el CSS no se genera; mapea un objeto completo.
+- Usar @apply en todo y volver al CSS semántico, perdiendo la ventaja de la utilidad.
+- Conflicto p-4 p-2 pensando que vence la última en el HTML; vence el orden en la hoja generada.
+- Olvidar focus-visible y dejar la navegación por teclado invisible.
+- Valor arbitrario para todo en vez de extender el tema con un token reutilizable.
+- dark: sin configurar la estrategia de clase cuando el producto tiene alternancia manual de tema.
+
+## De lo básico a lo avanzado
+
+### Básico
+
+- **Utility-first**: clases pequeñas como `flex`, `p-4`, `text-sm` y `rounded-lg` componen el layout en el HTML.
+
+- **Espaciado y color**: escala consistente de `m-`, `p-`, `gap-` y paleta como `bg-slate-900`/`text-white`.
+
+- **Flex y grid**: `flex items-center justify-between` y `grid grid-cols-3 gap-4` resuelven la mayoría de los layouts.
+
+- **Estados**: los prefijos `hover:`, `focus:` y `disabled:` aplican estilos por interacción.
+
+- **Responsivo**: los prefijos `sm:`, `md:` y `lg:` son mobile-first, válidos desde ese tamaño hacia arriba.
+
+```html
+<article class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+  <h2 class="text-lg font-semibold text-slate-900">Plan Pro</h2>
+  <p class="mt-2 text-sm text-slate-600">Para equipos en crecimiento.</p>
+  <button class="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+    Suscribirse
+  </button>
+</article>
+```
+
+### Intermedio
+
+- **Componentización**: extraer componentes en el framework en vez de repetir largas listas de clases.
+
+- **Dark mode**: variante `dark:` combinada con estrategia de clase, según la configuración de la versión.
+
+- **Personalización del tema**: colores, fuentes y breakpoints propios vía CSS/configuración del proyecto.
+
+- **Group y peer**: `group-hover:` y `peer-checked:` estilizan elementos según el estado de otro elemento.
+
+- **Accesibilidad**: `sr-only`, foco visible y contraste suficiente no son opcionales.
+
+```html
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="group rounded-xl border p-4 transition hover:-translate-y-1 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+    <p class="text-sm text-slate-500">Ingresos</p>
+    <p class="mt-1 text-2xl font-bold group-hover:text-blue-600">R$ 12,4 mil</p>
+  </div>
+</div>
+```
+
+### Avanzado
+
+- **Design tokens**: mapear colores/espaciados semánticos para mantener consistencia entre productos.
+
+- **Valores arbitrarios con criterio**: `w-[37rem]` resuelve una excepción puntual, pero el exceso indica falta de token.
+
+- **Rendimiento**: garantizar purge/content correcto para un CSS final pequeño y evitar clases construidas dinámicamente.
+
+- **Animaciones**: `transition`, `animate-` personalizado y respeto a `motion-reduce:`.
+
+- **Plugins y variantes**: crear variantes utilitarias propias cuando el patrón se repite en el sistema de diseño.
+
+```html
+<button class="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 font-medium text-white transition motion-reduce:transition-none hover:bg-emerald-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50">
+  <span class="size-2 animate-pulse rounded-full bg-white"></span>
+  Guardar cambios
+</button>
+```
+
+## Checklist de producción y entrevista
+
+- [ ] Tokens de color, fuente y radio definidos en el tema, sin hex suelto en el markup
+- [ ] Ninguna clase construida dinámicamente por concatenación
+- [ ] Estados hover, focus-visible, disabled y dark en componentes interactivos
+- [ ] Layout comprobado primero en móvil, después sm/md/lg
+- [ ] Componente extraído cuando el patrón de clases se repite
+- [ ] Build generando CSS ligero y sin clases inexistentes (lint de Tailwind)

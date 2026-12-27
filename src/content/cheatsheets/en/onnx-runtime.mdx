@@ -1,0 +1,145 @@
+---
+title: "ONNX Runtime"
+slug: "onnx-runtime"
+locale: "en"
+category: "Python & AI/ML"
+level: "Advanced"
+description: "Portable inference of ONNX models with CPU, CUDA, and TensorRT providers."
+tags: [onnx, inferência, cuda, deploy]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+ONNX Runtime runs a model exported from PyTorch/TF/sklearn with graph optimization and providers per hardware. Use it for CPU/GPU serving, edge, and decoupling training from inference. Do not use it if the model uses an unsupported custom operator or if you are still iterating on the architecture; train in the original framework.
+
+## Concepts the market asks for
+- **ONNX export**: compatible opset, `input_names/output_names`, `dynamic_axes` for variable batch, and a representative example.
+- **InferenceSession**: loads the optimized graph; creating a session is expensive, reuse one per process/model.
+- **Providers**: `CPUExecutionProvider`, `CUDAExecutionProvider`, `TensorRTExecutionProvider`, CoreML/DirectML; order is priority.
+- **Inputs/outputs**: `session.get_inputs()` exposes name, shape with dynamic `None`, and type `tensor(float)`.
+- **Pre/post-processing outside the graph**: resize, NCHW normalization, softmax/NMS need to replicate training exactly.
+- **SessionOptions**: `graph_optimization_level`, `intra_op_num_threads`, `inter_op_num_threads`, and execution mode.
+- **Quantization**: dynamic for MatMul/Gemm, static int8 with calibration; measure accuracy and latency, CPU does not always win.
+- **IO Binding**: avoids CPU-GPU copies by reusing buffers in high-throughput CUDA inference.
+- **ORT format and ORT Mobile**: a reduced model for a lean runtime on the edge.
+- **Numerical validation**: compare ONNX output vs the framework with `np.allclose` and a tolerance per dtype.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `ort.InferenceSession("m.onnx", providers=[...])` | Creates an inference session |
+| `session.get_providers()` | Providers actually active |
+| `session.run(None, {nome: array})` | Runs and returns all outputs |
+| `ort.get_available_providers()` | Providers installed in the package |
+| `pip install onnxruntime-gpu` | Build with CUDA/TensorRT |
+| `python -m onnxruntime.tools.symbolic_shape_infer` | Infers symbolic shapes |
+| `quantize_dynamic(...)` | Dynamic weight quantization |
+
+## Examples
+```python
+import torch
+# model.eval()
+torch.onnx.export(
+    model, torch.randn(1, 3, 224, 224), "modelo.onnx",
+    input_names=["input"], output_names=["logits"],
+    dynamic_axes={"input": {0: "batch"}, "logits": {0: "batch"}},
+    opset_version=17,
+)
+```
+
+```python
+import numpy as np, onnxruntime as ort
+
+opts = ort.SessionOptions()
+opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+session = ort.InferenceSession(
+    "modelo.onnx", sess_options=opts,
+    providers=["CUDAExecutionProvider", "CPUExecutionProvider"],
+)
+print(session.get_providers())
+x = np.random.randn(2, 3, 224, 224).astype(np.float32)
+logits = session.run(None, {"input": x})[0]
+print(logits.shape)
+```
+
+## Complete real-world example
+
+**Scenario:** In **ONNX Runtime**, consider a data flow that needs to produce a repeatable, detectable result in normal and edge cases.
+
+**Task:** Separate input, processing, and output; validate types and handle missing files or models with a clear error.
+
+**Verifiable result:** Run the normal case and at least one edge case; record dependencies, the command used, and the output shape.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+- Installing CPU `onnxruntime` and expecting CUDA; a missing provider silently falls back to CPU if listed together.
+- A `float64` array or NHWC layout when the graph expects `float32` NCHW.
+- Exporting in training mode, with Dropout/BatchNorm updating statistics.
+- A fixed batch of 1 in the export and the API failing when it receives a larger batch.
+- Quantizing without validating the final metric and degrading a rare class.
+
+## From basics to advanced
+
+### Basic
+- ONNX is an open format for ML models; ONNX Runtime runs that model on several platforms.
+- You train in PyTorch or TensorFlow, export to `.onnx`, and infer without the training framework.
+- Concepts: `InferenceSession` loads the model, inputs and outputs have a name, type, and shape.
+- Execution providers: CPU, CUDA, DirectML, CoreML, and other accelerators.
+- Install with `pip install onnxruntime` or `onnxruntime-gpu` for an NVIDIA GPU.
+```python
+import onnxruntime as ort
+import numpy as np
+
+sessao = ort.InferenceSession("modelo.onnx", providers=["CPUExecutionProvider"])
+print([(i.name, i.shape, i.type) for i in sessao.get_inputs()])
+
+entrada = np.random.randn(1, 3, 224, 224).astype(np.float32)
+saidas = sessao.run(None, {sessao.get_inputs()[0].name: entrada})
+print(saidas[0].shape)
+```
+
+### Intermediate
+- Export from PyTorch with `torch.onnx.export`, defining `input_names`, `output_names`, and `dynamic_axes` for a variable batch.
+- Pre- and post-processing outside the model: normalization, resize, and softmax must match training.
+- `SessionOptions` controls intra- and inter-operation threads, graph optimization, and logging.
+- Validate parity: compare ONNX output with the framework's using a numerical tolerance.
+- Dynamic and static quantization to reduce size and speed up CPU, measuring accuracy loss.
+```python
+import torch
+
+modelo.eval()
+exemplo = torch.randn(1, 3, 224, 224)
+torch.onnx.export(
+    modelo, exemplo, "modelo.onnx",
+    input_names=["imagem"], output_names=["logits"],
+    dynamic_axes={"imagem": {0: "batch"}, "logits": {0: "batch"}},
+    opset_version=17,
+)
+```
+
+### Advanced
+- Graph optimizations: operator fusion, constant folding, and provider-optimized formats.
+- Batched inference, IO Binding to avoid CPU-GPU copies, and sessions reused across requests.
+- Deployment: a server with FastAPI, the browser with ONNX Runtime Web (WASM/WebGPU), and mobile with ORT Mobile.
+- Large models: external weights, FP16/INT8 mixed precision, and attention to ops unsupported by a provider.
+- Observability: benchmarking with `onnxruntime_perf_test`, operator profiling, and fallback between providers.
+```javascript
+import * as ort from 'onnxruntime-node';
+
+const sessao = await ort.InferenceSession.create('modelo.onnx', {
+  executionProviders: ['cuda', 'cpu']
+});
+const tensor = new ort.Tensor('float32', new Float32Array(1 * 3 * 224 * 224), [1, 3, 224, 224]);
+const resultados = await sessao.run({ imagem: tensor });
+console.log(resultados.logits.dims);
+```
+
+## Production and interview checklist
+- [ ] I can export, inspect inputs, and validate against the original model
+- [ ] Active provider logged at startup, with no unwanted silent fallback
+- [ ] Session reused, threads sized, and warmup done
+- [ ] p50/p95 latency and throughput measured with a real batch
+- [ ] Pre-processing versioned together with the ONNX file
+- [ ] Opset and runtime version compatible in the deployment environment

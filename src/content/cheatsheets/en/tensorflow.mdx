@@ -1,0 +1,164 @@
+---
+title: "TensorFlow"
+slug: "tensorflow"
+locale: "en"
+category: "Python & AI/ML"
+level: "Advanced"
+description: "Keras, tf.data, GradientTape and SavedModel for training and serving."
+tags: [tensorflow, keras, deep-learning, serving]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+TensorFlow with Keras covers training, `tf.data`, SavedModel serving and TFLite for mobile/edge. Use it when the target is TF Serving, Android or a pipeline already in TF. Don't choose it by default for new research if the team and pretrained models are in PyTorch/Hugging Face.
+
+## Concepts the market asks for
+- **Keras Sequential/Functional/Subclassing**: Functional for multiple inputs/outputs, subclassing for a custom loop.
+- **tf.data**: `from_tensor_slices`, `shuffle`, `batch`, `prefetch(AUTOTUNE)`, `cache` and map with `num_parallel_calls`.
+- **Eager and tf.function**: eager is easy to debug; `@tf.function` compiles a graph and requires care with Python side effects.
+- **GradientTape**: custom training, GANs and custom losses; variables are watched automatically.
+- **Callbacks**: EarlyStopping, ModelCheckpoint, ReduceLROnPlateau and TensorBoard.
+- **Preprocessing as a layer**: `Rescaling`, `Normalization.adapt`, augmentation inside the model avoids train/serving divergence.
+- **Mixed precision**: `mixed_float16` on a compatible GPU, automatic loss scaling in Keras.
+- **SavedModel and signatures**: `model.export`/`tf.saved_model.save`, the `serving_default` signature with names and shapes.
+- **TFLite**: conversion, float16/int8 quantization with a representative dataset and latency testing on the device.
+- **DistributionStrategy**: MirroredStrategy multi-GPU and global batch/LR adjustment.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `tf.keras.Sequential([...])` | Linear stack of layers |
+| `model.compile(optimizer="adam", loss=..., metrics=[...])` | Configures training |
+| `model.fit(ds, validation_data=val, epochs=20, callbacks=[...])` | Trains with validation |
+| `ds.shuffle(1000).batch(32).prefetch(tf.data.AUTOTUNE)` | Efficient pipeline |
+| `model.evaluate(test_ds)` | Final metric without training |
+| `tf.config.list_physical_devices("GPU")` | Lists visible GPUs |
+| `converter = tf.lite.TFLiteConverter.from_saved_model(dir)` | Prepares TFLite |
+
+## Examples
+```python
+import tensorflow as tf
+
+model = tf.keras.Sequential([
+    tf.keras.layers.Input(shape=(28, 28, 1)),
+    tf.keras.layers.Rescaling(1.0 / 255),
+    tf.keras.layers.Conv2D(32, 3, activation="relu"),
+    tf.keras.layers.MaxPooling2D(),
+    tf.keras.layers.Flatten(),
+    tf.keras.layers.Dense(10),
+])
+model.compile(optimizer=tf.keras.optimizers.Adam(1e-3),
+              loss=tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True),
+              metrics=["accuracy"])
+# model.fit(train_ds, validation_data=val_ds, epochs=10)
+```
+
+```python
+@tf.function
+def passo(x, y):
+    with tf.GradientTape() as tape:
+        logits = model(x, training=True)
+        loss = tf.keras.losses.sparse_categorical_crossentropy(y, logits, from_logits=True)
+        loss = tf.reduce_mean(loss)
+    grads = tape.gradient(loss, model.trainable_variables)
+    optimizer.apply_gradients(zip(grads, model.trainable_variables))
+    return loss
+```
+
+## Complete real-world example
+
+**Scenario:** In **TensorFlow**, consider a data flow that needs to produce a repeatable, detectable result in normal and boundary cases.
+
+**Task:** Separate input, processing and output; validate types and handle missing files or models with a clear error.
+
+**Verifiable result:** Run the normal case and at least one boundary case; record dependencies, the command used and the output shape.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases and clearly state when there is not enough evidence.
+
+## Common pitfalls
+- Inconsistent `from_logits`: Dense with softmax + a loss expecting logits, or the opposite.
+- Normalizing images twice, in the dataset and in the Rescaling layer.
+- `shuffle` after `batch` or a buffer smaller than the dataset, generating biased epochs.
+- Converting to TFLite int8 without a representative dataset and losing accuracy without measuring it.
+- Using a Python operation inside `tf.function` expecting it to run on every call.
+
+## From basics to advanced
+
+### Basic
+- **Tensors**: multidimensional arrays with `shape` and `dtype`; operations follow broadcasting as in NumPy.
+- **Keras Sequential**: stack `Dense`, `Flatten` layers and activations for simple models.
+- **Compilation**: choose `optimizer`, `loss` and `metrics` according to classification or regression.
+- **Training**: `model.fit` with epochs, `batch_size` and a validation set to track generalization.
+- **Evaluation**: `model.evaluate` and `model.predict` on data never seen in training.
+
+```python
+import tensorflow as tf
+
+(x_train, y_train), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
+x_train, x_test = x_train / 255.0, x_test / 255.0
+
+model = tf.keras.Sequential([
+    tf.keras.layers.Flatten(input_shape=(28, 28)),
+    tf.keras.layers.Dense(128, activation="relu"),
+    tf.keras.layers.Dense(10),
+])
+model.compile(
+    optimizer="adam",
+    loss=tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True),
+    metrics=["accuracy"],
+)
+model.fit(x_train, y_train, epochs=5, validation_split=0.1)
+print(model.evaluate(x_test, y_test))
+```
+
+### Intermediate
+- **CNNs**: `Conv2D`, `MaxPooling2D` and data augmentation for images without memorizing the training set.
+- **Regularization**: `Dropout`, `BatchNormalization`, early stopping and checkpoints saving the best model.
+- **Data pipelines**: `tf.data.Dataset` with `shuffle`, `batch`, `prefetch` and cache so the GPU doesn't stall.
+- **Transfer learning**: reuse a pretrained network by freezing the base and training only the head.
+- **Callbacks**: `EarlyStopping`, `ModelCheckpoint` and `ReduceLROnPlateau` automate training decisions.
+
+```python
+model = tf.keras.Sequential([
+    tf.keras.layers.RandomFlip("horizontal", input_shape=(224, 224, 3)),
+    tf.keras.layers.Conv2D(32, 3, activation="relu"),
+    tf.keras.layers.MaxPooling2D(),
+    tf.keras.layers.Conv2D(64, 3, activation="relu"),
+    tf.keras.layers.GlobalAveragePooling2D(),
+    tf.keras.layers.Dropout(0.3),
+    tf.keras.layers.Dense(5, activation="softmax"),
+])
+model.compile(optimizer="adam", loss="sparse_categorical_crossentropy", metrics=["accuracy"])
+callbacks = [tf.keras.callbacks.EarlyStopping(patience=3, restore_best_weights=True)]
+# model.fit(train_ds, validation_data=val_ds, epochs=30, callbacks=callbacks)
+```
+
+### Advanced
+- **Functional API and subclassing**: models with multiple inputs/outputs and custom layers.
+- **Custom training**: `GradientTape` for custom losses, GANs and fine control of the optimization step.
+- **Distribution**: `tf.distribute.MirroredStrategy` and mixed precision to use hardware efficiently.
+- **Serving**: export a SavedModel, TensorFlow Serving or convert to TFLite/ONNX depending on the destination.
+- **Monitoring**: TensorBoard, drift detection and data/model versioning in production.
+
+```python
+model = tf.keras.Sequential([tf.keras.layers.Dense(1, input_shape=(3,))])
+optimizer = tf.keras.optimizers.Adam(0.01)
+
+@tf.function
+def train_step(x, y):
+    with tf.GradientTape() as tape:
+        pred = model(x, training=True)
+        loss = tf.reduce_mean(tf.square(y - pred))
+    grads = tape.gradient(loss, model.trainable_variables)
+    optimizer.apply_gradients(zip(grads, model.trainable_variables))
+    return loss
+```
+
+## Production and interview checklist
+- [ ] I can compare Sequential, Functional and GradientTape
+- [ ] tf.data pipeline with no CPU bottleneck measured in the profiler
+- [ ] Checkpoint of the best val, not just the last epoch
+- [ ] SavedModel tested with the same serving signature
+- [ ] TFLite validated for accuracy, size and latency on the device
+- [ ] Compatible, pinned TF/CUDA/cuDNN versions

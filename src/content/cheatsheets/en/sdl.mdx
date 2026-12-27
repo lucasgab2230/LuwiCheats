@@ -1,0 +1,174 @@
+---
+title: "SDL"
+slug: "sdl"
+locale: "en"
+category: "APIs & Tools"
+level: "Intermediate"
+description: "Classic SDL 1.2: surfaces, software blitting, and why to migrate to SDL2/SDL3."
+tags: [sdl, c, games, multimedia]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+The original SDL, the 1.2 line, is a cross-platform C library for surface-based video, audio, input, and timers, very present in emulators and legacy games. Use it to maintain old code or study the fundamentals of blitting and double buffering. Do not start a new project on it: without a modern accelerated renderer, multiple windows, and current support, SDL2 and especially SDL3 are the natural evolution.
+
+## Concepts the market asks for
+- **SDL 1.2 vs. SDL2 vs. SDL3**: 1.2 uses SDL_Surface and SDL_SetVideoMode; SDL2 switches to Window/Renderer/Texture; SDL3 modernizes the API, properties, and subsystems, keeping the cross-platform idea.
+- **Surface**: A block of pixels in memory with format, pitch, and pixels; drawing means copying/blitting a surface onto the screen.
+- **Blit**: SDL_BlitSurface copies a rectangle with format conversion and colorkey/alpha; the same format as the screen is faster.
+- **Double buffering**: SDL_DOUBLEBUF with SDL_Flip swaps buffers and avoids tearing/partial ripping in supported modes.
+- **Event**: SDL_PollEvent drains the keyboard, mouse, and SDL_QUIT queue; blocking while waiting for an event freezes the animation.
+- **Pixel format**: Bits per pixel, RGB masks, and SDL_MapRGB avoid assuming the machine's byte order.
+- **Audio callback**: SDL_OpenAudio with a callback on another thread; blocking or allocating heavily there causes crackling.
+- **Timer**: SDL_GetTicks in milliseconds and SDL_Delay limit FPS, but delay is not a precise physics clock.
+- **Init and quit**: SDL_Init per subsystem and SDL_Quit on exit; detailed errors come from SDL_GetError.
+- **License and porting**: LGPL in 1.2 requires care with linking; SDL2/SDL3 use zlib, simpler to distribute.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `SDL_Init(SDL_INIT_VIDEO)` | Starts the video subsystem |
+| `SDL_SetVideoMode(640, 480, 32, SDL_SWSURFACE)` | Creates the 1.2 screen surface |
+| `SDL_LoadBMP('sprite.bmp')` | Loads a BMP into a surface |
+| `SDL_BlitSurface(origem, NULL, tela, &destino)` | Copies pixels to the screen |
+| `SDL_Flip(tela)` | Presents the buffer, double buffering |
+| `SDL_PollEvent(&evento)` | Reads an event without blocking |
+| `SDL_MapRGB(formato, r, g, b)` | Converts a color to the surface format |
+| `SDL_FreeSurface(s) / SDL_Quit()` | Frees a surface / shuts down SDL |
+
+## Examples
+Minimal window and event loop in SDL 1.2.
+
+```c
+#include <SDL/SDL.h>
+
+int main(int argc, char **argv) {
+    if (SDL_Init(SDL_INIT_VIDEO) != 0) return 1;
+    SDL_Surface *tela = SDL_SetVideoMode(640, 480, 32,
+                                         SDL_SWSURFACE | SDL_DOUBLEBUF);
+    if (!tela) { SDL_Quit(); return 1; }
+
+    int rodando = 1;
+    while (rodando) {
+        SDL_Event e;
+        while (SDL_PollEvent(&e)) {
+            if (e.type == SDL_QUIT) rodando = 0;
+            if (e.type == SDL_KEYDOWN && e.key.keysym.sym == SDLK_ESCAPE)
+                rodando = 0;
+        }
+        SDL_FillRect(tela, NULL, SDL_MapRGB(tela->format, 20, 24, 40));
+        SDL_Flip(tela);
+        SDL_Delay(16);
+    }
+    SDL_Quit();
+    return 0;
+}
+```
+
+BMP sprite with a transparent colorkey and conversion to the screen format.
+
+```c
+SDL_Surface *tmp = SDL_LoadBMP("nave.bmp");
+SDL_Surface *nave = SDL_DisplayFormat(tmp); /* same format as the screen */
+SDL_FreeSurface(tmp);
+
+Uint32 chave = SDL_MapRGB(nave->format, 255, 0, 255); /* magenta */
+SDL_SetColorKey(nave, SDL_SRCCOLORKEY, chave);
+
+SDL_Rect destino = { 100, 80, 0, 0 }; /* width/height come from the source */
+SDL_BlitSurface(nave, NULL, tela, &destino);
+SDL_Flip(tela);
+/* on shutdown: SDL_FreeSurface(nave); */
+```
+
+## Complete real-world example
+
+**Scenario:** In **SDL**, consider an integration that needs to exchange data with an external system in a predictable way.
+
+**Task:** Define the method, URL, headers, payload, authentication, timeout, and expected response.
+
+**Verifiable result:** Test success, 4xx, 5xx, and timeout with mocks or a controlled environment; validate the status and format before using the result.
+
+**Completion criteria:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+- Starting a new project on SDL 1.2 and losing acceleration, modern gamepads, and current maintenance.
+- Blitting a surface in a different format from the screen every frame and paying per-pixel conversion.
+- Forgetting SDL_Flip/SDL_UpdateRect and thinking you drew something because you called Blit.
+- Accessing pixels while ignoring pitch, which can be larger than width times bytes per pixel.
+- Not draining all events per frame and accumulating keyboard lag.
+- Leaking a surface loaded in a loop or manually freeing the screen surface.
+
+## From basics to advanced
+
+### Basic
+- SDL (Simple DirectMedia Layer) is a cross-platform C library for windows, input, audio, and 2D graphics
+- Initialize subsystems with `SDL_Init` and always finish with `SDL_Quit`
+- A window with `SDL_CreateWindow` and a renderer with `SDL_CreateRenderer`
+- Main loop: process events (`SDL_PollEvent`), update, draw, present (`SDL_RenderPresent`)
+- Compile by linking the lib: `gcc main.c -lSDL2` (or SDL3 depending on the installed version)
+
+```c
+#include <SDL2/SDL.h>
+
+int main(void) {
+    SDL_Init(SDL_INIT_VIDEO);
+    SDL_Window *win = SDL_CreateWindow("Hello", 100, 100, 640, 480, 0);
+    SDL_Renderer *ren = SDL_CreateRenderer(win, -1, SDL_RENDERER_ACCELERATED);
+    int rodando = 1;
+    while (rodando) {
+        SDL_Event e;
+        while (SDL_PollEvent(&e))
+            if (e.type == SDL_QUIT) rodando = 0;
+        SDL_SetRenderDrawColor(ren, 30, 30, 60, 255);
+        SDL_RenderClear(ren);
+        SDL_RenderPresent(ren);
+    }
+    SDL_DestroyRenderer(ren);
+    SDL_DestroyWindow(win);
+    SDL_Quit();
+    return 0;
+}
+```
+
+### Intermediate
+- Textures: `SDL_LoadBMP` or SDL_image (`IMG_LoadTexture`), destination with `SDL_Rect`
+- Keyboard/mouse/gamepad: `SDL_GetKeyboardState`, button events, and `SDL_GameController`
+- Time and FPS: `SDL_GetTicks`, delta time, and vsync with `SDL_RENDERER_PRESENTVSYNC`
+- Audio with SDL_mixer (`Mix_OpenAudio`, `Mix_PlayMusic`) and text with SDL_ttf
+- AABB collision with `SDL_HasIntersection` and a camera offsetting world coordinates
+
+```c
+// movement with delta time (loop excerpt)
+Uint32 agora = SDL_GetTicks();
+float dt = (agora - anterior) / 1000.0f;
+anterior = agora;
+const Uint8 *teclas = SDL_GetKeyboardState(NULL);
+if (teclas[SDL_SCANCODE_RIGHT]) x += 200.0f * dt;
+if (teclas[SDL_SCANCODE_LEFT])  x -= 200.0f * dt;
+SDL_Rect destino = {(int)x, (int)y, 64, 64};
+SDL_RenderCopy(ren, textura, NULL, &destino);
+```
+
+### Advanced
+- SDL3: revised API (properties, simplified `SDL_CreateWindow`, GPU API) — check the project's version
+- Batched accelerated rendering, sprite atlases, and render targets (`SDL_SetRenderTarget`)
+- Integration with OpenGL/Vulkan: context via SDL and buffer swapping
+- Portability: DPI scaling (`SDL_RenderSetLogicalSize`), fullscreen, and multiple monitors
+- Game architecture: entities/components, a scene state machine, and asynchronous assets
+
+```c
+// fixed logical resolution: automatic scaling on any window
+SDL_RenderSetLogicalSize(ren, 1280, 720);
+SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
+// draw in 1280x720 coordinates; SDL handles the bars/scaling
+```
+
+## Production and interview checklist
+- [ ] New project assessed on SDL2/SDL3 before using legacy 1.2
+- [ ] Sprite converted once to the screen format
+- [ ] Loop drains events, limits FPS, and handles SDL_QUIT/Escape
+- [ ] Every owned surface freed and SDL_Quit called
+- [ ] SDL_Init and SetVideoMode errors checked with SDL_GetError
+- [ ] The 1.2 LGPL license considered in distribution

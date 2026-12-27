@@ -1,0 +1,182 @@
+---
+title: "Django"
+slug: "django"
+locale: "en"
+category: "Python & AI/ML"
+level: "Intermediate"
+description: "Full-stack framework with ORM, admin, migrations, and DRF for web products."
+tags: [django, orm, drf, backend]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+Django delivers ORM, authentication, admin, migrations, and security ready to go for web products with CRUD and business rules. Use it when speed and convention matter more than total freedom. Do not use it for a minimal high-performance microservice or a pure realtime API; FastAPI/Go can be leaner.
+
+## Concepts the market asks for
+
+- **MVT and apps**: Model, View, Template; split by domain (`accounts`, `billing`), not by a giant technical layer.
+- **ORM and lazy QuerySet**: the query only runs when iterating, `len()`, `list()`, or slicing; chaining `filter/exclude/annotate` builds SQL.
+- **select_related vs prefetch_related**: join for FK/O2O; extra queries + cache for M2M and reverse FK, avoiding N+1.
+- **Migrations**: `makemigrations` generates, `migrate` applies; a data migration with `RunPython` must be reversible or documented.
+- **Admin**: `ModelAdmin`, `list_display`, `search_fields`, `readonly_fields`, and actions; the admin is not the end customer's panel.
+- **DRF**: Serializer validates input and serializes output, ViewSet + Router generates routes, `permission_classes` controls access.
+- **Auth and permissions**: `User`, groups, `permission_required`, `IsAuthenticated`, and object checks against IDOR.
+- **Middleware and signals**: middleware for cross-cutting request/response; a signal only when the decoupling is worth the debugging cost.
+- **Settings per environment**: `DEBUG=False` in production, `ALLOWED_HOSTS`, secrets via environment variable, and database via `DATABASE_URL`.
+- **Transactions**: `transaction.atomic`, `select_for_update` for balance/stock, and `F()` for atomic increment in the database.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| `python manage.py runserver` | Development server |
+| `python manage.py makemigrations && migrate` | Creates and applies migrations |
+| `python manage.py createsuperuser` | Admin user |
+| `Pedido.objects.filter(status="pago").annotate(total=Sum("itens__preco"))` | Aggregation in SQL |
+| `get_object_or_404(Pedido, pk=pk, dono=request.user)` | 404 without leaking someone else's object |
+| `python manage.py shell` | Shell with settings loaded |
+| `pytest --ds=config.settings` / `manage.py test` | Django tests |
+
+## Examples
+
+```python
+from django.db import models
+
+class Pedido(models.Model):
+    dono = models.ForeignKey("auth.User", on_delete=models.CASCADE, related_name="pedidos")
+    status = models.CharField(max_length=20, default="aberto", db_index=True)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-criado_em"]
+```
+
+```python
+from rest_framework import serializers, viewsets, permissions
+from .models import Pedido
+
+class PedidoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Pedido
+        fields = ["id", "status", "criado_em"]
+        read_only_fields = ["id", "criado_em"]
+
+class PedidoViewSet(viewsets.ModelViewSet):
+    serializer_class = PedidoSerializer
+    permission_classes = [permissions.IsAuthenticated]
+    def get_queryset(self):
+        return Pedido.objects.filter(dono=self.request.user).select_related("dono")
+```
+
+## Complete real-world example
+
+**Scenario:** In **Django**, consider a data flow that needs to produce a repeatable, detectable result in normal and edge cases.
+
+**Task:** Separate input, processing, and output; validate types and handle missing files or models with a clear error.
+
+**Verifiable result:** Run the normal case and at least one edge case; record dependencies, the command used, and the output format.
+
+**Completion criterion:** the solution must be reproducible by another person, use explicit data or cases, and clearly report when there is not enough evidence.
+
+## Common pitfalls
+
+- N+1: accessing `pedido.dono.nome` in a loop without `select_related`; confirm with `django-debug-toolbar` or `assertNumQueries`.
+- Editing a migration already applied in production instead of creating a new one.
+- A serializer accepting `dono` from the client and allowing creating an order for another user.
+- `DEBUG=True`, `SECRET_KEY` in Git, or `ALLOWED_HOSTS=["*"]` in production.
+- Heavy rules in `save()` and signals, hard to test and reuse; prefer a service function.
+
+## From basics to advanced
+
+### Beginner
+
+- A project contains apps; each app concentrates the models, views, urls, and templates of a domain
+- `makemigrations` generates migrations from the models and `migrate` applies them to the database
+- The ORM uses lazy QuerySets, evaluated only when iterated or converted to a list
+- `path()` connects a URL to a view; name routes with `name` to use `reverse()`
+- The admin is generated from the registered models
+- `DEBUG=True` only in development, never in production
+
+```python
+# models.py
+from django.db import models
+
+class Produto(models.Model):
+    nome = models.CharField(max_length=120)
+    preco = models.DecimalField(max_digits=10, decimal_places=2)
+    ativo = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.nome
+
+# views.py
+from django.http import JsonResponse
+from .models import Produto
+
+def lista(request):
+    qs = Produto.objects.filter(ativo=True).order_by("nome")
+    return JsonResponse(list(qs.values("id", "nome", "preco")), safe=False)
+```
+
+### Intermediate
+
+- Class-based views and generic views reduce repetition in CRUDs
+- Forms and ModelForms validate input and save with `is_valid()` and `save()`
+- `select_related` avoids N+1 on FK and `prefetch_related` on reverse relations and M2M
+- Authentication uses `login_required`, permissions, and groups
+- Settings per environment with environment variables, with no secret in the code
+- Tests with `TestCase` and the client simulate requests without spinning up a server
+
+```python
+from django.db.models import Count
+from .models import Pedido
+
+# One query with join and aggregation, without N+1
+clientes = (
+    Pedido.objects
+    .select_related("cliente")
+    .values("cliente__nome")
+    .annotate(total=Count("id"))
+    .order_by("-total")
+)
+for c in clientes:
+    print(c["cliente__nome"], c["total"])
+```
+
+### Advanced
+
+- Django REST Framework adds serializers, viewsets, JWT authentication, and throttling
+- Celery with Redis processes asynchronous and scheduled tasks outside the request
+- Cache with Redis in a view, template fragment, or QuerySet reduces database load
+- Transactions with `transaction.atomic` and `select_for_update` avoid race conditions
+- Deploy with Gunicorn or Uvicorn behind Nginx, `collectstatic`, and HTTPS
+- Composite indexes and `EXPLAIN` solve slow queries before scaling hardware
+
+```python
+from django.db import transaction
+from .models import Conta
+
+@transaction.atomic
+def transferir(origem_id, destino_id, valor):
+    contas = Conta.objects.select_for_update().filter(
+        id__in=[origem_id, destino_id]
+    ).order_by("id")
+    origem, destino = contas[0], contas[1]
+    if origem.saldo < valor:
+        raise ValueError("insufficient balance")
+    origem.saldo -= valor
+    destino.saldo += valor
+    origem.save(update_fields=["saldo"])
+    destino.save(update_fields=["saldo"])
+```
+
+## Production and interview checklist
+
+- [ ] I can explain lazy QuerySet, N+1, and when to use `annotate` vs Python
+- [ ] Gunicorn/Uvicorn behind a proxy, static files with WhiteNoise or CDN, and media separate
+- [ ] Migrations reviewed, backup and rollback plan tested
+- [ ] Object-level permission tested, not only login
+- [ ] Cache, Celery queue, and indexes measured before optimizing in the dark
+- [ ] Healthcheck, logs, and Sentry configured

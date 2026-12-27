@@ -1,0 +1,199 @@
+---
+title: "Podman"
+slug: "podman"
+locale: "en"
+category: "DevOps & Cloud"
+level: "Intermediate"
+description: "Daemonless, rootless containers with pods and systemd integration, compatible with Docker commands."
+tags: [podman, containers, rootless]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+Use Podman when you want containers without a central daemon running as root: each container is a child process of whoever invoked it, which is great for Linux servers and environments that require rootless operation. The CLI mimics Docker's, so `alias docker=podman` works for the basics. Do not expect full compatibility with Swarm, and Compose works via podman-compose or an external provider, with differences.
+
+## Concepts the market asks for
+- **Daemonless**: there is no central service; if Podman exits, the container keeps running as a system process.
+
+- **Rootless**: runs without root using a user namespace; root inside the container is your regular user outside it.
+
+- **UID mapping**: ranges in `/etc/subuid` and `/etc/subgid` give the container fake IDs; a file created in a volume may end up with a strange owner.
+
+- **Pod**: a group of containers that share networking and namespaces, the same concept as in Kubernetes; there is an infra container holding the network.
+
+- **Quadlet**: a `.container` file that systemd turns into a service, the modern way to start a container at boot.
+
+- **Kubernetes compatibility**: `podman generate kube` exports YAML and `podman play kube` starts from it.
+
+- **Compatible socket**: `podman system service` exposes an API similar to Docker's for tools that expect the socket.
+
+- **SELinux and :Z**: on Fedora/RHEL, a volume needs `:Z` or `:z` so the container can read the mounted folder.
+
+- **Auto-update**: a container with an auto-update label can be updated by the systemd timer when the image changes in the registry.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `podman run -d --name app -p 8080:3000 app:1.0` | Starts a container, just like Docker |
+| `podman ps -a` and `podman logs -f app` | Lists containers and follows the log |
+| `podman build -t app:1.0 .` | Builds from a Dockerfile or Containerfile |
+| `podman pod create --name stack -p 8080:80` | Creates a pod publishing the group's port |
+| `podman run -d --pod stack nginx:alpine` | Adds a container inside the pod |
+| `podman generate kube stack > stack.yaml` | Exports the pod as Kubernetes YAML |
+| `podman play kube stack.yaml` | Starts containers from the YAML |
+| `podman unshare cat /proc/self/uid_map` | Shows the rootless user mapping |
+| `podman system prune` | Cleans up stopped images and containers |
+
+## Examples
+Rootless with a volume and a port above 1024:
+
+```bash
+podman run -d --name db \
+  -e POSTGRES_PASSWORD=dev123 \
+  -v pgdata:/var/lib/postgresql/data:Z \
+  -p 127.0.0.1:5432:5432 \
+  docker.io/library/postgres:16-alpine
+podman ps
+podman exec -it db psql -U postgres -c "select 1;"
+```
+
+Pod with an app and a sidecar sharing localhost:
+
+```bash
+podman pod create --name stack -p 8080:3000
+podman run -d --pod stack --name app app:1.0
+podman run -d --pod stack --name cache redis:7-alpine
+# inside the pod, the app talks to the cache at localhost:6379
+podman pod ps
+```
+
+Quadlet for systemd to manage the service:
+
+```ini
+# ~/.config/containers/systemd/app.container
+[Unit]
+Description=My app
+After=network-online.target
+
+[Container]
+Image=registry.empresa.com/app:1.0
+PublishPort=8080:3000
+Environment=NODE_ENV=production
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
+```
+
+```bash
+systemctl --user daemon-reload
+systemctl --user start app
+loginctl enable-linger $USER
+```
+
+## Complete real-world example
+
+**Scenario:** In **Podman**, consider a service that needs to be packaged, run, and diagnosed in an isolated environment.
+
+**Task:** Define configuration, ports, dependencies, restart policy, and a health check with the least privilege possible.
+
+**Verifiable result:** Build it, bring up the environment, run a functional request, and review logs, status, and resource cleanup.
+
+**Completion criteria:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+- Trying to publish port 80 as rootless without adjustment: ports below 1024 are privileged; use 8080 behind a proxy or adjust sysctl.
+- A volume without `:Z` on a system with SELinux: the container starts and cannot read files, a confusing permission error.
+- A user service dies on logout: `loginctl enable-linger` is missing so systemd keeps it running.
+- Assuming every Docker command exists identically: Swarm does not exist and some networking and build flags differ.
+- A short image name without a registry under strict configuration: use the full name, e.g. `docker.io/library/nginx`.
+- A file created by the rootless container with a mapped owner: touching it outside the container requires `podman unshare`.
+
+## From basics to advanced
+
+### Basic
+- Compatible with Docker commands: `podman run`, `podman ps`, and `podman images`
+
+- No central daemon; each command is a regular user process
+
+- Rootless mode runs containers without root privilege on the host
+
+- Images come from registries such as Docker Hub, Quay, and GHCR with `podman pull`
+
+- Ports with `-p`, volumes with `-v`, and variables with `-e` when starting the container
+
+- `podman logs`, `podman exec`, and `podman stop` to inspect and shut down
+
+```bash
+podman pull docker.io/library/nginx:alpine
+podman run -d --name site -p 8080:80 -v ./html:/usr/share/nginx/html:ro nginx:alpine
+podman ps
+curl http://localhost:8080
+podman logs site
+```
+
+### Intermediate
+- A `Containerfile` describes the image in layers, just like a Dockerfile
+
+- A multi-stage build separates compilation from the lean final image
+
+- Pods group containers that share networking, as in Kubernetes
+
+- Dedicated networks with `podman network create` isolate services by DNS name
+
+- `podman generate kube` exports YAML and `podman play kube` starts from it
+
+- Secrets with `podman secret create` instead of plain-text variables
+
+```dockerfile
+FROM docker.io/library/node:22-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM docker.io/library/node:22-alpine
+WORKDIR /app
+COPY --from=build /app/dist ./dist
+USER node
+CMD ["node", "dist/index.js"]
+```
+
+### Advanced
+- Quadlets integrate containers with systemd through declarative `.container` files
+
+- Auto-update with the `io.containers.autoupdate` label and a systemd timer
+
+- Image signing and verification with sigstore and trust policies
+
+- SELinux and UID mapping with `--userns=keep-id` on rootless volumes
+
+- `podman machine` runs a lightweight Linux VM on macOS and Windows
+
+- Buildah and Skopeo complement it: building without a daemon and copying images between registries
+
+```ini
+# ~/.config/containers/systemd/site.container
+[Unit]
+Description=Static site
+
+[Container]
+Image=docker.io/library/nginx:alpine
+PublishPort=8080:80
+Volume=/srv/site:/usr/share/nginx/html:ro
+
+[Install]
+WantedBy=default.target
+```
+
+## Production and interview checklist
+- [ ] Rootless whenever possible and ports published only where needed
+- [ ] Quadlet with systemd for a service that starts at boot and restarts on its own
+- [ ] Linger enabled for a user service on a server
+- [ ] Volumes with the correct SELinux label on Fedora/RHEL
+- [ ] Image with a full name and version tag
+- [ ] Be able to explain daemonless, rootless, pods, and the difference from Docker

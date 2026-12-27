@@ -1,0 +1,246 @@
+---
+title: "Go"
+slug: "go"
+locale: "en"
+category: "Languages & Systems"
+level: "Intermediate"
+description: "Go for concurrent APIs and services with goroutines, channels, context, and a single binary."
+tags: [go, golang, back-end]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+Go is a compiled, typed language with a garbage collector, made for network services that are simple to operate: a single binary, easy cross-compilation, and cheap concurrency with goroutines. It is a standard choice for APIs, CLIs, infrastructure tools, and microservices that need predictable performance. It is not the best choice for graphical interfaces, data science ecosystems, or when the team needs very expressive abstractions and metaprogramming.
+
+## Concepts the market asks for
+
+- **Goroutines**: functions running concurrently with `go f()`, scheduled by the runtime; cheap, but they leak if they never finish.
+- **Channels**: communication between goroutines with `chan`, optional buffer, closing by the sender, and `select` to multiplex channels and timeouts.
+- **Context**: `context.Context` propagates cancellation, deadlines, and request values; every network and database call should receive it as the first parameter.
+- **Implicit interfaces**: a type satisfies an interface just by having the methods, without declaring it; small interfaces on the consumer side, like `io.Reader`.
+- **Generics**: type parameters with constraints since Go 1.18, useful in collections and helpers without falling back to `any` for everything.
+- **Error handling**: errors as returned values, `errors.Is` and `errors.As` to inspect them, and `fmt.Errorf` with `%w` to wrap context.
+- **Slices and maps**: a slice is a view over an array with len and cap; append may reallocate. A map is not safe for concurrent writes without a mutex or `sync.Map`.
+- **Modules**: `go.mod` and `go.sum` version dependencies; `go mod tidy` cleans up what is not used.
+- **Tests and race detector**: `go test` with table-driven tests, benchmarks, fuzzing, and `-race` to detect data races.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| `go run .` | Compiles and runs the current package |
+| `go build -o app .` | Generates the executable binary |
+| `go test ./... -race` | Runs tests for all packages detecting data races |
+| `go vet ./...` | Static analysis for common mistakes |
+| `gofmt -w .` | Formats the code in the official style |
+| `defer arquivo.Close()` | Schedules execution when leaving the function, in LIFO order |
+| `valor, ok := m[chave]` | Map read distinguishing absent from zero value |
+| `ctx, cancel := context.WithTimeout(ctx, 2*time.Second)` | Creates a context with a deadline and a cancel function |
+
+## Examples
+
+Concurrent worker with context and a results channel:
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"time"
+)
+
+func buscar(ctx context.Context, id int, out chan<- string) {
+	select {
+	case <-time.After(100 * time.Millisecond):
+		out <- fmt.Sprintf("item %d ready", id)
+	case <-ctx.Done():
+		out <- fmt.Sprintf("item %d canceled: %v", id, ctx.Err())
+	}
+}
+
+func main() {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+
+	resultados := make(chan string, 3)
+	for i := 1; i <= 3; i++ {
+		go buscar(ctx, i, resultados)
+	}
+	for i := 1; i <= 3; i++ {
+		fmt.Println(<-resultados)
+	}
+}
+```
+
+Generics with a constraint and a wrapped error:
+
+```go
+package main
+
+import (
+	"errors"
+	"fmt"
+)
+
+type Numero interface {
+	~int | ~float64
+}
+
+func Somar[T Numero](valores []T) T {
+	var total T
+	for _, v := range valores {
+		total += v
+	}
+	return total
+}
+
+var ErrNaoEncontrado = errors.New("not found")
+
+func buscarUsuario(id int) error {
+	return fmt.Errorf("find user %d: %w", id, ErrNaoEncontrado)
+}
+
+func main() {
+	fmt.Println(Somar([]int{1, 2, 3}))
+	fmt.Println(errors.Is(buscarUsuario(7), ErrNaoEncontrado))
+}
+```
+
+## Complete real-world example
+
+**Scenario:** In **Go**, consider a problem that needs to be solved with clear types and predictable behavior.
+
+**Task:** Implement the smallest program that receives known input, produces observable output, and handles the invalid case.
+
+**Verifiable result:** Compile or run it with the normal case and an edge case; check memory, types, errors, and expected output.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly report when there is not enough evidence.
+
+## Common pitfalls
+
+- Capturing the loop variable in a goroutine without passing it as a parameter in old versions; in Go 1.22+ the semantics changed, but legacy code still bites.
+- A leaked goroutine blocked sending on a channel with no reader, or forgetting to close a channel and hanging a `range`.
+- Ignoring the `cancel` from `WithTimeout` and `WithCancel`, leaking resources until the deadline expires.
+- Writing to a map from several goroutines without `sync.Mutex`, causing a concurrent write panic.
+- Returning a disguised nil interface: a nil pointer inside an interface is not equal to nil in a comparison.
+- Using `panic` for an expected business error instead of returning `error` and handling it at the boundary.
+
+## From basics to advanced
+
+### Basics
+
+- Go is compiled, statically typed, and every program starts in `package main` with `func main()`.
+- `var`, the short declaration `:=`, and constants with `const` declare values; basic types include `int`, `string`, `bool`, and `float64`.
+- Slices are dynamic lists over arrays; `append` adds and `len` measures the size.
+- Maps associate keys and values with `map[string]int`; accessing an absent key returns the zero value.
+- Functions return multiple values, the standard pattern for returning a result and an `error`.
+- `go mod init` creates the module, `go run .` runs it, and `go build` generates the binary.
+
+```go
+package main
+
+import "fmt"
+
+func dividir(a, b float64) (float64, error) {
+	if b == 0 {
+		return 0, fmt.Errorf("division by zero")
+	}
+	return a / b, nil
+}
+
+func main() {
+	notas := []float64{8, 9.5, 7}
+	soma := 0.0
+	for _, n := range notas {
+		soma += n
+	}
+	media, err := dividir(soma, float64(len(notas)))
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("average: %.2f\n", media)
+}
+```
+
+### Intermediate
+
+- Structs group fields and methods are functions with a receiver, by value or by pointer `*Tipo`.
+- Interfaces are satisfied implicitly: whoever has the methods fulfills the contract, with no explicit declaration.
+- Pointers with `&` and `*` avoid copies and allow mutation; `nil` indicates absence for pointers, slices, and maps.
+- Goroutines with `go f()` and channels with `chan` communicate concurrency in CSP style.
+- `defer` schedules cleanup at the end of the function, ideal for closing files and releasing locks.
+- Tests live in `_test.go` files and run with `go test ./...`, including table-driven tests.
+
+```go
+package main
+
+import "fmt"
+
+type Conta struct{ Saldo float64 }
+
+func (c *Conta) Depositar(v float64) { c.Saldo += v }
+
+func main() {
+	resultados := make(chan float64)
+	for i := 1; i <= 3; i++ {
+		go func(n int) { resultados <- float64(n * n) }(i)
+	}
+	for i := 0; i < 3; i++ {
+		fmt.Println(<-resultados)
+	}
+	conta := &Conta{}
+	conta.Depositar(100)
+	fmt.Println(conta.Saldo)
+}
+```
+
+### Advanced
+
+- Generics with type parameters like `[T any]` create reusable functions and structures with type safety.
+- `context.Context` propagates cancellation and deadlines in HTTP, database, and goroutine calls.
+- Worker pools with channels limit parallelism and apply backpressure to work queues.
+- Profiling with `pprof`, the race detector `go test -race`, and benchmarks guide real optimization.
+- `sync.Mutex`, `sync.WaitGroup`, and `atomic` coordinate shared state when channels are not enough.
+- Wrapping errors with `fmt.Errorf("...: %w", err)` preserves the chain for `errors.Is` and `errors.As`.
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"time"
+)
+
+func Map[T, U any](itens []T, f func(T) U) []U {
+	saida := make([]U, len(itens))
+	for i, item := range itens {
+		saida[i] = f(item)
+	}
+	return saida
+}
+
+func main() {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	select {
+	case <-time.After(100 * time.Millisecond):
+		fmt.Println(Map([]int{1, 2, 3}, func(n int) int { return n * 2 }))
+	case <-ctx.Done():
+		fmt.Println(ctx.Err())
+	}
+}
+```
+
+## Production and interview checklist
+
+- [ ] Every handler and external call receives `context.Context` with a timeout
+- [ ] `go test ./... -race` and `go vet` running in CI
+- [ ] Errors wrapped with `%w` and handled with `errors.Is` and `errors.As`
+- [ ] Graceful shutdown of the HTTP server with `Server.Shutdown` and the system signal
+- [ ] Binary compiled with `CGO_ENABLED=0` when the final image is minimal
+- [ ] Small interfaces defined where they are consumed, not where they are implemented
+- [ ] I can explain the difference between concurrency and parallelism and when to use a channel versus a mutex

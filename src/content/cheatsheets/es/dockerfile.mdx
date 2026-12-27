@@ -1,0 +1,201 @@
+---
+title: "Dockerfile"
+slug: "dockerfile"
+locale: "es"
+category: "DevOps y cloud"
+level: "Intermedio"
+description: "Receta de build de la imagen con buen uso de la caché, multi-stage y usuario no-root."
+tags: [dockerfile, build, multi-stage]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+El Dockerfile describe cómo montar la imagen paso a paso; úsalo siempre que la aplicación vaya a un contenedor, en vez de montar la imagen a mano con commit. No sirve para configurar el entorno de ejecución con secretos ni para instalar herramientas de desarrollador: la imagen final debe ser ligera, solo con lo que corre en producción.
+
+## Conceptos que pide el mercado
+
+- **FROM e imagen base**: elige una variante slim o alpine y una versión fija; `node:22-alpine` cambia menos que `node:latest`.
+- **Caché de capas**: copia primero lo que cambia poco (manifiestos de dependencias) e instala, después copia el código.
+- **COPY vs ADD**: prefiere COPY; ADD descomprime tar y descarga URLs, un comportamiento que sorprende.
+- **WORKDIR**: define la carpeta de trabajo; evita `cd` disperso en RUN.
+- **CMD vs ENTRYPOINT**: ENTRYPOINT es el ejecutable fijo, CMD son los argumentos por defecto sustituibles; usa la forma exec (lista JSON).
+- **ARG vs ENV**: ARG existe solo en el build, ENV queda en la imagen y en el contenedor; ninguno de los dos guarda secretos de forma segura.
+- **Multi-stage build**: etapa de build con compilador y devDependencies, etapa final solo con el artefacto y el runtime.
+- **.dockerignore**: impide que `node_modules`, `.git` y `.env` vayan al contexto de build.
+- **USER no-root**: crea un usuario o usa el de la imagen base, p. ej. `USER node`, antes del CMD.
+- **HEALTHCHECK**: comando que Docker usa para marcar el contenedor como healthy o unhealthy.
+- **PID 1 y señales**: la forma shell (`CMD node app.js`) pone la shell como PID 1 y el SIGTERM puede no llegar a la app; la forma exec lo resuelve.
+
+## Sintaxis y comandos esenciales
+
+| Item | Qué hace |
+| --- | --- |
+| `FROM node:22-alpine AS build` | Base versionada que nombra la etapa |
+| `WORKDIR /app` | Carpeta por defecto de los comandos siguientes |
+| `COPY package*.json ./` | Copia los manifiestos antes del código para aprovechar la caché |
+| `RUN npm ci` | Instala las dependencias exactamente desde el lockfile |
+| `COPY --from=build /app/dist ./dist` | Trae el artefacto de la etapa de build |
+| `ENV NODE_ENV=production` | Variable presente en la ejecución |
+| `EXPOSE 3000` | Documenta el puerto; no lo publica por sí solo |
+| `USER node` | Cambia a un usuario sin privilegios |
+| `CMD ["node", "dist/index.js"]` | Comando por defecto en forma exec |
+
+## Ejemplos
+
+Node con multi-stage, caché y usuario no-root:
+
+```dockerfile
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build && npm prune --omit=dev
+
+FROM node:22-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/dist ./dist
+COPY package.json ./
+USER node
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=3s \
+  CMD wget -qO- http://127.0.0.1:3000/health || exit 1
+CMD ["node", "dist/index.js"]
+```
+
+Go generando un binario estático en una imagen mínima:
+
+```dockerfile
+FROM golang:1.23-alpine AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -o /api ./cmd/api
+
+FROM alpine:3.20
+RUN adduser -D app
+USER app
+COPY --from=build /api /api
+EXPOSE 8080
+ENTRYPOINT ["/api"]
+```
+
+Y el `.dockerignore` que lo acompaña:
+
+```text
+node_modules
+.git
+.env
+dist
+coverage
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Dockerfile**, considera un servicio que necesita ser empaquetado, ejecutado y diagnosticado en un entorno aislado.
+
+**Tarea:** Define configuración, puertos, dependencias, reinicio y health check con el menor privilegio posible.
+
+**Resultado verificable:** Haz el build, levanta el entorno, ejecuta una petición funcional y revisa logs, estado y limpieza de los recursos.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- `COPY . .` antes de instalar dependencias: cualquier cambio de código invalida la caché y reinstala todo.
+- Secreto vía `ARG` o `ENV`: aparece en `docker history` y `docker inspect` para quien tenga la imagen.
+- Correr como root porque "funciona": en producción eso se convierte en un hallazgo de seguridad en cualquier escáner.
+- Imagen base gigante con compilador y devDependencies en la final: más superficie de ataque y pull lento.
+- CMD en forma shell rompiendo el apagado elegante: el proceso no recibe SIGTERM y el deploy lo mata con SIGKILL.
+- Olvidar `.dockerignore` y mandar `.env` y `node_modules` de tu máquina dentro de la imagen.
+
+## De lo básico a lo avanzado
+
+### Básico
+
+- `FROM` elige la imagen base; prefiere versión fija y variante slim o alpine.
+- `WORKDIR` define la carpeta de trabajo dentro de la imagen.
+- `COPY` copia archivos del contexto; `ADD` solo cuando necesites tar o URL.
+- `RUN` se ejecuta en el build y cada instrucción se convierte en una capa en caché.
+- `CMD` es el comando por defecto y puede sobrescribirse en `docker run`.
+- `.dockerignore` evita mandar `node_modules` y `.git` al build.
+
+```dockerfile
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+EXPOSE 8000
+CMD ["python", "app.py"]
+```
+
+### Intermedio
+
+- Copia solo el manifiesto de dependencias antes del código para aprovechar la caché.
+- `ENTRYPOINT` fija el ejecutable y `CMD` se convierte en argumento por defecto.
+- `ARG` existe solo en el build; `ENV` persiste en el contenedor.
+- La forma exec en JSON evita la shell y reenvía señales como `SIGTERM` correctamente.
+- El usuario no-root con `USER` es un requisito común de seguridad.
+- `HEALTHCHECK` informa al orquestador si el proceso responde.
+
+```dockerfile
+FROM node:20-slim
+
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+COPY . .
+RUN useradd -m app && chown -R app /app
+USER app
+
+HEALTHCHECK --interval=30s --timeout=3s \
+  CMD node -e "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1))"
+
+EXPOSE 3000
+ENTRYPOINT ["node"]
+CMD ["server.js"]
+```
+
+### Avanzado
+
+- El multi-stage build compila en una imagen y copia solo el artefacto a la final.
+- El cache mount de BuildKit guarda la caché de paquetes entre builds.
+- Una imagen distroless o scratch reduce la superficie de ataque al mínimo.
+- El pin por digest garantiza un build reproducible aunque la etiqueta cambie.
+- El secreto de build entra con `--mount=type=secret`, nunca con `ARG`.
+- Ordena las capas de la menos a la más volátil para maximizar la caché.
+
+```dockerfile
+FROM golang:1.22 AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -o /app/servidor .
+
+FROM gcr.io/distroless/static-debian12
+COPY --from=build /app/servidor /servidor
+USER nonroot
+EXPOSE 8080
+ENTRYPOINT ["/servidor"]
+```
+
+## Checklist de producción y entrevista
+
+- [ ] Base con versión fija, variante slim/alpine cuando sea compatible
+- [ ] Caché aprovechada: manifiesto e install antes de copiar el código
+- [ ] Multi-stage separando build de runtime, imagen final ligera
+- [ ] Usuario no-root, healthcheck y CMD en forma exec
+- [ ] `.dockerignore` presente y ningún secreto en ARG o ENV
+- [ ] Saber explicar la diferencia entre CMD, ENTRYPOINT, ARG y ENV

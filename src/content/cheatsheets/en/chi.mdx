@@ -1,0 +1,200 @@
+---
+title: "Chi"
+slug: "chi"
+locale: "en"
+category: "Go Frameworks"
+level: "Intermediate"
+description: "A lightweight, idiomatic router built on net/http, with composable middleware and sub-routers."
+tags: [chi, go, router]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+Chi is a lightweight router for Go that works 100% on top of `net/http`: handlers are plain `http.HandlerFunc` values and middleware are standard library functions. It is ideal for anyone who wants route organization, groups, and middleware without leaving the standard ecosystem or learning a new context type. It does not provide ready-made binding, validation, or rendering; if the team wants everything built in, Gin- or Echo-style, they will assemble those pieces themselves.
+
+## Concepts the market asks for
+- **Router on top of net/http**: `chi.NewRouter()` implements `http.Handler`, so it plugs straight into `http.ListenAndServe` and any standard server.
+- **Standard handlers**: the signature is `func(w http.ResponseWriter, r *http.Request)`, with no proprietary context type.
+- **Composable middleware**: `r.Use(middleware.Logger)` accepts any `func(http.Handler) http.Handler`, including community `net/http` middleware.
+- **URL parameters**: the `/usuarios/{id}` pattern, an optional regex such as `{id:[0-9]+}`, and reading with `chi.URLParam(r, "id")`.
+- **Sub-routers**: `r.Route("/api", func(r chi.Router) {...})` and `r.Mount("/admin", outroRouter)` to modularize by domain.
+- **Groups and With**: `r.Group` applies middleware to a block and `r.With(middleware)` to specific routes, without affecting the others.
+- **Official middleware**: the `github.com/go-chi/chi/v5/middleware` package with Logger, Recoverer, RequestID, Timeout, Compress, and RealIP.
+- **Manual JSON**: responses with `encoding/json`, an explicit `Content-Type` header, and `http.Error` or your own helper for errors.
+- **Request context**: values and cancellation via `r.Context()`, following the standard library pattern.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `go get github.com/go-chi/chi/v5` | Installs Chi v5 |
+| `r := chi.NewRouter()` | Creates the router |
+| `r.Get("/usuarios/{id}", handler)` | GET route with a named parameter |
+| `chi.URLParam(r, "id")` | Reads the URL parameter |
+| `r.Use(middleware.Logger)` | Installs global middleware |
+| `r.With(Auth).Post("/pedidos", handler)` | Middleware only on that route |
+| `r.Mount("/api", apiRouter)` | Mounts a sub-router under a prefix |
+| `http.ListenAndServe(":8080", r)` | Serves using the router as the handler |
+
+## Examples
+JSON API with official middleware and a sub-router:
+```go
+package main
+
+import (
+	"encoding/json"
+	"log"
+	"net/http"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
+)
+
+func escreverJSON(w http.ResponseWriter, status int, v interface{}) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(v)
+}
+
+func main() {
+	r := chi.NewRouter()
+	r.Use(middleware.RequestID, middleware.Logger, middleware.Recoverer)
+
+	r.Route("/api/v1", func(r chi.Router) {
+		r.Get("/usuarios/{id:[0-9]+}", func(w http.ResponseWriter, req *http.Request) {
+			id := chi.URLParam(req, "id")
+			escreverJSON(w, http.StatusOK, map[string]string{"id": id})
+		})
+	})
+
+	log.Fatal(http.ListenAndServe(":8080", r))
+}
+```
+
+Standard net/http authentication middleware:
+```go
+package main
+
+import (
+	"context"
+	"net/http"
+	"strings"
+)
+
+type chaveContexto string
+
+const chaveToken chaveContexto = "token"
+
+func Auth(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		token := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		if token == "" {
+			http.Error(w, "missing token", http.StatusUnauthorized)
+			return
+		}
+		ctx := context.WithValue(r.Context(), chaveToken, token)
+		next.ServeHTTP(w, r.WithContext(ctx))
+	})
+}
+```
+
+## Complete real-world example
+
+**Scenario:** In **Chi**, consider a Go route that needs to validate input and respond consistently.
+
+**Task:** Define the handler, HTTP status, input and output JSON, timeout, and injectable dependencies.
+
+**Verifiable result:** Run route tests for success, an invalid payload, and an unavailable dependency; confirm race and vet when applicable.
+
+**Completion criteria:** the solution must be reproducible by someone else, use explicit data or cases, and clearly report when there is not enough evidence.
+
+## Common pitfalls
+- Expecting automatic binding and validation: in Chi, decoding JSON with `json.Decoder` and validating it is your responsibility.
+- Forgetting `DisallowUnknownFields` on the decoder and silently accepting extra fields in sensitive DTOs.
+- Calling `w.WriteHeader` after writing the body and losing the intended status.
+- Using `middleware.RealIP` without a trusted proxy in front, allowing the IP to be forged via a header.
+- Registering a wildcard `/*` route before the specific ones and masking routes that should respond.
+- Not closing `r.Body` or limiting its size with `http.MaxBytesReader`, opening the door to giant-payload abuse.
+
+## From basics to advanced
+
+### Beginner
+- Chi is a lightweight, idiomatic HTTP router for Go, compatible with `net/http`
+- Handlers are plain functions: `func(w http.ResponseWriter, r *http.Request)`
+- `r := chi.NewRouter()` creates the router and `r.Get`, `r.Post` register routes
+- URL parameters use braces in the pattern and are read with `chi.URLParam(r, "id")`
+- The server starts with `http.ListenAndServe` as usual, with no heavy framework
+```go
+package main
+
+import (
+	"fmt"
+	"net/http"
+
+	"github.com/go-chi/chi/v5"
+)
+
+func main() {
+	r := chi.NewRouter()
+	r.Get("/", func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte("Hello!"))
+	})
+	r.Get("/usuarios/{id}", func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintf(w, "user %s", chi.URLParam(r, "id"))
+	})
+	http.ListenAndServe(":3000", r)
+}
+```
+
+### Intermediate
+- Middleware are functions that wrap the handler, applied with `r.Use`
+- The `middleware` package ships ready-made `Logger`, `Recoverer`, `Timeout`, and `RequestID`
+- `r.Route` groups routes under a common prefix with the group's own middleware
+- `r.Mount` mounts an entire sub-router under a path, useful for API versioning
+- The request context carries values between middleware and handler with `context.WithValue`
+```go
+r := chi.NewRouter()
+r.Use(middleware.Logger)
+r.Use(middleware.Recoverer)
+r.Use(middleware.Timeout(30 * time.Second))
+
+r.Route("/api/v1", func(r chi.Router) {
+	r.Get("/produtos", listarProdutos)
+	r.Post("/produtos", criarProduto)
+	r.Route("/produtos/{id}", func(r chi.Router) {
+		r.Get("/", buscarProduto)
+		r.Delete("/", excluirProduto)
+	})
+})
+```
+
+### Advanced
+- Custom authentication middleware that validates a token and injects the user into the context
+- `chi.Walk` walks every registered route, useful for documentation and tests
+- Handlers testable with `httptest.NewRecorder` without starting a real server
+- Combining JSON rendering, validation, and centralized error handling
+- Graceful shutdown with `http.Server` and `Shutdown` on receiving a system signal
+```go
+func Autenticar(proximo http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		token := r.Header.Get("Authorization")
+		if token != "Bearer segredo" {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		ctx := context.WithValue(r.Context(), "usuario", "ana")
+		proximo.ServeHTTP(w, r.WithContext(ctx))
+	})
+}
+
+// Usage: r.With(Autenticar).Get("/perfil", perfil)
+```
+
+## Production and interview checklist
+- [ ] `http.Server` with read, write, and idle timeouts defined
+- [ ] Single helpers for success and error JSON, with the correct content type
+- [ ] Decoding with a size limit and unknown fields rejected
+- [ ] Recover, request ID, and structured logging middleware installed
+- [ ] Routes organized into sub-routers by domain, with `Mount` or `Route`
+- [ ] Tests with `httptest.NewRecorder` without opening a real port
+- [ ] I can explain the advantage of staying on `net/http` instead of a proprietary context

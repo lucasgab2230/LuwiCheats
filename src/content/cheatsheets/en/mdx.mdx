@@ -1,0 +1,180 @@
+---
+title: "MDX"
+slug: "mdx"
+locale: "en"
+category: "Documentation & Diagrams"
+level: "Intermediate"
+description: "Markdown with JSX for interactive documentation in Next.js and Astro."
+tags: [mdx, react, documentation]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+MDX mixes Markdown with JSX components, allowing alerts, tabs, and playgrounds inside the text without leaving the content file. It is the format for product docs and technical blogs in Next.js and Astro. Do not run MDX coming from users without isolation: an MDX file is code, it imports and runs JavaScript at build time or on the server.
+
+## Concepts the market asks for
+
+- **Markdown + JSX**: Regular text stays Markdown; a component comes in as a tag with props, including Markdown children.
+- **Frontmatter**: YAML at the top with title and date, read by remark-frontmatter or Astro's content collection.
+- **Import and export**: MDX is an ESM module: it imports components and exports metadata that the page consumes.
+- **Expressions**: Braces evaluate JavaScript in the text, such as a variable or a calculation; a literal brace needs escaping.
+- **Component mapping**: `components={{ h2: Titulo, a: Link }}` swaps how a Markdown element renders without touching the content.
+- **remark and rehype**: remark processes the Markdown tree (GFM, frontmatter); rehype processes HTML (slug, code highlighting).
+- **Content collections**: Astro validates frontmatter with a Zod schema and generates types; a field error breaks the build, not the page.
+- **Automatic index**: A slug and toc plugin generates anchors and a table of contents from the headings.
+- **Security**: Remote or user MDX requires a sandbox; for untrusted content, prefer plain sanitized Markdown.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| `import Callout from '../components/Callout.astro'` | Imports a component to use in the text |
+| `<Callout tipo="warning">Text **in markdown**</Callout>` | Component with formatted children |
+| `export const autor = 'Team'` | Metadata exported from the file |
+| `{new Date().getFullYear()}` | JavaScript expression evaluated at render time |
+| `--- titulo: "Guide" ---` | YAML frontmatter at the top of the file |
+| `components={{ a: LinkExterno }}` | Replaces how a Markdown link is rendered |
+| `remarkPlugins: [remarkGfm]` | Enables GitHub tables and task lists |
+| `rehypePlugins: [rehypeSlug]` | Generates ids on headings for anchors |
+
+## Examples
+
+````mdx
+---
+titulo: "Authentication guide"
+descricao: "How to issue and renew an access token."
+publicadoEm: 2026-12-22
+---
+
+import Callout from "../components/Callout.astro";
+
+# Authentication
+
+Send the token in the `Authorization` header.
+
+<Callout tipo="warning">
+  An expired token returns **401**. Renew it before retrying the call.
+</Callout>
+
+## Example
+
+```bash
+curl -H "Authorization: Bearer <redacted>" https://api.exemplo.com/perfil
+```
+````
+
+```tsx
+// Next.js: maps Markdown elements to custom components
+import type { MDXComponents } from "mdx/types";
+import Link from "next/link";
+
+export function useMDXComponents(components: MDXComponents): MDXComponents {
+  return {
+    ...components,
+    a: ({ href = "", children }) =>
+      href.startsWith("http") ? (
+        <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
+      ) : (
+        <Link href={href}>{children}</Link>
+      ),
+    h2: ({ children }) => <h2 className="mt-10 text-2xl font-semibold">{children}</h2>,
+  };
+}
+```
+
+## Complete real-world example
+
+**Scenario:** In **MDX**, consider a technical decision that needs to be explained so the team understands it before implementation.
+
+**Task:** Choose the smallest diagram, define participants or entities, and also represent the error path.
+
+**Verifiable result:** Render the document, review names and relationships, and confirm the diagram matches the real flow or model.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly report when there is not enough evidence.
+
+## Common pitfalls
+
+- A loose less-than sign in the text (a &lt; b) being read as a tag opening and breaking the parse.
+- An object or CSS brace in the text without escaping, becoming an invalid JavaScript expression.
+- A component used without an import or without registration in the mapping, an error only at page build time.
+- Frontmatter with a colon in the title without quotes, breaking the YAML.
+- Importing a heavy client component on every doc page, bloating the bundle.
+- Rendering MDX from an external source without a sandbox, executing arbitrary code.
+
+## From basics to advanced
+
+### Basic
+- MDX = Markdown + JSX: write normal text and import React components in the same file
+- A component starts with a capital letter, e.g.: `<Alerta />` inside backticks in the text and as a real tag in use
+- Expressions between braces run JavaScript; in regular text, protect braces with inline code
+- Props pass data to the component, e.g.: title, type, and children
+- Frontmatter may come from a plugin/generator; it is not a guaranteed part of plain MDX
+- Code blocks remain Markdown and do not execute JSX inside them
+```mdx
+import Alerta from "./Alerta.jsx";
+
+# Guide
+
+Text in **Markdown** as usual.
+
+<Alerta tipo="info">
+  This is the component's child content.
+</Alerta>
+
+The current year is {new Date().getFullYear()}.
+```
+
+### Intermediate
+- Map Markdown elements to custom components with `components` in the provider/renderer
+- Export metadata from the file and import data/snippets from other MDX files
+- Layouts: wrap the content with a page component, table of contents, and navigation
+- remark/rehype plugins for anchors, tables, code highlighting, and reading time
+- Avoid the classic error: loose less-than signs and braces in prose break compilation
+- Typing with TypeScript and prop checking for the components used in the content
+```mdx
+export const meta = { titulo: "Guide", autor: "Team" };
+
+import { Grafico } from "./Grafico.jsx";
+
+# {meta.titulo}
+
+<Grafico dados={[10, 25, 18]} legenda="Sales per month" />
+```
+
+### Advanced
+- On-demand compilation vs static build: cache, invalidation, and security of remote content
+- Never compile user MDX without a sandbox/validation, since it executes JavaScript
+- Performance: lazy load heavy components, optimized images, and partial hydration
+- Documentation design system: callouts, tabs, copyable code, and a controlled playground
+- Tests: snapshot of the generated HTML, broken links, and component accessibility
+- Integration with Next.js/Astro/Docusaurus depending on the project's ecosystem
+```jsx
+import { MDXProvider } from "@mdx-js/react";
+import Conteudo from "./guia.mdx";
+
+const components = {
+  h2: (props) => <h2 className="titulo-secao" {...props} />,
+  Alerta: ({ tipo = "info", children }) => (
+    <aside data-tipo={tipo}>{children}</aside>
+  ),
+};
+
+export default function Pagina() {
+  return (
+    <MDXProvider components={components}>
+      <Conteudo />
+    </MDXProvider>
+  );
+}
+```
+
+## Production and interview checklist
+
+- [ ] Frontmatter validated by schema with title, description, and date
+- [ ] Reusable doc components (alert, tabs, code) mapped in a single place
+- [ ] GFM, slug, and code highlighting plugins configured
+- [ ] External links with rel noopener via the a mapping
+- [ ] Build fails if a required frontmatter field is missing
+- [ ] No user MDX executed without isolation

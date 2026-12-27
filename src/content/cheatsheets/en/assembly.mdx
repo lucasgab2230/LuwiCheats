@@ -1,0 +1,125 @@
+---
+title: "x86-64 Assembly with NASM"
+slug: "assembly"
+locale: "en"
+category: "Systems & Low Level"
+level: "Intermediate"
+description: "Registers, instructions, calling convention, and a minimal x86-64 Assembly program for Linux with NASM."
+tags: [assembly, x86-64, nasm, linux, systems]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+Assembly is a family of low-level languages: instructions, registers, and conventions depend on the architecture and the operating system. This guide uses NASM syntax for x86-64 on Linux and Linux system calls; do not mix this example with ARM code, Intel syntax in the GNU assembler, or conventions from other systems. Assembly is useful for studying architecture, debugging compiler-generated code, and optimizing measured snippets; for most applications, a higher-level language is safer and more productive.
+
+## Concepts the market asks for
+
+- **Registers**: fast storage inside the CPU. On x86-64, common names include `rax`, `rbx`, `rcx`, `rdx`, `rsi`, `rdi`, and `rsp`.
+- **Data size**: `al`/`ah` are 8 bits, `ax` 16, `eax` 32, and `rax` 64; writing to a 32-bit register zeroes the upper 32 bits of the corresponding 64-bit register.
+- **Memory and addresses**: brackets access memory, as in `[rax]`; `lea` computes an address without reading the content it points to.
+- **Flags**: arithmetic and comparison instructions update flags such as zero and carry; conditional jumps use these flags.
+- **Stack**: `rsp` points to the top. `call` saves the return address on the stack and `ret` retrieves it.
+- **ABI and system calls**: the System V AMD64 convention passes function arguments in defined registers; the Linux `syscall` convention has its own rules. They are not interchangeable.
+- **Assembling and linking**: NASM turns the file into an object and the linker produces the executable; errors at each stage have different causes.
+
+## Essential syntax and commands
+
+| Instruction or directive | What it does |
+| --- | --- |
+| `mov destino, origem` | Copies a value; does not accept two memory operands |
+| `lea destino, [expressao]` | Computes an effective address |
+| `add destino, origem` / `sub destino, origem` | Adds or subtracts and updates flags |
+| `cmp a, b` | Updates flags as if computing `a - b`, without storing the result |
+| `jmp rotulo` | Jumps unconditionally |
+| `je`, `jne`, `jl`, `jg` | Conditional jumps based on the flags |
+| `push` / `pop` | Pushes or pops a value |
+| `call` / `ret` | Calls a routine and returns |
+| `section .text` / `section .data` / `section .bss` | Section declarations for code, initialized data, and uninitialized data |
+| `global nome` | Exports a symbol to the linker |
+
+To assemble and link the example below in a Linux environment with NASM and GNU binutils:
+
+```sh
+nasm -f elf64 hello.asm -o hello.o
+ld hello.o -o hello
+./hello
+```
+
+## Examples
+
+Minimal program that writes `Hi` and exits with status zero using Linux x86-64 system calls:
+
+```asm
+default rel
+global _start
+
+section .rodata
+mensagem: db "Hi", 10
+tamanho equ $ - mensagem
+
+section .text
+_start:
+    mov eax, 1          ; SYS_write
+    mov edi, 1          ; stdout
+    lea rsi, [mensagem]
+    mov edx, tamanho
+    syscall
+
+    mov eax, 60         ; SYS_exit
+    xor edi, edi        ; status 0
+    syscall
+```
+
+Comparison and jump example: `cmp` sets flags and `je` jumps when the operands are equal.
+
+```asm
+    cmp rdi, 0
+    je .zero
+    mov eax, 1
+    jmp .fim
+.zero:
+    xor eax, eax
+.fim:
+```
+
+<Callout type="warning">
+  The output example uses Linux x86-64-specific syscalls. When calling C functions, follow the System V AMD64 ABI; when calling the kernel, follow the Linux syscall convention.
+</Callout>
+
+## Complete real-world example
+
+**Scenario:** In **x86-64 Assembly with NASM**, consider a program that needs to turn input into a result close to the hardware.
+
+**Task:** Define the ABI, registers, memory, conventions, and the return value before writing the program.
+
+**Verifiable result:** Assemble, link, and run it on a compatible architecture; check the return value, changed registers, and error handling.
+
+**Completion criteria:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+
+- Treating Assembly as a single language; ISA, assembler, ABI, and operating system change the code.
+- Trying to use `mov` between two memory operands; load one of them into a register.
+- Confusing the address computed by `lea` with reading the value stored at that address.
+- Making a conditional jump without checking which flags the previous instruction changed.
+- Forgetting which registers a function must preserve according to the ABI.
+- Ignoring stack alignment, especially before calling library functions.
+- Expecting the executable to work on another operating system just because it uses the same architecture.
+- Optimizing Assembly without measuring; modern compilers often generate better and more portable code.
+
+## Production and interview checklist
+
+- [ ] I can name the architecture, assembler syntax, object format, ABI, and operating system of the example.
+- [ ] I can read and explain instructions, register widths, and addressing modes.
+- [ ] I can distinguish `lea` from a memory read and `cmp` from a subtraction that stores its result.
+- [ ] I understand the role of flags in conditional jumps.
+- [ ] I can differentiate the ABI calling convention from the syscall convention.
+- [ ] I measured the routine before attributing a gain to a manual optimization.
+
+## Official references
+
+- [NASM Documentation](https://www.nasm.us/doc/)
+- [Intel 64 and IA-32 Architectures Software Developer Manuals](https://www.intel.com/content/www/us/en/developer/articles/technical/intel-sdm.html)
+- [syscall(2) — Linux manual page](https://man7.org/linux/man-pages/man2/syscall.2.html)

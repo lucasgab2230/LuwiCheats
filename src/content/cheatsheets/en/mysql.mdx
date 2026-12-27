@@ -1,0 +1,146 @@
+---
+title: "MySQL"
+slug: "mysql"
+locale: "en"
+category: "Databases"
+level: "Intermediate"
+description: "InnoDB, indexes, EXPLAIN, transactions, and practical differences from PostgreSQL."
+tags: [mysql, innodb, indices, banco-de-dados]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+MySQL with InnoDB is a relational database widely used on the web, with transactions, FKs, replication, and a mature ecosystem, including MariaDB as a partly compatible fork. It works well for CRUD and read scaling via replicas. Do not assume behavior identical to PostgreSQL for JSON, CTEs, isolation, and transactional DDL; check version 8 and sql_mode before migrating a query.
+
+## Concepts the market asks for
+- **InnoDB**: The default transactional engine with row locks, FKs, MVCC, and a clustered index by PK; MyISAM is legacy without transactions.
+- **Clustered index**: Data is stored ordered by PK; a large random PK fragments and bloats the secondary index, which stores the PK.
+- **Composite index**: Order matters by the leftmost-prefix rule; an index on (a,b) helps a and a+b, not b alone.
+- **EXPLAIN**: type ALL is a scan, ref/range/index use an index; Extra shows Using filesort and Using temporary.
+- **Default isolation**: Repeatable Read in InnoDB, with gap/next-key locks that prevent phantoms in an indexed range and can cause deadlocks.
+- **sql_mode**: Strict mode rejects truncation and invalid dates; without it MySQL may silently adjust data.
+- **utf8mb4**: The complete charset for emoji; MySQL's old utf8 is up to 3 bytes and cuts characters.
+- **AUTO_INCREMENT**: Generates an increasing id per table; in replication/clusters, think about gaps and collisions depending on the topology.
+- **JSON**: The JSON type validates and has JSON_EXTRACT functions and an indexable generated column; it is not Postgres JSONB.
+- **Difference from Postgres**: No classic general RETURNING, less transactional DDL, boolean is tinyint, and FULL OUTER JOIN does not exist directly.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `EXPLAIN SELECT ...` | Plan, access type, and estimated rows |
+| `SHOW INDEX FROM pedidos` | Indexes and cardinality |
+| `INSERT ... ON DUPLICATE KEY UPDATE` | Upsert by PK/UNIQUE |
+| `INSERT ... ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)` | Upsert recovering the existing id |
+| `START TRANSACTION; ... COMMIT;` | InnoDB transaction |
+| `SELECT ... FOR UPDATE` | Exclusive lock on the rows read |
+| `CREATE INDEX idx ON t (a, b)` | Composite index in usage order |
+| `SET sql_mode = 'STRICT_TRANS_TABLES,...'` | Strict data validation |
+
+## Examples
+Paginated query backed by a composite index and checked with EXPLAIN.
+
+```sql
+CREATE INDEX idx_pedidos_cliente_data
+  ON pedidos (cliente_id, status, criado_em DESC);
+
+EXPLAIN
+SELECT id, total, criado_em
+FROM pedidos
+WHERE cliente_id = 42 AND status = 'pago'
+ORDER BY criado_em DESC
+LIMIT 20 OFFSET 0;
+```
+
+Transaction with a stock lock and upsert without duplicating email.
+
+```sql
+START TRANSACTION;
+SELECT estoque FROM produtos WHERE id = 10 FOR UPDATE;
+UPDATE produtos SET estoque = estoque - 1
+WHERE id = 10 AND estoque > 0;
+-- check ROW_COUNT() in the application; if 0, do a ROLLBACK
+COMMIT;
+
+INSERT INTO usuarios (email, nome)
+VALUES ('ana@exemplo.com', 'Ana')
+ON DUPLICATE KEY UPDATE nome = VALUES(nome);
+```
+
+## Complete real-world example
+
+**Scenario:** In **MySQL**, consider a query that needs to return correct data without unduly blocking or altering records.
+
+**Task:** Write the filter, confirm indexes, define a transaction when there is a write, and handle empty rows.
+
+**Verifiable result:** Compare the result with known data, run EXPLAIN when available, and run the migration or query on a temporary database.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+- Using utf8 instead of utf8mb4 and losing emoji or 4-byte characters.
+- A composite index in the wrong order and a query filtering only by the second column.
+- A huge OFFSET scanning millions of rows; prefer cursor pagination on the ordered key.
+- A transaction holding a lock while calling an external API, causing waits and deadlocks.
+- Assuming DDL rolls back like in Postgres and leaving a migration half done.
+- Comparing with a case-insensitive collation without knowing it and accepting a duplicate email or not, depending on the rule.
+
+## From basics to advanced
+
+### Basic
+- Relational database: data in tables with rows and columns, defined types, and a primary key.
+- CRUD in SQL: `INSERT`, `SELECT`, `UPDATE`, and `DELETE`, always with a conscious `WHERE`.
+- Filters with `WHERE`, ordering with `ORDER BY`, limit with `LIMIT`, and aliases with `AS`.
+- Essential types: `INT`, `VARCHAR`, `TEXT`, `DECIMAL(10,2)` for money, `DATE`, `DATETIME`, and `BOOLEAN`.
+- `NULL` means absence of a value; compare with `IS NULL`, never with equals.
+```sql
+CREATE TABLE produtos (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(120) NOT NULL,
+  preco DECIMAL(10,2) NOT NULL,
+  estoque INT NOT NULL DEFAULT 0,
+  criado_em DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+INSERT INTO produtos (nome, preco, estoque) VALUES ('Teclado', 199.90, 10);
+SELECT id, nome, preco FROM produtos WHERE estoque > 0 ORDER BY preco ASC LIMIT 10;
+```
+
+### Intermediate
+- `JOIN` combines tables: `INNER JOIN` only matches, `LEFT JOIN` keeps the left side.
+- Aggregation with `GROUP BY`, `COUNT`, `SUM`, `AVG`, and a group filter with `HAVING`.
+- Foreign keys with `FOREIGN KEY` and `ON DELETE CASCADE` or `RESTRICT` actions.
+- Indexes with `CREATE INDEX` speed up searches but cost writes; check with `EXPLAIN`.
+- Transactions with `START TRANSACTION`, `COMMIT`, and `ROLLBACK` for atomic operations.
+```sql
+SELECT c.nome, COUNT(p.id) AS pedidos, SUM(p.total) AS faturamento
+FROM clientes c
+LEFT JOIN pedidos p ON p.cliente_id = c.id AND p.status = 'pago'
+GROUP BY c.id, c.nome
+HAVING faturamento > 1000
+ORDER BY faturamento DESC;
+```
+
+### Advanced
+- Optimization: composite index in the right order, avoid a function on the `WHERE` column, cover the query with an index.
+- InnoDB isolation levels, row locks, deadlocks, and consistent reads with MVCC.
+- Window functions `ROW_NUMBER`, `RANK`, and `LAG` with `OVER (PARTITION BY ... ORDER BY ...)`.
+- CTEs with `WITH`, correlated subqueries, native `JSON`, and generated columns.
+- Replication, backup with `mysqldump` or binlog, partitioning, and slow query log monitoring.
+```sql
+WITH ranking AS (
+  SELECT cliente_id, total,
+         ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY criado_em DESC) AS rn
+  FROM pedidos
+)
+SELECT cliente_id, total AS ultimo_pedido
+FROM ranking
+WHERE rn = 1;
+```
+
+## Production and interview checklist
+- [ ] InnoDB, utf8mb4, and strict sql_mode confirmed on the server
+- [ ] EXPLAIN with no type ALL on hot queries at realistic volume
+- [ ] Short, increasing PK when possible for the clustered index
+- [ ] Deadlock handled with retry and a short transaction locking in the same order
+- [ ] Replica read accounting for replication lag on screens that require fresh data
+- [ ] Logical/physical backup restored in a test, not just a generated file

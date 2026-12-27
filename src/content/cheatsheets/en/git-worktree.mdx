@@ -1,0 +1,152 @@
+---
+title: "Git Worktree"
+slug: "git-worktree"
+locale: "en"
+category: "DevOps & Cloud"
+level: "Intermediate"
+description: "Several working folders from the same repository, each on a branch, with no stash and no duplicated clone."
+tags: [git, worktree, produtividade]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+Use a worktree when you need to work on two branches at the same time: an urgent hotfix in the middle of a feature, reviewing a PR without losing your state, or running long tests in one folder while coding in another. It is not worth it for a simple quick branch switch, and each worktree has its own `node_modules` and build, taking up disk space.
+
+## Concepts the market asks for
+- **Main vs linked worktree**: the original folder is the main one; the others are linked and share the same `.git` (objects, branches, remotes).
+
+- **The .git file**: in a linked worktree, `.git` is a file pointing to the main folder, not a directory.
+
+- **Single-checkout branch**: the same branch cannot be in two worktrees at the same time; Git blocks it to avoid divergence.
+
+- **Separate HEAD and index**: each worktree has its own HEAD, index, and files; a commit in one does not touch the other's files.
+
+- **Bare repository**: a repo with no working folder, just the `.git`; combined with worktrees, it becomes a clean layout of one folder per branch.
+
+- **Prune**: cleans up records of worktrees whose folder was deleted by hand.
+
+- **Lock**: locks a worktree so prune does not remove it, useful on removable disks or an important temporary folder.
+
+- **Detached worktree**: `add --detach` opens a commit or tag for inspection without creating a branch.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `git worktree add ../hotfix -b hotfix/login origin/main` | Creates a sibling folder with a new branch from main |
+| `git worktree add ../revisao pr-123` | Opens an existing branch in another folder |
+| `git worktree list` | Lists worktrees, and the branch and commit of each |
+| `git worktree remove ../hotfix` | Removes the folder and the record (refuses if there are changes) |
+| `git worktree remove --force ../hotfix` | Removes it even with uncommitted changes |
+| `git worktree prune` | Cleans up records of folders deleted manually |
+| `git worktree move ../hotfix ../hotfix2` | Moves the folder keeping the record valid |
+| `git worktree add --detach ../v1 v1.0.0` | Inspects a tag without creating a branch |
+
+## Examples
+A hotfix without interrupting the feature in progress:
+
+```bash
+# In the feature folder, with uncommitted work:
+git worktree add ../app-hotfix -b hotfix/login origin/main
+cd ../app-hotfix
+npm ci
+# fix, test, commit, and open a PR
+git commit -am "fix(auth): fix redirect after login"
+git push -u origin hotfix/login
+cd ../app
+git worktree remove ../app-hotfix
+```
+
+Bare layout with one folder per branch:
+
+```bash
+git clone --bare git@github.com:empresa/app.git app.git
+cd app.git
+git worktree add ../app-main main
+git worktree add ../app-feat -b feat/nova-tela main
+git worktree list
+```
+
+## Complete real-world example
+
+**Scenario:** In **Git Worktree**, consider a service that needs to be packaged, run, and diagnosed in an isolated environment.
+
+**Task:** Define configuration, ports, dependencies, restart, and health check with the least privilege possible.
+
+**Verifiable result:** Build it, bring the environment up, run a functional request, and review logs, status, and resource cleanup.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+- Deleting the folder with `rm -rf` instead of `worktree remove`: a ghost record remains and the branch stays "stuck" until you run prune.
+- Trying to open the same branch in two folders: Git refuses; create a new branch or use `--detach` to just look.
+- Expecting a shared `node_modules`: each worktree installs its own; in a large monorepo that weighs on disk and time.
+- A tool that assumes `.git` is a directory breaks in a linked worktree, where it is a file.
+- Submodules have limited support in worktrees: test before adopting it in a repo that depends on them.
+- Forgetting an old worktree with an already-merged branch: run `worktree list` and clean up periodically.
+
+## From basics to advanced
+
+### Basic
+- A worktree is an extra working folder linked to the same repository and the same `.git`.
+
+- `git worktree add ../projeto-feature feature/login` creates a folder already on the given branch.
+
+- Each worktree has its own index and files, but shares objects and refs.
+
+- A branch can only be checked out in one worktree at a time.
+
+- `git worktree list` shows all the associated folders and branches.
+
+```bash
+git worktree add ../projeto-hotfix -b hotfix/login origin/main
+cd ../projeto-hotfix
+git status
+git worktree list
+```
+
+### Intermediate
+- Classic use: fixing an urgent hotfix with no stash and no branch switch in your current work.
+
+- `git worktree add --detach ../revisao v1.2.0` opens a loose tag or commit for inspection.
+
+- Remove with `git worktree remove ../projeto-hotfix` after committing or discarding changes.
+
+- A folder deleted by hand calls for `git worktree prune` to clean up stale records.
+
+- Ignored files such as `.env` and `node_modules` are not copied; install them per worktree.
+
+```bash
+# review a PR without leaving the current branch
+git fetch origin pull/42/head:pr-42
+git worktree add ../projeto-pr42 pr-42
+cd ../projeto-pr42 && npm test
+cd ../projeto && git worktree remove ../projeto-pr42
+```
+
+### Advanced
+- Running agents, long tests, or builds in parallel, one worktree per task, with no file conflicts.
+
+- `git worktree lock` protects a worktree on a removable disk against accidental `prune`.
+
+- Post-creation setup scripts copy `.env.example`, install dependencies, and generate code.
+
+- Large monorepo: combine it with sparse-checkout per worktree to reduce files on disk.
+
+- Watch out for shared ports, databases, and local caches when running several worktrees at the same time.
+
+```bash
+git worktree add ../projeto-exp -b experimento/cache
+cp .env ../projeto-exp/.env
+git -C ../projeto-exp status --short
+git worktree lock ../projeto-exp --reason 'long build in progress'
+git worktree unlock ../projeto-exp
+```
+
+## Production and interview checklist
+- [ ] Know how to create a hotfix worktree from `origin/main` without stashing the current feature
+- [ ] Remove with `worktree remove` and use prune only to clean up an orphan record
+- [ ] Explain why the same branch does not open in two worktrees
+- [ ] Know the bare + worktrees layout and when it is worth it
+- [ ] Consider the disk cost of duplicated dependencies per folder
+- [ ] Use a worktree to review a PR by running the code without switching your branch

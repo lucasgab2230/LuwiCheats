@@ -1,0 +1,192 @@
+---
+title: "UML"
+slug: "uml"
+locale: "en"
+category: "Documentation & Diagrams"
+level: "Intermediate"
+description: "Class, sequence, and use case diagrams with correct notation for interviews and system design."
+tags: [uml, modelagem, arquitetura]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+UML is standardized notation for communicating structure and behavior before or alongside the code, asked about in analysis and system design interviews. A class diagram shows relationships and multiplicity; a sequence diagram shows who calls whom over time. Do not draw UML for everything and do not confuse a class diagram with a physical database model.
+
+## Concepts the market asks for
+
+- **Use cases**: Actor outside the system, use case ellipse inside the boundary; include is mandatory, extend is optional.
+- **Association**: Line between classes that know each other; name and multiplicity at the ends say how many participate.
+- **Aggregation vs composition**: Hollow diamond: the part exists without the whole (team/player). Filled diamond: the part dies with the whole (order/item).
+- **Inheritance and realization**: Hollow triangular arrow points to the parent class; dashed indicates interface implementation.
+- **Multiplicity**: 1, 0..1, 1..*, and * quantify the relationship and become a business rule and a database constraint.
+- **Visibility**: + public, - private, # protected, ~ package; an underlined attribute is static.
+- **Sequence**: Vertical lifeline, horizontal message, activation bar; alt, opt, and loop are combined fragments.
+- **Activity**: Action, decision, fork/join for parallelism; models a business process better than a loose flowchart.
+- **States**: State, transition with event [guard] / action; ideal for the life cycle of an order or ticket.
+- **Components and deployment**: Component with offered/required interface and the physical node where it runs, a bridge to architecture.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| `A --> B` | Navigable association from A to B |
+| `Pedido *-- ItemPedido` | Composition: the item does not exist without the order |
+| `Time o-- Jogador` | Aggregation: the player exists outside the team |
+| `Cachorro --\|> Animal` | Inheritance, arrow to the parent class |
+| `Repositorio ..\|> Interface` | Interface realization, dashed line |
+| `Cliente "1" -- "0..*" Pedido` | One customer, zero or many orders |
+| `+ nome: string / - saldo: number` | Public and private visibility |
+| `alt / opt / loop in sequence` | Alternative, optional, and repetition |
+
+## Examples
+
+```plantuml
+@startuml
+class Cliente {
+  + id: UUID
+  + nome: string
+  + email: string
+  + fazerPedido(): Pedido
+}
+
+class Pedido {
+  + id: UUID
+  + status: StatusPedido
+  + total(): Money
+  + cancelar(): void
+}
+
+class ItemPedido {
+  + quantidade: int
+  + precoUnitario: Money
+  + subtotal(): Money
+}
+
+class Produto {
+  + id: UUID
+  + nome: string
+  + preco: Money
+}
+
+Cliente "1" -- "0..*" Pedido : faz
+Pedido "1" *-- "1..*" ItemPedido : contem
+ItemPedido "*" -- "1" Produto : referencia
+@enduml
+```
+
+```plantuml
+@startuml
+actor Cliente
+participant "API" as API
+participant "ServicoPedido" as Servico
+database "Banco" as DB
+participant "Gateway" as Gateway
+
+Cliente -> API : POST /pedidos
+API -> Servico : criarPedido(dados)
+Servico -> DB : salvar(pedido pendente)
+Servico -> Gateway : cobrar(valor)
+alt aprovado
+  Gateway --> Servico : aprovado
+  Servico -> DB : atualizar(status = pago)
+  Servico --> API : pedido criado
+  API --> Cliente : 201
+else recusado
+  Gateway --> Servico : recusado
+  Servico --> API : erro de pagamento
+  API --> Cliente : 402
+end
+@enduml
+```
+
+## Complete real-world example
+
+**Scenario:** In **UML**, consider a technical decision that needs to be explained so the team understands it before implementation.
+
+**Task:** Choose the smallest diagram, define participants or entities, and also represent the error path.
+
+**Verifiable result:** Render the document, review names and relationships, and confirm the diagram matches the real flow or model.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+
+- Inheritance where composition would fit, creating a rigid hierarchy that is hard to change.
+- Omitted multiplicity, hiding whether the relationship is mandatory or optional.
+- Inverted inheritance arrow, pointing to the child class.
+- Class diagram copying a database table, with a foreign key instead of an association.
+- Actor drawn as an internal part of the system; an actor is always external.
+- Sequence without an alt fragment for errors, showing only the happy path.
+
+## From basics to advanced
+
+### Basic
+
+- **Use case diagram**: actors and system goals, without detailing implementation.
+- **Class diagram**: classes, attributes, methods, and relationships such as association and inheritance.
+- **Multiplicity**: `1`, `0..1`, `1..*`, and `*` indicate how many objects participate on each side.
+- **Sequence diagram**: temporal order of messages between objects in a scenario.
+- **Visibility**: `+` public, `-` private, and `#` protected on class members.
+
+```text
++----------------+        1      *  +----------------+
+|    Cliente     |------------------|     Pedido     |
++----------------+                  +----------------+
+| - id: int      |                  | - total: money |
+| - nome: string |                  +----------------+
++----------------+                  | + confirmar()  |
+| + cadastrar()  |                  +----------------+
++----------------+
+```
+
+### Intermediate
+
+- **Composition vs aggregation**: composition implies a shared life cycle; aggregation is just grouping.
+- **Activity diagram**: flow, decisions, parallelism with fork/join, and swimlanes by owner.
+- **State diagram**: states, events, and transitions of objects with a relevant life cycle.
+- **Interfaces and realization**: a class realizes an interface; dependency indicates temporary use.
+- **Detailed sequence**: `alt`, `opt`, and `loop` fragments model alternatives and repetitions.
+
+```text
+Cliente -> Tela: confirmar compra
+Tela -> ServicoPedido: criar(itens)
+ServicoPedido -> Estoque: reservar(itens)
+alt estoque suficiente
+  Estoque --> ServicoPedido: ok
+  ServicoPedido -> Pagamento: cobrar(total)
+  ServicoPedido --> Tela: pedido confirmado
+else sem estoque
+  Estoque --> ServicoPedido: erro
+  ServicoPedido --> Tela: itens indisponiveis
+end
+```
+
+### Advanced
+
+- **Component diagram**: modules, provided/required interfaces, and dependencies between deployable parts.
+- **Deployment diagram**: nodes, artifacts, and where each component runs in production.
+- **Packages and layers**: organizing dependencies to avoid cycles between domains.
+- **Domain modeling**: invariants, aggregates, and boundaries before they become tables or classes.
+- **UML as communication**: good diagrams explain a decision; excess detail becomes dead documentation.
+
+```text
+[ Navegador ] --HTTPS--> [ API REST ]
+                              |
+                    +---------+---------+
+                    v                   v
+              [ Servico Pedidos ]  [ Servico Pagamentos ]
+                    |                   |
+                    v                   v
+              [ PostgreSQL ]      [ Fila de eventos ]
+```
+
+## Production and interview checklist
+
+- [ ] Each diagram answers one question: structure, time, or process
+- [ ] Multiplicity and visibility present in the important relationships
+- [ ] Composition only when the part does not live without the whole
+- [ ] Sequence with return and error path
+- [ ] Names in the business vocabulary, not the table's
+- [ ] Diagram versioned as text (PlantUML/Mermaid) alongside the code

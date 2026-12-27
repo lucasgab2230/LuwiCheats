@@ -1,0 +1,160 @@
+---
+title: "Rust Clippy"
+slug: "rust-clippy"
+locale: "es"
+category: "Lenguajes y sistemas"
+level: "Intermedio"
+description: "Linter oficial de Rust para detectar código no idiomático, ineficiente y propenso a errores."
+tags: [clippy, rust, lint]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+Clippy es el linter oficial de Rust, con cientos de reglas que señalan código no idiomático, ineficiente o propenso a errores, muchas con corrección automática. Debe ejecutarse localmente y en CI en cualquier proyecto Rust serio, junto a `rustfmt`, que solo se encarga del formato. No sustituye la revisión humana ni las pruebas, y activar todos los grupos a la vez en un legado genera ruido que hace que el equipo lo desactive todo.
+
+## Conceptos que pide el mercado
+
+- **Grupos de lints**: `correctness` y `suspicious` activados por defecto; `style` y `complexity` también; `pedantic`, `nursery` y `restriction` son opt-in.
+- **Niveles**: `allow`, `warn`, `deny` y `forbid` controlan la severidad por lint, módulo o proyecto entero.
+- **Atributos en el código**: `#[allow(clippy::...)]` puntual con justificación, en vez de silenciar todo el proyecto.
+- **Configuración en Cargo.toml**: la sección `[lints.clippy]` define los niveles del paquete sin contaminar `main.rs`.
+- **Corrección automática**: `cargo clippy --fix` aplica sugerencias marcadas como seguras, ideal revisar el diff después.
+- **clippy.toml**: ajusta umbrales como complejidad cognitiva, nombres permitidos y tamaño de funciones.
+- **Lints famosos**: `needless_collect`, `redundant_clone`, `manual_map`, `unwrap_used` en el grupo restriction y `float_cmp`.
+- **CI con -D warnings**: convertir avisos en errores en el pipeline impide regresiones de estilo y de corrección.
+- **Diferencia con rustfmt**: Clippy juzga semántica e idioma; rustfmt solo formatea espacios, saltos e indentación.
+
+## Sintaxis y comandos esenciales
+
+| Item | Qué hace |
+| --- | --- |
+| `rustup component add clippy` | Instala Clippy en el toolchain |
+| `cargo clippy` | Analiza el proyecto y muestra los avisos |
+| `cargo clippy --all-targets` | Incluye pruebas, ejemplos y benchmarks |
+| `cargo clippy -- -D warnings` | Trata todo aviso como error |
+| `cargo clippy --fix --allow-dirty` | Aplica correcciones automáticas incluso con Git sucio |
+| `cargo clippy -- -W clippy::pedantic` | Activa el grupo pedantic solo en esta ejecución |
+| `cargo clippy -- -A clippy::redundant_clone` | Silencia un lint específico en la ejecución |
+| `cargo clippy --message-format=json` | Salida JSON para integrar con otras herramientas |
+
+## Ejemplos
+
+Ejecutando en CI con pedantic selectivo y warnings como error:
+
+```bash
+rustup component add clippy
+cargo clippy --all-targets --all-features -- -D warnings -W clippy::pedantic
+cargo fmt --all -- --check
+```
+
+Configuración de lints en Cargo.toml y excepción puntual justificada:
+
+```toml
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+unwrap_used = "deny"
+```
+
+```rust
+// El valor viene de una constante validada en pruebas, por eso el allow puntual.
+#[allow(clippy::unwrap_used)]
+fn porta_padrao() -> u16 {
+    "8080".parse().unwrap()
+}
+
+fn main() {
+    let numeros = vec![1, 2, 3];
+    // Clippy sugiere iterar directamente, sin recolectar en un Vec antes.
+    let soma: i32 = numeros.iter().sum();
+    println!("{soma} en el puerto {}", porta_padrao());
+}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Rust Clippy**, considera un problema que necesita resolverse con tipos claros y comportamiento predecible.
+
+**Tarea:** Implementa el programa más pequeño que reciba una entrada conocida, produzca una salida observable y trate el caso inválido.
+
+**Resultado verificable:** Compila o ejecuta con el caso normal y un caso límite; comprueba memoria, tipos, errores y salida esperada.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Activar todo `clippy::restriction` y pelear con lints que prohíben incluso `print`, hechos para contextos muy específicos.
+- Silenciar un lint con `allow` global sin comentario, escondiendo un bug real que `correctness` intentaba mostrar.
+- Ejecutar `--fix` sin revisar el diff y aceptar un cambio de comportamiento en una sugerencia no tan obvia.
+- Olvidar `--all-targets` y dejar pruebas y ejemplos fuera del análisis de CI.
+- Pensar que Clippy verde significa código correcto: no detecta reglas de negocio erróneas ni falta de pruebas.
+- Configurar el nivel en `main.rs` y en Cargo.toml al mismo tiempo, generando un conflicto difícil de rastrear.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Clippy es el linter oficial de Rust: se ejecuta con `cargo clippy` y sugiere código idiomático
+- Cada lint tiene nombre (ej.: `clippy::needless_return`) y nivel: allow, warn o deny
+- `cargo clippy --fix` aplica correcciones automáticas seguras (requiere árbol limpio en Git)
+- Lints comunes: `redundant_clone`, `needless_borrow`, `manual_map`, `unnecessary_cast`
+- Configúralo en `Cargo.toml` en la sección `[lints.clippy]` o con atributos en el código
+
+```rust
+fn dobro(x: i32) -> i32 {
+    return x * 2; // clippy::needless_return
+}
+// corregido:
+fn dobro_ok(x: i32) -> i32 { x * 2 }
+```
+
+### Intermedio
+- Grupos de lints: `all` (por defecto), `pedantic`, `nursery`, `cargo` y `restriction`
+- CI riguroso: `cargo clippy --all-targets --all-features -- -D warnings`
+- Supresión justificada y localizada con `#[allow(clippy::...)]`, nunca global sin motivo
+- `clippy.toml` para umbrales: `msrv`, `too-many-arguments-threshold`, nombres permitidos
+- Lints de rendimiento: `inefficient_to_string`, `format_collect`, `large_enum_variant`
+
+```toml
+# Cargo.toml
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+missing_errors_doc = "allow"
+module_name_repetitions = "allow"
+```
+
+```rust
+#[allow(clippy::too_many_arguments)] // La API refleja el protocolo externo
+fn enviar(a: u8, b: u8, c: u8, d: u8, e: u8, f: u8, g: u8, h: u8) {}
+```
+
+### Avanzado
+- Lints `restriction` selectivos: `unwrap_used`, `expect_used`, `panic`, `indexing_slicing` en código crítico
+- Auditoría de seguridad: `float_cmp`, `cast_possible_truncation`, `arithmetic_side_effects`
+- Workspace lints heredados con `[workspace.lints]` y `lints.workspace = true` en los crates
+- Consciente de MSRV: definir `msrv` en `clippy.toml` evita sugerencias de APIs demasiado nuevas
+- Combinar con `rustfmt`, `cargo deny`/`cargo audit` y pruebas; el lint no sustituye la revisión
+
+```rust
+#![deny(clippy::unwrap_used, clippy::panic)]
+
+fn primeiro(xs: &[i32]) -> Option<i32> {
+    xs.first().copied() // sin indexación que pueda entrar en pánico
+}
+
+fn main() {
+    let v = vec![1, 2, 3];
+    println!("{:?}", primeiro(&v));
+}
+```
+
+## Checklist de producción y entrevista
+
+- [ ] `cargo clippy --all-targets -- -D warnings` en CI
+- [ ] Grupo pedantic evaluado y excepciones registradas en Cargo.toml
+- [ ] Todo `allow` puntual con comentario que lo justifique
+- [ ] `cargo fmt --check` separado de Clippy en el pipeline
+- [ ] Correcciones automáticas revisadas en el diff antes del commit
+- [ ] clippy.toml versionado cuando hay umbrales personalizados
+- [ ] Sé citar lints reales y diferenciar Clippy de rustfmt

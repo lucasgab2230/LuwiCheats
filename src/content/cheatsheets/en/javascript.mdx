@@ -1,0 +1,188 @@
+---
+title: "JavaScript"
+slug: "javascript"
+locale: "en"
+category: "Frontend"
+level: "Intermediate"
+description: "Closures, event loop, promises, and modules: the core frontend interviews ask about most."
+tags: [javascript, es2024, async]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+JavaScript is single-threaded with an event loop: synchronous code runs, microtasks (promises) execute before the next macrotask (timer, event). Master closures, reference vs value, and ESM modules to read any framework. Do not treat JS as a classic class-based language or hide asynchrony with nested callbacks when you have async/await.
+
+## Concepts the market asks for
+
+- **Closures**: A function remembers variables from the scope where it was born; the basis of debounce, private counters, and React hooks.
+- **Event loop**: The call stack empties, microtasks (then, queueMicrotask) all run, then one macrotask (setTimeout, click).
+- **Promises and async/await**: await pauses only the async function; an error becomes a rejection catchable with try/catch, without blocking the thread.
+- **ESM modules**: static import/export, tree-shaking, and top-level await; different from CommonJS's dynamic require.
+- **this and binding**: this depends on how the function is called; an arrow function inherits this from the scope, bind fixes it.
+- **Prototypes**: Objects inherit through the prototype chain; class is syntactic sugar over that.
+- **Reference vs value**: Objects and arrays copy the reference; spread copies shallowly, structuredClone copies deeply.
+- **Equality and coercion**: === does not convert types; == converts and surprises (0 == '' is true); NaN !== NaN, use Number.isNaN.
+- **Modern collections**: Map/Set with any key and ordered iteration; WeakMap does not prevent garbage collection.
+- **AbortController**: Cancels fetch and listeners with signal; essential for search-as-you-type.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| `const { nome, ...resto } = usuario` | Destructuring with rest; spread creates a shallow copy |
+| `valor ?? padrao e obj?.a?.b` | Nullish only for null/undefined; optional chaining avoids errors |
+| `import { buscar } from './api.js'` | Named export in an ESM module, extension required in the browser |
+| `Promise.allSettled([...])` | Waits for all and reports success/error for each one |
+| `arr.toSorted(), arr.with(i, x)` | Immutable versions of sort and index assignment |
+| `structuredClone(obj)` | Native deep copy, preserves Date/Map/Set |
+| `fetch(url, { signal })` | Cancellable request via AbortController |
+| `Object.groupBy(itens, i => i.status)` | Groups an array into an object by key |
+
+## Examples
+
+```javascript
+// Closure: the timer and the last argument stay private
+function debounce(fn, espera = 300) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), espera);
+  };
+}
+
+// Search cancelling the previous request (avoids out-of-order responses)
+let controller;
+async function buscar(termo) {
+  controller?.abort();
+  controller = new AbortController();
+  try {
+    const resp = await fetch(`/api/busca?q=${encodeURIComponent(termo)}`,
+                             { signal: controller.signal });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    return await resp.json();
+  } catch (erro) {
+    if (erro.name === "AbortError") return null; // cancelled on purpose
+    throw erro;
+  }
+}
+const buscarComDebounce = debounce(buscar, 250);
+```
+
+```javascript
+// Output order: A, D, C, B (microtask before macrotask)
+console.log("A");
+setTimeout(() => console.log("B"), 0);
+Promise.resolve().then(() => console.log("C"));
+console.log("D");
+
+// Parallel with isolated failure, without bringing everything down
+async function carregarPainel(ids) {
+  const resultados = await Promise.allSettled(ids.map(id => buscar(id)));
+  return resultados
+    .filter(r => r.status === "fulfilled")
+    .map(r => r.value);
+}
+```
+
+## Complete real-world example
+
+**Scenario:** In **JavaScript**, consider a screen that needs to implement behavior with loading, success, empty, and error states.
+
+**Task:** Define the initial state, the user interaction, and the interface update with real data or controlled mocks.
+
+**Verifiable result:** Test the happy path, an empty input, and a failure; check keyboard use, responsiveness, and the absence of console warnings.
+
+**Completion criteria:** the solution must be reproducible by someone else, use explicit data or cases, and clearly report when there is not enough evidence.
+
+## Common pitfalls
+
+- forEach with async: it waits for nothing; use for...of for sequential or Promise.all for parallel.
+- Mutating a received object and surprising the caller; copy before changing.
+- A floating promise without await or catch generating a silent unhandled rejection.
+- Losing this when passing a method as a callback: const f = obj.metodo; f().
+- Cloning with JSON.parse(JSON.stringify()) losing Date, undefined, and functions.
+- Comparing objects with === expecting content equality; it is reference equality.
+
+## From basics to advanced
+
+### Basic
+
+- `let` and `const` declarations (avoid `var`), primitive types, template literals with backticks and interpolation
+- Functions, arrow functions, default parameters, and return; block scope and hoisting
+- Arrays and objects: destructuring, spread `...`, access with `?.`, and nullish coalescing `??`
+- Conditionals, `for...of` and `while` loops, and strict comparison `===`
+- Essential array methods: `map`, `filter`, `find`, `reduce`, `includes`
+- Basic DOM: `querySelector`, `addEventListener`, and `textContent` to avoid XSS
+
+```javascript
+const produtos = [
+  { nome: "Keyboard", preco: 199.9 },
+  { nome: "Mouse", preco: 89.9 },
+  { nome: "Monitor", preco: 899.9 },
+];
+const caros = produtos.filter(p => p.preco > 100);
+const total = produtos.reduce((soma, p) => soma + p.preco, 0);
+console.log(caros.map(p => p.nome)); // ["Keyboard", "Monitor"]
+console.log(`Total: R$ ${total.toFixed(2)}`);
+```
+
+### Intermediate
+
+- Async: Promises, `async/await`, `try/catch`, `Promise.all`, and `Promise.allSettled`
+- ES modules: `import`/`export`, dynamic import, and organization by feature
+- Fetch API: `fetch`, `response.ok`, JSON, headers, abort with `AbortController`
+- Closures, `this` in methods vs arrow functions, prototypes, and classes
+- Practical immutability: copy objects/arrays before changing state
+- Tools: npm/pnpm, ESLint, Prettier, Vite, and debugging in DevTools
+
+```javascript
+async function buscarUsuario(id, signal) {
+  const res = await fetch(`https://jsonplaceholder.typicode.com/users/${id}`, { signal });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const usuario = await res.json();
+  return { id: usuario.id, nome: usuario.name, email: usuario.email };
+}
+
+try {
+  console.log(await buscarUsuario(1));
+} catch (erro) {
+  console.error("Failed to fetch:", erro.message);
+}
+```
+
+### Advanced
+
+- Event loop in depth: call stack, microtasks, macrotasks, and impact on performance
+- Patterns: debounce, throttle, memoization, observer, and a simple state machine
+- Web performance: avoid layout thrashing, lazy loading, code splitting, and Web Workers
+- Typing and quality: JSDoc or TypeScript, tests with Vitest/Jest and Playwright
+- Security: XSS, CSRF, CSP, sanitization, and never trusting client data
+- Node.js in production: streams, error handling, structured logs, and graceful shutdown
+
+```javascript
+function debounce(fn, esperaMs) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), esperaMs);
+  };
+}
+
+const buscar = debounce(async (termo) => {
+  const res = await fetch(`/api/busca?q=${encodeURIComponent(termo)}`);
+  console.log(await res.json());
+}, 300);
+
+document.querySelector("#busca")?.addEventListener("input", (e) => buscar(e.target.value));
+```
+
+## Production and interview checklist
+
+- [ ] No var and no ==; const by default, let when reassigning
+- [ ] Every promise with error handling and cancellation when applicable
+- [ ] Search/typing with debounce and protection against out-of-order responses
+- [ ] Explain the event loop with a setTimeout vs Promise.then example
+- [ ] ESM modules with named exports and no side effects on import
+- [ ] Lint (ESLint) and automatic formatting in CI

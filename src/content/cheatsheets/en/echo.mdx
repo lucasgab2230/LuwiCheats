@@ -1,0 +1,242 @@
+---
+title: "Echo"
+slug: "echo"
+locale: "en"
+category: "Go Frameworks"
+level: "Intermediate"
+description: "Minimalist Go web framework with its own context, binding, validation, and official middleware."
+tags: [echo, go, api]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+Echo is a lean, fast Go web framework with a radix router, its own context, and an official set of middleware for logging, recovery, CORS, JWT, and rate limiting. It appeals to those who want a cleaner API than Gin's, with handlers that return `error` and centralized handling. It is not worth it when the project can stay on the standard `net/http` alone or when the team has already standardized on another framework and would switch only out of preference.
+
+## Concepts the market asks for
+- **Instance and routes**: `echo.New()`, `GET`, `POST`, `PUT`, `DELETE` methods, `:id` parameters, and the `*` wildcard.
+- **`echo.Context` context**: an interface with `Param`, `QueryParam`, `Bind`, `JSON`, `String`, and access to `Request()` and `Response()`.
+- **Handler that returns an error**: signature `func(c echo.Context) error`; returning an error delegates to the central `HTTPErrorHandler`.
+- **Binding**: `c.Bind(&dto)` fills from path, query, header, and body according to the `param`, `query`, `json`, and `form` tags.
+- **Validation**: Echo does not validate on its own; you register a `Validator` using go-playground/validator and call `c.Validate(dto)`.
+- **Official middleware**: `middleware.Logger`, `Recover`, `CORS`, `Gzip`, `RequestID`, `Timeout`, and `RateLimiter`.
+- **Groups**: `e.Group("/api", middleware...)` applies a prefix and middleware to a set of routes.
+- **HTTP errors**: `echo.NewHTTPError(status, message)` for predictable responses without leaking internal detail.
+- **Built-in server**: `e.Start(":8080")` and `e.Shutdown(ctx)` for graceful shutdown with `context`.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `go get github.com/labstack/echo/v4` | Installs Echo v4 |
+| `e := echo.New()` | Creates the framework instance |
+| `e.GET("/usuarios/:id", handler)` | Registers a route with a parameter |
+| `c.Param("id")` | Reads a path parameter |
+| `c.Bind(&dto)` | Fills a struct from the request |
+| `c.Validate(dto)` | Runs the registered validator |
+| `c.JSON(http.StatusOK, resp)` | Serializes a JSON response |
+| `e.Use(middleware.Recover())` | Installs global recovery middleware |
+
+## Examples
+API with a registered validator and central error handling:
+```go
+package main
+
+import (
+	"net/http"
+
+	"github.com/go-playground/validator/v10"
+	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v4/middleware"
+)
+
+type Validador struct{ v *validator.Validate }
+
+func (cv *Validador) Validate(i interface{}) error {
+	return cv.v.Struct(i)
+}
+
+type CriarUsuario struct {
+	Nome  string `json:"nome" validate:"required,min=2"`
+	Email string `json:"email" validate:"required,email"`
+}
+
+func main() {
+	e := echo.New()
+	e.Validator = &Validador{v: validator.New()}
+	e.Use(middleware.Logger(), middleware.Recover())
+
+	e.POST("/usuarios", func(c echo.Context) error {
+		var dto CriarUsuario
+		if err := c.Bind(&dto); err != nil {
+			return echo.NewHTTPError(http.StatusBadRequest, "invalid body")
+		}
+		if err := c.Validate(dto); err != nil {
+			return echo.NewHTTPError(http.StatusUnprocessableEntity, err.Error())
+		}
+		return c.JSON(http.StatusCreated, dto)
+	})
+
+	e.Logger.Fatal(e.Start(":8080"))
+}
+```
+
+Protected group and parameter reading:
+```go
+package main
+
+import (
+	"net/http"
+
+	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v4/middleware"
+)
+
+func registrar(e *echo.Echo) {
+	api := e.Group("/api/v1", middleware.RequestID())
+	api.GET("/usuarios/:id", func(c echo.Context) error {
+		id := c.Param("id")
+		if id == "" {
+			return echo.NewHTTPError(http.StatusBadRequest, "id is required")
+		}
+		return c.JSON(http.StatusOK, map[string]string{"id": id})
+	})
+}
+```
+
+## Complete real-world example
+
+**Scenario:** In **Echo**, consider a Go route that needs to validate input and respond consistently.
+
+**Task:** Define the handler, HTTP status, input and output JSON, timeout, and injectable dependencies.
+
+**Verifiable result:** Run route tests with success, an invalid payload, and an unavailable dependency; confirm race and vet where applicable.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly report when there is not enough evidence.
+
+## Common pitfalls
+- Thinking `c.Bind` validates: without registering `e.Validator` and calling `c.Validate`, an empty required field passes.
+- Mixing Gin's `binding` tags with Echo; here validation uses go-playground's `validate` tags.
+- Returning a generic error and seeing Echo respond 500 with an empty message; use `NewHTTPError` for an expected status.
+- Forgetting `middleware.Recover()` and bringing the process down with a panic in a handler.
+- Configuring CORS with a wildcard `AllowOrigins` together with credentials, a combination browsers reject.
+- Not calling `e.Shutdown` on the termination signal and cutting in-flight requests during deployment.
+
+## From basics to advanced
+
+### Basic
+- Echo is a light, fast web framework for Go, focused on APIs
+- `echo.New()` creates the instance and `e.Start(":8080")` brings up the server
+- A handler receives `echo.Context` and returns `error`
+- `c.Param("id")` reads a route parameter and `c.QueryParam` reads the query string
+- `c.JSON` responds with JSON already carrying the correct status and content-type
+- `e.Use(middleware.Logger())` adds logging to every route
+```go
+package main
+
+import (
+	"net/http"
+
+	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v4/middleware"
+)
+
+func main() {
+	e := echo.New()
+	e.Use(middleware.Logger())
+	e.Use(middleware.Recover())
+
+	e.GET("/", func(c echo.Context) error {
+		return c.String(http.StatusOK, "Hello, world!")
+	})
+	e.GET("/produtos/:id", func(c echo.Context) error {
+		return c.JSON(http.StatusOK, map[string]string{
+			"id": c.Param("id"),
+		})
+	})
+
+	e.Logger.Fatal(e.Start(":8080"))
+}
+```
+
+### Intermediate
+- Groups with `e.Group("/api")` share a prefix and middleware
+- `c.Bind` fills a struct from JSON, form, or query
+- Validation comes in with `c.Validate` and an `echo.Validator` implementation
+- JWT middleware protects routes and exposes the token in the context
+- CORS is configured with `middleware.CORSWithConfig` per allowed origin
+- Standardized errors with `echo.NewHTTPError` and a central handler
+```go
+type CriarProduto struct {
+	Nome  string  `json:"nome" validate:"required"`
+	Preco float64 `json:"preco" validate:"gt=0"`
+}
+
+api := e.Group("/api")
+api.Use(middleware.JWTWithConfig(middleware.JWTConfig{
+	SigningKey: []byte("segredo"),
+}))
+
+api.POST("/produtos", func(c echo.Context) error {
+	var entrada CriarProduto
+	if err := c.Bind(&entrada); err != nil {
+		return echo.NewHTTPError(http.StatusBadRequest, "invalid JSON")
+	}
+	if err := c.Validate(entrada); err != nil {
+		return echo.NewHTTPError(http.StatusUnprocessableEntity, err.Error())
+	}
+	return c.JSON(http.StatusCreated, entrada)
+})
+```
+
+### Advanced
+- Graceful shutdown with `e.Shutdown` waits for requests to finish when a signal arrives
+- An in-memory or Redis rate limiter protects against abuse
+- Custom binder and renderer adapt company formats
+- Tests use `httptest` and call the handler without opening a port
+- Server and context timeouts prevent a goroutine stuck on a slow call
+- Prometheus metrics and tracing come in as middleware
+```go
+package main
+
+import (
+	"context"
+	"net/http"
+	"os"
+	"os/signal"
+	"time"
+
+	"github.com/labstack/echo/v4"
+)
+
+func main() {
+	e := echo.New()
+	e.GET("/", func(c echo.Context) error {
+		return c.String(http.StatusOK, "ok")
+	})
+
+	go func() {
+		if err := e.Start(":8080"); err != nil && err != http.ErrServerClosed {
+			e.Logger.Fatal(err)
+		}
+	}()
+
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, os.Interrupt)
+	<-quit
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := e.Shutdown(ctx); err != nil {
+		e.Logger.Fatal(err)
+	}
+}
+```
+
+## Production and interview checklist
+- [ ] Validator registered and called on every input DTO
+- [ ] Customized `HTTPErrorHandler` with a single API error format
+- [ ] Logging, recover, request ID, and timeout middleware installed
+- [ ] CORS restricted to the front end's real origins
+- [ ] Graceful shutdown wired to SIGTERM with context and a deadline
+- [ ] Tests with `httptest` and `echo.NewContext` or a test server
+- [ ] I can tell Echo apart from Gin: handlers returning errors and external validation

@@ -1,0 +1,160 @@
+---
+title: "SQL"
+slug: "sql"
+locale: "es"
+category: "Bases de datos"
+level: "Principiante"
+description: "Consultas relacionales con JOIN, agregación, índices, transacciones y lectura de planes."
+tags: [sql, join, bases-de-datos, consultas]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+SQL es el lenguaje declarativo de las bases de datos relacionales: tú dices el resultado y el optimizador elige el camino. Sirve para CRUD consistente, informes y análisis con JOIN y agregación. No uses una consulta suelta sin índice/parámetro en producción, ni fuerces SQL para un documento muy variable sin schema donde otro modelo lo simplifica.
+
+## Conceptos que pide el mercado
+- **SELECT y orden lógico**: FROM, JOIN, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT; el alias del SELECT no existe en el WHERE.
+- **JOIN**: INNER mantiene la intersección, LEFT mantiene la izquierda con NULL, RIGHT/FULL varían; una condición equivocada multiplica las filas.
+- **GROUP BY y HAVING**: WHERE filtra filas antes de agrupar, HAVING filtra grupos después de COUNT/SUM.
+- **NULL**: NULL no es cero ni vacío; compara con IS NULL y recuerda que NULL en NOT IN puede dejar el resultado en cero.
+- **Clave y constraint**: PK identifica, FK garantiza la referencia, UNIQUE/CHECK/NOT NULL protegen los datos mejor que la validación solo en la app.
+- **Índice**: Estructura, normalmente B-tree, acelera la búsqueda/ordenación y cobra en escritura/espacio; la selectividad importa.
+- **Transacción ACID**: BEGIN, COMMIT y ROLLBACK agrupan cambios; el aislamiento define anomalías como lectura sucia y fantasma.
+- **Subconsulta y CTE**: WITH nombra un paso legible; una subconsulta correlacionada puede repetirse por fila y salir cara.
+- **Window function**: ROW_NUMBER, RANK y SUM OVER calculan por ventana sin colapsar filas como GROUP BY.
+- **Parámetro**: El placeholder evita SQL injection y ayuda a reutilizar el plan; concatenar la entrada del usuario es un fallo de seguridad.
+
+## Sintaxis y comandos esenciales
+| Item | Qué hace |
+| --- | --- |
+| `SELECT ... FROM ... WHERE ...` | Proyecta columnas filtrando filas |
+| `LEFT JOIN b ON b.a_id = a.id` | Mantiene a incluso sin correspondencia en b |
+| `GROUP BY cliente_id HAVING COUNT(*) > 1` | Agrupa y filtra grupos |
+| `ORDER BY criado_em DESC LIMIT 20` | Ordena y pagina, ideal con índice |
+| `INSERT INTO t (a) VALUES (?)` | Inserta con parámetro |
+| `UPDATE t SET status = ? WHERE id = ?` | Actualiza un objetivo específico |
+| `BEGIN; ... COMMIT;` | Transacción atómica |
+| `EXPLAIN SELECT ...` | Muestra el plan estimado de ejecución |
+
+## Ejemplos
+JOIN con agregación: total por cliente incluyendo a quien nunca pidió.
+
+```sql
+SELECT c.id, c.nome,
+       COUNT(p.id) AS qtd_pedidos,
+       COALESCE(SUM(p.total), 0) AS total_gasto
+FROM clientes c
+LEFT JOIN pedidos p
+  ON p.cliente_id = c.id
+ AND p.status = 'pago'
+GROUP BY c.id, c.nome
+HAVING COALESCE(SUM(p.total), 0) > 1000
+ORDER BY total_gasto DESC
+LIMIT 20;
+```
+
+CTE y window function: el pedido más reciente de cada cliente.
+
+```sql
+WITH ordenados AS (
+  SELECT p.*,
+         ROW_NUMBER() OVER (
+           PARTITION BY p.cliente_id
+           ORDER BY p.criado_em DESC, p.id DESC
+         ) AS rn
+  FROM pedidos p
+)
+SELECT id, cliente_id, total, criado_em
+FROM ordenados
+WHERE rn = 1;
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **SQL**, considera una consulta que necesita devolver datos correctos sin bloquear ni alterar registros indebidamente.
+
+**Tarea:** Escribe el filtro, confirma los índices, define la transacción cuando haya escritura y trata las filas vacías.
+
+**Resultado verificable:** Compara el resultado con datos conocidos, ejecuta EXPLAIN cuando esté disponible y ejecuta la migración o la query en una base de datos temporal.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Poner el filtro de la tabla de la derecha en el WHERE y convertir el LEFT JOIN en INNER sin darte cuenta.
+- Usar COUNT(*) después de un LEFT JOIN y contar 1 para un cliente sin pedidos en vez de COUNT(p.id).
+- SELECT * en producción trayendo una columna pesada y rompiendo el contrato cuando cambia el schema.
+- UPDATE/DELETE sin WHERE o sin transacción en datos importantes.
+- Una función en la columna indexada, como DATE(criado_em) = hoy, impidiendo el uso simple del índice.
+- Concatenar texto del usuario en la query y abrir SQL injection.
+
+## De lo básico a lo avanzado
+
+### Básico
+- **SELECT y WHERE**: seleccionar columnas explícitas y filtrar filas; evita `SELECT *` en código de aplicación.
+- **Ordenación y límite**: `ORDER BY`, `LIMIT` y `OFFSET` para listados paginados deterministas.
+- **Tipos y claves**: `PRIMARY KEY`, `NOT NULL`, `UNIQUE` y tipos correctos como `DECIMAL` para dinero.
+- **INSERT, UPDATE y DELETE**: comprueba siempre el `WHERE` antes de cambiar o borrar datos.
+- **NULL**: las comparaciones usan `IS NULL` e `IS NOT NULL`, no la igualdad común.
+```sql
+CREATE TABLE produtos (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  nome VARCHAR(120) NOT NULL,
+  preco DECIMAL(10,2) NOT NULL CHECK (preco >= 0),
+  ativo BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+INSERT INTO produtos (nome, preco) VALUES ('Teclado', 199.90);
+
+SELECT id, nome, preco
+FROM produtos
+WHERE ativo = TRUE AND preco < 300
+ORDER BY preco ASC
+LIMIT 20;
+```
+
+### Intermedio
+- **JOINs**: `INNER JOIN` para correspondencias, `LEFT JOIN` para mantener registros sin relación.
+- **Agregación**: `GROUP BY`, `HAVING`, `COUNT`, `SUM` y `AVG` para informes.
+- **Subconsultas y CTEs**: `WITH` organiza consultas largas en pasos legibles y reutilizables.
+- **Índices**: aceleran filtros y joins frecuentes, pero cuestan espacio y escritura.
+- **Transacciones**: `BEGIN`, `COMMIT` y `ROLLBACK` garantizan atomicidad en operaciones con varias tablas.
+```sql
+WITH vendas AS (
+  SELECT cliente_id, SUM(total) AS total_vendido, COUNT(*) AS pedidos
+  FROM pedidos
+  WHERE criado_em >= DATE '2026-01-01'
+  GROUP BY cliente_id
+)
+SELECT c.nome, v.pedidos, v.total_vendido
+FROM clientes c
+JOIN vendas v ON v.cliente_id = c.id
+WHERE v.total_vendido > 1000
+ORDER BY v.total_vendido DESC;
+```
+
+### Avanzado
+- **Window functions**: `ROW_NUMBER()`, `RANK()` y `SUM() OVER (...)` calculan sin colapsar filas.
+- **Planes de ejecución**: `EXPLAIN ANALYZE` revela seq scan, coste estimado y cuellos de botella reales.
+- **Índices compuestos y parciales**: el orden de las columnas importa; el índice parcial cubre solo filas relevantes.
+- **Concurrencia**: niveles de aislamiento, `SELECT ... FOR UPDATE` y prevención de deadlocks ordenando los accesos.
+- **Modelado y migración**: normalización, constraints en la base de datos y migraciones versionadas y reversibles.
+```sql
+SELECT
+  cliente_id,
+  id AS pedido_id,
+  total,
+  ROW_NUMBER() OVER (
+    PARTITION BY cliente_id ORDER BY criado_em DESC
+  ) AS posicao_recente,
+  SUM(total) OVER (PARTITION BY cliente_id) AS total_cliente
+FROM pedidos;
+```
+
+## Checklist de producción y entrevista
+- [ ] Consultas parametrizadas y sin SELECT * en código de producción
+- [ ] Índice pensado para el WHERE, JOIN y ORDER BY de las consultas calientes
+- [ ] EXPLAIN comprobado en un volumen parecido a producción
+- [ ] Constraints PK, FK, UNIQUE y CHECK reflejando la regla de negocio
+- [ ] Transacción corta, sin llamada externa reteniendo un lock
+- [ ] Paginación estable con ORDER BY único, no solo LIMIT suelto

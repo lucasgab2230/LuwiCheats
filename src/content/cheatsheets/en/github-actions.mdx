@@ -1,0 +1,205 @@
+---
+title: "GitHub Actions"
+slug: "github-actions"
+locale: "en"
+category: "DevOps & Cloud"
+level: "Intermediate"
+description: "GitHub CI/CD with YAML workflows, test matrices, cache, secrets, and deploy environments."
+tags: [github-actions, ci-cd, workflow]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+Use GitHub Actions to run tests, lint, build, and deploy on every push or PR, without maintaining a CI server. It is not ideal for very long jobs or special hardware without a self-hosted runner, and minutes in a private repo are billed: cache and a `paths` filter matter for cost.
+
+## Concepts the market asks for
+- **Workflow, job, step**: a workflow is the YAML file; jobs run in parallel by default on separate machines; steps run in sequence within the same job.
+- **Events (on)**: `push`, `pull_request`, `workflow_dispatch` (manual), `schedule` (cron), and `release` are the common triggers.
+- **Runner**: the machine that executes the job, hosted by GitHub (`ubuntu-latest`) or self-hosted on your network.
+- **Matrix**: generates one job per combination, e.g. Node 20 and 22 on two operating systems, without duplicating YAML.
+- **Cache**: `actions/cache` or setup-node's built-in cache stores dependencies between runs, keyed by the lockfile.
+- **Artifacts**: files one job produces for another job or for download, e.g. a build or a coverage report.
+- **Secrets vs variables**: secrets are masked in the log and are meant for credentials; variables (`vars`) are plain configuration text.
+- **Environments**: group secrets by environment (staging/production) and can require manual approval before deploy.
+- **GITHUB_TOKEN and permissions**: the job's automatic token; declare minimal `permissions`, e.g. only `contents: read` in CI.
+- **Concurrency**: cancels the old run of the same PR when a new push arrives, saving minutes.
+- **Reusable workflows and composite actions**: reuse a pipeline across repos without copying and pasting YAML.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `uses: actions/checkout@v4` | Downloads the commit's code onto the runner |
+| `uses: actions/setup-node@v4` with `cache: npm` | Installs Node and caches dependencies by lockfile |
+| `needs: test` | Makes the job wait for another to finish successfully |
+| `if: github.ref == 'refs/heads/main'` | Runs a step or job only on main |
+| `actions/upload-artifact@v4` | Stores a job file for download or reuse |
+| `secrets.NOME` and `vars.NOME` | Reads a masked secret or a configuration variable |
+| `environment: production` | Applies the environment's protection and secrets to the job |
+| `strategy.matrix` with `fail-fast: false` | Tests combinations without cancelling the others on the first failure |
+
+## Examples
+CI with a matrix, cache, and cancellation of the old run:
+
+```yaml
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+```
+
+Deploy only on main, with a protected environment and a secret:
+
+```yaml
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: ./scripts/deploy.sh
+```
+
+## Complete real-world example
+
+**Scenario:** In **GitHub Actions**, consider a service that needs to be packaged, run, and diagnosed in an isolated environment.
+
+**Task:** Define configuration, ports, dependencies, restart, and health check with the least privilege possible.
+
+**Verifiable result:** Build it, bring the environment up, run a functional request, and review logs, status, and resource cleanup.
+
+**Completion criteria:** the solution must be reproducible by someone else, use explicit data or cases, and clearly report when there is not enough evidence.
+
+## Common pitfalls
+- Using `pull_request_target` with a checkout of the PR code: it exposes secrets to untrusted fork code.
+- Printing a secret to the log with `echo`: masking fails if the value is transformed, e.g. base64.
+- A cache with a fixed key and no lockfile hash: it restores stale dependencies and CI passes locally but breaks in production.
+- A deploy job without `needs`: it publishes even with failing tests because jobs run in parallel.
+- A third-party action without a pinned version or SHA: `uses: alguem/action@main` changes on its own and is a supply-chain risk.
+- Forgetting `permissions`: the GITHUB_TOKEN may come with overly broad write access for a job that only reads code.
+
+## From basics to advanced
+
+### Beginner
+- A workflow is a YAML file in `.github/workflows/` triggered by events such as `push` and `pull_request`.
+- Each workflow has `jobs`; each job runs on a virtual machine defined by `runs-on`, such as `ubuntu-latest`.
+- Steps run commands with `run:` or ready-made actions with `uses:`, for example `actions/checkout@v4`.
+- `on:` defines triggers and branch and path filters with `branches:` and `paths:`.
+- Environment variables go in `env:`; secrets live in Settings and are read via the secrets context.
+- Logs, re-runs, and artifacts live in the repository's Actions tab.
+```yaml
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm test
+```
+
+### Intermediate
+- A matrix tests combinations of versions and operating systems with `strategy.matrix` and `fail-fast: false`.
+- Dependency caching with `actions/cache` or the built-in cache in setup actions speeds up builds.
+- `needs:` creates a dependency between jobs; `if:` conditions a job or step on branch, event, or a previous result.
+- Artifacts with `actions/upload-artifact` and `download-artifact` pass files between jobs.
+- Environments with `environment:` allow manual approval and per-environment secrets, such as staging and production.
+- Minimal permissions with `permissions:` reduce the risk of the workflow's automatic token.
+```yaml
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci && npm test
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: echo "deploy"
+```
+
+### Advanced
+- Reusable workflows with `workflow_call` and composite actions avoid duplication across repositories.
+- OIDC with `id-token: write` authenticates to AWS, GCP, and Azure without storing long-lived keys as secrets.
+- Concurrency with `concurrency:` cancels old runs of the same PR and protects simultaneous deploys.
+- Self-hosted runners serve private networks and specific hardware, requiring constant isolation and updates.
+- `workflow_dispatch` with inputs creates parameterized manual pipelines for release and rollback.
+- Pinning actions by full SHA and reviewing dependencies protects against supply-chain compromise.
+```yaml
+name: Deploy
+on:
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        type: choice
+        options: [staging, production]
+concurrency:
+  group: deploy-${{ inputs.ambiente }}
+  cancel-in-progress: false
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.ambiente }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::123456789012:role/deploy
+          aws-region: sa-east-1
+      - run: ./scripts/deploy.sh
+```
+
+## Production and interview checklist
+- [ ] CI on PRs with tests, lint, and build; the check marked as required in main branch protection
+- [ ] Cache keyed by the lockfile and concurrency cancelling obsolete runs
+- [ ] Secrets per environment, manual approval in production, and no credentials in the YAML
+- [ ] Minimal `permissions` declared and actions pinned by version or SHA
+- [ ] A matrix covering the versions actually supported, without exploding minutes
+- [ ] Knowing how to debug with the step log, re-run a failed job, and use `workflow_dispatch` to run manually

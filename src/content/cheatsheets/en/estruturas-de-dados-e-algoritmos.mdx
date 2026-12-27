@@ -1,0 +1,236 @@
+---
+title: "Data Structures and Algorithms"
+slug: "estruturas-de-dados-e-algoritmos"
+locale: "en"
+category: "Fundamentals"
+level: "Intermediate"
+description: "Arrays, lists, queues, stacks, trees, graphs, search, sorting, and complexity analysis."
+tags: [algorithms, data-structures, complexity, search, sorting]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+Data structures organize information and algorithms turn that information into a result. Choose a structure by the dominant operation: fast search, index access, insertion at the beginning, priority, or relationships between vertices. Do not choose a structure just by its name; evaluate memory, operation frequency, and cost guarantees.
+
+## Concepts the market asks for
+
+- **Complexity**: asymptotic time or memory as a function of the input; `O(1)`, `O(log n)`, `O(n)`, `O(n log n)`, and `O(n²)` are common comparisons.
+- **Best, average, and worst case**: state which scenario each complexity represents, especially in search and sorting.
+- **Array**: index access in `O(1)`, insertion/removal in the middle can shift elements and cost `O(n)`.
+- **Linked list**: insertion at a known node in `O(1)`, but access by position requires traversing in `O(n)`.
+- **Queue**: FIFO; `enqueue` and `dequeue` operations in `O(1)` with a suitable implementation.
+- **Stack**: LIFO; used in function calls, expressions, undo, and depth-first search.
+- **Hash table**: average lookup in `O(1)`, but collisions, capacity, and worst case require analyzing the implementation.
+- **Binary tree**: hierarchy with up to two children per node; searching pays off in a balanced structure.
+- **Binary search**: requires a sorted collection and makes `O(log n)` comparisons by halving.
+- **Heap**: efficient structure for minimum or maximum; it lets you get the priority in `O(1)` and remove it in `O(log n)`.
+- **Graph**: vertices and edges model networks, dependencies, and paths; it can be directed or weighted.
+- **Fundamental algorithms**: sorting, search, divide and conquer, greedy, dynamic programming, and backtracking.
+- **Auxiliary space**: memory beyond the input, including the recursion stack.
+
+## Essential syntax and commands
+
+| Structure/action | Common average complexity | Main use |
+| --- | --- | --- |
+| Array: index access | `O(1)` | Contiguous data and random reads |
+| Linked list: known insertion | `O(1)` | Insertions/removals at known nodes |
+| Stack: push/pop/top | `O(1)` | Reverse order and backtracking |
+| Queue: enqueue/dequeue | `O(1)` | FIFO processing |
+| Hash: search/insert/remove | `O(1)` average | Key to value |
+| Balanced tree: search | `O(log n)` | Sorted data with updates |
+| Heap: insert/extract priority | `O(log n)` | Priority queues |
+| Binary search | `O(log n)` | Sorted array |
+| Merge sort / heap sort | `O(n log n)` | Sorting with clear guarantees |
+| DFS / BFS on a graph | `O(V + E)` | Paths, components, and levels |
+
+## Examples
+
+Binary search with bounds and a not-found test:
+
+```javascript
+function buscaBinaria(valores, alvo) {
+  let esquerda = 0;
+  let direita = valores.length - 1;
+
+  while (esquerda <= direita) {
+    const meio = Math.floor((esquerda + direita) / 2);
+    if (valores[meio] === alvo) return meio;
+    if (valores[meio] < alvo) esquerda = meio + 1;
+    else direita = meio - 1;
+  }
+
+  return -1;
+}
+
+console.log(buscaBinaria([2, 5, 8, 12, 16], 12)); // 3
+```
+
+A queue with indexes avoids shifting elements on every removal:
+
+```javascript
+class Fila {
+  constructor() {
+    this.itens = [];
+    this.inicio = 0;
+  }
+
+  enqueue(valor) {
+    this.itens.push(valor);
+  }
+
+  dequeue() {
+    if (this.inicio === this.itens.length) return undefined;
+    const valor = this.itens[this.inicio];
+    this.inicio++;
+
+    // Periodically discards the consumed prefix.
+    if (this.inicio >= 1024 && this.inicio * 2 >= this.itens.length) {
+      this.itens = this.itens.slice(this.inicio);
+      this.inicio = 0;
+    }
+
+    return valor;
+  }
+
+  get tamanho() {
+    return this.itens.length - this.inicio;
+  }
+}
+```
+
+BFS finds the smallest number of edges in an unweighted graph:
+
+```javascript
+function distanciaMinima(grafo, inicio, destino) {
+  const fila = [[inicio, 0]];
+  const visitados = new Set([inicio]);
+
+  for (let i = 0; i < fila.length; i++) {
+    const [atual, distancia] = fila[i];
+    if (atual === destino) return distancia;
+
+    for (const vizinho of grafo[atual] ?? []) {
+      if (visitados.has(vizinho)) continue;
+      visitados.add(vizinho);
+      fila.push([vizinho, distancia + 1]);
+    }
+  }
+
+  return -1;
+}
+```
+
+## Complete real-world example
+
+**Scenario:** In **Data Structures and Algorithms**, consider a problem that needs to be solved with a clear logical sequence and a provable result.
+
+**Task:** List input, output, preconditions, steps, and special cases before choosing an implementation.
+
+**Verifiable result:** Test minimal, typical, and edge inputs; check complexity and explain why the output is correct.
+
+**Completion criteria:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+
+- Using `Array.shift()` repeatedly in a queue and assuming `O(1)`; in many implementations the operation shifts elements.
+- Applying binary search to an unsorted collection or one mutated in the middle.
+- Computing recursion complexity without considering the call stack and the work per node.
+- Confusing an `O(n)` scan with `O(n²)` by searching inside a search unnecessarily.
+- Treating hash as a guaranteed maximum return without considering collisions and worst case.
+- Traversing a graph without marking vertices and entering an infinite cycle.
+- Using `BFS` on a weighted graph for the shortest path without considering weights.
+- Adjusting memory or indexes before testing empty, repeated, and edge cases.
+
+## From basics to advanced
+
+### Basic
+- Master arrays, stacks, queues, and hash tables before complex algorithms.
+- Read complexity per operation: searching, inserting, removing, and traversing can cost differently.
+- Count the main operations, but do not include irrelevant constants in the asymptotic classification.
+- Use linear search when the input is small or has no ordering.
+- Sort only if the next operation can take advantage of the ordering.
+```javascript
+const vistos = new Set();
+let duplicados = 0;
+
+for (const numero of [2, 3, 2, 7, 3, 9]) {
+  if (vistos.has(numero)) duplicados++;
+  else vistos.add(numero);
+}
+
+console.log(duplicados); // 2
+// average time O(n), auxiliary space O(n)
+```
+
+### Intermediate
+- Use recursive or iterative DFS for hierarchical structures and graphs.
+- Use BFS for the smallest number of edges in unweighted graphs.
+- Apply two pointers on sorted arrays to reduce two scans to one.
+- Compare merge sort and quicksort: stability, worst case, and memory use differ.
+- Use a heap for top `K` or scheduling; do not implement a priority queue as an unsorted array.
+```javascript
+function contarParesOrdenados(valores, somaAlvo) {
+  let esquerda = 0;
+  let direita = valores.length - 1;
+  let pares = 0;
+
+  while (esquerda < direita) {
+    const soma = valores[esquerda] + valores[direita];
+    if (soma === somaAlvo) {
+      if (valores[esquerda] === valores[direita]) {
+        const ocorrencias = direita - esquerda + 1;
+        pares += ocorrencias * (ocorrencias - 1) / 2;
+        break;
+      }
+
+      let esquerdaFinal = esquerda + 1;
+      while (valores[esquerdaFinal] === valores[esquerda]) esquerdaFinal++;
+
+      let direitaFinal = direita - 1;
+      while (valores[direitaFinal] === valores[direita]) direitaFinal--;
+
+      pares += (esquerdaFinal - esquerda) * (direita - direitaFinal);
+      esquerda = esquerdaFinal;
+      direita = direitaFinal;
+    } else if (soma < somaAlvo) {
+      esquerda++;
+    } else {
+      direita--;
+    }
+  }
+
+  return pares;
+}
+```
+
+### Advanced
+- Divide and conquer solves independent subproblems; master the recurrence with the master method or expansion.
+- Dynamic programming avoids recomputation with memoization or a bottom-up table.
+- Backtracking walks decisions and undoes choices when a condition fails.
+- Greedy algorithms are only safe when the optimal-choice property has been proven.
+- Balanced trees, heaps, tries, and union-find solve specific operations with better complexity.
+```javascript
+// Fibonacci with memoization: shared states are computed once.
+function fibonacci(n, memo = new Map()) {
+  if (!Number.isInteger(n) || n < 0) {
+    throw new RangeError("n must be a non-negative integer");
+  }
+  if (n <= 1) return n;
+  if (memo.has(n)) return memo.get(n);
+
+  const valor = fibonacci(n - 1, memo) + fibonacci(n - 2, memo);
+  memo.set(n, valor);
+  return valor;
+}
+```
+
+## Production and interview checklist
+
+- [ ] I chose the structure by the dominant operations, not by novelty
+- [ ] I stated best, average, and worst case when complexity varies
+- [ ] I can justify time and space cost, including recursion
+- [ ] I handled empty input, edge indexes, duplicate values, and cycles
+- [ ] Sorted and unsorted cases were considered separately
+- [ ] I can compare at least two solutions and explain the trade-off between them

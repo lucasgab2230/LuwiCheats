@@ -1,0 +1,146 @@
+---
+title: "MongoDB"
+slug: "mongodb"
+locale: "es"
+category: "Bases de datos"
+level: "Intermedio"
+description: "Modelado por documento, agregaciones, índices y cuándo embeber o referenciar."
+tags: [mongodb, nosql, aggregation, documentos]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+MongoDB guarda documentos BSON flexibles y escala horizontalmente por sharding, combinando con datos jerárquicos leídos en conjunto. Es bueno para catálogo, eventos, contenido y schema que evoluciona. No lo uses para sustituir JOIN e integridad relacional compleja sin pensar, ni como excusa para no modelar: un documento sin diseño se vuelve una consulta cara y duplicación inconsistente.
+
+## Conceptos que pide el mercado
+- **Documento y BSON**: Objeto anidado hasta 16 MB, con tipos como ObjectId, Date y Decimal128; un campo ausente difiere de null.
+- **Embeber vs referenciar**: Embebe lo que se lee en conjunto y es limitado; referencia lo que crece sin límite o es compartido y actualizado por sí solo.
+- **Aggregation pipeline**: Las etapas match, group, sort, project, lookup y unwind transforman en secuencia; filtra temprano para usar el índice.
+- **Índice compuesto y ESR**: Equality, Sort, Range orienta el orden de las claves; el índice también sirve para ordenar y cubrir la proyección.
+- **Update operators**: $set, $inc, $push, $addToSet y filtros de array alteran sin reescribir todo el documento ni carrera de lectura.
+- **Transacción multidocumento**: Existe en replica set/sharded con costo; un buen diseño reduce la necesidad, la atomicidad de 1 documento es el estándar fuerte.
+- **Schema validation**: $jsonSchema en la base impone tipo y obligatorio incluso con flexibilidad; la aplicación también valida en el borde.
+- **lookup**: JOIN a la izquierda entre colecciones en el pipeline, útil ocasionalmente y caro como estándar de toda pantalla.
+- **Replica set**: El primario escribe, los secundarios replican; readPreference y writeConcern equilibran consistencia y disponibilidad.
+- **Shard key**: La clave de partición decide la distribución; una cardinalidad baja o demasiado creciente crea hotspot.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `db.colecao.find(filtro, projecao)` | Búsqueda con proyección para traer solo el campo usado |
+| `createIndex({ clienteId: 1, criadoEm: -1 })` | Índice compuesto asc/desc |
+| `aggregate([ $match, $group, $sort ])` | Pipeline de agregación |
+| `updateOne(filtro, { $inc: { estoque: -1 } })` | Incremento atómico |
+| `findOneAndUpdate(..., { returnDocument: 'after' })` | Actualiza y devuelve atómicamente |
+| `$match / $group / $lookup` | Filtra / agrupa / une una colección |
+| `explain('executionStats')` | Plan con documentos examinados |
+| `bulkWrite([...])` | Varias escrituras en lote |
+
+## Ejemplos
+Agregación: ingresos pagados por mes, filtrando antes de agrupar.
+
+```javascript
+db.pedidos.aggregate([
+  { $match: { status: "pagado", criadoEm: { $gte: ISODate("2026-01-01") } } },
+  { $group: {
+      _id: { $dateToString: { format: "%Y-%m", date: "$criadoEm" } },
+      receita: { $sum: "$total" },
+      pedidos: { $sum: 1 }
+  } },
+  { $sort: { _id: 1 } },
+  { $project: { _id: 0, mes: "$_id", receita: 1, pedidos: 1 } }
+]);
+```
+
+Índice ESR y baja atómica de stock sin vender más allá de lo disponible.
+
+```javascript
+db.pedidos.createIndex({ clienteId: 1, status: 1, criadoEm: -1 });
+
+const produto = await db.collection("produtos").findOneAndUpdate(
+  { _id: produtoId, estoque: { $gt: 0 } },
+  { $inc: { estoque: -1 } },
+  { returnDocument: "after" }
+);
+if (!produto) throw new Error("sin stock");
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **MongoDB**, considera una consulta que necesita devolver datos correctos sin bloquear ni alterar registros indebidamente.
+
+**Tarea:** Escribe el filtro, confirma los índices, define la transacción cuando haya escritura y trata las filas vacías.
+
+**Resultado verificable:** Compara el resultado con datos conocidos, ejecuta EXPLAIN cuando esté disponible y corre la migración o query en una base temporal.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Embeber un array que crece sin límite, como todos los pedidos en el usuario, hasta explotar el documento y la lectura.
+- Normalizar todo y hacer lookup en toda consulta, pagando lo peor de los dos mundos.
+- Sin índice porque funcionó con 100 documentos; COLLSCAN aparece solo en producción.
+- Guardar dinero en double y fecha como string, rompiendo suma, ordenación y zona horaria.
+- Leer un documento, alterarlo en la app y guardarlo entero, perdiendo una actualización concurrente.
+- Duplicar datos sin plan de actualización y mostrar precio/nombre divergente entre colecciones.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Base NoSQL orientada a documentos: los registros son documentos BSON, parecidos a JSON.
+- Jerarquía: la base contiene colecciones, las colecciones contienen documentos, sin schema fijo obligatorio.
+- Todo documento tiene un `_id` único; por defecto es un `ObjectId` generado por el servidor.
+- CRUD con `insertOne`, `find`, `updateOne` con operadores como `$set` y `deleteOne`.
+- Filtros con operadores de comparación `$gt`, `$lt`, `$in`, `$ne` y lógicos `$or`, `$and`.
+
+```javascript
+db.usuarios.insertOne({ nome: "Ana", idade: 28, tags: ["dev", "node"] });
+db.usuarios.find({ idade: { $gte: 18 }, tags: "dev" }).sort({ nome: 1 }).limit(10);
+db.usuarios.updateOne({ nome: "Ana" }, { $set: { idade: 29 }, $inc: { acessos: 1 } });
+db.usuarios.deleteOne({ nome: "Ana" });
+```
+
+### Intermedio
+- Los índices aceleran `find` y `sort`; créalos con `createIndex` y verifícalos con `explain("executionStats")`.
+- Aggregation pipeline: etapas `$match`, `$group`, `$sort`, `$project`, `$lookup` y `$unwind`.
+- Modelado: embeber datos leídos en conjunto, referenciar datos grandes o compartidos (regla: los datos accedidos en conjunto, quedan en conjunto).
+- Proyección para devolver solo los campos necesarios y paginación eficiente con cursor por `_id`, no un `skip` grande.
+- Validación de schema con `$jsonSchema` en la colección incluso siendo NoSQL.
+
+```javascript
+db.pedidos.aggregate([
+  { $match: { status: "pagado", criadoEm: { $gte: new Date("2026-01-01") } } },
+  { $group: { _id: "$clienteId", total: { $sum: "$valor" }, qtd: { $count: {} } } },
+  { $sort: { total: -1 } },
+  { $limit: 5 }
+]);
+```
+
+### Avanzado
+- Transacciones multi-documento con sesiones, exigen replica set; úsalas solo cuando la atomicidad real sea necesaria.
+- Replica set para alta disponibilidad y sharding con shard key bien elegida para escala horizontal.
+- Change Streams para reaccionar a inserciones y actualizaciones en tiempo real.
+- Índices compuestos, parciales, TTL, de texto y geoespaciales `2dsphere`; regla ESR para el orden de los campos.
+- Atlas Search, Vector Search para embeddings y búsqueda semántica, y optimización del working set en RAM.
+
+```javascript
+const session = db.getMongo().startSession();
+session.startTransaction();
+try {
+  const contas = session.getDatabase("banco").contas;
+  contas.updateOne({ _id: "A" }, { $inc: { saldo: -100 } });
+  contas.updateOne({ _id: "B" }, { $inc: { saldo: 100 } });
+  session.commitTransaction();
+} catch (e) {
+  session.abortTransaction();
+  throw e;
+} finally { session.endSession(); }
+```
+
+## Checklist de producción y entrevista
+- [ ] Índices creados para filtro, ordenación y unicidad reales
+- [ ] explain con totalDocsExamined cercano a lo devuelto
+- [ ] Validación de schema y tipos Date/Decimal128 donde importa
+- [ ] Documento por debajo del límite y array embebido con techo conocido
+- [ ] Write concern y read preference elegidos conscientemente
+- [ ] Backup de Atlas/servidor y restauración probada

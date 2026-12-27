@@ -1,0 +1,194 @@
+---
+title: "DOM"
+slug: "dom"
+locale: "en"
+category: "Frontend"
+level: "Intermediate"
+description: "Events, delegation, observers, and rendering performance right in the browser."
+tags: [dom, events, browser]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+The DOM is the live tree the browser builds from HTML and that JavaScript reads and changes; no framework removes the need to understand events, focus, and layout cost. Use delegation and observers instead of polling and hundreds of listeners. Do not build HTML with user input via innerHTML, and do not read layout measurements inside a write loop.
+
+## Concepts the market asks for
+
+- **Tree and nodes**: Elements, text, and comments are nodes; children returns only elements, childNodes returns all of them.
+- **Selection**: querySelector accepts a CSS selector and returns the first match; getElementById is the most direct option for an id.
+- **Event propagation**: Capture goes down, target, bubble goes up; stopPropagation stops it, preventDefault cancels the default behavior.
+- **Delegation**: One listener on the parent using event.target.closest() handles current and future list items.
+- **Reflow and repaint**: Reading offsetHeight forces layout; interleaving reads and writes in a loop causes layout thrashing.
+- **IntersectionObserver**: Reports when an element enters the screen: lazy loading, animation, and infinite scrolling without a scroll event.
+- **Mutation and ResizeObserver**: Observe DOM changes and element size changes, the basis of embeddable widgets.
+- **classList and dataset**: Toggling a class keeps styling in CSS; data-* carries an id and simple state for JS.
+- **Security and XSS**: textContent treats content as text; innerHTML interprets markup and executes whatever comes from the user.
+- **requestAnimationFrame**: Synchronizes animation with the screen refresh, pausing in a hidden tab.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| `document.querySelectorAll('.item')` | Static NodeList, iterable with forEach |
+| `el.addEventListener('click', fn, { once: true })` | Listener that removes itself after the first trigger |
+| `event.target.closest('[data-acao]')` | Walks up to the actionable ancestor in delegation |
+| `el.classList.toggle('aberto', forcar)` | Toggles a class with an optional condition |
+| `el.dataset.id` | Reads data-id as a string; convert numbers explicitly |
+| `document.createElement('li') e append` | Creates a node without interpreting HTML |
+| `new IntersectionObserver(cb, { rootMargin: '200px' })` | Preloads before entering the screen |
+| `el.scrollIntoView({ behavior: 'smooth' })` | Scrolls to the element respecting the container |
+
+## Examples
+
+```javascript
+// Delegation: one listener for the whole list, future items included
+const lista = document.querySelector("#tarefas");
+
+lista.addEventListener("click", (event) => {
+  const botao = event.target.closest("[data-acao]");
+  if (!botao) return;
+
+  const item = botao.closest("li");
+  if (botao.dataset.acao === "concluir") {
+    item.classList.toggle("feita");
+  }
+  if (botao.dataset.acao === "remover") {
+    item.remove();
+  }
+});
+
+// Create an element without innerHTML (no XSS risk)
+function adicionarTarefa(titulo) {
+  const li = document.createElement("li");
+  const span = document.createElement("span");
+  span.textContent = titulo;
+  const botao = document.createElement("button");
+  botao.textContent = "Remove";
+  botao.dataset.acao = "remover";
+  li.append(span, botao);
+  lista.append(li);
+}
+```
+
+```javascript
+// Infinite scrolling without a scroll listener
+const sentinela = document.querySelector("#sentinela");
+let carregando = false;
+
+const observer = new IntersectionObserver(async (entradas) => {
+  if (!entradas[0].isIntersecting || carregando) return;
+  carregando = true;
+  try {
+    const resp = await fetch("/api/itens?pagina=proxima");
+    const itens = await resp.json();
+    itens.forEach(item => adicionarTarefa(item.titulo));
+    if (itens.length === 0) observer.disconnect();
+  } finally {
+    carregando = false;
+  }
+}, { rootMargin: "200px" });
+
+observer.observe(sentinela);
+```
+
+## Complete real-world example
+
+**Scenario:** In **DOM**, consider a screen that needs to implement the behavior with loading, success, empty, and error states.
+
+**Task:** Define the initial state, the user interaction, and the interface update with real data or controlled mocks.
+
+**Verifiable result:** Test the happy path, an empty input, and a failure; check keyboard use, responsiveness, and the absence of console warnings.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly report when there is not enough evidence.
+
+## Common pitfalls
+
+- innerHTML with a user name or comment opening the door to stored XSS.
+- A listener on every item of a large list instead of delegation on the parent.
+- Reading offsetWidth and writing style alternately in a loop, forcing a reflow per item.
+- Removing a listener by passing a new anonymous function, which is not the same reference that was registered.
+- A live HTMLCollection changing during iteration when elements are removed.
+- Forgetting to return focus when closing a modal, losing keyboard users.
+
+## From basics to advanced
+
+### Basic
+- The DOM is the node tree the browser builds from HTML
+- `querySelector` returns the first element and `querySelectorAll` returns all of them
+- `textContent` changes text safely; `innerHTML` interprets HTML and requires care
+- `classList.add`, `remove`, and `toggle` manipulate classes without touching the whole string
+- `addEventListener` registers a reaction to click, input, submit, and other events
+- Attributes are read with `getAttribute` and custom data with `dataset`
+
+```javascript
+const botao = document.querySelector("#salvar");
+const lista = document.querySelector("#lista");
+
+botao.addEventListener("click", () => {
+  const item = document.createElement("li");
+  item.textContent = "New item";
+  item.classList.add("ativo");
+  lista.append(item);
+});
+```
+
+### Intermediate
+- Event delegation listens on the parent and handles children created later
+- `event.preventDefault()` blocks the default behavior, such as submitting a form
+- `closest()` walks up the tree until it finds the ancestor matching the selector
+- `DocumentFragment` builds several nodes off-screen and inserts them at once
+- Forms are read with `FormData` without grabbing field by field
+- Reflow and repaint are expensive; batch layout reads and writes
+
+```javascript
+const lista = document.querySelector("#lista");
+
+lista.addEventListener("click", (event) => {
+  const item = event.target.closest("li");
+  if (!item) return;
+  item.classList.toggle("feito");
+});
+
+const frag = document.createDocumentFragment();
+for (const nome of ["Ana", "Beto", "Cida"]) {
+  const li = document.createElement("li");
+  li.textContent = nome;
+  frag.append(li);
+}
+lista.append(frag);
+```
+
+### Advanced
+- `MutationObserver` reacts to tree changes without polling
+- `IntersectionObserver` detects visibility for lazy loading and animation
+- Shadow DOM encapsulates style and markup of Web Components
+- `requestAnimationFrame` synchronizes animation with the screen refresh rate
+- Virtualization renders only the visible items of lists with thousands of rows
+- Never build HTML with user input without sanitizing it, due to XSS risk
+
+```javascript
+const imagens = document.querySelectorAll("img[data-src]");
+
+const observer = new IntersectionObserver((entradas) => {
+  for (const entrada of entradas) {
+    if (entrada.isIntersecting) {
+      const img = entrada.target;
+      img.src = img.dataset.src;
+      observer.unobserve(img);
+    }
+  }
+}, { rootMargin: "200px" });
+
+imagens.forEach((img) => observer.observe(img));
+```
+
+## Production and interview checklist
+
+- [ ] No innerHTML with external data; textContent by default
+- [ ] Delegation in lists and listeners removed or using AbortSignal
+- [ ] Animation with requestAnimationFrame and transform/opacity
+- [ ] Modal with trapped focus, Esc closes it, and focus returns to the trigger
+- [ ] Observers disconnected when the component leaves the screen
+- [ ] Explain capture, target, and bubble with a delegation example

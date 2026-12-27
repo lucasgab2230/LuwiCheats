@@ -1,0 +1,136 @@
+---
+title: "Postman"
+slug: "postman"
+locale: "en"
+category: "APIs & Tools"
+level: "Beginner"
+description: "Collections, environments, variables, tests, and Newman to validate an API in CI."
+tags: [postman, api, tests, http]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+Postman organizes requests into collections, switches environments via variables, and automates checks with test scripts. It is useful for exploring an API, documenting a living example, and running regression tests with Newman. Do not use it as a substitute for unit/integration tests in the repository, and do not store real secrets in a shared or exported collection.
+
+## Concepts the market asks for
+- **Collection and folder**: Groups requests by domain/flow; order matters when one call depends on the token/id from the previous one.
+- **Environment vs. variable**: baseUrl and token change across dev/staging/prod; a collection variable is the default and the environment overrides it.
+- **Scopes**: Global, collection, environment, data, and local have precedence; the script's local scope wins and disappears at the end.
+- **Pre-request script**: Runs beforehand and generates a timestamp, signature, or token, saving it with pm.environment.set.
+- **Tests with pm.test**: Assertions on status, JSON, time, and schema; a failed test shows up in the runner even with a 200 status.
+- **Inherited auth**: Bearer/OAuth2 on the collection, inherited by the requests, reduces repetition and leaks from copying.
+- **Runner and data file**: Runs the collection with CSV/JSON iterating over scenarios; Newman does the same in the terminal/CI.
+- **Mock and monitor**: A mock server simulates responses from saved examples; a monitor schedules checks, but does not replace observability.
+- **Dynamic variables**: $guid, $timestamp, and $randomInt generate a value per send, useful for idempotency and unique registration.
+- **Secrets**: A masked secret variable and a vault/CI secret; exporting a collection can carry the value if you do not clean it up.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `{{baseUrl}}/v1/pedidos` | Environment variable in the URL |
+| `pm.environment.set('token', valor)` | Saves a variable for the next calls |
+| `pm.response.to.have.status(201)` | Status assertion |
+| `pm.expect(json.id).to.be.a('number')` | Field assertion |
+| `pm.request.headers.add({key, value})` | Dynamic header in the pre-request script |
+| `{{$guid}}` | Dynamic UUID per request |
+| `newman run collection.json -e env.json` | Runs in CI |
+| `Authorization: Bearer {{token}}` | Parameterized auth |
+
+## Examples
+Pre-request script that generates a new idempotency key on each send.
+
+```javascript
+// Pre-request tab
+pm.environment.set("idempotencyKey", pm.variables.replaceIn("{{$guid}}"));
+pm.environment.set("agora", new Date().toISOString());
+```
+
+Test that validates the status and body and saves the created id for the next step.
+
+```javascript
+// Tests tab (Post-response)
+pm.test("created order", function () {
+  pm.response.to.have.status(201);
+  const json = pm.response.json();
+  pm.expect(json.id).to.be.a("number");
+  pm.expect(json.status).to.eql("pendente");
+  pm.expect(pm.response.responseTime).to.be.below(1000);
+  pm.environment.set("pedidoId", json.id);
+});
+```
+
+## Complete real-world example
+
+**Scenario:** In **Postman**, consider an integration that needs to exchange data with an external system in a predictable way.
+
+**Task:** Define the method, URL, headers, payload, authentication, timeout, and expected response.
+
+**Verifiable result:** Test success, 4xx, 5xx, and timeout with mocks or a controlled environment; validate the status and format before using the result.
+
+**Completion criteria:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+- Pasting a real token and password into the collection and sharing/exporting it to the team or Git.
+- Testing only the 200 status without validating the body, accepting a wrong response as success.
+- Depending on manual order without a script saving the token/id, breaking in the Runner/Newman.
+- Pointing at the production environment without noticing and creating/deleting real data while testing.
+- A variable with the same name in several scopes and not knowing which value was used.
+- A giant collection with no folders, names, or descriptions becoming an unmaintainable history.
+
+## From basics to advanced
+
+### Basic
+- A request combines method, URL, headers, body, and query parameters
+- Collections group requests by API or flow, with folders per resource
+- Environment variables such as `{{baseUrl}}` switch hosts without editing each call
+- A JSON body with the `Content-Type` header set to `application/json`
+- The response shows status, time, size, and the formatted or raw body
+- History keeps recent calls so you can repeat and debug quickly
+
+```text
+GET {{baseUrl}}/produtos?limite=10
+Authorization: Bearer {{token}}
+Accept: application/json
+
+Expected response: 200 OK with a JSON list
+```
+
+### Intermediate
+- Pre-request scripts generate a timestamp, signature, or random data
+- Tests with `pm.test` validate the status, schema, and fields of the response
+- Extract the token from the response and save it in a variable for the next calls
+- Separate environments for development, staging, and production
+- CSV or JSON data files run the collection several times with different inputs
+- Mock servers simulate the API from examples saved in the collection
+
+```javascript
+pm.test("status 200 and list", function () {
+    pm.response.to.have.status(200);
+    const dados = pm.response.json();
+    pm.expect(dados).to.be.an("array");
+    pm.environment.set("primeiroId", dados[0].id);
+});
+```
+
+### Advanced
+- Newman runs collections in CI and fails the pipeline if any test breaks
+- Monitors run scheduled collections and alert on failure
+- Documentation generated from the collection, with examples published for the team
+- API governance with lint rules over the OpenAPI specification
+- Visual flows chain calls with conditionals without writing code
+- Secrets in a vault and masked variables prevent leaking tokens in the workspace
+
+```bash
+npm install -g newman
+newman run colecao.json -e producao.json --reporters cli,junit --reporter-junit-export resultado.xml
+echo "exit code: $?"
+```
+
+## Production and interview checklist
+- [ ] Separate environments and production protected from accidental clicks
+- [ ] Secrets outside the exported collection and rotated if they leak
+- [ ] Tests for status, body, 4xx errors, and time on critical flows
+- [ ] Collection runs in Newman/CI without depending on manual clicks
+- [ ] Saved examples updated when the contract changes
+- [ ] Variables documented with a non-sensitive example value

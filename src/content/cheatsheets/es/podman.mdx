@@ -1,0 +1,199 @@
+---
+title: "Podman"
+slug: "podman"
+locale: "es"
+category: "DevOps y cloud"
+level: "Intermedio"
+description: "Contenedores sin daemon y rootless, con pods e integración con systemd, compatible con comandos de Docker."
+tags: [podman, containers, rootless]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+Usa Podman cuando quieras contenedores sin un daemon central corriendo como root: cada contenedor es un proceso hijo de quien lo llamó, ideal para un servidor Linux y un entorno que exige rootless. La CLI imita la de Docker, así que `alias docker=podman` funciona para lo básico. No esperes compatibilidad total con Swarm, y Compose funciona vía podman-compose o un proveedor externo, con diferencias.
+
+## Conceptos que pide el mercado
+- **Daemonless**: no hay un servicio central; si Podman se cierra, el contenedor sigue como proceso del sistema.
+
+- **Rootless**: corre sin root usando un user namespace; root dentro del contenedor es tu usuario común fuera de él.
+
+- **Mapeo de UID**: los rangos de `/etc/subuid` y `/etc/subgid` dan IDs falsos al contenedor; un archivo creado en el volumen puede quedar con un dueño extraño.
+
+- **Pod**: grupo de contenedores que comparten red y namespaces, el mismo concepto que en Kubernetes; hay un contenedor infra que sostiene la red.
+
+- **Quadlet**: archivo `.container` que systemd convierte en servicio, la forma moderna de levantar un contenedor al arrancar.
+
+- **Compatibilidad con Kubernetes**: `podman generate kube` exporta YAML y `podman play kube` levanta a partir de él.
+
+- **Socket compatible**: `podman system service` expone una API parecida a la de Docker para herramientas que esperan el socket.
+
+- **SELinux y :Z**: en Fedora/RHEL, el volumen necesita `:Z` o `:z` para que el contenedor pueda leer la carpeta montada.
+
+- **Auto-update**: un contenedor con label de auto-update puede actualizarse con el timer de systemd cuando la imagen cambia en el registry.
+
+## Sintaxis y comandos esenciales
+| Item | Qué hace |
+| --- | --- |
+| `podman run -d --name app -p 8080:3000 app:1.0` | Levanta un contenedor, igual que Docker |
+| `podman ps -a` y `podman logs -f app` | Lista contenedores y sigue el log |
+| `podman build -t app:1.0 .` | Construye a partir de un Dockerfile o Containerfile |
+| `podman pod create --name stack -p 8080:80` | Crea un pod publicando el puerto del grupo |
+| `podman run -d --pod stack nginx:alpine` | Agrega un contenedor dentro del pod |
+| `podman generate kube stack > stack.yaml` | Exporta el pod como YAML de Kubernetes |
+| `podman play kube stack.yaml` | Levanta contenedores a partir del YAML |
+| `podman unshare cat /proc/self/uid_map` | Muestra el mapeo de usuarios rootless |
+| `podman system prune` | Limpia imágenes y contenedores detenidos |
+
+## Ejemplos
+Rootless con volumen y puerto por encima de 1024:
+
+```bash
+podman run -d --name db \
+  -e POSTGRES_PASSWORD=dev123 \
+  -v pgdata:/var/lib/postgresql/data:Z \
+  -p 127.0.0.1:5432:5432 \
+  docker.io/library/postgres:16-alpine
+podman ps
+podman exec -it db psql -U postgres -c "select 1;"
+```
+
+Pod con app y sidecar compartiendo localhost:
+
+```bash
+podman pod create --name stack -p 8080:3000
+podman run -d --pod stack --name app app:1.0
+podman run -d --pod stack --name cache redis:7-alpine
+# dentro del pod, la app habla con el cache en localhost:6379
+podman pod ps
+```
+
+Quadlet para que systemd gestione el servicio:
+
+```ini
+# ~/.config/containers/systemd/app.container
+[Unit]
+Description=Mi app
+After=network-online.target
+
+[Container]
+Image=registry.empresa.com/app:1.0
+PublishPort=8080:3000
+Environment=NODE_ENV=production
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
+```
+
+```bash
+systemctl --user daemon-reload
+systemctl --user start app
+loginctl enable-linger $USER
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Podman**, considera un servicio que necesita empaquetarse, ejecutarse y diagnosticarse en un entorno aislado.
+
+**Tarea:** Define configuración, puertos, dependencias, reinicio y health check con el menor privilegio posible.
+
+**Resultado verificable:** Haz el build, levanta el entorno, ejecuta una petición funcional y revisa logs, estado y limpieza de recursos.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Intentar publicar el puerto 80 como rootless sin ajuste: un puerto por debajo de 1024 es privilegiado; usa 8080 detrás de un proxy o ajusta sysctl.
+- Volumen sin `:Z` en un sistema con SELinux: el contenedor levanta y no lee el archivo, un error de permisos confuso.
+- El servicio de usuario muere al cerrar sesión: falta `loginctl enable-linger` para que systemd lo mantenga corriendo.
+- Creer que todo comando de Docker existe igual: Swarm no existe y algunos flags de red y build difieren.
+- Nombre de imagen corto sin registry en una configuración estricta: usa el nombre completo, ej. `docker.io/library/nginx`.
+- Archivo creado por el contenedor rootless con dueño mapeado: tocarlo fuera del contenedor pide `podman unshare`.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Compatible con comandos de Docker: `podman run`, `podman ps` y `podman images`
+
+- Sin daemon central; cada comando es un proceso común del usuario
+
+- El modo rootless corre contenedores sin privilegio de root en el host
+
+- Las imágenes vienen de registros como Docker Hub, Quay y GHCR con `podman pull`
+
+- Puertos con `-p`, volúmenes con `-v` y variables con `-e` al levantar el contenedor
+
+- `podman logs`, `podman exec` y `podman stop` para inspeccionar y terminar
+
+```bash
+podman pull docker.io/library/nginx:alpine
+podman run -d --name site -p 8080:80 -v ./html:/usr/share/nginx/html:ro nginx:alpine
+podman ps
+curl http://localhost:8080
+podman logs site
+```
+
+### Intermedio
+- El `Containerfile` describe la imagen en capas, igual que el Dockerfile
+
+- El build multi-stage separa la compilación de la imagen final liviana
+
+- Los pods agrupan contenedores que comparten red, como en Kubernetes
+
+- Redes propias con `podman network create` aíslan servicios por nombre DNS
+
+- `podman generate kube` exporta YAML y `podman play kube` levanta a partir de él
+
+- Secretos con `podman secret create` en vez de una variable en texto plano
+
+```dockerfile
+FROM docker.io/library/node:22-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM docker.io/library/node:22-alpine
+WORKDIR /app
+COPY --from=build /app/dist ./dist
+USER node
+CMD ["node", "dist/index.js"]
+```
+
+### Avanzado
+- Los Quadlets integran contenedores con systemd mediante archivos `.container` declarativos
+
+- Auto-update con el label `io.containers.autoupdate` y el timer de systemd
+
+- Firma y verificación de imágenes con sigstore y políticas de confianza
+
+- SELinux y mapeo de UID con `--userns=keep-id` en volúmenes rootless
+
+- `podman machine` corre una VM Linux liviana en macOS y Windows
+
+- Buildah y Skopeo complementan: construir sin daemon y copiar imágenes entre registros
+
+```ini
+# ~/.config/containers/systemd/site.container
+[Unit]
+Description=Sitio estático
+
+[Container]
+Image=docker.io/library/nginx:alpine
+PublishPort=8080:80
+Volume=/srv/site:/usr/share/nginx/html:ro
+
+[Install]
+WantedBy=default.target
+```
+
+## Checklist de producción y entrevista
+- [ ] Rootless siempre que sea posible y puerto publicado solo donde se necesita
+- [ ] Quadlet con systemd para un servicio que levanta en el boot y se reinicia solo
+- [ ] Linger habilitado para un servicio de usuario en un servidor
+- [ ] Volúmenes con la etiqueta SELinux correcta en Fedora/RHEL
+- [ ] Imagen con nombre completo y tag de versión
+- [ ] Saber explicar daemonless, rootless, pod y la diferencia con Docker

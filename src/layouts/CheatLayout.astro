@@ -1,5 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import { htmlLang, localePrefix, ui, type Locale } from '../i18n/ui';
 
 interface Props {
   title: string;
@@ -9,14 +10,21 @@ interface Props {
   description: string;
   tags: string[];
   updatedAt: Date;
+  locale?: Locale;
+  fallback?: boolean;
 }
-const { title, slug, category, level, description, tags, updatedAt } = Astro.props;
+const { title, slug, category, level, description, tags, updatedAt, locale = 'pt', fallback = false } = Astro.props;
+const t = ui[locale];
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const updated = updatedAt.toLocaleDateString('pt-BR');
+const home = `${base}${localePrefix(locale)}`;
+const updated = updatedAt.toLocaleDateString(htmlLang[locale]);
+const sourcePath = fallback || locale === 'pt'
+  ? `src/content/cheatsheets/${slug}.mdx`
+  : `src/content/cheatsheets/${locale}/${slug}.mdx`;
 ---
-<BaseLayout title={`${title} | LuwiCheats`} description={description}>
+<BaseLayout title={`${title} | LuwiCheats`} description={description} locale={locale}>
   <article class="cheat">
-    <p class="breadcrumb"><a href={base}>Cheatsheets</a> / {category}</p>
+    <p class="breadcrumb"><a href={home}>{t.cheatsheets}</a> / {category}</p>
     <h1>{title}</h1>
     <p class="lead">{description}</p>
     <p class="meta">
@@ -24,8 +32,14 @@ const updated = updatedAt.toLocaleDateString('pt-BR');
       <span class="chip">{level}</span>
       {tags.map((tag) => <span class="chip chip-tag">{tag}</span>)}
     </p>
-    <p class="source">Fonte: <code>src/content/cheatsheets/{slug}.mdx</code>, atualizado em {updated}</p>
-    <div class="prose">
+    {fallback && (
+      <p class="fallback-notice" role="note">
+        {t.fallbackNotice}{' '}
+        <a href="https://github.com/lucasgab2230/LuwiCheats/blob/main/CONTRIBUTING.md">{t.fallbackHelp}</a>.
+      </p>
+    )}
+    <p class="source">{t.source}: <code>{sourcePath}</code>, {t.updatedAt} {updated}</p>
+    <div class="prose" lang={fallback ? 'pt-BR' : undefined}>
       <slot />
     </div>
   </article>

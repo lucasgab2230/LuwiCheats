@@ -1,0 +1,248 @@
+---
+title: "Kubernetes"
+slug: "kubernetes"
+locale: "es"
+category: "DevOps y cloud"
+level: "Avanzado"
+description: "Orquestación de contenedores con Pods, Deployments, Services, Ingress, probes y límites de recursos."
+tags: [kubernetes, kubectl, orquestación]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+Usa Kubernetes cuando hay muchos servicios, necesidad de escalar réplicas, deploy sin downtime y recuperación automática entre varios nodos. No lo uses para una aplicación simple en un solo servidor: la complejidad operativa cuesta caro, y Compose o un servicio gestionado lo resuelve. Declaras el estado deseado y el clúster trabaja para mantener ese estado.
+
+## Conceptos que pide el mercado
+
+- **Pod**: unidad más pequeña, uno o más contenedores que comparten red y volúmenes; el Pod es descartable y obtiene una IP nueva al recrearse.
+- **Deployment y ReplicaSet**: Deployment gestiona réplicas y rolling update; ReplicaSet garantiza la cantidad de Pods.
+- **Service**: dirección estable frente a los Pods; ClusterIP es interno, NodePort abre un puerto en los nodos y LoadBalancer pide un balanceador de la nube.
+- **Ingress**: enrutamiento HTTP por host y ruta hacia Services, con TLS; necesita un ingress controller instalado.
+- **Labels y selectors**: Service y Deployment encuentran Pods por label; una label errónea significa cero endpoints.
+- **Namespace**: separación lógica por entorno o equipo, con cuotas y permisos propios; no es aislamiento total de seguridad.
+- **ConfigMap y Secret**: configuración y secreto inyectados como env o archivo; Secret es solo base64, protégelo con RBAC y cifrado.
+- **Probes**: readiness saca el Pod del Service, liveness reinicia un contenedor bloqueado y startup protege un arranque lento.
+- **Requests y limits**: request es lo garantizado para la planificación, limit es el techo; sin request el scheduler adivina y el nodo se llena.
+- **HPA**: HorizontalPodAutoscaler ajusta réplicas por CPU o métrica personalizada.
+- **PVC**: solicitud de volumen persistente que sobrevive al Pod, vinculada a un StorageClass.
+
+## Sintaxis y comandos esenciales
+
+| Item | Qué hace |
+| --- | --- |
+| `kubectl get pods -n prod -o wide` | Pods del namespace con nodo e IP |
+| `kubectl describe pod app-abc -n prod` | Eventos y motivo de Pending o CrashLoop |
+| `kubectl logs -f deploy/app -n prod` | Log de la aplicación; `--previous` muestra la instancia que murió |
+| `kubectl apply -f k8s/` | Aplica los manifiestos declarativos de la carpeta |
+| `kubectl rollout status deploy/app -n prod` | Espera a que el deploy termine |
+| `kubectl rollout undo deploy/app -n prod` | Vuelve a la revisión anterior |
+| `kubectl exec -it deploy/app -n prod -- sh` | Shell dentro de un Pod del deployment |
+| `kubectl port-forward svc/app 8080:80 -n prod` | Acceso local a un service interno para depurar |
+| `kubectl top pods -n prod` | CPU y memoria reales por Pod |
+
+## Ejemplos
+
+Deployment con probes, recursos y Service:
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+  namespace: prod
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: app }
+  template:
+    metadata:
+      labels: { app: app }
+    spec:
+      containers:
+        - name: app
+          image: registry.empresa.com/app:1.4.2
+          ports: [{ containerPort: 3000 }]
+          envFrom:
+            - configMapRef: { name: app-config }
+            - secretRef: { name: app-secret }
+          readinessProbe:
+            httpGet: { path: /health, port: 3000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: 3000 }
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          resources:
+            requests: { cpu: "250m", memory: "256Mi" }
+            limits: { cpu: "500m", memory: "512Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app
+  namespace: prod
+spec:
+  selector: { app: app }
+  ports:
+    - port: 80
+      targetPort: 3000
+```
+
+ConfigMap, Secret e Ingress:
+
+```yaml
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: app-config, namespace: prod }
+data:
+  NODE_ENV: production
+  LOG_LEVEL: info
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app
+  namespace: prod
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: app.empresa.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: app
+                port: { number: 80 }
+```
+
+```bash
+kubectl create secret generic app-secret -n prod \
+  --from-literal=DATABASE_URL='postgres://app:senha@db:5432/app'
+kubectl apply -f k8s/
+kubectl rollout status deploy/app -n prod
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Kubernetes**, considera un servicio que necesita ser empaquetado, ejecutado y diagnosticado en un entorno aislado.
+
+**Tarea:** Define configuración, puertos, dependencias, reinicio y health check con el menor privilegio posible.
+
+**Resultado verificable:** Haz el build, levanta el entorno, ejecuta una petición funcional y revisa logs, estado y limpieza de recursos.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Liveness igual a readiness en un endpoint que depende de la base de datos: la base cae, Kubernetes reinicia todos los Pods en cascada.
+- Sin requests y limits: un Pod consume todo el nodo o es eliminado por OOMKill sin una explicación clara.
+- Tag `latest` en el manifiesto: el rollback no garantiza volver a la misma imagen.
+- Secret commiteado en YAML en Git: base64 no es cifrado; usa Sealed Secrets, External Secrets o una bóveda de la nube.
+- Selector del Service distinto de la label del Pod: Service sin endpoints y error 503 en el Ingress.
+- Aplicar en el namespace equivocado porque el contexto actual cambió: comprueba con `kubectl config current-context` y usa `-n` explícito.
+- Guardar un archivo subido por el usuario en el disco del Pod: un Pod recreado pierde todo; usa PVC o almacenamiento de objetos.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Conceptos: clúster, node, Pod (unidad más pequeña), container y namespace para aislamiento lógico
+- Deployment mantiene réplicas y hace rollout; Service expone Pods con DNS estable
+- Archivos YAML declarativos: `apiVersion`, `kind`, `metadata` y `spec`
+- Comandos diarios: `kubectl get pods`, `kubectl describe`, `kubectl logs` y `kubectl apply -f`
+- ConfigMap para configuración y Secret para datos sensibles (codificado, no cifrado por defecto)
+- Labels y selectors conectan Service/Deployment con los Pods correctos
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: web }
+  template:
+    metadata:
+      labels: { app: web }
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27
+          ports: [{ containerPort: 80 }]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector: { app: web }
+  ports: [{ port: 80, targetPort: 80 }]
+```
+
+### Intermedio
+- Probes: `readinessProbe` saca del balanceo, `livenessProbe` reinicia un contenedor bloqueado
+- Recursos: `requests` para planificación y `limits` para el techo de CPU/memoria
+- Ingress/Gateway API para HTTP externo, TLS y enrutamiento por host/path
+- Volúmenes: `PersistentVolumeClaim`, StorageClass y la diferencia con un volumen efímero
+- Jobs y CronJobs para tareas batch; HPA escala réplicas por CPU/métricas
+- Helm/Kustomize para parametrizar entornos sin copiar YAML
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: api }
+spec:
+  replicas: 3
+  selector: { matchLabels: { app: api } }
+  template:
+    metadata: { labels: { app: api } }
+    spec:
+      containers:
+        - name: api
+          image: minha-api:1.4.0
+          ports: [{ containerPort: 8080 }]
+          resources:
+            requests: { cpu: "250m", memory: "256Mi" }
+            limits: { cpu: "500m", memory: "512Mi" }
+          readinessProbe:
+            httpGet: { path: /health, port: 8080 }
+            initialDelaySeconds: 5
+          livenessProbe:
+            httpGet: { path: /health, port: 8080 }
+            periodSeconds: 20
+```
+
+### Avanzado
+- Seguridad: RBAC mínimo, ServiceAccount por app, NetworkPolicy y Pod Security Standards
+- GitOps con Argo CD/Flux, policy as code (Kyverno/OPA) y firma de imágenes
+- Observabilidad: métricas Prometheus, logs centralizados, tracing y alertas por SLO
+- Escala y costo: cluster autoscaler, Karpenter, affinity/anti-affinity y taints/tolerations
+- Alta disponibilidad: PodDisruptionBudget, topology spread y upgrades sin downtime
+- Operadores y CRDs para automatizar aplicaciones complejas con reconciliación
+
+```yaml
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: api-so-aceita-web }
+spec:
+  podSelector: { matchLabels: { app: api } }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: { matchLabels: { app: web } }
+      ports: [{ protocol: TCP, port: 8080 }]
+```
+
+## Checklist de producción y entrevista
+
+- [ ] Réplicas mayores que 1, readiness y liveness con roles separados
+- [ ] Requests y limits definidos a partir de medición real
+- [ ] Imagen con tag de versión inmutable y rollback probado con rollout undo
+- [ ] ConfigMap para configuración y Secret fuera de Git, con RBAC restringido
+- [ ] Ingress con TLS y Service ClusterIP detrás de él
+- [ ] Saber depurar CrashLoopBackOff, ImagePullBackOff y Pod Pending con describe y logs

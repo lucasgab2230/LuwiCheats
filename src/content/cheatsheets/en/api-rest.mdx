@@ -1,0 +1,164 @@
+---
+title: "REST/RESTful API"
+slug: "api-rest"
+locale: "en"
+category: "APIs & Tools"
+level: "Beginner"
+description: "Methods, status codes, idempotency, versioning, and the HTTP contract interviews ask about."
+tags: [rest, http, api, backend]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+REST models resources by URL and uses HTTP semantics for operations, caching, and standardized errors. It is the default choice for public APIs and CRUD between client and server. Do not force REST for bidirectional streaming, strongly typed internal RPC, or highly variable graph queries without evaluating WebSocket, gRPC, or GraphQL.
+
+## Concepts the market asks for
+
+- **Resource and URL**: Plural noun, /pedidos/42/itens; the verb goes in the method, not in /criarPedido.
+- **Methods**: GET reads, POST creates/processes, PUT replaces, PATCH partially updates, DELETE removes; HEAD/OPTIONS are support methods.
+- **Safe and idempotent**: GET/HEAD are safe; PUT/DELETE are idempotent in effect; POST generally is not, unless there is an idempotency key.
+- **Status code**: 2xx success, 3xx redirect/cache, 4xx client error, 5xx server error; 201 with Location, 204 with no body.
+- **Stateless and cache**: Each request carries its context; ETag, Cache-Control, and If-None-Match allow a 304 without downloading the body.
+- **Representation**: JSON with Content-Type, Accept for negotiation; consistent errors in an RFC 9457 Problem Details-like format.
+- **Pagination and filtering**: Query params for filtering/sorting; cursor scales better than offset and stays stable under inserts.
+- **Versioning**: URL /v1, header, or media type; a breaking change requires a new version, a new optional field generally does not.
+- **Auth**: Bearer token or a session with a secure cookie; 401 means unauthenticated, 403 means authenticated without permission.
+- **Idempotency-Key**: The client sends a unique key on a payment POST; the server stores the result and replays it without charging twice.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| `GET /pedidos?status=pago&limit=20` | Filtered, paginated list |
+| `POST /pedidos` | Creates and returns 201 with Location |
+| `PUT /pedidos/42` | Replaces the entire representation |
+| `PATCH /pedidos/42` | Updates the fields provided |
+| `DELETE /pedidos/42` | Removes, 204 or 404 depending on the contract |
+| `401 / 403 / 404 / 409 / 422` | No auth / no permission / does not exist / conflict / validation |
+| `ETag + If-None-Match` | Conditional cache, can return 304 |
+| `Idempotency-Key: uuid` | Protects a repeated POST caused by a retry |
+
+## Examples
+
+Request and responses with status codes and a standardized error.
+
+```http
+POST /v1/pedidos HTTP/1.1
+Host: api.exemplo.com
+Authorization: Bearer <token>
+Content-Type: application/json
+Idempotency-Key: 9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d
+
+{ "clienteId": 42, "itens": [{ "produtoId": 10, "qtd": 2 }] }
+
+HTTP/1.1 201 Created
+Location: /v1/pedidos/1001
+Content-Type: application/json
+
+{ "id": 1001, "status": "pendente", "total": 199.90 }
+```
+
+Endpoint that validates, creates only once per key, and does not leak internal errors.
+
+```javascript
+app.post("/v1/pedidos", auth, async (req, res) => {
+  const chave = req.get("Idempotency-Key");
+  if (!chave) return res.status(400).json({ title: "Idempotency-Key required" });
+
+  const existente = await pedidos.porChave(chave);
+  if (existente) return res.status(201).json(existente);
+
+  const dados = validarPedido(req.body); // throws 422 if invalid
+  const pedido = await pedidos.criar({ ...dados, chaveIdempotencia: chave });
+  return res.status(201).location(`/v1/pedidos/${pedido.id}`).json(pedido);
+});
+```
+
+## Complete real-world example
+
+**Scenario:** In **REST/RESTful API**, consider an integration that needs to exchange data with an external system in a predictable way.
+
+**Task:** Define the method, URL, headers, payload, authentication, timeout, and expected response.
+
+**Verifiable result:** Test success, 4xx, 5xx, and timeout with mocks or a controlled environment; validate the status and format before using the result.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+
+- Returning 200 with an error body, preventing the client, cache, and monitoring from distinguishing failure.
+- Using GET to delete/update and watching a prefetch or crawler execute the action.
+- Confusing 401 with 403 and 404 with 422, breaking client-side handling.
+- Pagination with offset only and no stable ordering, repeating or skipping items.
+- Exposing a sequential id and trusting it as authorization without checking the owner, the classic IDOR.
+- Breaking the contract by removing/renaming a field with no version and no deprecation period.
+
+## From basics to advanced
+
+### Basic
+
+- Resources are plural nouns, for example `/usuarios` and `/usuarios/42`, never verbs like `/pegarUsuario`
+- HTTP methods with semantics: `GET` reads, `POST` creates, `PUT` replaces, `PATCH` partially updates, and `DELETE` removes
+- Correct status codes: `200`, `201` with a `Location` header, `204`, `400`, `401`, `403`, `404`, `409`, and `422`
+- JSON as the default format, with `Content-Type: application/json` and dates in ISO 8601 UTC
+- Stateless: each request carries authentication and context, with no session stored on the server
+
+```http
+POST /api/v1/pedidos HTTP/1.1
+Host: exemplo.com.br
+Content-Type: application/json
+Authorization: Bearer <token>
+
+{ "clienteId": 7, "itens": [{ "produtoId": 3, "quantidade": 2 }] }
+```
+
+### Intermediate
+
+- Pagination with `?pagina=1&tamanho=20` or a cursor, filters, sorting with `?ordenar=-criadoEm`, and search
+- Versioning by URI `/v1/` or header, keeping compatibility and communicating deprecation
+- Standardized errors in the RFC 9457 Problem Details format, with `type`, `title`, `status`, and `detail`
+- Authentication with JWT or OAuth 2.0, scopes per endpoint, and authorization per resource, not only per route
+- Input validation, idempotency with the `Idempotency-Key` header on payment `POST`s, and ETag for caching
+
+```json
+{
+  "type": "https://exemplo.com.br/erros/validacao",
+  "title": "Invalid data",
+  "status": 422,
+  "detail": "The email field is required",
+  "erros": { "email": ["required"] }
+}
+```
+
+### Advanced
+
+- HATEOAS and navigation links, when the client needs to discover actions without coupling to URLs
+- Rate limiting with `RateLimit-Limit` and `Retry-After` headers, plus quotas per API key
+- Contracts with OpenAPI 3.1, client generation, contract tests, and a mock server from the specification
+- Optimistic concurrency with `If-Match` and ETag, returning `412` when the version has changed
+- Observability: `X-Request-Id`, structured logs, metrics per route, and distributed tracing
+
+```yaml
+openapi: 3.1.0
+info: { title: Pedidos, version: 1.0.0 }
+paths:
+  /pedidos/{id}:
+    get:
+      operationId: obterPedido
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: OK }
+        '404': { description: Not found }
+```
+
+## Production and interview checklist
+
+- [ ] OpenAPI contract published and examples checked against the implementation
+- [ ] Consistent status codes, errors, and pagination across all endpoints
+- [ ] Auth, owner-based authorization, and rate limiting tested
+- [ ] Sensitive POST with idempotency and client timeout/retry thought through
+- [ ] Logs with request id and no token, password, or unnecessary personal data
+- [ ] Cache and ETag only where the response can be safely reused

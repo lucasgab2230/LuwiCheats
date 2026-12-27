@@ -1,0 +1,232 @@
+---
+title: "Gorilla Mux"
+slug: "gorilla-mux"
+locale: "es"
+category: "Frameworks de Go"
+level: "Intermedio"
+description: "Enrutador clásico del ecosistema Gorilla, muy presente en proyectos Go heredados."
+tags: [gorilla-mux, go, enrutador]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+Gorilla Mux es el enrutador clásico de Go, anterior a los frameworks modernos, con rutas por método, host, header y query, subenrutadores y middleware en el estilo de `net/http`. Aparece mucho en sistemas heredados y todavía funciona bien para mantener y hacer evolucionar esos proyectos. Para un proyecto nuevo, evalúa el estado de mantenimiento del ecosistema Gorilla y compáralo con Chi o con el enrutador de `net/http` de Go 1.22 antes de adoptarlo.
+
+## Conceptos que pide el mercado
+- **Router y handlers estándar**: `mux.NewRouter()` implementa `http.Handler` y acepta un `http.HandlerFunc` común.
+- **Variables de ruta**: patrón `/usuarios/{id}` y lectura con `mux.Vars(r)["id"]`, con regex opcional `{id:[0-9]+}`.
+- **Restricciones de ruta**: `Methods`, `Host`, `Headers`, `Queries` y `Schemes`, combinables en la misma ruta.
+- **Subenrutadores**: `PathPrefix("/api").Subrouter()` agrupa rutas heredando el prefijo y las restricciones del padre.
+- **Middleware**: `r.Use(...)` con la firma `mux.MiddlewareFunc`, compatible con el estilo de `net/http`.
+- **StrictSlash**: `r.StrictSlash(true)` redirige entre `/usuarios` y `/usuarios/` de forma consistente.
+- **Rutas con nombre y URL inversa**: `Name("usuario")` y `r.Get("usuario").URL("id", "7")` para generar enlaces sin construir strings a mano.
+- **NotFound y MethodNotAllowed**: handlers personalizables en `r.NotFoundHandler` y `r.MethodNotAllowedHandler`.
+- **JSON manual**: como en Chi, la respuesta y el error se hacen con `encoding/json` y helpers propios.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `go get github.com/gorilla/mux` | Instala el enrutador |
+| `r := mux.NewRouter()` | Crea el enrutador |
+| `r.HandleFunc("/usuarios/{id}", handler).Methods("GET")` | Ruta GET con variable de path |
+| `mux.Vars(r)["id"]` | Lee la variable capturada de la URL |
+| `api := r.PathPrefix("/api/v1").Subrouter()` | Crea un subenrutador con prefijo |
+| `r.Use(middleware)` | Instala middleware global |
+| `r.StrictSlash(true)` | Normaliza la barra final con redirección |
+| `http.ListenAndServe(":8080", r)` | Sirve el enrutador como handler |
+
+## Ejemplos
+Rutas con método, regex y subenrutador:
+```go
+package main
+
+import (
+	"encoding/json"
+	"log"
+	"net/http"
+
+	"github.com/gorilla/mux"
+)
+
+func main() {
+	r := mux.NewRouter()
+	r.StrictSlash(true)
+
+	api := r.PathPrefix("/api/v1").Subrouter()
+	api.HandleFunc("/usuarios/{id:[0-9]+}", func(w http.ResponseWriter, req *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]string{"id": mux.Vars(req)["id"]})
+	}).Methods(http.MethodGet).Name("buscarUsuario")
+
+	api.HandleFunc("/usuarios", func(w http.ResponseWriter, req *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusCreated)
+		_ = json.NewEncoder(w).Encode(map[string]bool{"criado": true})
+	}).Methods(http.MethodPost)
+
+	log.Fatal(http.ListenAndServe(":8080", r))
+}
+```
+
+Middleware de log en el estilo de net/http:
+```go
+package main
+
+import (
+	"log"
+	"net/http"
+	"time"
+)
+
+func Logar(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		inicio := time.Now()
+		next.ServeHTTP(w, r)
+		log.Printf("%s %s en %s", r.Method, r.URL.Path, time.Since(inicio))
+	})
+}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Gorilla Mux**, considera una ruta Go que necesita validar la entrada y responder de forma consistente.
+
+**Tarea:** Define el handler, el estado HTTP, el JSON de entrada y salida, el timeout y las dependencias inyectables.
+
+**Resultado verificable:** Ejecuta pruebas de la ruta con éxito, payload inválido y dependencia no disponible; confirma race y vet cuando aplique.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e indicar claramente cuándo no hay evidencia suficiente.
+
+## Errores comunes
+- Registrar una ruta genérica antes que la específica: Mux evalúa en orden de registro y gana la primera que coincide.
+- Olvidar `.Methods(...)` y aceptar cualquier método HTTP en una ruta que debería ser solo POST.
+- Usar `PathPrefix` sin barra o con un patrón incorrecto y capturar rutas vecinas sin querer.
+- Depender de `mux.Vars` fuera del handler de la ruta, donde el mapa viene vacío.
+- Adoptarlo en un proyecto nuevo sin revisar el mantenimiento y las alternativas actuales como Chi y el enrutador estándar de Go 1.22.
+- No personalizar `NotFoundHandler` y devolver el HTML por defecto en una API que promete JSON.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Gorilla Mux es un enrutador HTTP para Go que amplía `net/http` con variables de ruta y matchers.
+- `mux.NewRouter()` crea el enrutador y `HandleFunc` registra un handler para una ruta.
+- Las variables en la URL usan la sintaxis `{id}` y se leen con `mux.Vars(r)`.
+- `Methods("GET")` restringe la ruta a verbos HTTP específicos.
+- `http.ListenAndServe(":8080", r)` levanta el servidor usando el enrutador como handler.
+- La respuesta se escribe en `http.ResponseWriter`, con `w.Header().Set` para encabezados y estado.
+
+```go
+package main
+
+import (
+	"encoding/json"
+	"net/http"
+
+	"github.com/gorilla/mux"
+)
+
+func main() {
+	r := mux.NewRouter()
+	r.HandleFunc("/usuarios/{id}", func(w http.ResponseWriter, req *http.Request) {
+		id := mux.Vars(req)["id"]
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]string{"id": id})
+	}).Methods("GET")
+	http.ListenAndServe(":8080", r)
+}
+```
+
+### Intermedio
+- Las restricciones por regex en la variable, como `{id:[0-9]+}`, validan el formato ya en el enrutamiento.
+- Los subenrutadores con `PathPrefix("/api").Subrouter()` agrupan rutas con prefijo y middlewares comunes.
+- El middleware es una función que recibe un `http.Handler` y devuelve otro, registrado con `r.Use(...)` para log, CORS y autenticación.
+- `Queries("busca", "{termo}")` y `Headers(...)` hacen match por query string y encabezados.
+- Las rutas con nombre con `Name("usuario")` generan URLs con `r.Get("usuario").URL(...)` sin construir strings a mano.
+- `StrictSlash(true)` redirige entre la ruta con y sin barra final de forma consistente.
+
+```go
+package main
+
+import (
+	"fmt"
+	"log"
+	"net/http"
+	"time"
+
+	"github.com/gorilla/mux"
+)
+
+func logger(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		inicio := time.Now()
+		next.ServeHTTP(w, r)
+		log.Printf("%s %s %s", r.Method, r.URL.Path, time.Since(inicio))
+	})
+}
+
+func main() {
+	r := mux.NewRouter()
+	api := r.PathPrefix("/api/v1").Subrouter()
+	api.Use(logger)
+	api.HandleFunc("/produtos/{id:[0-9]+}", func(w http.ResponseWriter, req *http.Request) {
+		fmt.Fprintf(w, "producto %s", mux.Vars(req)["id"])
+	}).Methods("GET").Name("produto")
+	http.ListenAndServe(":8080", r)
+}
+```
+
+### Avanzado
+- El orden de registro importa: las rutas se prueban en la secuencia en que se agregaron, así que la específica va antes que la genérica.
+- Los matchers personalizados con `MatcherFunc` permiten reglas por host, esquema o cualquier dato de la petición.
+- `NotFoundHandler` y `MethodNotAllowedHandler` personalizan las respuestas 404 y 405 en JSON para APIs.
+- Un servidor de producción usa `http.Server` con timeouts de lectura, escritura e idle para evitar conexiones colgadas.
+- El apagado elegante con `signal.NotifyContext` y `srv.Shutdown(ctx)` termina sin cortar peticiones en curso.
+- Las pruebas con `httptest.NewRecorder` y `httptest.NewRequest` ejercitan rutas sin abrir un puerto de red.
+
+```go
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/gorilla/mux"
+)
+
+func main() {
+	r := mux.NewRouter()
+	r.HandleFunc("/health", func(w http.ResponseWriter, req *http.Request) {
+		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+	}).Methods("GET")
+	r.NotFoundHandler = http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusNotFound)
+		json.NewEncoder(w).Encode(map[string]string{"erro": "no encontrado"})
+	})
+	srv := &http.Server{
+		Addr:         ":8080",
+		Handler:      r,
+		ReadTimeout:  5 * time.Second,
+		WriteTimeout: 10 * time.Second,
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+	go srv.ListenAndServe()
+	<-ctx.Done()
+	srv.Shutdown(context.Background())
+}
+```
+
+## Checklist de producción y entrevista
+- [ ] Orden de las rutas revisado, las específicas antes que las genéricas
+- [ ] Métodos HTTP restringidos en todas las rutas de escritura
+- [ ] Handlers de 404 y 405 devolviendo el formato de error de la API
+- [ ] Servidor con timeouts y apagado elegante, no solo `ListenAndServe` crudo
+- [ ] Middleware de recover y log instalados vía `r.Use`
+- [ ] Plan de migración evaluado si el proyecto va a salir del legado
+- [ ] Sé comparar Gorilla Mux, Chi y el enrutador moderno de `net/http`

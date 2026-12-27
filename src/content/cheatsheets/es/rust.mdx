@@ -1,0 +1,179 @@
+---
+title: "Rust"
+slug: "rust"
+locale: "es"
+category: "Lenguajes y sistemas"
+level: "Avanzado"
+description: "Rust con ownership, borrowing, lifetimes, traits y Result para sistemas seguros y rápidos."
+tags: [rust, sistemas, rendimiento]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+Rust es un lenguaje compilado que garantiza seguridad de memoria sin garbage collector, mediante ownership y borrow checker verificados en tiempo de compilación. Es fuerte en CLIs, servicios de alto rendimiento, WebAssembly, bases de datos, redes y cualquier lugar donde se usaría C o C++ con riesgo de segfault. No es el más productivo para un CRUD simple con plazo corto si el equipo aún no domina el borrow checker, y el tiempo de compilación cobra en proyectos grandes.
+
+## Conceptos que pide el mercado
+- **Ownership**: cada valor tiene un dueño; al salir del alcance se libera vía `Drop`, y mover transfiere la posesión invalidando la variable original.
+- **Borrowing**: referencias `&T` compartidas en varias o `&mut T` exclusiva, nunca las dos al mismo tiempo, eliminando data races en compilación.
+- **Lifetimes**: anotaciones como `'a` ligan el tiempo de vida de referencias cuando el compilador no puede inferirlo, comunes en structs que guardan una referencia.
+- **Option y Result**: la ausencia y el error son tipos, `Option<T>` y `Result<T, E>`, tratados con `match`, `if let` y el operador `?` que propaga el error.
+- **Traits**: comportamiento compartido como interfaces, con `impl Trait for Tipo`, bounds en generics y traits estándar `Debug`, `Clone`, `Iterator`.
+- **Enums y pattern matching**: enums algebraicos con datos dentro de las variantes y `match` exhaustivo que el compilador exige cubrir en todos los casos.
+- **String versus &str**: `String` es dueña del buffer en el heap; `&str` es una porción prestada, y las funciones suelen recibir `&str`.
+- **Colecciones e iteradores**: `Vec`, `HashMap`, iteradores perezosos con `map`, `filter`, `collect` y closures que capturan por referencia o `move`.
+- **Send y Sync**: traits marcadoras que dicen qué puede cruzar threads; `Arc` y `Mutex` componen el uso compartido seguro entre threads.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `cargo new projeto` | Crea un proyecto con Cargo.toml y src/main.rs |
+| `cargo run` | Compila y ejecuta en modo debug |
+| `cargo build --release` | Compila optimizado para producción |
+| `let mut total = 0;` | Variable mutable; sin `mut` es inmutable |
+| `valor.unwrap()` | Extrae de Option o Result y entra en panic si está vacío o es error |
+| `arquivo.read_to_string(&mut s)?;` | Propaga el error a quien llamó con el operador `?` |
+| `#[derive(Debug, Clone)]` | Genera implementaciones de traits automáticamente |
+| `cargo test` | Corre tests unitarios y de integración |
+
+## Ejemplos
+Borrowing, lifetimes inferidos y Result con `?`:
+```rust
+use std::collections::HashMap;
+
+fn maior<'a>(a: &'a str, b: &'a str) -> &'a str {
+    if a.len() >= b.len() { a } else { b }
+}
+
+fn contar_palavras(texto: &str) -> HashMap<&str, usize> {
+    let mut contagem = HashMap::new();
+    for palavra in texto.split_whitespace() {
+        *contagem.entry(palavra).or_insert(0) += 1;
+    }
+    contagem
+}
+
+fn main() {
+    println!("{}", maior("rust", "go"));
+    println!("{:?}", contar_palavras("rust go rust"));
+}
+```
+
+Trait propio con enum y match exhaustivo:
+```rust
+trait Area {
+    fn area(&self) -> f64;
+}
+
+enum Forma {
+    Circulo { raio: f64 },
+    Retangulo { largura: f64, altura: f64 },
+}
+
+impl Area for Forma {
+    fn area(&self) -> f64 {
+        match self {
+            Forma::Circulo { raio } => std::f64::consts::PI * raio * raio,
+            Forma::Retangulo { largura, altura } => largura * altura,
+        }
+    }
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let formas = vec![
+        Forma::Circulo { raio: 2.0 },
+        Forma::Retangulo { largura: 3.0, altura: 4.0 },
+    ];
+    let total: f64 = formas.iter().map(|f| f.area()).sum();
+    println!("área total: {total:.2}");
+    Ok(())
+}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Rust**, considera un problema que necesita resolverse con tipos claros y comportamiento predecible.
+
+**Tarea:** Implementa el programa más pequeño que reciba una entrada conocida, produzca una salida observable y trate el caso inválido.
+
+**Resultado verificable:** Compila o ejecuta con el caso normal y un caso límite; revisa memoria, tipos, errores y salida esperada.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Repartir `.clone()` para callar el borrow checker sin entender quién debería ser el dueño del dato.
+- Usar `unwrap()` en código de producción y convertir un error tratable en panic.
+- Mantener una referencia mutable e intentar leer el mismo valor en el medio, generando el clásico error de préstamo simultáneo.
+- Confundir `String` con `&str` y pelear con tipos en la firma de la función y el retorno.
+- Crear un ciclo de `Rc` o `Arc` sin `Weak` y filtrar memoria que nunca se libera.
+- Bloquear un thread async con trabajo pesado de CPU en un runtime como Tokio, trabando las demás tareas.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Ownership: cada valor tiene un dueño; mover transfiere, `clone` copia explícitamente
+- Borrowing: `&T` lectura compartida o `&mut T` exclusiva, nunca los dos al mismo tiempo
+- Tipos fuertes e inferencia: `let x: u32`, `mut` para mutabilidad, shadowing permitido
+- `Option<T>` y `Result<T, E>` sustituyen a null y las excepciones; trátalos con `match` o `?`
+- Cargo gestiona build, dependencias y tests: `cargo new`, `cargo run`, `cargo test`
+```rust
+fn main() {
+    let nomes = vec!["Ana", "Beto"];
+    for nome in &nomes {           // presta, no mueve
+        println!("Hola, {nome}");
+    }
+    println!("total: {}", nomes.len());
+}
+```
+
+### Intermedio
+- Structs, enums con datos y `match` exhaustivo modelan el dominio sin estados inválidos
+- Los traits definen comportamiento (`impl Display`), generics con bounds e `impl Trait`
+- Iteradores perezosos: `map`, `filter`, `collect`, `fold` sin costo de abstracción
+- Tratamiento de errores idiomático: `thiserror` en libs, `anyhow` en aplicaciones, operador `?`
+- Colecciones: `Vec`, `HashMap`, `String` vs `&str`, y lifetimes explícitos cuando hace falta
+- Tests unitarios y de integración, doctests y `cargo clippy` en el flujo diario
+```rust
+use std::collections::HashMap;
+
+fn contar(palavras: &[&str]) -> HashMap<String, usize> {
+    let mut mapa = HashMap::new();
+    for p in palavras {
+        *mapa.entry(p.to_lowercase()).or_insert(0) += 1;
+    }
+    mapa
+}
+```
+
+### Avanzado
+- Concurrencia segura: `Send`/`Sync`, `Arc<Mutex<T>>`, canales `mpsc` y scoped threads
+- Async con Tokio: `async fn`, `.await`, tasks, `select!` y cancelación cooperativa
+- Unsafe controlado: punteros crudos, FFI con C, invariantes documentadas en bloques mínimos
+- Macros declarativas `macro_rules!` y procedurales (derive) para reducir boilerplate
+- Rendimiento: zero-copy, `Cow`, asignación consciente, profiling y `#[inline]` medido
+- Ecosistema web/CLI: Axum/Actix, Serde, SQLx con queries verificadas en compilación
+```rust
+use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn main() {
+    let contador = Arc::new(Mutex::new(0));
+    let handles: Vec<_> = (0..4).map(|_| {
+        let c = Arc::clone(&contador);
+        thread::spawn(move || {
+            for _ in 0..1000 { *c.lock().unwrap() += 1; }
+        })
+    }).collect();
+    handles.into_iter().for_each(|h| h.join().unwrap());
+    println!("{}", *contador.lock().unwrap()); // 4000
+}
+```
+
+## Checklist de producción y entrevista
+- [ ] Build `--release` con perfil revisado y binario probado fuera de la máquina de dev
+- [ ] Errores tratados con `Result` y tipos propios o `thiserror`, sin `unwrap` en caminos críticos
+- [ ] `cargo clippy` y `cargo fmt --check` en CI
+- [ ] Tests unitarios, de integración y doctests cubriendo el núcleo
+- [ ] Dependencias auditadas con `cargo audit` y versiones fijadas en Cargo.lock
+- [ ] `unsafe` ausente o aislado y justificado con comentario de seguridad
+- [ ] Sé explicar ownership, las reglas de borrowing y por qué existen los lifetimes

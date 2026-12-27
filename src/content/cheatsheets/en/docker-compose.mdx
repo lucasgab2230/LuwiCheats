@@ -1,0 +1,203 @@
+---
+title: "Docker Compose"
+slug: "docker-compose"
+locale: "en"
+category: "DevOps & Cloud"
+level: "Intermediate"
+description: "Several containers declared in one YAML: app, database, and cache come up together with networking and volumes."
+tags: [docker-compose, containers, yaml]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+Use Compose to describe the whole stack in a `compose.yaml` and bring everything up with one command: ideal for local development and simple deployment on a single server. It is not a cluster orchestrator: no high availability across machines or automatic scaling; for that, use Swarm or Kubernetes. The `version` field at the top is obsolete and can be omitted.
+
+## Concepts the market asks for
+- **Service**: each container in the stack, from a ready-made `image` or a `build` of the Dockerfile.
+- **Automatic networking**: services in the same project reach each other by name, e.g. the app connects to `db:5432`, with no fixed IP.
+- **depends_on with condition**: `service_healthy` waits for the database healthcheck to pass, not just for the container to start.
+- **Healthcheck**: test that defines whether the service is ready, the basis of conditional `depends_on`.
+- **Named volumes**: data persists between `down` and `up`; it only disappears with `down -v`, which deletes the database.
+- **env_file and environment**: configuration via file or inline; real secrets stay out of Git.
+- **ports vs expose**: `ports` publishes on the host, `expose` only documents for other services.
+- **Profiles**: optional services, e.g. an admin tool, that only come up with `--profile`.
+- **Override**: `compose.override.yaml` adjusts the local environment (bind mount, extra port) without touching the base file.
+- **Project name**: prefix for containers, networks, and volumes; `-p` allows two copies of the stack on the same machine.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `docker compose up -d --build` | Builds and brings the stack up in the background |
+| `docker compose ps` | State and ports of each service |
+| `docker compose logs -f app` | Follows the log of one service |
+| `docker compose exec db psql -U postgres` | Runs a command inside the service |
+| `docker compose run --rm app npm test` | One-off container for a one-time task |
+| `docker compose config` | Shows the final YAML already merged and interpolated |
+| `docker compose down` | Stops and removes containers and network, keeps volumes |
+| `docker compose down -v` | Same, but deletes volumes: destroys the data |
+
+## Examples
+App with Postgres and Redis, waiting for the database to become healthy:
+
+```yaml
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgres://app:dev123@db:5432/app
+      REDIS_URL: redis://cache:6379
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_started
+    restart: unless-stopped
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: dev123
+      POSTGRES_DB: app
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  cache:
+    image: redis:7-alpine
+volumes:
+  pgdata:
+```
+
+Override for development only, with code mounted from the host:
+
+```yaml
+# compose.override.yaml
+services:
+  app:
+    command: npm run dev
+    volumes:
+      - .:/app
+      - /app/node_modules
+    ports:
+      - "9229:9229"
+```
+
+## Complete real-world example
+
+**Scenario:** In **Docker Compose**, consider a service that needs to be packaged, run, and diagnosed in an isolated environment.
+
+**Task:** Define configuration, ports, dependencies, restart, and health check with the least privilege possible.
+
+**Verifiable result:** Build, bring the environment up, run a functional request, and review logs, status, and resource cleanup.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+- Plain `depends_on` thinking it waits for the database to accept connections: it only waits for the container to start; without a healthcheck, the app crashes on startup.
+- Running `down -v` to "restart clean" and deleting the development database volume with important data.
+- Connecting from the app using `localhost` to talk to the database: inside the container, localhost is itself; use the service name.
+- Publishing the database port on the host unnecessarily on a server, exposing Postgres to the internet.
+- Real password committed in the YAML: use a `.env` outside Git and a `${VAR}` reference with a default value only for dev.
+- Bind mount over `/app` hiding the image's `node_modules`: protect it with an anonymous volume as in the example.
+
+## From basics to advanced
+
+### Basic
+- `docker compose up` brings services up and `down` tears them down, `-v` deletes volumes
+- Each service becomes a container with a DNS name equal to the service name
+- `ports` maps a host port to a container port in the `"8080:80"` format
+- `environment` and `env_file` inject variables without rebuilding the image
+- Named volumes persist data; a bind mount mirrors a host folder
+- `depends_on` orders startup, but does not wait for the service to be ready
+```yaml
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=1
+    volumes:
+      - .:/app
+    depends_on:
+      - db
+  db:
+    image: postgres:16
+    environment:
+      - POSTGRES_PASSWORD=senha
+    volumes:
+      - dados:/var/lib/postgresql/data
+
+volumes:
+  dados:
+```
+
+### Intermediate
+- `healthcheck` with `condition: service_healthy` waits for the database to accept connections
+- Custom networks isolate frontend, backend, and database from each other
+- Profiles bring up optional services, such as debug tools
+- `restart: unless-stopped` keeps the service alive after a host reboot
+- Override files separate dev and production configuration
+- `docker compose logs -f web` and `exec web sh` are the daily debugging kit
+```yaml
+services:
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:16
+    environment:
+      - POSTGRES_PASSWORD=senha
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+```
+
+### Advanced
+- `deploy.resources.limits` limits CPU and memory and prevents one service from bringing down the host
+- Compose secrets and configs protect passwords better than plain-text variables
+- Extends and YAML fragments with anchors avoid repeating a block across several services
+- Build with `target` picks a multi-stage Dockerfile stage per environment
+- In production, prefer a versioned registry image over `build` on the server
+- Validate with `docker compose config` before applying in CI
+```yaml
+x-comum: &comum
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  api:
+    <<: *comum
+    image: minha/api:1.4.0
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M
+  worker:
+    <<: *comum
+    image: minha/api:1.4.0
+    command: ["python", "worker.py"]
+```
+
+## Production and interview checklist
+- [ ] Healthcheck on infrastructure services and `depends_on` with condition
+- [ ] Named volumes for data and awareness of what `down -v` deletes
+- [ ] Secrets via an uncommitted `.env`, never a real password in the YAML
+- [ ] Only the app port published; database and cache only on the internal network
+- [ ] `restart: unless-stopped` in single-server deployment
+- [ ] Know how to explain the project network and resolution by service name

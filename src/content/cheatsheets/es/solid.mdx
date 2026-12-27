@@ -1,0 +1,177 @@
+---
+title: "SOLID"
+slug: "solid"
+locale: "es"
+category: "Arquitectura y calidad"
+level: "Intermedio"
+description: "Los cinco principios SOLID con antes/después en código: SRP, OCP, LSP, ISP y DIP aplicados sin ceremonia excesiva."
+tags: [solid, oop, design, refactorizacion, pruebas]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+SOLID son cinco principios de diseño orientado a objetos para código que cambia sin romperse: responsabilidad única, abierto para extensión, sustitución, interfaces ajustadas e inversión de dependencias. Úsalo como lente de revisión cuando una clase cambia por muchos motivos o probar exige levantar el mundo entero. No lo uses como checklist burocrático creando una interfaz para cada clase, porque un principio aplicado sin problema se convierte en indirección.
+
+## Conceptos que pide el mercado
+
+- **S - Single Responsibility**: una clase debe tener un motivo para cambiar; un reporte que calcula, formatea y guarda en archivo cambia por tres motivos distintos.
+- **O - Open/Closed**: abierto para extensión, cerrado para modificación; una nueva forma de pago entra como clase nueva, no editando el if existente.
+- **L - Liskov Substitution**: el subtipo debe poder sustituir al tipo base sin romper a quien lo usa; el ejemplo clásico es Cuadrado heredando de Rectángulo y rompiendo el área esperada.
+- **I - Interface Segregation**: el cliente no debe depender de un método que no usa; una interfaz gigante obliga a implementaciones vacías o que lanzan excepción.
+- **D - Dependency Inversion**: depender de abstracciones, no de implementaciones; el servicio depende de la interfaz del repositorio, no de la clase de Prisma.
+- **Cohesión y acoplamiento**: SOLID busca alta cohesión dentro de la clase y bajo acoplamiento entre clases, que es el objetivo detrás de los cinco principios.
+- **Inyección de dependencias**: forma práctica de aplicar DIP pasando la implementación por el constructor, lo que también desbloquea las pruebas con fakes.
+- **Violación típica de SRP**: una clase UsuarioService que valida, guarda, envía correo, genera PDF y habla con una API externa.
+- **Violación típica de LSP**: un método sobrescrito que lanza excepción o exige una precondición más fuerte que la de la clase base.
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| SRP: separar por motivo de cambio | Rompe la clase Dios en cálculo, persistencia y notificación |
+| OCP: Strategy / polimorfismo | Una variación nueva entra como clase nueva, sin editar código probado |
+| LSP: contrato de la base | La subclase mantiene las pre y poscondiciones esperadas por quien llama |
+| ISP: interfaces pequeñas | Quien solo lee depende solo de Leitor, no de LeitorEscritorApagador |
+| DIP: interfaz en el dominio | La infraestructura implementa el contrato que definió el dominio |
+| Constructor que recibe dependencias | Hace la dependencia explícita y sustituible en pruebas |
+| Fake/stub en pruebas | Prueba práctica de que DIP se aplicó de verdad |
+| Composición sobre herencia | Montar el comportamiento con objetos evita una jerarquía frágil de LSP |
+
+## Ejemplos
+
+OCP antes: cada pago nuevo edita la misma función.
+
+```typescript
+function processarPagamento(tipo: string, valorCentavos: number) {
+  if (tipo === "pix") return cobrarPix(valorCentavos);
+  if (tipo === "cartao") return cobrarCartao(valorCentavos);
+  if (tipo === "boleto") return gerarBoleto(valorCentavos);
+  throw new Error("Tipo desconocido");
+}
+```
+
+OCP + DIP después: extensión por clase nueva, dependencia de una abstracción.
+
+```typescript
+interface PagamentoGateway {
+  cobrar(valorCentavos: number): Promise<{ aprovado: boolean }>;
+}
+
+class PagamentoPix implements PagamentoGateway {
+  async cobrar(valorCentavos: number) { return cobrarPix(valorCentavos); }
+}
+class PagamentoCartao implements PagamentoGateway {
+  async cobrar(valorCentavos: number) { return cobrarCartao(valorCentavos); }
+}
+
+class Checkout {
+  constructor(private readonly pagamento: PagamentoGateway) {}
+  async finalizar(valorCentavos: number) {
+    const resultado = await this.pagamento.cobrar(valorCentavos);
+    if (!resultado.aprovado) throw new Error("Pago rechazado");
+  }
+}
+```
+
+SRP e ISP: separar responsabilidades e interfaces ajustadas.
+
+```typescript
+// antes: una interfaz que obliga a todo el mundo a implementar todo
+interface RepositorioCompleto {
+  ler(id: string): Promise<unknown>;
+  salvar(dado: unknown): Promise<void>;
+  apagar(id: string): Promise<void>;
+  exportarCsv(): Promise<string>;
+}
+
+// después: cada cliente depende solo de lo que usa
+interface Leitor { ler(id: string): Promise<unknown>; }
+interface Escritor { salvar(dado: unknown): Promise<void>; }
+
+class RelatorioService {
+  constructor(private readonly leitor: Leitor) {} // no sabe borrar ni exportar
+}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **SOLID**, considera un cambio que necesita pasar por una revisión con responsabilidades y criterios claros.
+
+**Tarea:** Separa requisitos, límites del módulo, dependencias permitidas y el comportamiento que no puede cambiar.
+
+**Resultado verificable:** Revisa el diff, ejecuta las pruebas relevantes y explica cómo quedó aislada cada responsabilidad.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e indicar claramente cuándo no hay evidencia suficiente.
+
+## Errores comunes
+
+- Crear interfaz e implementación para cada clase por reflejo, duplicando archivos sin ganar flexibilidad.
+- Decir que SRP es hacer una sola cosa en sentido literal y trocear hasta que nadie entienda el flujo.
+- Herencia para reutilizar código rompiendo LSP, cuando la composición lo resolvería.
+- Aplicar OCP donde la variación nunca ocurre, pagando abstracción por un futuro imaginario.
+- DIP solo de nombre: interfaz definida junto a la implementación e importando un tipo del framework.
+
+## De lo básico a lo avanzado
+
+### Básico
+- SOLID son 5 principios de diseño orientado a objetos para código fácil de cambiar
+- S — Single Responsibility: una clase, un motivo para cambiar
+- O — Open/Closed: abierto para extensión, cerrado para modificación
+- L — Liskov Substitution: el subtipo debe sustituir al tipo base sin romper el comportamiento
+- I — Interface Segregation: interfaces pequeñas y específicas, sin métodos forzados
+- D — Dependency Inversion: depende de abstracciones, no de implementaciones concretas
+
+```java
+// S: separar responsabilidades
+class Pedido { /* reglas del pedido */ }
+class PedidoRepository { void salvar(Pedido p) { /* base de datos */ } }
+class PedidoEmail { void confirmar(Pedido p) { /* correo */ } }
+```
+
+### Intermedio
+- OCP en la práctica: polimorfismo/estrategia en vez de cadenas de `if` por tipo
+- DIP con inyección de dependencias: el constructor recibe la interfaz, el framework monta el grafo
+- LSP violado clásico: `Quadrado extends Retangulo` rompiendo las expectativas de ancho/alto
+- ISP: romper una interfaz gorda (`Trabalhador` con `codar` y `vender`) en papeles menores
+- SOLID con pruebas: las abstracciones permiten dobles (mock/fake) sin tocar la infraestructura
+
+```java
+interface Desconto { BigDecimal aplicar(BigDecimal total); }
+class SemDesconto implements Desconto {
+    public BigDecimal aplicar(BigDecimal t) { return t; }
+}
+class DescontoVip implements Desconto {
+    public BigDecimal aplicar(BigDecimal t) { return t.multiply(new BigDecimal("0.9")); }
+}
+class Checkout {
+    private final Desconto desconto;
+    Checkout(Desconto desconto) { this.desconto = desconto; } // DIP + OCP
+    BigDecimal fechar(BigDecimal total) { return desconto.aplicar(total); }
+}
+```
+
+### Avanzado
+- SOLID en arquitectura: puertos y adaptadores (hexagonal) y límites de módulo/capa
+- Equilibrio: demasiada abstracción se vuelve un costo — aplícala donde hay variación real, no por ritual
+- Relación con patrones: Strategy (OCP), Adapter (DIP), Decorator (OCP/SRP)
+- En lenguajes funcionales: los mismos objetivos vía composición, tipos y funciones pequeñas
+- Code review: olores como clase Dios, `instanceof` en cascada y constructores gigantes
+
+```text
+Hexagonal (DIP a escala):
+[borde HTTP] -> puerto de entrada -> [dominio]
+[dominio] -> puerto de salida (interfaz) <- adaptador de base de datos
+[dominio] -> puerto de salida (interfaz) <- adaptador de correo
+El dominio no conoce framework, base de datos ni HTTP.
+```
+
+## Checklist de producción y entrevista
+
+- [ ] Sé dar un ejemplo de violación y de corrección para cada letra
+- [ ] La clase cambia por un motivo principal identificable
+- [ ] Una variación nueva entra sin editar código ya probado, cuando es real
+- [ ] El subtipo no lanza excepción donde la base funcionaba
+- [ ] Interfaces pequeñas, sin método forzado sin uso
+- [ ] Las dependencias entran por el constructor y son sustituibles en pruebas

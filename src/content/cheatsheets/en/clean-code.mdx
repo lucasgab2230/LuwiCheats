@@ -1,0 +1,194 @@
+---
+title: "Clean Code"
+slug: "clean-code"
+locale: "en"
+category: "Architecture & Quality"
+level: "Beginner"
+description: "Names, small functions, guard clauses, and before/after refactoring for code another dev can maintain."
+tags: [clean-code, refatoracao, legibilidade, boas-praticas]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+Clean Code is writing for the next reader: names that reveal intent, small functions with one level of abstraction, and errors handled explicitly. Use it whenever the code will live longer than a week — that is, almost always — because reading costs far more time than writing. Do not use it as an excuse to refactor without tests or to argue about style that a formatter like Prettier and a linter already settle on their own.
+
+## Concepts the market asks for
+
+- **Names that reveal intent**: diasDesdeUltimoLogin instead of d; a function name is a verb, a variable name is a noun, a boolean starts with is/has/pode.
+
+- **Small functions with one responsibility**: if you need a comment separating blocks inside the function, it is probably two functions.
+
+- **One level of abstraction per function**: mixing business rules with SQL details in the same function forces the reader to switch context on every line.
+
+- **Guard clauses**: validating and returning early at the top avoids a pyramid of nested if/else and keeps the happy path straight.
+
+- **DRY, KISS, and YAGNI**: do not repeat knowledge, keep it simple, and do not build for an imaginary future; the wrong abstraction costs more than duplication.
+
+- **A comment explains the why, not the what**: code says what it does; a good comment records a decision, an external limitation, or a link to the rule.
+
+- **Explicit error handling**: an exception with context or a typed result, never an empty catch swallowing a failure in production.
+
+- **Named magic number**: 86400 becomes SEGUNDOS_POR_DIA; the name carries the unit and prevents misreading.
+
+- **Boy Scout rule**: leave the file a little better than you found it, in small, safe changes.
+
+- **Code smell**: a long function, a huge parameter list, a God class, and data envy are signs interviews ask you to identify and refactor.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| Guard clause (early return) | Handles the invalid case at the top and flattens the rest of the function |
+| Extract function | Names a block and isolates one level of abstraction |
+| Rename variable/function | The cheapest refactoring with the biggest impact on reading |
+| Parameter object | Replaces 6 loose parameters with a named, typed object |
+| Named constant | Replaces a magic number/string with a name carrying its unit |
+| Prettier / ESLint | Automates formatting and catches simple smells in the editor and in CI |
+| Early return in a loop | Explicit continue/break instead of a confusing control flag |
+| Characterization test | Locks in current behavior before refactoring untested code |
+
+## Examples
+
+Before: nested, vague names, and a magic number.
+
+```javascript
+function calc(u, v) {
+  if (u) {
+    if (u.ativo) {
+      if (v > 100) {
+        return v * 0.9;
+      } else {
+        return v;
+      }
+    } else {
+      return v;
+    }
+  } else {
+    return v;
+  }
+}
+```
+
+After: guard clauses, clear names, and a named rule.
+
+```javascript
+const VALOR_MINIMO_DESCONTO_CENTAVOS = 10000;
+const DESCONTO_CLIENTE_ATIVO = 0.1;
+
+function aplicarDesconto(usuario, valorCentavos) {
+  if (!usuario?.ativo) return valorCentavos;
+  if (valorCentavos <= VALOR_MINIMO_DESCONTO_CENTAVOS) return valorCentavos;
+  return Math.round(valorCentavos * (1 - DESCONTO_CLIENTE_ATIVO));
+}
+```
+
+Extracting a function and naming the intent instead of commenting:
+
+```javascript
+// bad: comment explaining confusing code
+// checks whether they can
+if (u.idade >= 18 && u.documento && !u.bloqueado) { /* ... */ }
+
+// good: the name carries the rule
+function podeContratar(usuario) {
+  return usuario.idade >= 18 && Boolean(usuario.documento) && !usuario.bloqueado;
+}
+if (podeContratar(usuario)) { /* ... */ }
+```
+
+## Complete real-world example
+
+**Scenario:** In **Clean Code**, consider a change that needs to go through a review with clear responsibilities and criteria.
+
+**Task:** Separate requirements, module boundaries, allowed dependencies, and the behavior that must not change.
+
+**Verifiable result:** Review the diff, run the relevant tests, and explain how each responsibility ended up isolated.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+
+- Refactoring code without tests and changing the behavior along with it, without noticing.
+- Abstracting at the first duplication and creating a generic function that serves both cases poorly.
+- An outdated comment lying about the code, worse than no comment at all.
+- A function that validates, queries the database, calculates, and sends email, impossible to test in isolation.
+- Arguing about tabs vs spaces in review while the function name is still processaDados2.
+
+## From basics to advanced
+
+### Basic
+- Names reveal intent: `diasDesdeUltimoAcesso` instead of `d` or `temp`
+
+- Small functions do one thing only and fit on a screen without scrolling
+
+- Avoid comments that repeat the code; the code should explain itself
+
+- Named constants replace magic numbers scattered through the code
+
+- Consistent, automatic formatting with the language's formatter
+
+```python
+# Bad
+def calc(x):
+    return x * 0.9 if x > 100 else x
+
+# Good
+LIMITE_DESCONTO = 100
+TAXA_DESCONTO = 0.10
+
+def preco_com_desconto(preco):
+    if preco > LIMITE_DESCONTO:
+        return preco * (1 - TAXA_DESCONTO)
+    return preco
+```
+
+### Intermediate
+- DRY without excess: duplicated knowledge is a problem, accidental similarity is not
+
+- Functions with few parameters; many parameters call for a configuration object
+
+- Handle errors with exceptions or explicit results, never returning a hidden `null`
+
+- Readable tests follow Arrange, Act, Assert and one concept per test
+
+- Boy Scout rule: leave the file a little better than you found it
+
+```text
+Arrange -> prepares data and dependencies
+Act     -> runs the tested action (just one)
+Assert  -> checks the expected result
+
+Good test: the name states the scenario and the expected outcome
+e.g.: desconto_aplicado_quando_preco_acima_do_limite
+```
+
+### Advanced
+- SOLID in practice: single responsibility, open/closed, substitution, segregation, and dependency inversion
+
+- Code smells guide refactoring: long function, God class, long parameter list, feature envy
+
+- Clean architecture separates domain from infrastructure with dependencies pointing inward
+
+- Refactoring safely requires tests covering behavior before touching the structure
+
+- Code review focuses on readability and risk, not personal taste, backed by linters
+
+```text
+Presentation -> Application -> Domain
+Infrastructure -> Application -> Domain
+
+Rule: outer layers know the inner ones,
+the domain knows neither database, HTTP, nor framework.
+Swapping the database should not touch business rules.
+```
+
+## Production and interview checklist
+
+- [ ] Names reveal intent and unit (cents, ms, kg) when it matters
+- [ ] Small functions, one level of abstraction, guard clauses at the top
+- [ ] No empty catch and no loose magic number
+- [ ] Formatting and lint automated, out of review discussions
+- [ ] Refactoring done with tests covering the behavior
+- [ ] I can point out code smells and the corresponding refactoring

@@ -1,0 +1,177 @@
+---
+title: "PHP"
+slug: "php"
+locale: "es"
+category: "Lenguajes y sistemas"
+level: "Intermedio"
+description: "PHP moderno con tipos, Composer, PDO y seguridad para back-end web y entrevistas."
+tags: [php, back-end, web]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+PHP es un lenguaje server-side creado para la web, ejecutado normalmente vía PHP-FPM detrás de Nginx o Apache, con modelo request-response y deploy simple. Es fuerte en sitios, e-commerces, WordPress y APIs con Laravel o Symfony, con un ecosistema maduro y hosting barato. No es la primera opción para procesamiento pesado de CPU, tiempo real con muchas conexiones persistentes o binarios de sistema, donde Go, Rust o Node tienden a encajar mejor.
+
+## Conceptos que pide el mercado
+- **declare(strict_types=1)**: fuerza la coerción estricta de tipos escalares en las llamadas hechas en ese archivo; sin él, un string numérico puede convertirse en int silenciosamente.
+- **Composer y PSR-4**: gestor de dependencias y autoload por namespace; `composer.json` declara, `composer.lock` fija versiones y `vendor/autoload.php` carga las clases.
+- **Arrays asociativos**: estructura central del lenguaje, sirviendo como lista, mapa y registro; el orden de inserción se preserva y las claves son int o string.
+- **OOP moderno**: clases, interfaces, traits, clases abstractas, `readonly`, propiedades promovidas en el constructor, enums con backing value desde PHP 8.1 y `match`.
+- **PDO con prepared statements**: capa de base de datos con placeholders nombrados o posicionales, separando SQL de datos y previniendo SQL injection.
+- **Superglobales y validación**: `$_GET`, `$_POST`, `$_FILES`, `$_SESSION` y `$_COOKIE` son entrada no confiable y exigen validación con `filter_var`, tipos y verificación explícita.
+- **Contraseñas y sesiones**: `password_hash` con Argon2id o bcrypt y `password_verify`; cookies de sesión con `httponly`, `secure` y `samesite`.
+- **Excepciones**: jerarquía `Throwable`, `try/catch/finally` y excepciones de dominio en vez de devolver `false` para todo.
+- **OPcache y PHP-FPM**: OPcache guarda bytecode compilado en memoria; FPM mantiene un pool de workers, y cada request nace y muere sin estado global compartido.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `php -S localhost:8000 -t public` | Levanta el servidor embebido para desarrollo |
+| `composer require pacote/nome` | Instala una dependencia y actualiza el lock |
+| `composer dump-autoload -o` | Regenera el autoload optimizado para producción |
+| `$a ?? $b` | Null coalescing: usa `$b` si `$a` es null o no existe |
+| `$obj?->metodo()` | Nullsafe: devuelve null sin llamar si `$obj` es null |
+| `match ($status) { ... }` | Comparación estricta con retorno de valor, sin fallthrough |
+| `fn(int $x): int => $x * 2` | Arrow function que captura variables del scope automáticamente |
+| `str_contains($texto, $busca)` | Verifica substring devolviendo bool, sin el truco de `strpos` |
+
+## Ejemplos
+Clase tipada con enum y propiedad promovida:
+```php
+<?php
+declare(strict_types=1);
+
+enum Status: string
+{
+    case Ativo = 'ativo';
+    case Inativo = 'inativo';
+}
+
+final class Usuario
+{
+    public function __construct(
+        public readonly int $id,
+        public string $nome,
+        public Status $status = Status::Ativo,
+    ) {}
+
+    public function saudacao(): string
+    {
+        return "Hola, {$this->nome}";
+    }
+}
+```
+
+Consulta segura con PDO y placeholder nombrado:
+```php
+<?php
+declare(strict_types=1);
+
+$pdo = new PDO($dsn, $usuario, $senha, [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_EMULATE_PREPARES => false,
+]);
+
+$stmt = $pdo->prepare('SELECT id, nome, senha_hash FROM usuarios WHERE email = :email');
+$stmt->execute(['email' => $email]);
+$registro = $stmt->fetch(PDO::FETCH_ASSOC);
+
+if ($registro && password_verify($senhaDigitada, $registro['senha_hash'])) {
+    session_regenerate_id(true);
+    $_SESSION['usuario_id'] = (int) $registro['id'];
+}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **PHP**, considera un problema que debe resolverse con tipos claros y comportamiento predecible.
+
+**Tarea:** Implementa el programa más pequeño que reciba una entrada conocida, produzca una salida observable y trate el caso inválido.
+
+**Resultado verificable:** Compila o ejecuta con el caso normal y un caso límite; revisa memoria, tipos, errores y salida esperada.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Usar `==` en comparaciones sensibles y caer en coerciones como `'0' == false`; prefiere `===` e `in_array` con strict true.
+- Concatenar la entrada del usuario en el SQL en vez de usar prepared statement, abriendo SQL injection.
+- Hacer echo de datos sin `htmlspecialchars` en HTML, abriendo XSS; en JSON, usa `json_encode` con los headers correctos.
+- Confiar en `$_FILES['type']` o en la extensión del upload sin validar el MIME real, el tamaño y un nombre generado en el servidor.
+- Usar `empty()` sin pensar: `empty('0')` es true, lo que rompe validaciones de cantidad y código.
+- Guardar estado en variables globales esperando persistencia entre requests; el modelo de PHP descarta todo al final de la petición.
+
+## De lo básico a lo avanzado
+
+### Básico
+- El archivo empieza con `<?php`, variables con `$` y tipado dinámico con coerción
+- Los strings con comillas dobles interpolan variables; las comillas simples son literales
+- Los arrays indexados y asociativos son el mismo tipo, accedidos con corchetes
+- Condicionales, `foreach` y `match` para un control de flujo expresivo
+- Funciones con tipos de parámetro y retorno, por ejemplo `function soma(int $a): int`
+- Las superglobales `$_GET`, `$_POST` y `$_SERVER` traen datos de la petición HTTP
+
+```php
+<?php
+declare(strict_types=1);
+
+function saudacao(string $nome, int $idade): string {
+    $fase = match (true) {
+        $idade < 18 => "menor",
+        $idade < 60 => "adulto",
+        default => "mayor",
+    };
+    return "Hola, $nome ($fase)";
+}
+echo saudacao("Ana", 30), PHP_EOL;
+```
+
+### Intermedio
+- Clases, interfaces, traits y enums; visibilidad `public`, `private` y `protected`
+- Composer gestiona dependencias y autoload PSR-4 desde `composer.json`
+- PDO con prepared statements evita SQL injection y abstrae la base de datos
+- Manejo de errores con excepciones, `try` y `catch` en vez de suprimir con `@`
+- Los namespaces evitan colisión de nombres y organizan el código por dominio
+- Sesiones y cookies con `session_start` y `setcookie`, siempre con flags seguras
+
+```php
+<?php
+$pdo = new PDO("mysql:host=localhost;dbname=loja;charset=utf8mb4", "app", "secreto", [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+]);
+$stmt = $pdo->prepare("SELECT id, nome FROM produtos WHERE preco < :max");
+$stmt->execute(["max" => 100]);
+foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $produto) {
+    echo $produto["id"], " - ", $produto["nome"], PHP_EOL;
+}
+```
+
+### Avanzado
+- Fibers y frameworks asíncronos como Swoole y ReactPHP para alta concurrencia
+- OPcache y el JIT de PHP 8 para acelerar código caliente en producción
+- Attributes para metadatos declarativos, usados por ORMs y routers
+- Pruebas con PHPUnit y Pest, mocks y análisis estático con PHPStan o Psalm
+- Colas y workers con Redis o RabbitMQ para tareas fuera del ciclo de la petición
+- Seguridad: `password_hash`, tokens CSRF, validación de entrada y escaping en la salida
+
+```php
+<?php
+enum Status: string {
+    case Aberto = "aberto";
+    case Pago = "pago";
+}
+readonly class Pedido {
+    public function __construct(public int $id, public Status $status) {}
+}
+$pedido = new Pedido(1, Status::Pago);
+echo $pedido->status->value, PHP_EOL;
+```
+
+## Checklist de producción y entrevista
+- [ ] `strict_types` activo y tipos en parámetros, retornos y propiedades
+- [ ] Todas las consultas con prepared statements y `ATTR_EMULATE_PREPARES` desactivado
+- [ ] Contraseñas con `password_hash`, sesión regenerada en el login y cookies `httponly` y `secure`
+- [ ] `composer install --no-dev --optimize-autoloader` y OPcache activado en producción
+- [ ] Secretos fuera de Git, leídos de variables de entorno
+- [ ] Pruebas con PHPUnit o Pest cubriendo reglas de negocio y no solo controllers
+- [ ] Sé explicar la diferencia entre `==` y `===`, `isset` y `empty`, y por qué PHP no mantiene estado entre requests

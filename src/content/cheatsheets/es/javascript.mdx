@@ -1,0 +1,188 @@
+---
+title: "JavaScript"
+slug: "javascript"
+locale: "es"
+category: "Frontend"
+level: "Intermedio"
+description: "Closures, event loop, promesas y módulos: el núcleo que más se exige en las entrevistas de frontend."
+tags: [javascript, es2024, asincrono]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+JavaScript es single-thread con event loop: el código síncrono se ejecuta, las microtasks (promesas) se ejecutan antes de la siguiente macrotask (timer, evento). Domina closures, referencia vs valor y módulos ESM para leer cualquier framework. No trates JS como un lenguaje de clases clásico ni ocultes la asincronía con callbacks anidados teniendo async/await.
+
+## Conceptos que pide el mercado
+
+- **Closures**: La función recuerda las variables del ámbito donde nació; base de debounce, contador privado y hooks de React.
+- **Event loop**: La call stack se vacía, las microtasks (then, queueMicrotask) se ejecutan todas, después una macrotask (setTimeout, clic).
+- **Promesas y async/await**: await pausa solo la función async; el error se convierte en un rechazo capturable con try/catch, sin bloquear el hilo.
+- **Módulos ESM**: import/export estáticos, tree-shaking y top-level await; diferente del require dinámico de CommonJS.
+- **this y binding**: this depende de cómo se llama la función; la arrow function hereda el this del ámbito, bind lo fija.
+- **Prototipos**: Los objetos heredan mediante la cadena de prototipos; class es azúcar sintáctico sobre eso.
+- **Referencia vs valor**: Los objetos y arrays copian la referencia; spread copia de forma superficial, structuredClone copia en profundidad.
+- **Igualdad y coerción**: === no convierte el tipo; == convierte y sorprende (0 == '' es true); NaN !== NaN, usa Number.isNaN.
+- **Colecciones modernas**: Map/Set con clave de cualquier tipo e iteración ordenada; WeakMap no impide el garbage collection.
+- **AbortController**: Cancela fetch y listeners con signal; esencial para la búsqueda que se escribe rápido.
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| `const { nome, ...resto } = usuario` | Desestructuración con rest; spread crea una copia superficial |
+| `valor ?? padrao e obj?.a?.b` | Nullish solo para null/undefined; optional chaining evita errores |
+| `import { buscar } from './api.js'` | Named export en módulo ESM, extensión obligatoria en el navegador |
+| `Promise.allSettled([...])` | Espera a todas e informa el éxito/error de cada una |
+| `arr.toSorted(), arr.with(i, x)` | Versiones inmutables de sort y de la asignación por índice |
+| `structuredClone(obj)` | Copia profunda nativa, conserva Date/Map/Set |
+| `fetch(url, { signal })` | Petición cancelable mediante AbortController |
+| `Object.groupBy(itens, i => i.status)` | Agrupa un array en un objeto por clave |
+
+## Ejemplos
+
+```javascript
+// Closure: el timer y el último argumento quedan privados
+function debounce(fn, espera = 300) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), espera);
+  };
+}
+
+// Búsqueda cancelando la petición anterior (evita respuestas fuera de orden)
+let controller;
+async function buscar(termo) {
+  controller?.abort();
+  controller = new AbortController();
+  try {
+    const resp = await fetch(`/api/busca?q=${encodeURIComponent(termo)}`,
+                             { signal: controller.signal });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    return await resp.json();
+  } catch (erro) {
+    if (erro.name === "AbortError") return null; // cancelada a propósito
+    throw erro;
+  }
+}
+const buscarComDebounce = debounce(buscar, 250);
+```
+
+```javascript
+// Orden de salida: A, D, C, B (microtask antes que macrotask)
+console.log("A");
+setTimeout(() => console.log("B"), 0);
+Promise.resolve().then(() => console.log("C"));
+console.log("D");
+
+// Paralelo con fallo aislado, sin tumbar todo
+async function carregarPainel(ids) {
+  const resultados = await Promise.allSettled(ids.map(id => buscar(id)));
+  return resultados
+    .filter(r => r.status === "fulfilled")
+    .map(r => r.value);
+}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **JavaScript**, considera una pantalla que necesita implementar el comportamiento con estado de carga, éxito, vacío y error.
+
+**Tarea:** Define el estado inicial, la interacción del usuario y la actualización de la interfaz con datos reales o mocks controlados.
+
+**Resultado verificable:** Prueba el camino feliz, una entrada vacía y un fallo; confirma el teclado, la responsividad y la ausencia de avisos en la consola.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- forEach con async: no espera nada; usa for...of para secuencial o Promise.all para paralelo.
+- Mutar el objeto recibido y sorprender a quien llamó; copia antes de modificar.
+- Promesa flotante sin await ni catch generando un unhandled rejection silencioso.
+- Perder el this al pasar un método como callback: const f = obj.metodo; f().
+- Clonar con JSON.parse(JSON.stringify()) perdiendo Date, undefined y funciones.
+- Comparar objetos con === esperando igualdad de contenido; es igualdad de referencia.
+
+## De lo básico a lo avanzado
+
+### Básico
+
+- Declaraciones `let` y `const` (evita `var`), tipos primitivos, template literals con backticks e interpolación
+- Funciones, arrow functions, parámetros por defecto y retorno; ámbito de bloque y hoisting
+- Arrays y objetos: destructuring, spread `...`, acceso con `?.` y coalescencia `??`
+- Condicionales, bucles `for...of`, `while` y comparación estricta `===`
+- Métodos esenciales de array: `map`, `filter`, `find`, `reduce`, `includes`
+- DOM básico: `querySelector`, `addEventListener` y `textContent` para evitar XSS
+
+```javascript
+const produtos = [
+  { nome: "Teclado", preco: 199.9 },
+  { nome: "Mouse", preco: 89.9 },
+  { nome: "Monitor", preco: 899.9 },
+];
+const caros = produtos.filter(p => p.preco > 100);
+const total = produtos.reduce((soma, p) => soma + p.preco, 0);
+console.log(caros.map(p => p.nome)); // ["Teclado", "Monitor"]
+console.log(`Total: R$ ${total.toFixed(2)}`);
+```
+
+### Intermedio
+
+- Asíncrono: Promesas, `async/await`, `try/catch`, `Promise.all` y `Promise.allSettled`
+- Módulos ES: `import`/`export`, import dinámico y organización por feature
+- Fetch API: `fetch`, `response.ok`, JSON, headers, abort con `AbortController`
+- Closures, `this` en métodos vs arrow functions, prototipos y clases
+- Inmutabilidad práctica: copiar objetos/arrays antes de modificar el estado
+- Herramientas: npm/pnpm, ESLint, Prettier, Vite y depuración en DevTools
+
+```javascript
+async function buscarUsuario(id, signal) {
+  const res = await fetch(`https://jsonplaceholder.typicode.com/users/${id}`, { signal });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const usuario = await res.json();
+  return { id: usuario.id, nome: usuario.name, email: usuario.email };
+}
+
+try {
+  console.log(await buscarUsuario(1));
+} catch (erro) {
+  console.error("Error al buscar:", erro.message);
+}
+```
+
+### Avanzado
+
+- Event loop a fondo: call stack, microtasks, macrotasks e impacto en el rendimiento
+- Patrones: debounce, throttle, memoización, observer y máquina de estados simple
+- Rendimiento web: evitar layout thrashing, lazy loading, code splitting y Web Workers
+- Tipado y calidad: JSDoc o TypeScript, tests con Vitest/Jest y Playwright
+- Seguridad: XSS, CSRF, CSP, sanitización y nunca confiar en datos del cliente
+- Node.js en producción: streams, manejo de errores, logs estructurados y graceful shutdown
+
+```javascript
+function debounce(fn, esperaMs) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), esperaMs);
+  };
+}
+
+const buscar = debounce(async (termo) => {
+  const res = await fetch(`/api/busca?q=${encodeURIComponent(termo)}`);
+  console.log(await res.json());
+}, 300);
+
+document.querySelector("#busca")?.addEventListener("input", (e) => buscar(e.target.value));
+```
+
+## Checklist de producción y entrevista
+
+- [ ] Sin var y sin ==; const por defecto, let cuando se reasigna
+- [ ] Toda promesa con manejo de errores y cancelación cuando aplique
+- [ ] Búsqueda/escritura con debounce y protección contra respuestas fuera de orden
+- [ ] Explicar el event loop con un ejemplo de setTimeout vs Promise.then
+- [ ] Módulos ESM con exports nombrados y sin efectos secundarios al importar
+- [ ] Lint (ESLint) y formateo automático en CI

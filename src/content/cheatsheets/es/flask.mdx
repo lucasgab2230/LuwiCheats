@@ -1,0 +1,159 @@
+---
+title: "Flask"
+slug: "flask"
+locale: "es"
+category: "Python e IA/ML"
+level: "Principiante"
+description: "Microframework WSGI con blueprints y extensions para APIs y apps web ligeras."
+tags: [flask, wsgi, api, blueprints]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+Flask es un microframework WSGI: enrutamiento, request/response y Jinja, el resto lo eliges mediante extensions. Úsalo para una API pequeña, un servicio interno y un MVP con control total. No lo uses cuando necesitas admin, ORM, auth y migrations integrados de fábrica; Django entrega más cosas listas, y para async/OpenAPI nativo FastAPI es mejor.
+
+## Conceptos que pide el mercado
+- **App factory**: `create_app(config)` permite probar con una config diferente y evita importaciones circulares.
+- **Blueprints**: agrupan rutas por dominio (`auth`, `api`) con `url_prefix`; regístralos en la factory, no en una importación suelta.
+- **Application y request context**: `current_app`, `request`, `g` y `session` son proxies locales al contexto, no variables globales comunes.
+- **Extensions**: Flask-SQLAlchemy, Flask-Migrate/Alembic, Flask-Login, Marshmallow; inicialízalas con `init_app(app)`.
+- **Jinja2**: herencia de plantillas, autoescape contra XSS y filtros; no armes HTML con un f-string de entrada del usuario.
+- **Errores**: `@app.errorhandler(404)`, `abort(403)` y JSON de error consistente para la API.
+- **Sesión y cookies**: cookie firmada con `SECRET_KEY`; los datos sensibles no van en la sesión del cliente.
+- **WSGI y Gunicorn**: el servidor de desarrollo no es producción; los workers síncronos, el timeout y el proxy inverso importan.
+- **Validación**: Flask no valida el payload por sí solo; usa Marshmallow/Pydantic y una respuesta 422 clara.
+- **Test client**: `app.test_client()` sin levantar un puerto, con una base de datos de prueba aislada.
+
+## Sintaxis y comandos esenciales
+| Item | Qué hace |
+| --- | --- |
+| `flask --app app run --debug` | Servidor de desarrollo con recarga |
+| `@bp.get("/itens/<int:id>")` | Ruta GET con conversor tipado |
+| `request.get_json(silent=True)` | JSON sin excepción si es inválido |
+| `jsonify({"ok": True}), 201` | Respuesta JSON con estado |
+| `url_for("auth.login")` | URL desde el endpoint del blueprint |
+| `flask db upgrade` | Aplica las migrations de Alembic |
+| `gunicorn -w 4 -b 0.0.0.0:8000 "app:create_app()"` | Producción WSGI |
+
+## Ejemplos
+```python
+from flask import Flask, Blueprint, jsonify, request, abort
+
+bp = Blueprint("itens", __name__, url_prefix="/itens")
+ITENS = {}
+
+@bp.post("/")
+def criar():
+    dados = request.get_json(silent=True) or {}
+    nome = dados.get("nome")
+    if not nome:
+        abort(422, description="nome es obligatorio")
+    item = {"id": len(ITENS) + 1, "nome": nome}
+    ITENS[item["id"]] = item
+    return jsonify(item), 201
+
+def create_app():
+    app = Flask(__name__)
+    app.register_blueprint(bp)
+    return app
+```
+
+```python
+from flask_sqlalchemy import SQLAlchemy
+db = SQLAlchemy()
+
+class Usuario(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(255), unique=True, nullable=False)
+
+def init_extensions(app):
+    db.init_app(app)
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Flask**, considera un flujo de datos que necesita producir un resultado repetible y detectable en casos normales y límite.
+
+**Tarea:** Separa entrada, procesamiento y salida; valida tipos y trata archivos o modelos ausentes con un error claro.
+
+**Resultado verificable:** Ejecuta el caso normal y al menos un caso límite; registra las dependencias, el comando usado y la forma de la salida.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Crear un `app = Flask(__name__)` global e importar un modelo que importa app, generando una importación circular.
+- Usar `request.form` en una API JSON u olvidar `Content-Type: application/json` en el cliente.
+- Guardar estado mutable global entre workers de Gunicorn; cada proceso tiene su propia memoria.
+- Devolver 200 con `{"erro": ...}` en vez del estado HTTP correcto.
+- Dejar `debug=True` en producción exponiendo el debugger de Werkzeug.
+
+## De lo básico a lo avanzado
+
+### Básico
+- `Flask(__name__)` crea la aplicación; `@app.route('/')` o `@app.get('/')` registra una ruta.
+- Devolver un string se convierte en HTML, devolver un dict se convierte en JSON automáticamente en las versiones actuales.
+- Los conversores en la URL como `/usuario/<int:id>` ya convierten y validan el tipo.
+- `request.args` lee la query, `request.form` lee el formulario y `request.get_json()` lee JSON.
+- Ejecuta con `flask --app main run --debug` solo en desarrollo.
+```python
+from flask import Flask, request
+app = Flask(__name__)
+@app.get('/')
+def inicio():
+    return {'ok': True}
+@app.get('/usuarios/<int:uid>')
+def usuario(uid):
+    return {'id': uid, 'detalhe': request.args.get('detalhe', 'resumo')}
+@app.post('/usuarios')
+def criar():
+    dados = request.get_json(force=True)
+    return dados, 201
+```
+
+### Intermedio
+- `Blueprint` separa rutas por módulo y se registra con `app.register_blueprint(bp, url_prefix='/api')`.
+- `render_template` usa Jinja2; el escape automático protege contra XSS en plantillas HTML.
+- `session` guarda datos firmados en una cookie; exige un `app.secret_key` fuerte desde el entorno.
+- `@app.errorhandler(404)` estandariza páginas y respuestas de error.
+- Flask-SQLAlchemy añade un ORM; Flask-Migrate gestiona migrations con Alembic.
+```python
+from flask import Blueprint, abort, jsonify
+bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
+USUARIOS = {1: {'id': 1, 'nome': 'Ana'}}
+@bp.get('/<int:uid>')
+def detalhe(uid):
+    usuario = USUARIOS.get(uid)
+    if usuario is None:
+        abort(404, description='usuario no encontrado')
+    return jsonify(usuario)
+```
+
+### Avanzado
+- La application factory `create_app(config)` facilita las pruebas y múltiples configuraciones.
+- Las extensiones siguen el patrón `init_app(app)`: SQLAlchemy, Login, Limiter, CORS.
+- Autenticación con Flask-Login para sesión o JWT con Flask-JWT-Extended para API.
+- Producción nunca usa el servidor integrado: Gunicorn o uWSGI detrás de un proxy inverso.
+- Pruebas con `app.test_client()` y config de prueba separada, base de datos temporal por prueba.
+```python
+from flask import Flask
+def create_app(config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(SECRET_KEY='dev', TESTING=False)
+    if config:
+        app.config.update(config)
+    @app.get('/health')
+    def health():
+        return {'status': 'ok'}
+    return app
+if __name__ == '__main__':
+    create_app().run(debug=True)
+```
+
+## Checklist de producción y entrevista
+- [ ] Sé explicar blueprint, app factory y los dos contextos
+- [ ] Config por entorno y `SECRET_KEY` fuerte fuera del código
+- [ ] Validación, auth y rate limit en las rutas públicas
+- [ ] Gunicorn, logs, healthcheck y migrations en el despliegue
+- [ ] Pruebas con test_client cubriendo 201, 404 y 422
+- [ ] CORS restringido al origen real, no `*` con credenciales

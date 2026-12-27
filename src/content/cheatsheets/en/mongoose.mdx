@@ -1,0 +1,201 @@
+---
+title: "Mongoose"
+slug: "mongoose"
+locale: "en"
+category: "Backend JS/TS"
+level: "Intermediate"
+description: "ODM for MongoDB with schemas, validation, populate, and aggregation in Node."
+tags: [mongoose, mongodb, odm, nodejs]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+Mongoose puts schema, validation, and hooks on top of MongoDB, which by nature is too flexible for a large application without discipline. It is the standard in Node jobs with Mongo for modeling documents, references, and queries. It does not turn Mongo into a relational database: joins are limited and modeling should follow access patterns. If the domain is highly relational and transactional, a SQL database with Prisma or TypeORM tends to suffer less.
+
+## Concepts the market asks for
+- **Schema and Model**: the Schema defines fields and rules; the model is the class that queries and saves to the collection.
+
+- **Types and validators**: required, enum, min, max, match, and custom validators run when saving a document.
+
+- **Index vs. validator**: unique creates an index in Mongo, it is not a validator; a duplicate raises the database's E11000 error.
+
+- **Subdocuments**: arrays of embedded objects, good for order items always read together with the parent.
+
+- **Reference and populate**: ref stores another model's ObjectId and populate swaps it for the document, at the cost of an extra query.
+
+- **N+1 with populate**: populating a large list without select brings the whole document; limit fields and paginate first.
+
+- **lean()**: returns a plain object instead of a Mongoose document, much faster for reading.
+
+- **Middleware hooks**: pre and post for save, findOneAndUpdate, and remove; update does not trigger the save hook.
+
+- **Virtuals**: a computed field such as nomeCompleto, without storing it; virtual populate links collections without an array of ids.
+
+- **Aggregation pipeline**: $match, $group, $lookup, and $sort for reports and statistics inside the database.
+
+- **Transactions and session**: they require a replica set; use session in operations that need to be atomic across collections.
+
+- **Connection buffering**: commands wait for the connection to open by default, which can mask a database being down.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `await mongoose.connect(process.env.MONGO_URL)` | Connects with the default pool and must be awaited at startup. |
+| `new mongoose.Schema({ nome: { type: String, required: true } })` | Defines a required field validated on save. |
+| `mongoose.model('User', userSchema)` | Registers a model bound to the users collection. |
+| `User.find({ ativo: true }).select('nome email').lean()` | Lean query with only the needed fields. |
+| `Post.find().populate('autor', 'nome')` | Swaps the author's ObjectId for a document with only the name. |
+| `User.findByIdAndUpdate(id, dados, { new: true, runValidators: true })` | Updates with validation and returns the new document. |
+| `Pedido.aggregate([{ $group: { _id: '$status', total: { $sum: 1 } } }])` | Groups counting orders by status. |
+| `schema.index({ email: 1 }, { unique: true })` | Declares a unique index created on the collection. |
+
+## Examples
+**Schema with subdocuments, index, and timestamps**
+
+```js
+import mongoose from "mongoose";
+
+const itemSchema = new mongoose.Schema({
+  produto: { type: mongoose.Schema.Types.ObjectId, ref: "Produto", required: true },
+  quantidade: { type: Number, min: 1, required: true },
+  precoCentavos: { type: Number, min: 0, required: true },
+});
+
+const pedidoSchema = new mongoose.Schema(
+  {
+    cliente: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
+    status: {
+      type: String,
+      enum: ["pendente", "pago", "enviado", "cancelado"],
+      default: "pendente",
+    },
+    itens: [itemSchema],
+  },
+  { timestamps: true },
+);
+
+pedidoSchema.virtual("totalCentavos").get(function () {
+  return this.itens.reduce((soma, i) => soma + i.quantidade * i.precoCentavos, 0);
+});
+
+export const Pedido = mongoose.model("Pedido", pedidoSchema);
+```
+
+**Paginated query with lean populate and aggregation**
+
+```js
+const pagina = Math.max(1, Number(req.query.page ?? 1));
+const pedidos = await Pedido.find({ status: "pago" })
+  .populate("cliente", "nome email")
+  .sort({ createdAt: -1 })
+  .skip((pagina - 1) * 20)
+  .limit(20)
+  .lean();
+
+const resumo = await Pedido.aggregate([
+  { $match: { status: "pago" } },
+  { $group: { _id: null, pedidos: { $sum: 1 } } },
+]);
+```
+
+## Complete real-world example
+
+**Scenario:** In **Mongoose**, consider an endpoint or module that needs to handle valid input, invalid input, and external failure.
+
+**Task:** Define the contract, validation, error handling, and observable result before implementing.
+
+**Verifiable result:** Run the related unit test and integration test; check the status, response body, and absence of sensitive data.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+- Thinking unique validates before saving and not handling the E11000 duplicate error.
+- Updating with findByIdAndUpdate without runValidators and storing data outside the enum.
+- Populating a relationship without selecting fields and leaking the user's password hash along with it.
+- Storing money as a floating-point Number instead of integer cents or Decimal128.
+- Not creating an index for a filter field and letting the collection grow with COLLSCAN.
+- Comparing an ObjectId with a string using === and concluding the owner is not the owner.
+- Leaving buffering on and having the API hang instead of failing fast with the database down.
+
+## From basics to advanced
+
+### Basic
+- ODM for MongoDB in Node: defines schema, model, and validation over documents.
+
+- `Schema` describes fields and types; `model` creates the class used in queries.
+
+- Common types: `String`, `Number`, `Boolean`, `Date`, `ObjectId`, and arrays of subdocuments.
+
+- Field options: `required`, `default`, `enum`, `unique`, `trim`, `lowercase`, `min`, and `max`.
+
+- Connection with `mongoose.connect(uri)` and operations `create`, `find`, `findById`, `findByIdAndUpdate`.
+
+```javascript
+import mongoose from 'mongoose';
+await mongoose.connect('mongodb://localhost:27017/loja');
+
+const produtoSchema = new mongoose.Schema({
+  nome: { type: String, required: true, trim: true },
+  preco: { type: Number, required: true, min: 0 },
+  estoque: { type: Number, default: 0 }
+}, { timestamps: true });
+
+const Produto = mongoose.model('Produto', produtoSchema);
+const p = await Produto.create({ nome: 'Teclado', preco: 199.9 });
+const lista = await Produto.find({ preco: { $lt: 300 } }).sort({ preco: 1 });
+```
+
+### Intermediate
+- References with `ref` and `populate` to bring in related documents, similar to a join.
+
+- Virtuals compute fields without storing them, and instance methods and statics encapsulate rules in the model.
+
+- `pre` and `post` middleware for password hashing, logs, and cleanup, taking care not to use an arrow function and lose `this`.
+
+- Custom validators and messages in Portuguese with the `message` option.
+
+- `lean()` returns plain objects that are faster to read; `select()` controls the returned fields.
+
+```javascript
+const pedidoSchema = new mongoose.Schema({
+  cliente: { type: mongoose.Schema.Types.ObjectId, ref: 'Cliente', required: true },
+  itens: [{ produto: { type: mongoose.Schema.Types.ObjectId, ref: 'Produto' }, qtd: Number }]
+});
+const Pedido = mongoose.model('Pedido', pedidoSchema);
+
+const pedidos = await Pedido.find()
+  .populate('cliente', 'nome email')
+  .populate('itens.produto', 'nome preco')
+  .lean();
+```
+
+### Advanced
+- Discriminators for model inheritance in a single collection, for example user types.
+
+- Reusable plugins, such as pagination and soft delete, applied to several schemas.
+
+- Transactions with `session` passed in every operation and indexes defined in the schema with `schema.index`.
+
+- Performance: avoid populate N+1, use aggregation when the ODM becomes the bottleneck, and monitor slow queries.
+
+- Typing with TypeScript using interfaces and `HydratedDocument` for complete documents.
+
+```javascript
+const session = await mongoose.startSession();
+await session.withTransaction(async () => {
+  await Conta.updateOne({ _id: idA }, { $inc: { saldo: -100 } }, { session });
+  await Conta.updateOne({ _id: idB }, { $inc: { saldo: 100 } }, { session });
+});
+await session.endSession();
+```
+
+## Production and interview checklist
+- [ ] Model by access pattern: embed what is read together, reference the rest
+- [ ] Create indexes for the application's real filters, sorting, and uniqueness
+- [ ] Handle E11000 as a 409 conflict in the API layer
+- [ ] Use lean and select in read-only listings
+- [ ] Paginate every list query and limit populate
+- [ ] Store money in cents and dates as Date, not string
+- [ ] Enable runValidators on updates and test the hooks in use
+- [ ] Configure a connection timeout and fail fast if Mongo goes down
