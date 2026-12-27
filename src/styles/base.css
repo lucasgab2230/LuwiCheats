@@ -44,6 +44,7 @@
     border: 1px solid var(--border); border-radius: var(--radius);
     padding: 1rem; text-decoration: none; color: var(--text); background: var(--bg);
   }
+  .card[hidden] { display: none; }
   .card:hover { border-color: var(--accent); }
   .card-category { color: var(--accent); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
   .card-desc { color: var(--muted); font-size: 0.95rem; }
