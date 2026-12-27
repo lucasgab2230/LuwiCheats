@@ -1,0 +1,192 @@
+---
+title: "Arquitectura Hexagonal"
+slug: "arquitetura-hexagonal"
+locale: "es"
+category: "Arquitectura y calidad"
+level: "Intermedio"
+description: "Ports and Adapters: dominio aislado de la base de datos, HTTP y colas, con interfaces en la frontera y pruebas rápidas con fakes."
+tags: [hexagonal, ports-and-adapters, clean-architecture, pruebas, dominio]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+La Arquitectura Hexagonal, o Ports and Adapters, coloca el dominio en el centro y hace que la base de datos, HTTP, las colas y las APIs externas entren por interfaces (ports) implementadas por adaptadores. Úsala cuando la regla de negocio es valiosa y quieres probarla sin base de datos y cambiar la infraestructura sin reescribir el núcleo. No la uses en CRUD simple de pantallas administrativas, porque crear port, adapter y DTO para cada tabla solo añade ceremonia.
+
+## Conceptos que pide el mercado
+
+- **Dominio en el centro**: las entidades y los casos de uso no importan Express, Prisma, Kafka ni SDK de nube; la dependencia apunta siempre hacia adentro.
+- **Port de entrada (inbound)**: interfaz del caso de uso que el mundo llama, ej. CriarPedido; quien llama es un adapter de entrada como un controller HTTP o un consumidor de cola.
+- **Port de salida (outbound)**: interfaz de lo que el dominio necesita, ej. PedidoRepository y PagamentoGateway; la implementación queda fuera del dominio.
+- **Adapter**: traducción entre el mundo externo y el port, ej. controller que convierte req/res, repositorio Prisma, cliente HTTP de la pasarela de pago.
+- **Inversión de dependencia**: el dominio define la interfaz y la infraestructura depende de ella, y no al contrario; es la D de SOLID aplicada a la arquitectura.
+- **Testabilidad con fakes**: caso de uso probado con repositorio en memoria en milisegundos, sin levantar base de datos ni mock de framework.
+- **DTO en la frontera**: objetos simples entran y salen del hexágono; la entidad de dominio no se filtra al JSON de la API ni a la tabla.
+- **Relación con Clean Architecture**: la hexagonal es la idea original de Alistair Cockburn; Clean Architecture y Onion son variaciones con capas nombradas.
+- **Composition root**: un único lugar (main) monta los adaptadores reales y los inyecta en los casos de uso; el resto del código no conoce las implementaciones.
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| interface PedidoRepository | Port de salida: contrato que el dominio exige a la persistencia |
+| class CriarPedido (use case) | Port de entrada ejecutable: recibe DTO, aplica la regla, guarda vía port |
+| Adapter HTTP (controller) | Convierte la petición HTTP en llamada al caso de uso y el error en status |
+| Adapter Prisma/SQL | Implementa el port de salida traduciendo entidad a tabla |
+| Fake en memoria | Implementación del port para pruebas, sin base de datos real |
+| Inyección de dependencia | El caso de uso recibe ports por el constructor, no instancia adaptadores |
+| DTO de entrada/salida | Evita filtrar la entidad y detalles de infraestructura en la frontera |
+| main / composition root | Monta los adaptadores reales y conecta todo en la inicialización |
+
+## Ejemplos
+
+Dominio y ports en TypeScript, sin ningún framework:
+
+```typescript
+// dominio/ports.ts
+export interface PedidoRepository {
+  salvar(pedido: Pedido): Promise<void>;
+  buscarPorId(id: string): Promise<Pedido | null>;
+}
+
+export interface PagamentoGateway {
+  cobrar(valorCentavos: number, cartaoToken: string): Promise<{ aprovado: boolean }>;
+}
+
+// dominio/CriarPedido.ts
+export class CriarPedido {
+  constructor(
+    private readonly pedidos: PedidoRepository,
+    private readonly pagamentos: PagamentoGateway,
+  ) {}
+
+  async executar(entrada: { clienteId: string; totalCentavos: number; cartaoToken: string }) {
+    if (entrada.totalCentavos <= 0) throw new Error("Total inválido");
+    const pagamento = await this.pagamentos.cobrar(entrada.totalCentavos, entrada.cartaoToken);
+    if (!pagamento.aprovado) throw new Error("Pago rechazado");
+
+    const pedido = new Pedido(crypto.randomUUID(), entrada.clienteId, entrada.totalCentavos, "pago");
+    await this.pedidos.salvar(pedido);
+    return { pedidoId: pedido.id, status: pedido.status };
+  }
+}
+```
+
+Adapters fuera del dominio y prueba con fake:
+
+```typescript
+// adapters/PedidoRepositoryPrisma.ts
+export class PedidoRepositoryPrisma implements PedidoRepository {
+  constructor(private readonly prisma: PrismaClient) {}
+  async salvar(pedido: Pedido) {
+    await this.prisma.pedido.create({
+      data: { id: pedido.id, clienteId: pedido.clienteId, totalCentavos: pedido.totalCentavos, status: pedido.status },
+    });
+  }
+  async buscarPorId(id: string) {
+    const row = await this.prisma.pedido.findUnique({ where: { id } });
+    return row ? new Pedido(row.id, row.clienteId, row.totalCentavos, row.status) : null;
+  }
+}
+
+// prueba sin base de datos: fake implementando el mismo port
+const pedidosFake: PedidoRepository = {
+  salvos: [] as Pedido[],
+  async salvar(pedido) { this.salvos.push(pedido); },
+  async buscarPorId(id) { return this.salvos.find((p) => p.id === id) ?? null; },
+};
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Arquitectura Hexagonal**, considera un cambio que necesita pasar por una revisión con responsabilidades y criterios claros.
+
+**Tarea:** Separa requisitos, límites del módulo, dependencias permitidas y el comportamiento que no puede cambiar.
+
+**Resultado verificable:** Revisa el diff, ejecuta las pruebas relevantes y explica cómo cada responsabilidad quedó aislada.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Crear interfaz para todo, incluida una clase interna que nunca tendrá otra implementación, generando indirección sin beneficio.
+- Dominio importando tipo del ORM o del framework HTTP, rompiendo la frontera que la arquitectura prometía.
+- Adapter con regla de negocio dentro, ej. controller decidiendo un descuento; la regla tiene que vivir en el caso de uso.
+- Entidad anémica y caso de uso convirtiéndose en un script gigante, porque hexagonal organiza fronteras, no sustituye el modelado de dominio.
+- Aplicarla en CRUD trivial y gastar una semana de ceremonia para guardar un formulario.
+
+## De lo básico a lo avanzado
+
+### Principiante
+
+- También llamada Ports and Adapters: el dominio queda en el centro, aislado de framework y base de datos
+- Los puertos de entrada son casos de uso; los puertos de salida son interfaces como repositorio y gateway de e-mail
+- Los adaptadores implementan los puertos: el controller HTTP entra, JPA o Prisma sale hacia la base de datos
+- La dependencia siempre apunta hacia adentro, el núcleo no importa nada de infraestructura
+- La testabilidad es la ganancia inmediata: dominio probado sin levantar servidor ni base de datos
+
+```text
+        [Controller HTTP]   [CLI]   [Cola]
+                 \           |       /
+                  Puerto de entrada
+                       [Dominio]
+                  Puerto de salida
+                 /           |       \
+          [Base SQL]   [API externa]  [E-mail]
+```
+
+### Intermedio
+
+- Estructura de carpetas por dominio, aplicación con casos de uso e infraestructura con adaptadores
+- DTOs en el borde para no filtrar la entidad de dominio ni el modelo de persistencia a la API
+- Mapeo explícito entre entidad, modelo de base de datos y respuesta HTTP, aunque parezca repetitivo
+- La inyección de dependencia monta los adaptadores en la composition root, generalmente el archivo principal
+- Errores de dominio propios, traducidos a HTTP solo en el adaptador de entrada
+
+```typescript
+// puerto de salida
+export interface PedidoRepository {
+  salvar(pedido: Pedido): Promise<void>;
+  buscar(id: string): Promise<Pedido | null>;
+}
+// el caso de uso depende solo del puerto
+export class CriarPedido {
+  constructor(private repo: PedidoRepository) {}
+  async executar(clienteId: string) {
+    const pedido = Pedido.novo(clienteId);
+    await this.repo.salvar(pedido);
+    return pedido.id;
+  }
+}
+```
+
+### Avanzado
+
+- Combinar con DDD: agregados, value objects, eventos de dominio y lenguaje ubicuo en los puertos
+- Cambiar el adaptador sin tocar el núcleo: migrar de REST a gRPC o de SQL a NoSQL
+- Pruebas de contrato de los adaptadores y pruebas de arquitectura garantizando que el núcleo no importa infraestructura
+- Cuándo no usarla: un CRUD simple puede convertirse en ceremonia; hexagonal compensa con regla de negocio rica
+- Módulos hexagonales por bounded context en monolito modular antes de separar en servicios
+
+```typescript
+// adaptador de salida para pruebas
+export class PedidoRepositoryMemoria implements PedidoRepository {
+  private dados = new Map<string, Pedido>();
+  async salvar(p: Pedido) { this.dados.set(p.id, p); }
+  async buscar(id: string) { return this.dados.get(id) ?? null; }
+}
+// prueba del caso de uso sin base de datos ni HTTP
+const caso = new CriarPedido(new PedidoRepositoryMemoria());
+const id = await caso.executar('cliente-1');
+console.assert(typeof id === 'string');
+```
+
+## Checklist de producción y entrevista
+
+- [ ] El dominio no importa framework, ORM ni SDK externo
+- [ ] Ports nombrados por la necesidad del dominio, no por la tecnología
+- [ ] Casos de uso probados con fakes, rápidos y sin base de datos
+- [ ] Adaptadores solo traducen formato, sin regla de negocio
+- [ ] Composition root único monta las dependencias reales
+- [ ] Sé explicar cuándo hexagonal es exageración para un CRUD simple

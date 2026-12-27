@@ -1,0 +1,140 @@
+---
+title: "Harness Engineering"
+slug: "harness-engineering"
+locale: "es"
+category: "IA y desarrollo"
+level: "Avanzado"
+description: "Ingeniería del entorno, las herramientas, las verificaciones y los límites que hacen confiables a los agentes de código."
+tags: [ia, agentes, harness, engenharia]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+Harness engineering diseña el sistema alrededor del modelo para que un agente pueda ejecutar tareas con contexto adecuado y resultados verificables. Incluye workspace, herramientas, permisos, feedback de pruebas, observabilidad y criterios de parada; no es un estándar único ni un recurso exclusivo de una herramienta. Invierte en esto cuando los agentes repiten tareas de ingeniería y el costo de los fallos o de la revisión manual justifique la automatización.
+
+## Conceptos que pide el mercado
+
+- **Harness**: capa de control que recibe tareas, construye contexto, llama al agente, ejecuta herramientas y verifica resultados.
+- **Context assembly**: selecciona instrucciones, archivos y evidencias relevantes sin enviar todo el repositorio por defecto.
+- **Workspace aislado**: branch, contenedor o checkout dedicado que limita colisiones y hace el diff atribuible.
+- **Tool contract**: esquema de entrada/salida, autorización, timeout y comportamiento de error para cada herramienta.
+- **Feedback loop**: lint, pruebas, typecheck y logs que ayudan a detectar y corregir problemas.
+- **Policy enforcement**: validaciones deterministas fuera del modelo para paths, red, comandos y acciones de escritura.
+- **Idempotencia**: repetición segura tras un fallo o timeout, especialmente en integración con sistemas remotos.
+- **Evals**: tareas de referencia y criterios reproducibles para medir calidad, regresión y tasa de finalización.
+- **Observabilidad**: traces de decisiones y herramientas, con correlación y redaction de datos sensibles.
+- **Human approval**: gate explícito para operaciones de riesgo, integración de código y cambios irreversibles.
+- **Resiliencia**: presupuesto, timeout, retry limitado, cancelación y estado recuperable.
+- **Métrica de calidad**: éxito validado, defectos que escaparon, retrabajo y costo total, no volumen de líneas generadas.
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| `timeout_ms` | Limita el tiempo de ejecución por etapa o tarea |
+| `max_tool_calls` | Evita ciclos de herramientas sin fin |
+| `allowed_paths` | Restringe los archivos que pueden leerse o escribirse |
+| `approval_required` | Bloquea la acción hasta la confirmación humana |
+| `validate_patch(diff)` | Aplica reglas deterministas antes de aceptar el patch |
+| `evals/run --dataset tasks.jsonl` | Ejecuta un conjunto fijo de tareas, según la herramienta del proyecto |
+
+## Ejemplos
+
+Especificación real de una tarea enviada al harness:
+
+```text
+Tarea: corregir el error de paginación vacía en listarPedidos.
+
+Workspace: branch aislado.
+Archivos permitidos:
+- src/services/listar-pedidos.ts
+- tests/listar-pedidos.test.ts
+
+Criterios de aceptación:
+- la lista vacía debe devolver paginación con items: [], total: 0 y hasNext: false;
+- una página más allá del último elemento debe devolver 200 con listado vacío;
+- la firma pública no puede cambiar.
+
+Límites: timeout de 120 segundos, 20 llamadas de herramienta.
+Etapas obligatorias: pruebas relacionadas, npm run check y revisión del diff.
+Acción protegida: ninguna escritura en dependencias o configuración.
+Human approval: exigida antes de crear un commit o abrir un pull request.
+```
+
+Esbozo real de un contrato de harness:
+
+```ts
+const task = {
+  id: "fix-pagination-empty-list",
+  workspace: "isolated",
+  limits: { timeoutMs: 120_000, toolCalls: 20 },
+  allowedPaths: ["src/", "tests/"],
+  checks: ["npm test -- pagination", "npm run check"],
+  requireHumanApproval: true,
+};
+
+const result = await runAgent(task);
+await validatePaths(result.diff, task.allowedPaths);
+await runChecks(task.checks, result.workspace);
+await requestReview(result.diff);
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Harness Engineering**, considera una tarea de código que necesita ser investigada o automatizada con un límite explícito de archivos y acciones.
+
+**Tarea:** Describe el objetivo, incluye el contexto necesario, prohíbe acciones fuera del alcance y exige evidencias verificables.
+
+**Resultado verificable:** Confirma el diff, ejecuta la prueba relacionada más pequeña y registra qué decisiones aún necesitan revisión humana.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e indicar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Tratar el prompt como único mecanismo de seguridad o conformidad.
+- Dejar que el agente modifique su propio conjunto de evaluación sin revisión.
+- Intentar resolver la flakiness de las pruebas aumentando los retries sin límite.
+- Compartir el workspace entre tareas paralelas que escriben en los mismos archivos.
+- Registrar el contenido completo de prompts y herramientas sin política de retención y redaction.
+- Medir el éxito por el estado de salida del agente sin verificar el producto generado.
+
+## De lo básico a lo avanzado
+
+### Básico
+
+- Empieza con alcance de lectura y ejecución de pruebas antes de permitir la escritura.
+- Ejecuta las tareas en un branch o workspace aislado y preserva un diff claro.
+- Limita comandos y rutas y proporciona instrucciones concisas del proyecto.
+- Exige una señal verificable de finalización, como pruebas relevantes en verde.
+
+### Intermedio
+
+- Define contratos de herramienta con esquemas y errores explícitos.
+- Ejecuta lint, pruebas y verificaciones de seguridad como feedback separado del modelo.
+- Registra estado, duración y resultado de los checks; elimina tokens y datos sensibles de los logs.
+- Usa retries limitados solo en fallos transitorios y haz idempotentes las operaciones remotas.
+
+### Avanzado
+
+- Versiona el conjunto de evals y compara cambios de modelo, prompt, herramienta y entorno.
+- Haz análisis de causa raíz por categoría: contexto, planificación, herramienta, patch o evaluación.
+- Usa cuotas por tarea, cancelación cooperativa y cleanup del workspace tras los fallos.
+- Separa las políticas de seguridad del contexto controlado por el agente y prueba bypasses deliberados.
+- Usa rollout gradual y aprobación humana mientras las métricas de calidad no sean estables.
+
+## Checklist de producción y entrevista
+
+- [ ] Entorno aislado, alcance de archivos y permisos mínimos
+- [ ] Límites de duración, llamadas, costo y concurrencia
+- [ ] Salida validada por herramientas deterministas y pruebas del proyecto
+- [ ] Fallos y retries observables, limitados y recuperables
+- [ ] Evals representativos miden éxito y regresión
+- [ ] Revisión humana y política de datos proporcionales al riesgo
+
+## Referencias oficiales
+
+- [Anthropic: building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
+- [OpenAI: agents](https://platform.openai.com/docs/guides/agents)
+- [OWASP: GenAI Security Project](https://genai.owasp.org/)

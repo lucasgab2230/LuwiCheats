@@ -1,0 +1,182 @@
+---
+title: "Markdown"
+slug: "markdown"
+locale: "es"
+category: "Documentación y diagramas"
+level: "Principiante"
+description: "CommonMark y GitHub Flavored Markdown para README, documentación y contenido versionado."
+tags: [markdown, documentacion, github]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+Markdown es texto plano legible que se convierte en HTML: ideal para README, documentación en el repositorio y contenido revisado en pull requests. El dialecto de GitHub (GFM) agrega tablas, listas de tareas, tachado y alertas. No es un lenguaje de diseño fino ni reemplaza a HTML cuando se necesita un componente interactivo; ahí entra MDX.
+
+## Conceptos que pide el mercado
+
+- **CommonMark vs GFM**: CommonMark es la especificación base; GFM suma tablas, task lists, autolinks y notas al pie.
+- **Títulos y anclas**: # genera un id automático en GitHub; el enlace interno usa el título en minúsculas con guiones.
+- **Énfasis y código inline**: **negrita**, *cursiva* y comillas invertidas para el código; un guion bajo en medio de una palabra puede volverse cursiva.
+- **Bloque de código**: Una cerca con tres comillas invertidas y el lenguaje activa el resaltado de sintaxis y el botón de copiar.
+- **Enlaces e imágenes**: Texto entre corchetes y URL entre paréntesis; la imagen lleva ! antes y un alt descriptivo.
+- **Enlace de referencia**: Define la URL al final del archivo y mantiene el párrafo limpio en textos largos.
+- **Tabla GFM**: Encabezado, fila de guiones con alineación por dos puntos y pipe escapado dentro de la celda.
+- **Lista de tareas**: - [ ] y - [x] se convierten en checkboxes en issues y pull requests de GitHub.
+- **Alertas de GitHub**: Un blockquote con [!NOTE], [!TIP], [!WARNING] gana destaque visual.
+- **Frontmatter**: El bloque YAML entre --- en la parte superior no es Markdown estándar; quien lo lee es el generador (Astro, Hugo, Jekyll).
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| `# Título y ## Sección` | Jerarquía; un h1 por documento |
+| `` **negrita** y `codigo` `` | Énfasis fuerte y código inline |
+| `[texto](https://exemplo.com)` | Enlace; ruta relativa para otro archivo del repo |
+| `![descripcion de la imagen](img.png)` | Imagen con texto alternativo |
+| `cerca de codigo con lenguaje js` | Bloque con resaltado de sintaxis |
+| `- [ ] tarea pendiente` | Checkbox interactivo en GitHub |
+| `> [!WARNING]` | Alerta visual en blockquote en GitHub |
+| `[^1] y [^1]: nota` | Nota al pie en GFM |
+
+## Ejemplos
+
+````markdown
+# Nombre del Proyecto
+
+API de tareas con autenticación JWT. Consulta la [documentación completa](docs/guia.md).
+
+## Cómo ejecutarlo
+
+```bash
+npm install
+npm run dev
+```
+
+> [!NOTE]
+> Requiere Node 20 o superior.
+
+## Tareas
+
+- [x] Autenticación
+- [ ] Exportar informe en PDF
+````
+
+```markdown
+| Método | Ruta        | Descripción            |
+| :----- | :---------- | :--------------------- |
+| GET    | /tarefas    | Lista las tareas       |
+| POST   | /tarefas    | Crea una tarea         |
+| DELETE | /tarefas/:id | Elimina por id         |
+
+El término *idempotente*[^1] aparece mucho en las API.
+
+[^1]: Repetir la llamada produce el mismo resultado.
+
+[guia]: https://exemplo.com/guia "Guía oficial"
+Consulta la [guia] antes de abrir un issue.
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Markdown**, considera una decisión técnica que necesita explicarse de modo que el equipo la entienda antes de la implementación.
+
+**Tarea:** Elige el diagrama más pequeño, define los participantes o entidades y representa también el camino de error.
+
+**Resultado verificable:** Renderiza el documento, revisa los nombres y las relaciones y confirma que el diagrama corresponde al flujo o modelo real.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Olvidar el espacio después de # y que el título se convierta en un párrafo común.
+- Un pipe sin escapar dentro de una celda de tabla rompiendo las columnas.
+- Un enlace relativo que funciona localmente pero se rompe al renombrar una carpeta en el repositorio.
+- Una imagen sin alt o con el alt igual al nombre del archivo.
+- Un salto de línea simple que no salta: necesita una línea en blanco o dos espacios al final.
+- Pegar HTML crudo esperando estilo; GitHub lo sanitiza y elimina script y style.
+
+## De lo básico a lo avanzado
+
+### Básico
+
+- Títulos con `#` hasta `######`, párrafos separados por una línea en blanco y énfasis con `**negrita**` y `*cursiva*`
+- Listas con `-` o `1.`, subelementos indentados y checklist con `- [ ]`
+- Enlaces en el formato `[texto](url)` e imágenes `![alt](url)` con texto alternativo descriptivo
+- Código inline entre comillas invertidas y bloques cercados con el lenguaje para el resaltado de sintaxis
+- Citas con `>` y línea horizontal con `---`
+- Escape de caracteres especiales con barra invertida cuando sea necesario
+
+```markdown
+# Título del proyecto
+
+Un párrafo con **negrita**, *cursiva* y `código inline`.
+
+- Elemento uno
+- Elemento dos
+  - Subelemento
+
+1. Primero
+2. Segundo
+
+[Documentación](https://example.com)
+
+> Nota importante para quien lee.
+```
+
+### Intermedio
+
+- Tablas con alineación, cuidado con el carácter pipe dentro de las celdas
+- Enlaces de referencia y anclas a secciones del propio documento
+- Notas al pie en renderizadores que las soportan, por ejemplo GitHub
+- HTML embebido puntual para detalles desplegables, sabiendo que no todos los lugares lo aceptan
+- Diagramas Mermaid en un bloque `mermaid` donde haya soporte
+- Un README eficaz: instalación, uso, ejemplo mínimo, contribución y licencia
+
+```markdown
+| Recurso | Gratis | Pago |
+| :--- | :---: | ---: |
+| Proyectos | 3 | Ilimitado |
+| Soporte | Comunidad | Prioritario |
+
+<details>
+<summary>Ver detalles</summary>
+
+Contenido oculto hasta hacer clic.
+
+</details>
+```
+
+### Avanzado
+
+- CommonMark vs GitHub Flavored Markdown: sabe qué sabor usa el destino antes de escribir
+- Frontmatter YAML en generadores de sitios, tablas de contenido automáticas e includes
+- Accesibilidad: jerarquía de títulos sin saltar niveles, alt text y enlaces con texto significativo
+- Lint y formateo con markdownlint/Prettier y verificación de enlaces en CI
+- Documentación como código: versionar, revisar en PR y probar ejemplos ejecutables
+- MDX y componentes cuando Markdown puro no basta, con cuidado con las llaves y las etiquetas
+
+```markdown
+---
+title: Guía de inicio
+description: Cómo empezar en cinco minutos
+---
+
+## Instalación
+
+Consulta [uso](#uso) después de instalar.
+
+## Uso
+
+Texto de la sección de uso.
+```
+
+## Checklist de producción y entrevista
+
+- [ ] README con qué es, cómo ejecutarlo, cómo probarlo y la licencia
+- [ ] Bloque de código siempre con el lenguaje indicado
+- [ ] Enlaces internos relativos y comprobados después de renombrar un archivo
+- [ ] Alt descriptivo en toda imagen informativa
+- [ ] Tabla solo para datos tabulares, no para diseño
+- [ ] Renderización comprobada en GitHub antes de mergear

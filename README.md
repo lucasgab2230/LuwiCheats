@@ -11,7 +11,7 @@ O conteúdo é organizado em páginas individuais geradas pelo Astro a partir de
 - Filtro por categoria.
 - Navegação rápida entre conceitos e exemplos.
 - Tema claro e tema escuro.
-- Conteúdo em português brasileiro.
+- Conteúdo em português brasileiro, com seletor de idioma Português / English / Español no cabeçalho. As rotas `/en/` e `/es/` mostram a interface traduzida e, enquanto um cheatsheet não é traduzido, exibem a versão em português com aviso.
 - Exemplos individuais com nome para conceitos de mercado e para cada nível básico, intermediário e avançado.
 - Geração de uma página estática com pesquisa local via Pagefind.
 - Deploy automatizado no GitHub Pages.
@@ -90,6 +90,12 @@ contributors: [seu-usuario]
 Os níveis aceitos são `Iniciante`, `Intermediário` e `Avançado`.
 
 Cada tópico deve ter um nome claro e um exemplo individual diretamente relacionado ao conceito. Para exemplos novos ou modificados, valide o código antes de enviar o conteúdo.
+
+## Idiomas e traduções
+
+O português é o idioma principal e fica na raiz (`/cheatsheets/react/`). Inglês e espanhol ficam em `/en/cheatsheets/react/` e `/es/cheatsheets/react/`, e o seletor no cabeçalho mantém você na mesma página.
+
+Para traduzir um cheatsheet, copie o arquivo em português para `src/content/cheatsheets/en/<slug>.mdx` ou `src/content/cheatsheets/es/<slug>.mdx`, mantenha o mesmo `slug`, defina `locale: "en"` ou `locale: "es"` no frontmatter e traduza o conteúdo. Modelos: `templates/cheatsheet.en.mdx` e `templates/cheatsheet.es.mdx`. Enquanto a tradução não existe, a página mostra o texto em português com um aviso e o card ganha o selo `PT`.
 
 ## Contribuição
 

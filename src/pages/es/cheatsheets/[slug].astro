@@ -1,0 +1,16 @@
+---
+import { getCollection } from 'astro:content';
+import CheatPage from '../../../components/CheatPage.astro';
+
+export async function getStaticPaths() {
+  const all = await getCollection('cheatsheets');
+  const portuguese = all.filter((e) => e.data.locale === 'pt');
+  const translated = new Map(all.filter((e) => e.data.locale === 'es').map((e) => [e.data.slug, e]));
+  return portuguese.map((pt) => ({
+    params: { slug: pt.data.slug },
+    props: { entry: translated.get(pt.data.slug) ?? pt, fallback: !translated.has(pt.data.slug) },
+  }));
+}
+const { entry, fallback } = Astro.props;
+---
+<CheatPage entry={entry} locale="es" fallback={fallback} />

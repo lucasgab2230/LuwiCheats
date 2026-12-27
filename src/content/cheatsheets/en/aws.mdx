@@ -1,0 +1,156 @@
+---
+title: "AWS"
+slug: "aws"
+locale: "en"
+category: "DevOps & Cloud"
+level: "Intermediate"
+description: "Essential Amazon services: IAM, EC2, S3, Lambda, RDS, VPC, and cost control."
+tags: [aws, cloud, iam]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+Use AWS to run an application without buying a server, choosing between a virtual machine (EC2), a container, a function (Lambda), and managed database and storage services. Don't migrate everything at once without measuring cost: a forgotten running service and data transfer charge you every month. The golden rule is least privilege in IAM and a budget with alerts from day one.
+
+## Concepts the market asks for
+- **Region and AZ**: a region is the geographic location, e.g. `sa-east-1` São Paulo; an Availability Zone is an isolated datacenter within it, the basis of high availability.
+- **IAM**: users, groups, roles, and JSON policies; a role is a temporary credential assumed by a service or person, with no fixed key.
+- **Least privilege**: a policy allows only the necessary action and resource; `AdministratorAccess` in an application is a serious finding.
+- **EC2**: a virtual machine with an AMI, instance type, and Security Group as firewall; EBS is the disk that persists.
+- **Security Group**: a stateful firewall for the resource; allowing `0.0.0.0/0` on port 22 exposes SSH to the entire internet.
+- **S3**: object storage with buckets, versioning, lifecycle to archive, and a presigned URL for temporary downloads.
+- **Lambda**: a function that runs per event, charges per execution and memory; it has a maximum timeout and cold start.
+- **RDS**: a managed relational database with automatic backup and Multi-AZ for failover; you don't administer the server.
+- **VPC**: a private network with public subnets (route to the internet) and private ones (outbound only via NAT Gateway, which costs per hour).
+- **CloudWatch**: logs, metrics, and alarms; without an alarm, you find out about the problem from the customer.
+- **Shared responsibility**: AWS takes care of the datacenter and the service; data, access, and configuration are yours.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| IAM Role | Temporary credential for EC2, Lambda, and people via SSO |
+| Security Group | Firewall per resource, inbound and outbound rules |
+| S3 presigned URL | Temporary link to download or upload a private object |
+| Lambda | Event-driven code with no server to manage |
+| RDS Multi-AZ | Replica in another AZ with automatic failover |
+| VPC private subnet | No direct route to the internet; the database lives here |
+| NAT Gateway | Internet egress from the private subnet, charged per hour and GB |
+| CloudWatch Alarm | Warns when errors or CPU exceed the limit |
+| AWS Budgets | Cost alert before the bill surprises you |
+
+## Examples
+Typical web application architecture:
+
+```text
+User -> CloudFront (CDN) -> ALB (load balancer)
+                               -> ECS/EC2 in private subnet (app)
+                               -> RDS PostgreSQL Multi-AZ (private subnet)
+App -> S3 (uploaded files, private bucket)
+App -> SQS (queue) -> Lambda (processes in background)
+Logs and alarms -> CloudWatch
+```
+
+Least-privilege IAM policy, only reading one bucket folder:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:GetObject"],
+      "Resource": ["arn:aws:s3:::meu-bucket/relatorios/*"]
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["s3:ListBucket"],
+      "Resource": ["arn:aws:s3:::meu-bucket"],
+      "Condition": {
+        "StringLike": { "s3:prefix": ["relatorios/*"] }
+      }
+    }
+  ]
+}
+```
+
+## Complete real-world example
+
+**Scenario:** In **AWS**, consider a service that needs to be packaged, run, and diagnosed in an isolated environment.
+
+**Task:** Define configuration, ports, dependencies, restart, and health check with the least privilege possible.
+
+**Verifiable result:** Build it, bring up the environment, run a functional request, and review logs, status, and resource cleanup.
+
+**Completion criterion:** the solution must be reproducible by another person, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+- Using the root account day to day and without MFA: root is only for very rare tasks; everything else goes through IAM Identity Center.
+- A fixed access key committed or in a server `.env`: prefer a role; if it leaks, rotate it immediately.
+- An S3 bucket public by mistake: enable Block Public Access on the account and serve files via presigned URL or CloudFront.
+- RDS or EC2 in a public subnet with a port open to the world: the database belongs in a private subnet, accessible only from the app.
+- NAT Gateway and load balancer left on in a forgotten test environment: a fixed hourly cost even with no use.
+- Lambda calling the database without a pool and opening too many connections: use RDS Proxy or a concurrency limit.
+- No Budget and cost alarm: the first warning becomes the card bill.
+
+## From basics to advanced
+
+### Basic
+- Regions and availability zones: choose close to the user and replicate across zones for high availability
+- IAM: users, groups, roles, and policies; prefer roles and least privilege from day one
+- EC2 is a virtual server, S3 is object storage, and RDS is a managed relational database
+- VPC with public and private subnets, security groups as a firewall per resource
+- Shared responsibility model: AWS protects the cloud, you protect what you put in it
+
+```bash
+aws s3 mb s3://meu-app-estatico
+aws s3 cp index.html s3://meu-app-estatico/
+aws ec2 run-instances --image-id ami-0exemplo --instance-type t3.micro --count 1
+```
+
+### Intermediate
+- High availability with Application Load Balancer, Auto Scaling, and health checks
+- Lambda and API Gateway for serverless APIs, paying per invocation without managing a machine
+- RDS Multi-AZ, automatic backups, snapshots, and read replicas to scale reads
+- CloudFront as CDN in front of S3 and the API, with cache and HTTPS via ACM
+- CloudWatch for logs, metrics, and alarms; SNS and SQS for notifications and decoupled queues
+
+```yaml
+# SAM: API + Lambda
+Resources:
+  Api:
+    Type: AWS::Serverless::Api
+    Properties: { StageName: prod }
+  Funcao:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: nodejs20.x
+      Handler: index.handler
+      Events:
+        Listar:
+          Type: Api
+          Properties: { Path: /itens, Method: get, RestApiId: !Ref Api }
+```
+
+### Advanced
+- Event-driven architecture with EventBridge, SQS, SNS, and Step Functions to orchestrate flows
+- Containers with ECS Fargate or EKS, images in ECR, and blue-green deploys with CodeDeploy
+- Infrastructure as code with Terraform or CDK, multiple accounts with AWS Organizations and SCPs
+- Cost optimization: Savings Plans, Spot, rightsizing, S3 lifecycle, and budget alerts
+- Advanced security: KMS, Secrets Manager, WAF, GuardDuty, CloudTrail, and private VPC endpoints
+
+```text
+User -> CloudFront -> ALB -> ECS Fargate (2+ zones)
+                              -> RDS PostgreSQL Multi-AZ
+                              -> ElastiCache Redis
+Uploads -> S3 -> EventBridge -> Lambda processes -> SQS on failure (DLQ)
+```
+
+## Production and interview checklist
+- [ ] MFA on root, nobody using root, and human access via SSO with a role
+- [ ] Least-privilege policies, with no fixed key in code or on a server
+- [ ] Database in a private subnet, Security Group allowing only the right source
+- [ ] Private S3 with versioning and Block Public Access enabled
+- [ ] RDS backup tested with a real restore
+- [ ] Budgets, cost alarms, and project tags to know who spends what
+- [ ] Be able to draw a VPC with public and private subnets and explain NAT and IGW

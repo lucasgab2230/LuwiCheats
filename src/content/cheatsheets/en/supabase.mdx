@@ -1,0 +1,197 @@
+---
+title: "Supabase"
+slug: "supabase"
+locale: "en"
+category: "Mobile & BaaS"
+level: "Intermediate"
+description: "Managed Postgres with Auth, Row Level Security, Storage, and automatic APIs."
+tags: [supabase, postgres, rls, auth]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+Supabase exposes a real PostgreSQL with Auth, Storage, Realtime, and a generated REST/GraphQL API, keeping SQL and portability. It is ideal when you want a BaaS without giving up JOINs, constraints, and transactions. Do not use it expecting RLS to configure itself, or for a workload that requires fine-grained server control, complex queues, and unsupported extensions without evaluating the plan.
+
+## Concepts the market asks for
+- **Real Postgres**: Tables, FKs, CHECKs, indexes, and transactions; PostgREST translates SDK queries into parameterized SQL.
+
+- **Row Level Security**: RLS filters rows by policy in the database; without a policy, with RLS on, anon/authenticated have no access.
+
+- **auth.uid()**: A SQL function with the JWT's uid; the policy compares auth.uid() = user_id for the row owner.
+
+- **Anon key vs service_role**: The anon key is public and limited by RLS; service_role bypasses RLS and never goes to the browser/app.
+
+- **Auth and session**: Email, OAuth, and magic links generate a JWT; the session expires and the SDK renews it, but authorization stays in the database.
+
+- **Storage**: Public/private buckets with a policy on storage.objects; a signed URL for a temporary private file.
+
+- **Realtime**: Subscribes to Postgres Changes/Broadcast/Presence changes; it respects RLS, but does not replace an event queue.
+
+- **Edge Functions**: Deno/TypeScript close to the user for webhooks and secrets; for heavy rules, prefer a SQL function/RPC.
+
+- **RPC**: A Postgres function exposed via supabase.rpc, useful for an atomic operation the client should not assemble across several calls.
+
+- **Migrations**: Schema versioned with the Supabase CLI; changing it only through the dashboard without a migration breaks environments and review.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `supabase.from('tarefas').select('*')` | SELECT via PostgREST, subject to RLS |
+| `eq('user_id', uid) / order / range` | Filter, ordering, and pagination |
+| `insert({ titulo }) / upsert(...)` | INSERT / INSERT ON CONFLICT |
+| `supabase.auth.signInWithPassword({email,password})` | Login and JWT session |
+| `alter table ... enable row level security` | Turns RLS on for the table |
+| `create policy ... using (auth.uid() = user_id)` | Who can see/change existing rows |
+| `with check (auth.uid() = user_id)` | Validates a new/updated row |
+| `supabase.storage.from('avatars').upload(path, file)` | Upload to a bucket |
+
+## Examples
+An authenticated client lists and creates a task; user_id must match the policy.
+
+```javascript
+import { createClient } from "@supabase/supabase-js";
+
+const supabase = createClient(import.meta.env.VITE_SUPABASE_URL,
+                              import.meta.env.VITE_SUPABASE_ANON_KEY);
+
+const { data: { user } } = await supabase.auth.getUser();
+const { data, error } = await supabase
+  .from("tarefas")
+  .select("id, titulo, feito, criado_em")
+  .order("criado_em", { ascending: false })
+  .range(0, 19);
+if (error) throw error;
+
+await supabase.from("tarefas").insert({ titulo: "New", user_id: user.id });
+```
+
+Complete owner RLS: select, insert, update, and delete only on your own rows.
+
+```sql
+alter table public.tarefas enable row level security;
+
+create policy "dono le" on public.tarefas
+  for select to authenticated
+  using (auth.uid() = user_id);
+
+create policy "dono cria" on public.tarefas
+  for insert to authenticated
+  with check (auth.uid() = user_id);
+
+create policy "dono altera" on public.tarefas
+  for update to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+create policy "dono apaga" on public.tarefas
+  for delete to authenticated
+  using (auth.uid() = user_id);
+```
+
+## Complete real-world example
+
+**Scenario:** In **Supabase**, consider a mobile flow that needs to work with an unstable network and an empty or authenticated state.
+
+**Task:** Separate UI, remote data, and local cache; handle loading, retry, session, and lack of connection.
+
+**Verifiable result:** Test login, offline or network success, and service failure; check local data, session leakage, and navigation.
+
+**Completion criteria:** the solution must be reproducible by someone else, use explicit data or cases, and clearly report when there is not enough evidence.
+
+## Common pitfalls
+- Creating a table, forgetting to turn RLS on, and exposing everything through the anon key.
+- Putting service_role in the frontend thinking it is just another public key.
+- An update policy with only using and no with check, allowing a row to be transferred to another user_id.
+- Filtering by user_id only on the client and calling that security.
+- Changing the schema in the dashboard without a migration, making local, staging, and production diverge.
+- A public bucket for a private document because a signed URL was too much work.
+
+## From basics to advanced
+
+### Beginner
+- **Managed Postgres**: tables, relationships, and SQL remain the foundation; the dashboard only makes it easier.
+
+- **JavaScript client**: `createClient(url, chave)` creates the client; the publishable key is safe only with RLS active.
+
+- **Queries**: `from('tabela').select(...)`, `eq`, `order`, and `limit` build typed queries.
+
+- **Insert and update**: `insert`, `update`, `upsert`, and `delete` return `data` and `error` to handle.
+
+- **Authentication**: `supabase.auth.signUp` and `signInWithPassword` manage users and sessions.
+
+```ts
+import { createClient } from '@supabase/supabase-js'
+
+const supabase = createClient(
+  import.meta.env.VITE_SUPABASE_URL,
+  import.meta.env.VITE_SUPABASE_ANON_KEY
+)
+
+const { data, error } = await supabase
+  .from('produtos')
+  .select('id, nome, preco')
+  .eq('ativo', true)
+  .order('preco')
+  .limit(20)
+
+if (error) throw error
+console.log(data)
+```
+
+### Intermediate
+- **Row Level Security**: RLS policies decide who reads/writes each row; without RLS the public key exposes data.
+
+- **Relationships**: `select('*, categoria(nome)')` uses foreign keys to bring in related data.
+
+- **Storage**: public/private buckets, upload with policies, and signed URLs for private files.
+
+- **Realtime**: subscriptions to table changes for chats, dashboards, and presence.
+
+- **Database functions**: RPC with `supabase.rpc('nome', parametros)` for transactional logic in Postgres.
+
+```sql
+alter table public.pedidos enable row level security;
+
+create policy "usuario ve os proprios pedidos"
+on public.pedidos
+for select
+to authenticated
+using (auth.uid() = usuario_id);
+
+create policy "usuario cria pedido proprio"
+on public.pedidos
+for insert
+to authenticated
+with check (auth.uid() = usuario_id);
+```
+
+### Advanced
+- **Edge Functions**: Deno code for webhooks, integrations, and secrets that never go to the browser.
+
+- **Service role**: the admin key bypasses RLS; use it only on the server, never on the front end.
+
+- **Migrations and CLI**: version schema, policies, and seeds with the Supabase CLI for reproducible environments.
+
+- **Performance**: indexes, `explain` via SQL, avoiding N+1 queries, and cursor pagination on large lists.
+
+- **Advanced security**: policies tested per role, custom JWT claims, and access auditing.
+
+```ts
+// Edge Function (Deno): validates the secret and uses the service role on the server
+Deno.serve(async (req) => {
+  if (req.headers.get('x-webhook-secret') !== Deno.env.get('WEBHOOK_SECRET')) {
+    return new Response('unauthorized', { status: 401 })
+  }
+  const payload = await req.json()
+  return Response.json({ recebido: true, evento: payload.evento })
+})
+```
+
+## Production and interview checklist
+- [ ] RLS on for every public table and policies tested with two users
+- [ ] service_role only on the server/Edge Function, with the secret outside Git
+- [ ] Migrations versioned and applied via CLI/CI
+- [ ] Indexes on user_id and frequent filter/ordering columns
+- [ ] Private storage with a policy and a short-lived signed URL
+- [ ] Backup, PITR according to the plan, and a restore test understood

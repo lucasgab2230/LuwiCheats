@@ -1,0 +1,167 @@
+---
+title: "Buenas prácticas de seguridad para desarrolladores"
+slug: "seguranca-para-desenvolvedores"
+locale: "es"
+category: "Fundamentos"
+level: "Intermedio"
+description: "OWASP Top 10 en la práctica: XSS, CSRF, SQL Injection, autenticación, JWT, hash de contraseñas, secrets, HTTPS y cabeceras de seguridad."
+tags: [seguridad, owasp, xss, csrf, jwt]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+La seguridad para desarrolladores es defender las fronteras de la aplicación: toda entrada no es confiable, todo permiso debe comprobarse en el servidor y todo secreto queda fuera del código. Usa estas prácticas en cualquier sistema con login, datos personales o pagos, siguiendo el OWASP Top 10 como mapa de lo que más se explota. No intentes inventar criptografía o autenticación propia; usa bibliotecas y proveedores consagrados y gasta energía en las reglas de autorización de tu dominio.
+
+## Conceptos que pide el mercado
+
+- **OWASP Top 10**: ranking de los fallos más críticos, liderado por Broken Access Control, fallos criptográficos e Injection; es la hoja de ruta mínima de una entrevista de seguridad.
+- **Broken Access Control / IDOR**: cambiar el id en la URL y ver el pedido de otro usuario; la defensa es comprobar propietario y permiso en el servidor en cada petición.
+- **SQL Injection**: la entrada del usuario convirtiéndose en parte del comando SQL; la defensa es consulta parametrizada u ORM con bind, nunca concatenar strings.
+- **XSS**: script del atacante ejecutándose en el navegador de la víctima mediante un campo sin escapar; la defensa es escapar en la salida, usar textContent y Content-Security-Policy.
+- **CSRF**: sitio malicioso haciendo que el navegador envíe una petición autenticada sin que la víctima lo note; la defensa es token CSRF y cookie SameSite.
+- **Autenticación vs autorización**: la autenticación prueba quién es, la autorización decide qué puede hacer; estar logueado no significa poder ver el dato de otro.
+- **Hash de contraseña**: guardar un hash lento y con salt usando Argon2 o bcrypt, nunca la contraseña en claro ni MD5/SHA-1 rápido.
+- **JWT**: token firmado con header, payload y firma; el payload es legible por cualquiera, la expiración corta importa y la revocación es el punto débil.
+- **Secrets**: clave de API y contraseña de base de datos en variable de entorno o bóveda, nunca en el repositorio; si se filtra, se rota al instante.
+- **HTTPS y cabeceras**: TLS en todo, HSTS, X-Content-Type-Options, frame-ancestors en la CSP y cookie HttpOnly, Secure y SameSite.
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| Consulta parametrizada ($1, ?) | Separa el comando SQL de los datos y neutraliza SQL Injection |
+| textContent en vez de innerHTML | Inserta texto sin interpretar HTML, previniendo XSS |
+| Cookie HttpOnly; Secure; SameSite=Lax | JS no la lee, solo viaja por HTTPS y reduce CSRF |
+| bcrypt.hash(senha, 12) / Argon2 | Hash lento con salt para almacenar contraseñas |
+| Content-Security-Policy | Restringe desde dónde pueden cargarse scripts y estilos |
+| Strict-Transport-Security (HSTS) | Fuerza HTTPS en el navegador tras la primera visita |
+| Rate limit en el login | Frena la fuerza bruta y el credential stuffing |
+| Validación en el servidor con schema | El cliente valida por UX, el servidor valida por seguridad |
+
+## Ejemplos
+
+SQL parametrizado y hash de contraseña de la forma correcta:
+
+```javascript
+import bcrypt from "bcrypt";
+
+// nunca: concatenar la entrada del usuario en la consulta
+// const sql = "SELECT * FROM usuarios WHERE email = '" + email + "'";
+
+// correcto: parámetro separado del comando
+const { rows } = await pool.query(
+  "SELECT id, senha_hash FROM usuarios WHERE email = $1",
+  [email],
+);
+
+const senhaHash = await bcrypt.hash(senhaDigitada, 12);
+const senhaConfere = await bcrypt.compare(senhaDigitada, rows[0].senha_hash);
+```
+
+Cabeceras, cookie segura y comprobación de propietario (anti-IDOR):
+
+```javascript
+import helmet from "helmet";
+app.use(helmet()); // CSP, HSTS, X-Content-Type-Options y otras cabeceras
+
+res.cookie("sessao", tokenSessao, {
+  httpOnly: true,
+  secure: true,
+  sameSite: "lax",
+  maxAge: 1000 * 60 * 60 * 8,
+});
+
+app.get("/pedidos/:id", autenticar, async (req, res) => {
+  const pedido = await buscarPedido(req.params.id);
+  if (!pedido || pedido.donoId !== req.usuario.id) {
+    return res.status(404).json({ erro: "Pedido no encontrado" });
+  }
+  return res.json(pedido);
+});
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Buenas prácticas de seguridad para desarrolladores**, considera un problema que necesita resolverse con una secuencia lógica clara y un resultado comprobable.
+
+**Tarea:** Enumera entrada, salida, precondiciones, pasos y casos especiales antes de elegir la implementación.
+
+**Resultado verificable:** Prueba entradas mínima, típica y límite; comprueba la complejidad y explica por qué la salida es correcta.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Ocultar un botón en el front y pensar que lo protegiste: quien llama a la API directamente ignora la pantalla.
+- Guardar JWT en localStorage y perderlo todo en un XSS; la cookie HttpOnly reduce ese impacto.
+- Hacer commit de .env con una clave de producción y solo borrarla en el commit siguiente, con la clave aún en el historial.
+- Mensaje de login que revela si el correo existe, ayudando a la enumeración de cuentas.
+- Confiar en el id que viene del cliente para decidir propietario, precio o permiso sin comprobarlo en el servidor.
+
+## De lo básico a lo avanzado
+
+### Básico
+
+- Nunca confíes en la entrada del usuario: valida tipo, tamaño y formato en el servidor
+- Contraseñas con hash lento y salt (Argon2id o bcrypt), nunca texto plano ni MD5/SHA rápido
+- HTTPS en todo, cookies con `HttpOnly`, `Secure` y `SameSite`
+- Principio del mínimo privilegio: cuentas, tokens y permisos solo con lo necesario
+- Secretos fuera del código: variables de entorno o bóveda, y `.env` fuera de Git
+
+```python
+from argon2 import PasswordHasher
+
+ph = PasswordHasher()
+hash_salvo = ph.hash("contrasena-del-usuario")   # guarda solo el hash
+ph.verify(hash_salvo, "contrasena-del-usuario")  # lanza excepción si es incorrecta
+```
+
+### Intermedio
+
+- OWASP Top 10 en la práctica: inyección, XSS, CSRF, control de acceso roto, SSRF
+- SQL siempre parametrizado; salida HTML escapada por el framework, sin concatenar strings
+- Autenticación: MFA, sesiones con expiración, OAuth2/OIDC en vez de login casero
+- Autorización por objeto: comprueba si el recurso pertenece al usuario (evita IDOR)
+- Dependencias: actualiza, usa lockfile y escáner (Dependabot, `npm audit`, Trivy)
+- Logs sin PII/secretos, rate limiting y mensajes de error genéricos al cliente
+
+```python
+# parametrizado: inmune a SQL injection
+cur.execute("SELECT id, nome FROM usuarios WHERE email = %s", (email,))
+
+# autorización por objeto (anti-IDOR)
+pedido = buscar_pedido(pedido_id)
+if pedido.cliente_id != usuario_atual.id:
+    raise Http404()
+```
+
+### Avanzado
+
+- Modelado de amenazas (STRIDE) por funcionalidad y revisión de diseño de seguridad
+- Criptografía aplicada: AES-GCM/ChaCha20-Poly1305, gestión y rotación de claves (KMS/HSM)
+- Seguridad de API: scopes OAuth, JWT con validación estricta de `aud`/`iss`/algoritmo, mTLS
+- Supply chain: SBOM, firma de artefactos (Sigstore), SAST/DAST y fuzzing en CI
+- Respuesta a incidentes: plan, revocación de tokens, comunicación y lecciones aprendidas
+- Privacidad/LGPD: minimización de datos, retención, anonimización y derechos del titular
+
+```text
+STRIDE rápido por endpoint:
+S Spoofing        -> autenticación fuerte, MFA
+T Tampering       -> firma, integridad, validación
+R Repudiation     -> logs de auditoría inmutables
+I Info disclosure -> criptografía, mínimo privilegio
+D DoS             -> rate limit, timeouts, cuotas
+E Elevation       -> autorización por objeto y rol
+```
+
+## Checklist de producción y entrevista
+
+- [ ] Toda consulta parametrizada y toda salida escapada
+- [ ] Autorización comprobada en el servidor, recurso a recurso (anti-IDOR)
+- [ ] Contraseña con Argon2/bcrypt, login con rate limit
+- [ ] Cookie HttpOnly, Secure y SameSite; CSRF tratado donde hay sesión
+- [ ] HTTPS en todo, cabeceras de seguridad y CSP configurados
+- [ ] Secrets fuera del código, con rotación cuando se filtran
+- [ ] Sé explicar XSS, CSRF y SQL Injection con la defensa de cada uno

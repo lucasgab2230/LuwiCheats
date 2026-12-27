@@ -1,0 +1,164 @@
+---
+title: "Microservicios"
+slug: "microsservicos"
+locale: "es"
+category: "Arquitectura y calidad"
+level: "Avanzado"
+description: "Comunicación síncrona y asíncrona, datos por servicio, Saga, Outbox, idempotencia y observabilidad — y cuándo no usarlos."
+tags: [microsservicos, saga, outbox, kafka, observabilidade]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+Los microservicios dividen el sistema en servicios pequeños, con deploy y base de datos propios, organizados por capacidad de negocio para que los equipos trabajen sin bloquearse. Úsalos cuando hay varios equipos, partes con escalas muy diferentes o necesidad de deploy independiente frecuente. No los uses con un equipo pequeño y un dominio aún desconocido: cambias una llamada de función por red, fallo parcial y consistencia eventual, que es el famoso monolito distribuido.
+
+## Conceptos que pide el mercado
+
+- **Bounded context**: frontera de dominio del DDD que define el servicio, ej. Pedidos, Pagamentos y Estoque; un servicio por tabla es un corte equivocado.
+- **Database per service**: cada servicio es dueño de sus datos y nadie lee la tabla del vecino; la integración es por API o evento.
+- **Comunicación síncrona**: REST o gRPC cuando necesitas la respuesta al momento; exige timeout, retry con backoff y circuit breaker para no propagar el fallo en cascada.
+- **Comunicación asíncrona**: eventos en Kafka o RabbitMQ desacoplan productor y consumidor y absorben picos, al costo de la consistencia eventual.
+- **Consistencia eventual**: el dato queda consistente después de un tiempo; la interfaz necesita lidiar con estados intermedios como un pago pendiente.
+- **Saga**: transacción distribuida como secuencia de pasos locales con compensaciones, ej. reservar stock, cobrar, y si falla, liberar la reserva.
+- **Transactional Outbox**: grabar el evento en la misma transacción del dato y publicarlo después, evitando guardar en la base de datos y perder el evento si el proceso cae.
+- **Idempotencia**: procesar el mismo mensaje dos veces sin duplicar el efecto, usando clave de idempotencia o tabla de eventos procesados.
+- **API Gateway**: puerta de entrada única para enrutamiento, autenticación, rate limit y agregación, sin convertirse en lugar de regla de negocio.
+- **Observabilidad**: logs estructurados, métricas y tracing distribuido con correlation id propagado entre servicios; sin eso, depurar es adivinación.
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| Timeout + retry con backoff y jitter | Evita esperar eternamente y no martillea un servicio ya enfermo |
+| Circuit breaker | Deja de llamar a un servicio que falla y falla rápido por un período |
+| Clave de idempotencia (Idempotency-Key) | El cliente repite el POST sin crear un cobro duplicado |
+| Outbox + relay | Publica el evento con garantía a partir de la transacción local |
+| Dead-letter queue (DLQ) | Aísla el mensaje que siempre falla para análisis, sin trabar la cola |
+| Health check / readiness | El orquestador solo envía tráfico a la instancia lista |
+| Correlation/trace id | Une los logs de una solicitud que pasó por varios servicios |
+| Contract test | Garantiza que productor y consumidor concuerdan con el formato de la API/evento |
+
+## Ejemplos
+
+Consumidor idempotente: el mismo mensaje puede llegar dos veces.
+
+```typescript
+// consumidor del evento PagamentoAprovado
+async function aoReceberPagamento(evento: { eventoId: string; pedidoId: string }) {
+  await db.transaction(async (tx) => {
+    const jaProcessado = await tx.eventosProcessados.findUnique({
+      where: { eventoId: evento.eventoId },
+    });
+    if (jaProcessado) return; // duplicado: ignora sin efecto secundario
+
+    await tx.pedido.update({
+      where: { id: evento.pedidoId },
+      data: { status: "pago" },
+    });
+    await tx.eventosProcessados.create({ data: { eventoId: evento.eventoId } });
+  });
+}
+```
+
+Outbox: dato y evento en la misma transacción local.
+
+```typescript
+await db.transaction(async (tx) => {
+  const pedido = await tx.pedido.create({ data: { clienteId, totalCentavos, status: "criado" } });
+  await tx.outbox.create({
+    data: {
+      tipo: "PedidoCriado",
+      payload: JSON.stringify({ pedidoId: pedido.id, clienteId, totalCentavos }),
+      publicadoEm: null,
+    },
+  });
+});
+// un relay separado lee la outbox, publica en Kafka y marca publicadoEm
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Microservicios**, considera un cambio que necesita pasar por una revisión con responsabilidades y criterios claros.
+
+**Tarea:** Separa requisitos, límites del módulo, dependencias permitidas y el comportamiento que no puede cambiar.
+
+**Resultado verificable:** Revisa el diff, ejecuta las pruebas relevantes y explica cómo cada responsabilidad quedó aislada.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e indicar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Cortar servicios por capa técnica (servicio de controller, servicio de base de datos) en vez de por dominio, generando una llamada de red para todo.
+- Transacción distribuida con 2PC o join entre bases de datos de servicios diferentes, acoplando todo de nuevo.
+- Retry sin idempotencia duplicando cobro, correo y pedido en producción.
+- Log sin correlation id: cada servicio cuenta una historia y nadie monta el flujo completo.
+- Empezar con microservicios sin CI/CD, pruebas de contrato y observabilidad; el costo operacional llega antes que el beneficio.
+
+## De lo básico a lo avanzado
+
+### Básico
+
+- Un sistema dividido en servicios pequeños, cada uno con responsabilidad única y deploy independiente.
+- Cada servicio tiene su propia base de datos; compartir tabla entre servicios acopla todo de nuevo.
+- Comunicación síncrona vía HTTP/REST o gRPC y asíncrona vía colas y eventos.
+- API Gateway como puerta de entrada: enrutamiento, autenticación y rate limit en un solo lugar.
+- Empieza con un monolito modular; los microservicios resuelven la escala de equipos, no solo la de tráfico.
+
+```text
+Cliente -> API Gateway -> Serviço de Pedidos -> Banco Pedidos
+                       -> Serviço de Pagamentos -> Banco Pagamentos
+                       -> Serviço de Estoque -> Banco Estoque
+Pedidos --evento PedidoCriado--> Fila --> Estoque / Notificações
+```
+
+### Intermedio
+
+- Descubrimiento de servicios y balanceo: DNS interno, Kubernetes Service o Consul.
+- Contrato entre servicios versionado: OpenAPI, Protobuf y pruebas de contrato (Pact).
+- Resiliencia: timeout, retry con backoff y jitter, circuit breaker y bulkhead.
+- Consistencia eventual con eventos, outbox pattern e idempotencia usando clave de idempotencia.
+- Observabilidad distribuida: logs estructurados, métricas y tracing con OpenTelemetry y correlation id.
+
+```javascript
+// Retry con backoff exponencial al llamar a otro servicio
+async function chamarComRetry(url, tentativas = 3) {
+  for (let i = 0; i < tentativas; i++) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(2000) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    } catch (e) {
+      if (i === tentativas - 1) throw e;
+      await new Promise(res => setTimeout(res, 200 * 2 ** i));
+    }
+  }
+}
+```
+
+### Avanzado
+
+- Saga orquestada o coreografiada para transacciones distribuidas, con acciones compensatorias.
+- CQRS y Event Sourcing cuando lectura y escritura tienen cargas y modelos muy diferentes.
+- Service mesh (Istio, Linkerd) para mTLS, tráfico canary y políticas sin cambiar código.
+- Deploy progresivo: canary, blue-green, feature flags y rollback automático por métricas.
+- Costos y gobernanza: platform engineering, golden paths, SLOs por servicio y presupuesto de error.
+
+```text
+Saga de compra (orquestada):
+1. Pedidos: crear pedido PENDENTE
+2. Pagamentos: cobrar -> ¿falló? compensar: cancelar pedido
+3. Estoque: reservar elementos -> ¿falló? compensar: reembolsar pago
+4. Pedidos: marcar CONFIRMADO y publicar PedidoConfirmado
+Cada paso es idempotente y registra su estado antes de llamar al siguiente.
+```
+
+## Checklist de producción y entrevista
+
+- [ ] Cada servicio tiene dueño, base de datos propia y deploy independiente
+- [ ] Toda llamada de red tiene timeout; retry solo donde es idempotente
+- [ ] Eventos publicados vía Outbox, consumidores idempotentes
+- [ ] Saga con compensaciones pensadas para cada paso que puede fallar
+- [ ] Tracing, logs estructurados y alertas por servicio
+- [ ] Sé defender cuándo un monolito modular es la mejor respuesta

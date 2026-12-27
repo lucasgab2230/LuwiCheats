@@ -1,0 +1,175 @@
+---
+title: "Tailwind CSS"
+slug: "tailwind-css"
+locale: "en"
+category: "Frontend"
+level: "Beginner"
+description: "Utility-first with tokens, variants, and dark mode without dead CSS or specificity wars."
+tags: [tailwind, css, design-system]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+Tailwind composes styles with single-responsibility utility classes, generating only the CSS that is used from scanning the files. It shines with a design system and fast prototyping, keeping visual decisions in the markup. It is not for building class names dynamically or for hiding everything in @apply, recreating semantic CSS under another name.
+
+## Concepts the market asks for
+
+- **Utility-first**: flex, items-center, gap-4 describe the layout in the HTML; no inventing a class name for every box.
+
+- **Tokens and theme (v4)**: @theme defines --color-marca and --font-sans, generating utilities such as bg-marca and font-sans.
+
+- **Variants**: hover:, focus-visible:, md:, dark:, and group-hover: compose state and breakpoints without manual media queries.
+
+- **Responsive mobile-first**: A class without a prefix applies to mobile; md: and lg: override upward.
+
+- **Arbitrary values**: w-[37rem] and grid-cols-[200px_1fr] escape the scale for one-off cases; frequent use calls for a token.
+
+- **Preflight**: An opinionated reset that zeroes margin and makes images block; know it exists when debugging.
+
+- **Composition and conflict**: p-4 and p-2 together: the order in the generated CSS wins, not in class; tailwind-merge resolves it in components.
+
+- **Container queries**: @container on the parent and @md: on the child adapt the component to the space, not the viewport.
+
+- **Component extraction**: If you repeated a button 5 times, extract a React/Vue component, not a giant CSS class.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| `flex items-center justify-between gap-4` | Spaced flexible row, the header/card standard |
+| `grid gap-4 sm:grid-cols-2 lg:grid-cols-3` | Responsive grid by breakpoint |
+| `hover:bg-blue-700 focus-visible:ring-2` | Interactive state with visible keyboard focus |
+| `dark:bg-gray-900 dark:text-gray-100` | Dark theme via variant |
+| `group e group-hover:opacity-100` | Child reacts to the parent's hover |
+| `text-sm text-gray-500 truncate` | Secondary text cut off with an ellipsis |
+| `@import "tailwindcss";` | Tailwind v4 entry point in the CSS |
+| `@theme { --color-marca-600: #2563eb; }` | Token that becomes bg-marca-600, text-marca-600, etc. |
+
+## Examples
+
+```html
+<article class="group overflow-hidden rounded-2xl border border-gray-200
+                bg-white shadow-sm transition hover:shadow-md dark:border-gray-800 dark:bg-gray-900">
+  <img class="aspect-video w-full object-cover" src="/teclado.jpg"
+       alt="Black mechanical keyboard on a desk">
+  <div class="space-y-2 p-4">
+    <h3 class="font-semibold text-gray-900 dark:text-white">Mechanical keyboard</h3>
+    <p class="line-clamp-2 text-sm text-gray-500">Silent switch and ABNT2 layout.</p>
+    <button class="w-full rounded-lg bg-marca-600 px-4 py-2 font-medium text-white
+                   hover:bg-marca-700 focus-visible:outline-none focus-visible:ring-2
+                   focus-visible:ring-marca-600 focus-visible:ring-offset-2">
+      Add to cart
+    </button>
+  </div>
+</article>
+```
+
+```css
+@import "tailwindcss";
+
+@theme {
+  --color-marca-600: oklch(0.55 0.2 260);
+  --color-marca-700: oklch(0.48 0.2 260);
+  --font-sans: "Inter", system-ui, sans-serif;
+  --radius-card: 1rem;
+}
+
+/* Custom utility only when it repeats and does not fit in a component */
+@utility texto-equilibrado {
+  text-wrap: balance;
+}
+```
+
+## Complete real-world example
+
+**Scenario:** In **Tailwind CSS**, consider a screen that needs to implement behavior with loading, success, empty, and error states.
+
+**Task:** Define the initial state, the user interaction, and the interface update with real data or controlled mocks.
+
+**Verifiable result:** Test the happy path, an empty input, and a failure; check keyboard use, responsiveness, and the absence of console warnings.
+
+**Completion criteria:** the solution must be reproducible by someone else, use explicit data or cases, and clearly report when there is not enough evidence.
+
+## Common pitfalls
+
+- Building a class with a template string (`bg-${cor}-500`): the scan does not see it and the CSS is not generated; map a complete object.
+- Using @apply everywhere and going back to semantic CSS, losing the utility advantage.
+- p-4 p-2 conflict thinking the last one in the HTML wins; the order in the generated stylesheet wins.
+- Forgetting focus-visible and leaving keyboard navigation invisible.
+- Arbitrary values for everything instead of extending the theme with a reusable token.
+- dark: without configuring a class strategy when the product has manual theme toggling.
+
+## From basics to advanced
+
+### Basic
+
+- **Utility-first**: small classes such as `flex`, `p-4`, `text-sm`, and `rounded-lg` compose the layout in the HTML.
+
+- **Spacing and color**: a consistent scale of `m-`, `p-`, `gap-` and a palette such as `bg-slate-900`/`text-white`.
+
+- **Flex and grid**: `flex items-center justify-between` and `grid grid-cols-3 gap-4` solve most layouts.
+
+- **States**: `hover:`, `focus:`, and `disabled:` prefixes apply styles per interaction.
+
+- **Responsive**: `sm:`, `md:`, and `lg:` prefixes are mobile-first, applying from that size upward.
+
+```html
+<article class="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+  <h2 class="text-lg font-semibold text-slate-900">Pro Plan</h2>
+  <p class="mt-2 text-sm text-slate-600">For growing teams.</p>
+  <button class="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+    Subscribe
+  </button>
+</article>
+```
+
+### Intermediate
+
+- **Componentization**: extract components in the framework instead of repeating long class lists.
+
+- **Dark mode**: `dark:` variant combined with a class strategy, depending on the version's configuration.
+
+- **Theme customization**: custom colors, fonts, and breakpoints via CSS/project configuration.
+
+- **Group and peer**: `group-hover:` and `peer-checked:` style elements based on another element's state.
+
+- **Accessibility**: `sr-only`, visible focus, and sufficient contrast are not optional.
+
+```html
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="group rounded-xl border p-4 transition hover:-translate-y-1 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+    <p class="text-sm text-slate-500">Revenue</p>
+    <p class="mt-1 text-2xl font-bold group-hover:text-blue-600">R$ 12.4k</p>
+  </div>
+</div>
+```
+
+### Advanced
+
+- **Design tokens**: map semantic colors/spacing to keep consistency across products.
+
+- **Arbitrary values with judgment**: `w-[37rem]` solves a one-off exception, but excess indicates a missing token.
+
+- **Performance**: ensure correct purge/content for a small final CSS and avoid dynamically built classes.
+
+- **Animations**: `transition`, custom `animate-`, and respect for `motion-reduce:`.
+
+- **Plugins and variants**: create your own utility variants when the pattern repeats in the design system.
+
+```html
+<button class="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-5 py-2.5 font-medium text-white transition motion-reduce:transition-none hover:bg-emerald-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50">
+  <span class="size-2 animate-pulse rounded-full bg-white"></span>
+  Save changes
+</button>
+```
+
+## Production and interview checklist
+
+- [ ] Color, font, and radius tokens defined in the theme, with no loose hex in the markup
+- [ ] No class built dynamically by concatenation
+- [ ] Hover, focus-visible, disabled, and dark states on interactive components
+- [ ] Layout checked on mobile first, then sm/md/lg
+- [ ] Component extracted when the class pattern repeats
+- [ ] Build generating lean CSS with no nonexistent classes (Tailwind lint)

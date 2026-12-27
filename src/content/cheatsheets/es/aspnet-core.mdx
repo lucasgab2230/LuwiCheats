@@ -1,0 +1,175 @@
+---
+title: "ASP.NET Core"
+slug: "aspnet-core"
+locale: "es"
+category: ".NET"
+level: "Intermedio"
+description: "APIs web modernas con Minimal APIs, inyección de dependencias, middleware, EF Core, autenticación y OpenAPI."
+tags: [aspnet-core, api, ef-core]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+ASP.NET Core es el framework web de .NET para APIs REST, gRPC, SignalR y aplicaciones MVC/Razor/Blazor sobre Kestrel. Usa Minimal APIs para servicios livianos y controllers cuando el equipo prefiere convenciones, filtros y organización por recurso. No uses Minimal APIs como excusa para meter la regla de negocio en el handler: el servicio y el dominio siguen separados. En entrevistas preguntan por el pipeline de middleware, los tiempos de vida del DI y EF Core sin N+1.
+
+## Conceptos que pide el mercado
+- **WebApplication builder**: `CreateBuilder` configura DI, `IConfiguration`, logging y entorno antes del `Build()`.
+
+- **Inyección de dependencias**: transient crea siempre, scoped una vez por petición, singleton una vez en el proceso.
+
+- **Middleware y orden**: excepción, HTTPS, enrutamiento, CORS, autenticación y autorización tienen un orden que importa.
+
+- **Minimal APIs**: `MapGet`/`MapPost` con binding de ruta, query, header y cuerpo, devolviendo `TypedResults`.
+
+- **Model binding y validación**: `[FromBody]`, DataAnnotations o FluentValidation, y `ProblemDetails` para errores.
+
+- **EF Core**: `DbContext` scoped, migrations, `AsNoTracking` en lectura, `Include` consciente contra el N+1.
+
+- **Autenticación y autorización**: JWT Bearer o cookies, policies y claims, `UseAuthentication` antes de `UseAuthorization`.
+
+- **Options pattern**: `IOptions<T>` tipado y validado en vez de leer strings sueltos de configuración.
+
+- **OpenAPI y health checks**: Swagger/Scalar para el contrato y `/health` para el orquestador y el load balancer.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `builder.Services.AddScoped<IServico, Servico>()` | Registra un servicio por petición |
+| `app.MapGet("/produtos/{id:int}", handler)` | Ruta GET con constraint de tipo |
+| `app.UseAuthentication(); app.UseAuthorization();` | Autentica y después autoriza, en este orden |
+| `Results.NotFound()` / `TypedResults.Ok(dto)` | Respuestas HTTP tipadas en Minimal APIs |
+| `dotnet user-secrets set "Jwt:Key" "..."` | Secreto local fuera del repositorio |
+| `dotnet ef migrations add Inicial` | Genera una migration de EF Core |
+| `dotnet ef database update` | Aplica las migrations en la base de datos |
+| `[Authorize(Policy = "Admin")]` | Exige una policy de autorización en el endpoint |
+
+## Ejemplos
+```csharp
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddDbContext<AppDbContext>(o =>
+    o.UseNpgsql(builder.Configuration.GetConnectionString("Db")));
+builder.Services.AddScoped<ProdutoService>();
+var app = builder.Build();
+
+app.MapGet("/produtos/{id:int}", async (
+    int id, AppDbContext db, CancellationToken ct) =>
+{
+    var p = await db.Produtos.AsNoTracking()
+        .FirstOrDefaultAsync(x => x.Id == id, ct);
+    return p is null ? Results.NotFound() : Results.Ok(p);
+});
+app.Run();
+```
+
+```csharp
+// Middleware propio: mide el tiempo y siempre llama al siguiente
+public class TempoMiddleware(RequestDelegate next, ILogger<TempoMiddleware> log)
+{
+    public async Task InvokeAsync(HttpContext ctx)
+    {
+        var inicio = Stopwatch.GetTimestamp();
+        await next(ctx);
+        log.LogInformation("{Metodo} {Path} {Ms}ms",
+            ctx.Request.Method, ctx.Request.Path,
+            Stopwatch.GetElapsedTime(inicio).TotalMilliseconds);
+    }
+}
+// Registro: app.UseMiddleware<TempoMiddleware>();
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **ASP.NET Core**, considera una funcionalidad que necesita exponerse en una aplicación .NET con entrada, salida y error consistentes.
+
+**Tarea:** Modela tipos, inyecta dependencias, aplica validación y preserva el contrato público existente.
+
+**Resultado verificable:** Ejecuta los tests unitarios y de integración relevantes; revisa el build, el tipado, los logs y la respuesta de la API o la interfaz.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Inyectar un servicio scoped dentro de un singleton: captive dependency con un DbContext reutilizado entre peticiones.
+- Cambiar el orden de CORS, autenticación y autorización y generar 401 o preflight roto.
+- Devolver una entidad EF directamente en la API, filtrando campos y creando ciclos de serialización.
+- Hacer queries dentro de un loop o sin `Include`/proyección, generando N+1 silencioso.
+- Guardar un secreto en un `appsettings.json` commiteado en vez de user-secrets, una variable o una bóveda.
+- Olvidar el `CancellationToken` y mantener una query corriendo después de que el cliente se desconecta.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Minimal APIs con `WebApplication.CreateBuilder(args)` y `app.MapGet(...)` para servicios pequeños
+
+- Controllers con `[ApiController]`, `[Route("api/[controller]")]` y verbos `[HttpGet]`, `[HttpPost]`
+
+- Inyección de dependencias nativa con `AddScoped`, `AddSingleton` y `AddTransient`, entendiendo el ciclo de vida
+
+- Configuración con `appsettings.json`, variables de entorno e `IOptions<T>` tipado
+
+- Model binding y validación automática devolviendo `400` con detalles cuando el modelo es inválido
+
+```csharp
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddScoped<IProdutoService, ProdutoService>();
+var app = builder.Build();
+
+app.MapGet("/produtos/{id:int}", async (int id, IProdutoService svc) =>
+    await svc.Buscar(id) is { } p ? Results.Ok(p) : Results.NotFound());
+
+app.Run();
+```
+
+### Intermedio
+- Entity Framework Core con `DbContext`, migrations, `AsNoTracking()` en lectura y consultas proyectadas
+
+- Autenticación JWT con `AddAuthentication().AddJwtBearer(...)` y autorización por policy y claims
+
+- Middleware personalizado para log, correlación y tratamiento global de excepciones con `IExceptionHandler`
+
+- Swagger y OpenAPI con `AddOpenApi()` o Swashbuckle, versionado de API y health checks
+
+- Background services con `IHostedService` y colas internas con `Channel<T>`
+
+```csharp
+builder.Services.AddDbContext<LojaDb>(o =>
+    o.UseNpgsql(builder.Configuration.GetConnectionString("Loja")));
+
+app.MapPost("/produtos", async (ProdutoInput input, LojaDb db) =>
+{
+    var produto = new Produto { Nome = input.Nome, Preco = input.Preco };
+    db.Produtos.Add(produto);
+    await db.SaveChangesAsync();
+    return Results.Created($"/produtos/{produto.Id}", produto);
+});
+```
+
+### Avanzado
+- Rendimiento: Native AOT, `Span<T>`, pooling, cache de salida e `HybridCache` distribuido
+
+- Tests de integración con `WebApplicationFactory<T>` y Testcontainers para una base de datos real
+
+- Observabilidad con OpenTelemetry, métricas, traces y logs estructurados con Serilog
+
+- SignalR para tiempo real, gRPC para comunicación interna y colas con MassTransit o Azure Service Bus
+
+- Deploy en contenedor liviano, readiness y liveness probes, graceful shutdown y rate limiting nativo
+
+```csharp
+builder.Services.AddRateLimiter(o =>
+    o.AddFixedWindowLimiter("api", opt =>
+    {
+        opt.PermitLimit = 100;
+        opt.Window = TimeSpan.FromMinutes(1);
+    }));
+app.UseRateLimiter();
+app.MapGet("/relatorio", () => Results.Ok()).RequireRateLimiting("api");
+```
+
+## Checklist de producción y entrevista
+- [ ] Dibujar el pipeline de middleware en orden y justificar cada etapa
+- [ ] Elegir el tiempo de vida del DI sin captive dependency
+- [ ] Validar la entrada y estandarizar el error con ProblemDetails
+- [ ] Proteger endpoints con autenticación, policies y CORS restringido
+- [ ] Aplicar migrations de forma controlada y revisar el SQL generado por EF Core
+- [ ] Exponer health checks, logs estructurados y OpenAPI actualizado

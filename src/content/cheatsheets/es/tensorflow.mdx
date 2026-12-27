@@ -1,0 +1,164 @@
+---
+title: "TensorFlow"
+slug: "tensorflow"
+locale: "es"
+category: "Python e IA/ML"
+level: "Avanzado"
+description: "Keras, tf.data, GradientTape y SavedModel para entrenamiento y serving."
+tags: [tensorflow, keras, deep-learning, serving]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+TensorFlow con Keras cubre entrenamiento, `tf.data`, serving SavedModel y TFLite para móvil/edge. Úsalo cuando el objetivo es TF Serving, Android o un pipeline ya en TF. No lo elijas por defecto para investigación nueva si el equipo y los modelos preentrenados están en PyTorch/Hugging Face.
+
+## Conceptos que pide el mercado
+- **Keras Sequential/Functional/Subclassing**: Functional para múltiples entradas/salidas, subclassing para un loop personalizado.
+- **tf.data**: `from_tensor_slices`, `shuffle`, `batch`, `prefetch(AUTOTUNE)`, `cache` y map con `num_parallel_calls`.
+- **Eager y tf.function**: eager depura fácil; `@tf.function` compila un grafo y exige cuidado con los side effects de Python.
+- **GradientTape**: entrenamiento personalizado, GAN y loss propia; las variables se observan automáticamente.
+- **Callbacks**: EarlyStopping, ModelCheckpoint, ReduceLROnPlateau y TensorBoard.
+- **Preprocesamiento en capa**: `Rescaling`, `Normalization.adapt`, la aumentación dentro del modelo evita la divergencia entrenamiento/serving.
+- **Mixed precision**: `mixed_float16` en GPU compatible, loss scaling automático en Keras.
+- **SavedModel y signatures**: `model.export`/`tf.saved_model.save`, la firma `serving_default` con nombres y shapes.
+- **TFLite**: conversión, cuantización float16/int8 con dataset representativo y prueba de latencia en el aparato.
+- **DistributionStrategy**: MirroredStrategy multi-GPU y ajuste global de batch/LR.
+
+## Sintaxis y comandos esenciales
+| Item | Qué hace |
+| --- | --- |
+| `tf.keras.Sequential([...])` | Pila lineal de capas |
+| `model.compile(optimizer="adam", loss=..., metrics=[...])` | Configura el entrenamiento |
+| `model.fit(ds, validation_data=val, epochs=20, callbacks=[...])` | Entrena con validación |
+| `ds.shuffle(1000).batch(32).prefetch(tf.data.AUTOTUNE)` | Pipeline eficiente |
+| `model.evaluate(test_ds)` | Métrica final sin entrenamiento |
+| `tf.config.list_physical_devices("GPU")` | Lista las GPUs visibles |
+| `converter = tf.lite.TFLiteConverter.from_saved_model(dir)` | Prepara TFLite |
+
+## Ejemplos
+```python
+import tensorflow as tf
+
+model = tf.keras.Sequential([
+    tf.keras.layers.Input(shape=(28, 28, 1)),
+    tf.keras.layers.Rescaling(1.0 / 255),
+    tf.keras.layers.Conv2D(32, 3, activation="relu"),
+    tf.keras.layers.MaxPooling2D(),
+    tf.keras.layers.Flatten(),
+    tf.keras.layers.Dense(10),
+])
+model.compile(optimizer=tf.keras.optimizers.Adam(1e-3),
+              loss=tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True),
+              metrics=["accuracy"])
+# model.fit(train_ds, validation_data=val_ds, epochs=10)
+```
+
+```python
+@tf.function
+def passo(x, y):
+    with tf.GradientTape() as tape:
+        logits = model(x, training=True)
+        loss = tf.keras.losses.sparse_categorical_crossentropy(y, logits, from_logits=True)
+        loss = tf.reduce_mean(loss)
+    grads = tape.gradient(loss, model.trainable_variables)
+    optimizer.apply_gradients(zip(grads, model.trainable_variables))
+    return loss
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **TensorFlow**, considera un flujo de datos que debe producir un resultado repetible y detectable en casos normales y límite.
+
+**Tarea:** Separa entrada, procesamiento y salida; valida tipos y trata archivos o modelos ausentes con un error claro.
+
+**Resultado verificable:** Ejecuta el caso normal y al menos un caso límite; registra dependencias, el comando usado y la forma de la salida.
+
+**Criterio de conclusión:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- `from_logits` incoherente: Dense con softmax + loss esperando logits, o lo contrario.
+- Normalizar imágenes dos veces, en el dataset y en la capa Rescaling.
+- `shuffle` después del `batch` o buffer menor que el dataset, generando épocas sesgadas.
+- Convertir a TFLite int8 sin dataset representativo y perder precisión sin medirla.
+- Usar una operación de Python dentro de `tf.function` esperando que se ejecute en cada llamada.
+
+## De lo básico a lo avanzado
+
+### Básico
+- **Tensores**: arrays multidimensionales con `shape` y `dtype`; las operaciones siguen el broadcasting como en NumPy.
+- **Keras Sequential**: apilar capas `Dense`, `Flatten` y activaciones para modelos simples.
+- **Compilación**: elegir `optimizer`, `loss` y `metrics` según clasificación o regresión.
+- **Entrenamiento**: `model.fit` con épocas, `batch_size` y conjunto de validación para seguir la generalización.
+- **Evaluación**: `model.evaluate` y `model.predict` en datos nunca vistos en el entrenamiento.
+
+```python
+import tensorflow as tf
+
+(x_train, y_train), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
+x_train, x_test = x_train / 255.0, x_test / 255.0
+
+model = tf.keras.Sequential([
+    tf.keras.layers.Flatten(input_shape=(28, 28)),
+    tf.keras.layers.Dense(128, activation="relu"),
+    tf.keras.layers.Dense(10),
+])
+model.compile(
+    optimizer="adam",
+    loss=tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True),
+    metrics=["accuracy"],
+)
+model.fit(x_train, y_train, epochs=5, validation_split=0.1)
+print(model.evaluate(x_test, y_test))
+```
+
+### Intermedio
+- **CNNs**: `Conv2D`, `MaxPooling2D` y aumento de datos para imagen sin memorizar el entrenamiento.
+- **Regularización**: `Dropout`, `BatchNormalization`, early stopping y checkpoints guardando el mejor modelo.
+- **Pipelines de datos**: `tf.data.Dataset` con `shuffle`, `batch`, `prefetch` y caché para no trabar la GPU.
+- **Transfer learning**: reutilizar una red preentrenada congelando la base y entrenando solo la cabeza.
+- **Callbacks**: `EarlyStopping`, `ModelCheckpoint` y `ReduceLROnPlateau` automatizan decisiones de entrenamiento.
+
+```python
+model = tf.keras.Sequential([
+    tf.keras.layers.RandomFlip("horizontal", input_shape=(224, 224, 3)),
+    tf.keras.layers.Conv2D(32, 3, activation="relu"),
+    tf.keras.layers.MaxPooling2D(),
+    tf.keras.layers.Conv2D(64, 3, activation="relu"),
+    tf.keras.layers.GlobalAveragePooling2D(),
+    tf.keras.layers.Dropout(0.3),
+    tf.keras.layers.Dense(5, activation="softmax"),
+])
+model.compile(optimizer="adam", loss="sparse_categorical_crossentropy", metrics=["accuracy"])
+callbacks = [tf.keras.callbacks.EarlyStopping(patience=3, restore_best_weights=True)]
+# model.fit(train_ds, validation_data=val_ds, epochs=30, callbacks=callbacks)
+```
+
+### Avanzado
+- **API funcional y subclassing**: modelos con múltiples entradas/salidas y capas personalizadas.
+- **Entrenamiento personalizado**: `GradientTape` para pérdidas propias, GANs y control fino del paso de optimización.
+- **Distribución**: `tf.distribute.MirroredStrategy` y mixed precision para usar el hardware con eficiencia.
+- **Serving**: exportar SavedModel, TensorFlow Serving o convertir a TFLite/ONNX según el destino.
+- **Monitoreo**: TensorBoard, detección de drift y versionado de datos/modelos en producción.
+
+```python
+model = tf.keras.Sequential([tf.keras.layers.Dense(1, input_shape=(3,))])
+optimizer = tf.keras.optimizers.Adam(0.01)
+
+@tf.function
+def train_step(x, y):
+    with tf.GradientTape() as tape:
+        pred = model(x, training=True)
+        loss = tf.reduce_mean(tf.square(y - pred))
+    grads = tape.gradient(loss, model.trainable_variables)
+    optimizer.apply_gradients(zip(grads, model.trainable_variables))
+    return loss
+```
+
+## Checklist de producción y entrevista
+- [ ] Sé comparar Sequential, Functional y GradientTape
+- [ ] Pipeline tf.data sin cuello de botella de CPU medido en el profiler
+- [ ] Checkpoint del mejor val, no solo de la última época
+- [ ] SavedModel probado con la misma firma del serving
+- [ ] TFLite validado en precisión, tamaño y latencia en el device
+- [ ] Versiones TF/CUDA/cuDNN compatibles y fijadas

@@ -1,0 +1,149 @@
+---
+title: "PyTorch"
+slug: "pytorch"
+locale: "es"
+category: "Python e IA/ML"
+level: "Avanzado"
+description: "Tensores, autograd, entrenamiento en GPU y exportación de modelos de deep learning."
+tags: [pytorch, deep-learning, gpu, entrenamiento]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+PyTorch es el estándar de investigación y de gran parte de la producción en DL por el modo eager, el autograd dinámico y el ecosistema Hugging Face. Úsalo para entrenar/hacer fine-tuning de visión, NLP y audio. No lo uses para ML tabular simple donde XGBoost resuelve, ni para inferencia móvil sin convertir a ONNX/TFLite/CoreML.
+
+## Conceptos que pide el mercado
+- **Tensor y device**: `torch.tensor`, `dtype`, `shape`, `.to("cuda")`; mezclar CPU/GPU genera un error de device.
+- **Autograd**: `requires_grad`, `loss.backward()`, el gradiente se acumula hasta `optimizer.zero_grad()`.
+- **nn.Module**: capas en `__init__`, flujo en `forward`; `model.train()` vs. `model.eval()` cambia Dropout/BatchNorm.
+- **Dataset/DataLoader**: `batch_size`, `shuffle` en el entrenamiento, `num_workers`, `pin_memory` y collate personalizado.
+- **Loss y optimizador**: CrossEntropy ya incluye log-softmax, AdamW con weight decay, scheduler y gradient clipping.
+- **Precisión mixta**: `torch.autocast` + `GradScaler` en CUDA acelera y reduce la memoria.
+- **Checkpoint**: guarda `state_dict`, optimizador, época y config; `torch.load(weights_only=True)` por seguridad.
+- **Transfer learning**: backbone preentrenado, congelar capas, cambiar la head y hacer fine-tune con un LR menor.
+- **torch.compile**: puede acelerar el entrenamiento/la inferencia, pero el tiempo de compilación y el fallback deben medirse.
+- **Exportación**: `torch.onnx.export`/`torch.export`, shapes dinámicas y validación numérica contra el modelo original.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `x = torch.randn(32, 3, 224, 224, device=device)` | Batch de imágenes |
+| `logits = model(x)` | Forward llama a `forward` mediante hooks |
+| `loss.backward(); optimizer.step()` | Gradiente y actualización |
+| `with torch.no_grad():` | Inferencia sin grafo |
+| `torch.cuda.is_available()` | Detecta GPU |
+| `model.to(device)` | Mueve parámetros y buffers |
+| `torch.save(model.state_dict(), "modelo.pt")` | Guarda pesos |
+
+## Ejemplos
+```python
+import torch
+from torch import nn
+
+class MLP(nn.Module):
+    def __init__(self, entrada=784, classes=10):
+        super().__init__()
+        self.rede = nn.Sequential(nn.Flatten(), nn.Linear(entrada, 128), nn.ReLU(), nn.Linear(128, classes))
+    def forward(self, x):
+        return self.rede(x)
+```
+
+```python
+device = "cuda" if torch.cuda.is_available() else "cpu"
+model = MLP().to(device)
+opt = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
+criterion = nn.CrossEntropyLoss()
+model.train()
+for x, y in train_loader:
+    x, y = x.to(device), y.to(device)
+    opt.zero_grad(set_to_none=True)
+    with torch.autocast(device_type="cuda", enabled=device == "cuda"):
+        loss = criterion(model(x), y)
+    loss.backward()
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    opt.step()
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **PyTorch**, considera un flujo de datos que necesita producir un resultado repetible y detectable en casos normales y límite.
+
+**Tarea:** Separa entrada, procesamiento y salida; valida tipos y maneja archivos o modelos ausentes con un error claro.
+
+**Resultado verificable:** Ejecuta el caso normal y al menos un caso límite; registra dependencias, comando usado y forma de la salida.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e indicar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Olvidar `model.eval()` + `no_grad()` en la validación y que la métrica oscile por Dropout.
+- Aplicar Softmax antes de `CrossEntropyLoss`, que ya espera logits.
+- Shape incorrecta silenciosa por broadcasting, p. ej. objetivo `(batch,1)` contra predicción `(batch,)`.
+- Fuga entre entrenamiento/prueba al normalizar con la media de todo el dataset o aumentar la validación.
+- Guardar el modelo entero con pickle y no poder cargarlo en otra versión; prefiere `state_dict`.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Tensor es el array central, con `shape`, `dtype` y dispositivo en `device`
+- Las operaciones están vectorizadas y se ejecutan en CPU o GPU con `.to("cuda")`
+- `requires_grad=True` activa el seguimiento para calcular gradientes
+- Autograd registra operaciones y `backward` rellena el atributo `.grad`
+- `nn.Module` organiza las capas; `forward` define el camino de los datos
+- Un optimizador como `SGD` o `Adam` actualiza los pesos a partir de los gradientes
+```python
+import torch
+
+x = torch.tensor([2.0], requires_grad=True)
+y = x ** 2 + 3 * x
+y.backward()
+print(y.item(), x.grad.item())
+```
+
+### Intermedio
+- `Dataset` y `DataLoader` entregan lotes mezclados y en paralelo
+- Bucle de entrenamiento: poner a cero el gradiente, forward, loss, `backward` y `step`
+- `model.train()` y `model.eval()` alternan dropout y batch norm
+- Guardar y cargar pesos con `state_dict` y `torch.save`
+- Funciones de pérdida listas como `CrossEntropyLoss` y `MSELoss`
+- El aumento de datos con transforms mejora la generalización en imágenes
+```python
+import torch
+from torch import nn
+
+modelo = nn.Sequential(nn.Linear(10, 32), nn.ReLU(), nn.Linear(32, 3))
+otim = torch.optim.Adam(modelo.parameters(), lr=1e-3)
+perda_fn = nn.CrossEntropyLoss()
+x, alvo = torch.randn(16, 10), torch.randint(0, 3, (16,))
+otim.zero_grad()
+perda = perda_fn(modelo(x), alvo)
+perda.backward()
+otim.step()
+print(perda.item())
+```
+
+### Avanzado
+- La precisión mixta con `autocast` acelera el entrenamiento en GPU sin perder estabilidad
+- Entrenamiento distribuido con `DistributedDataParallel` en varias GPUs y nodos
+- `torch.compile` fusiona operaciones y reduce el overhead de Python
+- Cuantización y exportación a ONNX o TorchScript para servir el modelo
+- Gradient checkpointing cambia computación por memoria en modelos grandes
+- El profiling con `torch.profiler` encuentra cuellos de botella de CPU, GPU y datos
+```python
+import torch
+from torch import nn
+
+modelo = torch.compile(nn.Linear(128, 10).cuda())
+x = torch.randn(64, 128, device="cuda")
+with torch.autocast(device_type="cuda", dtype=torch.float16):
+    saida = modelo(x)
+print(saida.shape, saida.dtype)
+```
+
+## Checklist de producción y entrevista
+- [ ] Sé diseñar un bucle de entrenamiento y explicar backward, zero_grad y eval
+- [ ] Seed, versiones, dataset e hiperparámetros registrados por experimento
+- [ ] Métrica correcta para el desbalance, no solo accuracy
+- [ ] Batch/LR/precisión medidos en GPU real con memoria monitorizada
+- [ ] Modelo exportado y comparado numéricamente antes del deploy
+- [ ] Inferencia con timeout, batch y fallback a CPU definidos

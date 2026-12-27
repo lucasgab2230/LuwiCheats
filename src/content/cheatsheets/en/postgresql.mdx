@@ -1,0 +1,180 @@
+---
+title: "PostgreSQL"
+slug: "postgresql"
+locale: "en"
+category: "Databases"
+level: "Intermediate"
+description: "Advanced indexes, JSONB, MVCC, EXPLAIN ANALYZE, and the features job postings ask for."
+tags: [postgresql, postgres, jsonb, indices]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+PostgreSQL is an open-source relational database strong on integrity, MVCC concurrency, JSONB, extensions, and analytical queries. It is a safe default for a transactional back-end, and also for a simple queue, search, and geo with an extension. Do not use it as an ephemeral, extremely write-heavy cache without tuning, and do not ignore vacuum/autovacuum thinking it maintains itself forever.
+
+## Concepts the market asks for
+- **MVCC and vacuum**: an update creates a new version of the row; vacuum/autovacuum reclaims dead space and avoids bloat and XID wraparound.
+
+- **B-tree, GIN, GiST indexes**: B-tree for equality/range, GIN for JSONB/array/full-text, GiST for geo and ranges; partial and expression indexes refine further.
+
+- **EXPLAIN ANALYZE**: runs the query and shows real time, estimated vs actual rows, seq scan, index scan, sort, and hash join.
+
+- **JSONB**: indexable binary format with containment operators; good for variable attributes, bad for hiding relational modeling.
+
+- **UPSERT**: INSERT ON CONFLICT DO UPDATE/NOTHING requires a target unique index and resolves races better than select-then-insert.
+
+- **CTE and window**: WITH may materialize depending on version/use; window functions solve top-N per group and running totals.
+
+- **Isolation**: Read Committed is the default; Repeatable Read and Serializable detect conflicts and require retries in the application.
+
+- **Lock**: SELECT FOR UPDATE locks rows; SKIP LOCKED allows a job queue with several workers without duplication.
+
+- **Strong types**: timestamptz, numeric for money, uuid, array, enum/domain; float for money is a classic mistake.
+
+- **Extensions**: pg_trgm for similarity, PostGIS for geo, pgcrypto; an extension in production requires permission and thought-out backups.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `EXPLAIN (ANALYZE, BUFFERS) SELECT ...` | Real plan with time and pages read |
+| `CREATE INDEX CONCURRENTLY idx ON t (col)` | Index without locking writes for long |
+| `dados @> '{"plano":"pro"}'::jsonb` | JSONB containment, uses GIN |
+| `ON CONFLICT (email) DO UPDATE SET ...` | Atomic upsert |
+| `SELECT ... FOR UPDATE SKIP LOCKED` | Takes a free job, locking the row |
+| `RETURNING id` | Returns the inserted/updated row |
+| `timestamptz / numeric(12,2)` | Instant with time zone / exact money |
+| `pg_stat_statements` | Most expensive queries, aggregated |
+
+## Examples
+Partial index and plan diagnosis without locking the table.
+
+```sql
+CREATE INDEX CONCURRENTLY idx_pedidos_pendentes
+  ON pedidos (cliente_id, criado_em DESC)
+  WHERE status = 'pendente';
+
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, total
+FROM pedidos
+WHERE cliente_id = 42
+  AND status = 'pendente'
+ORDER BY criado_em DESC
+LIMIT 20;
+```
+
+Upsert with JSONB and a return value, with no race between select and insert.
+
+```sql
+INSERT INTO usuarios (email, nome, preferencias)
+VALUES ('ana@exemplo.com', 'Ana', '{"tema":"escuro","plano":"pro"}'::jsonb)
+ON CONFLICT (email) DO UPDATE
+SET nome = EXCLUDED.nome,
+    preferencias = usuarios.preferencias || EXCLUDED.preferencias,
+    atualizado_em = now()
+RETURNING id, email, preferencias;
+```
+
+## Complete real-world example
+
+**Scenario:** In **PostgreSQL**, consider a query that needs to return correct data without blocking or improperly changing records.
+
+**Task:** Write the filter, confirm the indexes, define a transaction when there is a write, and handle empty rows.
+
+**Verifiable result:** Compare the result with known data, run EXPLAIN when available, and run the migration or query on a temporary database.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+- Creating an index on every column and paying in writes, vacuum, and space with no read gain.
+- Using a timestamp without a time zone and float for money, creating a silent bug.
+- A long transaction held open by an ORM, holding a snapshot, preventing vacuum, and accumulating bloat.
+- Running a plain CREATE INDEX on a large table at peak time and locking writes.
+- Storing everything in JSONB and later needing FK, UNIQUE, and JOIN on an internal field.
+- Confusing the EXPLAIN estimate with real time and not using ANALYZE in a safe environment.
+
+## From basics to advanced
+
+### Basic
+- Tables with strong types: `text`, `integer`, `numeric`, `boolean`, `timestamptz`
+
+- Primary key with `generated always as identity` or `uuid` with `gen_random_uuid()`
+
+- `INSERT`, `SELECT`, `UPDATE`, and `DELETE` with `WHERE` to filter rows
+
+- `JOIN` combines tables by foreign key; `LEFT JOIN` keeps rows with no match
+
+- `ORDER BY`, `LIMIT`, and `OFFSET` paginate and sort results
+
+- `NULL` means absence of a value and requires `IS NULL`, not a comparison with `=`
+
+```sql
+create table clientes (
+  id bigint generated always as identity primary key,
+  nome text not null,
+  email text unique not null,
+  criado_em timestamptz not null default now()
+);
+insert into clientes (nome, email) values ('Ana', 'ana@exemplo.com');
+select id, nome from clientes where email like '%@exemplo.com' order by nome;
+```
+
+### Intermediate
+- B-tree indexes speed up searches; `EXPLAIN ANALYZE` shows the real plan
+
+- Transactions with `BEGIN` and `COMMIT` guarantee atomicity across commands
+
+- Aggregations with `GROUP BY`, `HAVING`, and functions such as `count` and `sum`
+
+- CTEs with `WITH` organize complex queries into readable steps
+
+- `jsonb` stores queryable documents with operators and a GIN index
+
+- `CHECK`, `UNIQUE`, and foreign key constraints protect integrity in the database
+
+```sql
+with vendas_mes as (
+  select cliente_id, sum(total) as total
+  from pedidos
+  where criado_em >= date_trunc('month', now())
+  group by cliente_id
+)
+select c.nome, v.total
+from vendas_mes v
+join clientes c on c.id = v.cliente_id
+where v.total > 1000
+order by v.total desc;
+```
+
+### Advanced
+- MVCC allows simultaneous reading and writing without locking the whole table
+
+- Range or list partitioning for tables with hundreds of millions of rows
+
+- Partial and expression indexes and `INCLUDE` for specific queries
+
+- Logical and physical replication, PITR with WAL for point-in-time recovery
+
+- Row Level Security with policies controls access per user in the table itself
+
+- Extensions such as `pg_trgm` for fuzzy text search and PostGIS for geodata
+
+```sql
+create index pedidos_abertos_idx
+  on pedidos (cliente_id, criado_em desc)
+  include (total)
+  where status = 'aberto';
+
+explain analyze
+select total from pedidos
+where cliente_id = 42 and status = 'aberto'
+order by criado_em desc limit 10;
+```
+
+## Production and interview checklist
+- [ ] Autovacuum, bloat, connections, and slow queries monitored
+- [ ] Connection pool, for example PgBouncer, sized for the application
+- [ ] Migrations with a CONCURRENTLY index outside a transaction when needed
+- [ ] Backup with a tested restore and defined retention
+- [ ] EXPLAIN ANALYZE of the critical queries after a schema/data change
+- [ ] Retry for serialization failure and deadlock in concurrent transactions

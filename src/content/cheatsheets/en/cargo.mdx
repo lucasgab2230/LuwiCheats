@@ -1,0 +1,153 @@
+---
+title: "Cargo"
+slug: "cargo"
+locale: "en"
+category: "Languages & Systems"
+level: "Intermediate"
+description: "Rust's package manager and build tool: dependencies, features, workspaces, and profiles."
+tags: [cargo, rust, build]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+Cargo is Rust's official tool for creating projects, resolving dependencies, compiling, testing, documenting, and publishing crates. Every professional Rust project revolves around `Cargo.toml` and `Cargo.lock`, so mastering it is a job prerequisite. It does not replace polyglot monorepo orchestration, nor does it manage operating system dependencies, which remain the job of apt, brew, or the Docker image.
+
+## Concepts the market asks for
+- **Cargo.toml**: manifest with the package, Rust edition, dependencies, features, and compilation profiles.
+- **Cargo.lock**: exact resolved versions; in an application it goes into Git, in a library it usually stays out.
+- **Semver in dependencies**: `serde = "1.0"` accepts compatible updates; `=` pins the exact version and `~` limits to patch updates.
+- **Features**: optional crate flags that enable code and dependencies, activated with `features = ["derive"]` or `--features`.
+- **Dependencies by type**: `dependencies`, `dev-dependencies` for tests, and `build-dependencies` used by `build.rs`.
+- **Workspaces**: several crates in one repository with a shared lockfile and `target`, the standard in large Rust projects.
+- **Profiles**: `dev` compiles fast and `release` is optimized; tweaks such as `lto`, `codegen-units`, and `panic = "abort"` go in the profile.
+- **Crates.io and publishing**: `cargo publish` with a unique name, license, description, and a version following semver.
+- **Ecosystem tools**: `cargo fmt`, `cargo clippy`, `cargo doc`, `cargo audit`, and `cargo tree` to inspect the tree.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `cargo new api --bin` | Creates an executable crate |
+| `cargo add serde --features derive` | Adds a dependency by editing the toml |
+| `cargo check` | Checks types without generating a binary, much faster |
+| `cargo build --release` | Compiles optimized into target/release |
+| `cargo test -- --nocapture` | Runs tests showing printed output |
+| `cargo update -p serde` | Updates only one dependency in the lockfile |
+| `cargo tree -d` | Shows duplicated dependencies at different versions |
+| `cargo doc --open` | Generates and opens the documentation for the dependencies and the project |
+
+## Examples
+Application Cargo.toml with features and a release profile:
+```toml
+[package]
+name = "api"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1", features = ["full"] }
+
+[dev-dependencies]
+assert_cmd = "2"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+```
+
+Workspace with two crates and an internal dependency:
+```toml
+[workspace]
+members = ["crates/dominio", "crates/api"]
+resolver = "2"
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+```
+```bash
+cargo build --workspace
+cargo test -p dominio
+cargo run -p api --release
+```
+
+## Complete real-world example
+
+**Scenario:** In **Cargo**, consider a problem that needs to be solved with clear types and predictable behavior.
+
+**Task:** Implement the smallest program that receives known input, produces observable output, and handles the invalid case.
+
+**Verifiable result:** Compile or run it with the normal case and an edge case; check memory, types, errors, and expected output.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly report when there is not enough evidence.
+
+## Common pitfalls
+- Deleting an application's `Cargo.lock` and letting CI resolve different versions than those tested locally.
+- Enabling `features = ["full"]` everywhere and compiling the world, increasing build time and risk surface.
+- Confusing `cargo update` with updating the compiler; what updates Rust is `rustup update`.
+- Publishing a crate and trying to republish the same version: crates.io does not allow it, you must bump the version or yank it.
+- Committing the giant `target` folder instead of leaving it in `.gitignore`.
+- Using a git dependency without pinning a rev and breaking the build when the external repository changes.
+
+## From basics to advanced
+
+### Basic
+- Cargo is Rust's official package manager and build system
+- `cargo new project` creates the structure with `Cargo.toml` and `src/main.rs`
+- `cargo run` compiles and runs, `cargo build` only compiles, and `cargo check` only checks types
+- Dependencies are declared in the `[dependencies]` section of `Cargo.toml`
+- `cargo add serde` adds a dependency by editing `Cargo.toml` automatically
+```toml
+[package]
+name = "meu-app"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+```
+
+### Intermediate
+- The `[profile.dev]` and `[profile.release]` profiles adjust optimization and debug symbols
+- Optional features turn parts of crates on and off with `--features`
+- `cargo test` runs unit tests, integration tests in `tests/`, and doctests
+- Workspaces bring several crates together in a single repository with a shared `Cargo.lock`
+- `cargo clippy` points out lints and `cargo fmt` formats code to the official standard
+```toml
+[workspace]
+members = ["api", "core"]
+
+[workspace.dependencies]
+tokio = { version = "1", features = ["full"] }
+
+# In the member crate: tokio = { workspace = true }
+# Commands: cargo test --workspace
+#           cargo clippy -- -D warnings
+```
+
+### Advanced
+- Build scripts in `build.rs` generate code or link native libraries at compile time
+- `cargo publish` publishes a crate to crates.io, requiring complete metadata in `Cargo.toml`
+- Cross-compilation with `--target`, and `rust-toolchain.toml` pins the compiler version
+- `cargo audit` and `cargo deny` check dependencies for vulnerabilities and licenses
+- Cache and incremental builds, plus `sccache` to speed up CI
+```rust
+// build.rs - run before compiling the crate
+fn main() {
+    println!("cargo:rerun-if-changed=build.rs");
+    let versao = std::env::var("CARGO_PKG_VERSION").unwrap();
+    println!("cargo:rustc-env=MINHA_VERSAO={versao}");
+}
+// In the code: env!("MINHA_VERSAO")
+```
+
+## Production and interview checklist
+- [ ] `Cargo.lock` versioned for the application and build with `--locked` in CI
+- [ ] Minimal features enabled, no `full` out of laziness
+- [ ] `cargo fmt --check`, `cargo clippy`, and `cargo test` in the pipeline
+- [ ] Release profile tuned and binary size checked
+- [ ] `cargo audit` running for known vulnerabilities
+- [ ] Workspace organized when there is more than one crate
+- [ ] I can explain the difference between toml and lock and how semver resolves versions

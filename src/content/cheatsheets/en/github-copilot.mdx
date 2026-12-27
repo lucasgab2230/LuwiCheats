@@ -1,0 +1,160 @@
+---
+title: "GitHub Copilot"
+slug: "github-copilot"
+locale: "en"
+category: "AI & Development"
+level: "Intermediate"
+description: "Practices for using Copilot in the IDE, terminal, and pull request flow without giving up review."
+tags: [github-copilot, ai, ide, pull-request]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+GitHub Copilot offers code assistance in IDEs and other GitHub surfaces, with features that vary by plan, editor, and configuration. Use it to explore code, generate a first version, create tests, and speed up bounded tasks; validate every suggestion as human-authored code. Do not assume that chat, autocomplete, and a coding agent have the same access to the repository or tools.
+
+## Concepts the market asks for
+
+- **Completions**: inline suggestions based on the context available to the editor; accept only the part you understand.
+
+- **Copilot Chat**: contextual conversation to explain, investigate, or propose code, depending on the IDE.
+
+- **Coding agent**: can work on an issue or task and propose a pull request, depending on repository access and configuration.
+
+- **Repository instructions**: `.github/copilot-instructions.md` defines shared context; specific instructions can be configured by path.
+
+- **Prompt files**: reusable prompt files are supported in configured environments; check the IDE documentation for the current format.
+
+- **Context**: select relevant files, symbols, and errors; do not include secrets or unnecessary content.
+
+- **Review**: confirm API, license/policy, security, accessibility, and behavior with tests and team review.
+
+- **Policies and content**: feature availability and controls depend on the plan, organization, and editor.
+
+- **Agent mode**: lets the tool take steps and use compatible tools; approve actions according to risk and scope.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| `.github/copilot-instructions.md` | Shares project instructions with compatible experiences |
+| `@workspace` | Requests broad workspace context in IDEs that offer this participant |
+| `@terminal` | Discusses terminal commands and output in compatible experiences |
+| Inline chat | Requests a localized change in the editor, when available |
+| `git diff --check` | Checks whitespace before reviewing the patch |
+| `/tests` | Chat shortcut available in some IDEs to request tests |
+
+## Examples
+
+Real prompt to fix a bug in the repository:
+
+```text
+In src/components/Catalogo.tsx, the category filter stops working
+when the user types uppercase letters.
+
+Preserve sorting by title and the current text filter.
+Change only the component and the related test.
+Add the smallest test case that fails today and run it.
+Do not switch libraries or update dependencies.
+At the end, report the diff and the validation command.
+```
+
+Real prompt to explain an area before changing it:
+
+```text
+Explain the checkout form flow from field validation
+to order submission.
+
+Do not modify files.
+List the files and symbols involved, the error state, and the existing tests.
+Cite the path and line for each conclusion.
+```
+
+Real, concise instructions for the repository:
+
+```md
+# GitHub Copilot instructions
+- Follow existing patterns before introducing a new abstraction.
+- Run `npm run check` and `npm run build` to validate the site.
+- Preserve the cheatsheets' frontmatter and write in Brazilian Portuguese.
+- Do not change dependencies or files outside the scope without explaining why.
+```
+
+Prompt for a task with defined acceptance:
+
+```text
+In the search component, keep the category filter and ignore uppercase.
+Before editing, locate the implementation and the tests.
+Change only the necessary files and run the related test.
+```
+
+## Complete real-world example
+
+**Scenario:** In **GitHub Copilot**, consider a code task that needs to be investigated or automated with an explicit limit on files and actions.
+
+**Task:** Describe the goal, include the necessary context, forbid out-of-scope actions, and require verifiable evidence.
+
+**Verifiable result:** Confirm the diff, run the smallest related test, and record which decisions still need human review.
+
+**Completion criterion:** the solution must be reproducible by another person, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+
+- Accepting autocomplete that looks plausible without checking behavior, API version, or imports.
+- Asking for changes without context, acceptance criteria, or scope limits.
+- Confusing versioned instructions with personal configuration or organization policy.
+- Giving the agent more authorization than necessary, especially for terminal and remote writes.
+- Including a secret in a prompt, instruction file, context, or log.
+- Believing that model-generated review replaces tests, human review, or CI checks.
+
+## From basics to advanced
+
+### Basic
+
+- Use inline suggestions for repetitive code and chat for questions with specific context.
+
+- Ask for explanations with references to the files or symbols involved.
+
+- Check imports, types, error handling, and compatibility of the solution.
+
+- Use Git to review and selectively discard code that does not meet the request.
+
+### Intermediate
+
+- Keep repository instructions short, testable, and close to the real conventions.
+
+- Include relevant files in the context and remove data that should not be sent.
+
+- Request tests that represent behavior and edges, not just numeric coverage.
+
+- For an agent, declare the goal, the relevant paths, and the expected result before allowing execution.
+
+```text
+Explain this route's loading cycle and identify where the error state is defined.
+Do not modify files. Cite the paths and the tests that support the conclusion.
+```
+
+### Advanced
+
+- Configure instructions by path when different areas have different practices.
+
+- Use the coding agent for self-contained issues and reviewable results; keep CI and branch protection as gates.
+
+- Evaluate generation and review with representative internal cases and record recurring failures to improve instructions.
+
+- Review administrative policies, content scope, and data handling for the plan and editor in use.
+
+## Production and interview checklist
+
+- [ ] Suggestions were checked against the real dependency version and project context
+- [ ] Instructions are concise, versioned, and specific to the repository
+- [ ] Agent access and data sent follow the team's policy
+- [ ] Changes were tested and reviewed in the diff
+- [ ] CI, branch protection, and PR review remain the final controls
+
+## Official references
+
+- [GitHub Copilot: documentation](https://docs.github.com/en/copilot)
+- [Customize Copilot for your repository](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions)
+- [GitHub Copilot coding agent](https://docs.github.com/en/copilot/using-github-copilot/coding-agent)

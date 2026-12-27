@@ -1,0 +1,181 @@
+---
+title: "Mermaid"
+slug: "mermaid"
+locale: "es"
+category: "Documentación y diagramas"
+level: "Principiante"
+description: "Diagramas como código en Markdown: flujo, secuencia, clase y ER versionados."
+tags: [mermaid, diagramas, arquitectura]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+Mermaid describe un diagrama en texto dentro de un bloque de código y GitHub/GitLab lo renderiza al momento, así el dibujo entra en el diff y en la revisión. Sirve para flujo, secuencia entre servicios, modelo de datos y máquina de estados. No es una herramienta de dibujo libre: el layout es automático y un diagrama gigante se vuelve ilegible, divídelo en vistas menores.
+
+## Conceptos que pide el mercado
+
+- **Flowchart**: flowchart TD o LR con nodos, decisión en rombo y flecha rotulada; subgraph agrupa por capa.
+
+- **Sequence diagram**: participant, flecha de llamada, retorno punteado, alt/opt/loop para condición y repetición.
+
+- **Class diagram**: Clases con atributos, métodos y relaciones de herencia, composición y asociación.
+
+- **ER diagram**: Entidad, atributos con PK/FK y cardinalidad como `||--o{` para uno-a-muchos.
+
+- **State diagram**: stateDiagram-v2 modela estados y transiciones, ideal para pedidos y pagos.
+
+- **Gantt y gitGraph**: Cronograma de tareas e historial de branches para planificación y presentación.
+
+- **Tema y directiva**: Un comentario con init configura el tema y la fuente por diagrama.
+
+- **Accesibilidad**: accTitle y accDescr dan título y descripción al SVG para el lector de pantalla.
+
+- **Dónde renderiza**: GitHub, GitLab, Notion y docs con plugin; fuera de eso, exporta SVG en el build con mermaid-cli.
+
+## Sintaxis y comandos esenciales
+
+| Item | Qué hace |
+| --- | --- |
+| `flowchart TD` | Flujo de arriba hacia abajo; LR va de izquierda a derecha |
+| `A[Inicio] --> B{Valido?}` | Nodo rectangular, decisión en rombo |
+| `B -- sí --> C[Guardar]` | Flecha con rótulo de condición |
+| `sequenceDiagram y participant API` | Declara los participantes de la secuencia |
+| `Cliente->>API: POST /login` | Llamada síncrona con mensaje |
+| `API-->>Cliente: 200 + token` | Retorno en flecha punteada |
+| `erDiagram y USUARIO \|\|--o{ PEDIDO : hace` | Un usuario, muchos pedidos |
+| `%% comentario` | Comentario ignorado en el renderizado |
+
+## Ejemplos
+
+```mermaid
+flowchart TD
+    A[El usuario envía el login] --> B{Credenciales válidas?}
+    B -- no --> C[Mostrar error genérico]
+    C --> A
+    B -- sí --> D[MFA activado?]
+    D -- sí --> E[Pedir código de la app]
+    E --> F{ Código correcto? }
+    F -- no --> C
+    F -- sí --> G[Crear sesión]
+    D -- no --> G
+    G --> H[Redirigir al panel]
+```
+
+```mermaid
+sequenceDiagram
+    accTitle: Flujo de checkout
+    participant C as Cliente
+    participant API
+    participant PG as Pasarela de pago
+    participant DB as Base de datos
+
+    C->>API: POST /pedidos
+    API->>DB: Insertar pedido (pendiente)
+    API->>PG: Cobrar tarjeta
+    alt Pago aprobado
+        PG-->>API: aprobado
+        API->>DB: Actualizar pedido (pagado)
+        API-->>C: 201 Pedido creado
+    else Rechazado
+        PG-->>API: rechazado
+        API-->>C: 402 Pago rechazado
+    end
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Mermaid**, considera una decisión técnica que debe explicarse de modo que el equipo la entienda antes de la implementación.
+
+**Tarea:** Elige el diagrama más pequeño, define participantes o entidades y representa también el camino de error.
+
+**Resultado verificable:** Renderiza el documento, revisa nombres y relaciones y confirma que el diagrama corresponde al flujo o modelo real.
+
+**Criterio de conclusión:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Usar una palabra reservada como id de nodo, como end, y que el diagrama no renderice.
+- Paréntesis y acentos en un rótulo sin comillas rompiendo el parser; usa A["Texto (detalle)"].
+- Id con espacio en vez de id corto y rótulo entre corchetes.
+- Un único diagrama con 80 nodos ilegible; divídelo por contexto y enlaza las vistas.
+- Asumir que toda plataforma lo renderiza; revisa la versión soportada por GitHub.
+- Dibujar una secuencia sin retorno de error, escondiendo el camino que más importa.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Diagrama como código: escribes texto y Mermaid renderiza SVG en el navegador, GitHub, GitLab y Obsidian.
+
+- `flowchart TD` crea un diagrama de flujo de arriba hacia abajo; `LR` va de izquierda a derecha.
+
+- Los nodos con `A[Texto]` son rectángulos, `B(Texto)` redondeados, `C{Decisión}` rombo y `D((Círculo))` círculo.
+
+- Flechas: `-->` con punta, `---` sin punta, `-.->` punteada y `==>` gruesa.
+
+- Rótulo en la flecha con `A -->|sí| B` y subgrafos con `subgraph`.
+
+```mermaid
+flowchart TD
+    A[Inicio] --> B{Logueado?}
+    B -->|sí| C[Dashboard]
+    B -->|no| D[Login]
+    D --> B
+    C --> E[Fin]
+```
+
+### Intermedio
+- `sequenceDiagram` modela llamadas entre servicios: `participant`, `->>` síncrono, `-->>` respuesta y `activate`/`deactivate`.
+
+- `classDiagram` muestra clases, atributos, métodos y relaciones como herencia `--|>` y composición `*--`.
+
+- `erDiagram` documenta tablas y cardinalidad, por ejemplo `CLIENTE ||--o{ PEDIDO : hace`.
+
+- `stateDiagram-v2` describe máquinas de estado con transiciones rotuladas por eventos.
+
+- Temas y estilo: directiva `%%{init: ...}%%`, `classDef` y `class` para colorear nodos por tipo.
+
+```mermaid
+sequenceDiagram
+    participant U as Usuario
+    participant API
+    participant DB as Base de datos
+    U->>API: POST /login
+    activate API
+    API->>DB: buscar usuario
+    DB-->>API: registro
+    API-->>U: token JWT
+    deactivate API
+```
+
+### Avanzado
+- `gitGraph` documenta la estrategia de branches, `gantt` el cronograma y `journey` el recorrido del usuario.
+
+- `C4Context` y los diagramas de arquitectura comunican sistema, contenedores y componentes a los stakeholders.
+
+- Integración en docs-as-code: el CLI de Mermaid `mmdc` genera SVG/PNG en el CI y falla si la sintaxis se rompe.
+
+- Accesibilidad y mantenimiento: títulos con `accTitle`, ids estables y diagramas pequeños por contexto, no un monolito.
+
+- Interactividad: `click A href "url"` en renderizados que lo permiten, y `linkStyle` para destacar caminos críticos.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pendente
+    Pendente --> Pago: pago confirmado
+    Pendente --> Cancelado: timeout
+    Pago --> Enviado: separar stock
+    Enviado --> Entregue: confirmación
+    Entregue --> [*]
+    Cancelado --> [*]
+```
+
+## Checklist de producción y entrevista
+
+- [ ] Diagrama junto al código o doc que explica, en el mismo PR
+- [ ] Rótulos en español claro e ids cortos sin espacio
+- [ ] Camino de error y condiciones representados, no solo el feliz
+- [ ] accTitle/accDescr en los diagramas importantes
+- [ ] Renderizado revisado en GitHub antes del merge
+- [ ] Un diagrama por pregunta: flujo, secuencia o datos

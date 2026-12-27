@@ -1,0 +1,133 @@
+---
+title: "Next.js App Router"
+slug: "next-app-router"
+locale: "es"
+category: "Frontend"
+level: "Intermedio"
+description: "Rutas, layouts, componentes de servidor, navegación y mutaciones en el App Router de Next.js."
+tags: [nextjs, app-router, react, server-components]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+El App Router es el sistema de rutas de Next.js basado en el directorio `app/`. Combina layouts anidados, React Server Components, streaming, handlers y convenciones de archivo. Está indicado para proyectos que adoptan el modelo actual de Next.js; conoce la versión y la configuración de caché del proyecto antes de copiar patrones de otra versión.
+
+## Conceptos que pide el mercado
+
+- **`page.tsx`**: define la UI pública de una ruta.
+- **`layout.tsx`**: envuelve las páginas hijas y preserva el estado durante la navegación entre segmentos.
+- **`loading.tsx` y `error.tsx`**: proporcionan fallback y frontera de error para el segmento.
+- **`not-found.tsx`**: define la interfaz para un recurso o ruta no encontrada.
+- **Segmentos dinámicos**: `[id]` corresponde a un parámetro; `[...slug]` captura segmentos múltiples.
+- **Route Groups**: `(grupo)` organizan la estructura sin entrar en la URL.
+- **Private folders**: `_pasta` marca una implementación no enrutable, según la convención de la versión.
+- **Server Components**: por defecto; acceden a recursos del servidor y no envían el código del componente al navegador.
+- **`'use client'`**: crea una frontera cliente para eventos y hooks; las props deben ser serializables.
+- **Server Actions**: funciones asíncronas marcadas `'use server'` para mutaciones; aun así exigen validación y autorización.
+- **Route Handlers**: `route.ts` expone handlers HTTP como `GET` y `POST`.
+- **Metadata**: exporta `metadata` o `generateMetadata` para el título y la información de SEO.
+- **Navegación**: usa `Link` para la navegación interna y `redirect`/`notFound` en los flujos del servidor.
+- **Caché y revalidación**: configúralos según el comportamiento necesario y la versión; no dependas de defaults presumidos.
+
+## Sintaxis y comandos esenciales
+
+| Item | Qué hace |
+| --- | --- |
+| `app/page.tsx` | Página de la ruta raíz |
+| `app/produtos/[id]/page.tsx` | Página con segmento dinámico |
+| `app/(loja)/carrinho/page.tsx` | Grupo de rutas sin segmento en la URL |
+| `app/api/health/route.ts` | Route Handler en la ruta `/api/health` |
+| `export const metadata = { title: "..." }` | Define metadata estática |
+| `import Link from "next/link"` | Crea navegación interna optimizada |
+| `revalidatePath("/produtos")` | Solicita la revalidación de una ruta en flujos soportados |
+
+## Ejemplos
+
+Página de servidor con parámetro, not-found y metadata:
+
+```tsx
+import { notFound } from "next/navigation";
+
+type Props = { params: Promise<{ id: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  const { id } = await params;
+  return { title: `Producto ${id}` };
+}
+
+export default async function ProductPage({ params }: Props) {
+  const { id } = await params;
+  const product = await getProduct(id);
+  if (!product) notFound();
+
+  return <main><h1>{product.name}</h1><p>{product.description}</p></main>;
+}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Next.js App Router**, considera una pantalla que necesita implementar el comportamiento con estado de carga, éxito, vacío y error.
+
+**Tarea:** Define el estado inicial, la interacción del usuario y la actualización de la interfaz con datos reales o mocks controlados.
+
+**Resultado verificable:** Prueba el camino feliz, una entrada vacía y una falla; confirma el teclado, la responsividad y la ausencia de avisos en la consola.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Poner `'use client'` en la parte superior de `layout.tsx` sin necesidad y convertir todo el árbol en client boundary.
+- Suponer que todo `page.tsx` es dinámico o estático sin considerar fetch, configuración y versión.
+- Intentar importar un Server Component dentro de un Client Component como si ambos se ejecutaran en el navegador.
+- Usar una Server Action sin validar identidad, autorización y datos recibidos.
+- Confundir Route Handler con página: uno responde el protocolo HTTP, el otro renderiza UI.
+- Hacer una llamada de API interna de la propia app desde un Server Component sin necesidad; reutiliza la función en el servidor.
+- Usar un query param o estado cliente para datos que deberían ser parte de la ruta o de la fuente de verdad.
+
+## De lo básico a lo avanzado
+
+### Básico
+
+- Mapea las carpetas de `app/` a segmentos de URL y reconoce los archivos especiales.
+- Implementa un layout compartido y páginas con Server Component por defecto.
+- Usa `Link` para la navegación y archivos `loading`, `error` y `not-found` donde tenga sentido.
+- Separa el código de acceso a datos del componente visual.
+```text
+app/
+  layout.tsx
+  page.tsx
+  produtos/
+    [id]/
+      page.tsx
+      loading.tsx
+```
+
+### Intermedio
+
+- Crea un Client Component pequeño para un formulario o interacción, pasando datos serializables.
+- Valida Server Action y Route Handler en el servidor, sin confiar en el estado de la UI.
+- Usa metadata por ruta y `generateMetadata` cuando dependa de un dato.
+- Define caché y revalidación por fuente de datos y verifica los resultados con build de producción.
+
+### Avanzado
+
+- Diseña streaming con Suspense alrededor de partes que cargan de forma independiente.
+- Usa layouts anidados para la persistencia de UI sin duplicar fetch innecesario.
+- Trata los errores por segmento y no expongas detalles internos en la respuesta.
+- Revisa las barreras de runtime, caching e invalidación tras mutaciones en flujos de escritura.
+
+## Checklist de producción y entrevista
+
+- [ ] La estructura de carpetas mapea las URL esperadas y no expone archivos internos
+- [ ] Los Server Components son el defecto; las fronteras cliente son estrechas
+- [ ] Las mutaciones y los endpoints validan y autorizan en el servidor
+- [ ] Los estados loading, error y not-found cubren los flujos relevantes
+- [ ] Caché, metadata e invalidación fueron probados en la versión usada
+
+## Referencias oficiales
+
+- [Next.js App Router](https://nextjs.org/docs/app)
+- [Next.js: file conventions](https://nextjs.org/docs/app/api-reference/file-conventions)
+- [Next.js: Server and Client Components](https://nextjs.org/docs/app/building-your-application/rendering/server-components)

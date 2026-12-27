@@ -1,0 +1,210 @@
+---
+title: "Gin"
+slug: "gin"
+locale: "en"
+category: "Go Frameworks"
+level: "Intermediate"
+description: "Fast Go web framework with routing, middleware, binding, and validation via tags."
+tags: [gin, go, api]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+Gin is the most popular Go web framework, built on `net/http` with its own very fast router, chained middleware, and JSON binding with tag-based validation. It is a great choice for REST APIs when the team wants productivity without leaving the standard handler ecosystem. It is not needed for minimal services that `net/http` with the Go 1.22 router already handles, nor when you want zero external dependencies.
+
+## Concepts the market asks for
+- **Engine and modes**: `gin.Default()` already brings Logger and Recovery; `gin.New()` starts clean. `gin.SetMode(gin.ReleaseMode)` in production.
+
+- **`*gin.Context` context**: holds request, response, parameters, and per-request values; it must not be used outside the handler without `Copy()`.
+
+- **Routes and groups**: `GET`, `POST`, `:id` parameters, `*caminho` wildcard, and `Group("/api/v1")` with per-group middleware.
+
+- **Binding and validation**: `ShouldBindJSON`, `ShouldBindQuery`, and `ShouldBindUri` with `binding:"required,email"` tags from go-playground/validator.
+
+- **JSON responses**: `c.JSON(status, objeto)`, `c.AbortWithStatusJSON` to stop the chain while already responding with an error.
+
+- **Middleware**: `gin.HandlerFunc` functions that call `c.Next()` to continue or `c.Abort()` to block, ideal for auth, logging, and CORS.
+
+- **Errors**: collect with `c.Error(err)` and standardize the response in middleware, instead of leaking internal errors in the body.
+
+- **Trusted proxies**: `SetTrustedProxies` controls when `c.ClientIP()` trusts `X-Forwarded-For`, relevant behind a load balancer.
+
+- **Tests with httptest**: build the engine in test mode and fire requests without starting a real port.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `go get github.com/gin-gonic/gin` | Installs the framework in the module |
+| `r := gin.Default()` | Engine with Logger and Recovery |
+| `r.GET("/usuarios/:id", handler)` | Route with a path parameter |
+| `c.Param("id")` | Reads a path parameter as a string |
+| `c.Query("pagina")` | Reads the query string |
+| `c.ShouldBindJSON(&dto)` | Binds the JSON body and validates the tags |
+| `c.JSON(http.StatusOK, gin.H{"ok": true})` | Responds with JSON and a status |
+| `r.Run(":8080")` | Starts the HTTP server on the port |
+
+## Examples
+API with a group, validated binding, and standardized errors:
+```go
+package main
+
+import (
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+)
+
+type CriarUsuario struct {
+	Nome  string `json:"nome" binding:"required,min=2"`
+	Email string `json:"email" binding:"required,email"`
+	Idade int    `json:"idade" binding:"gte=0,lte=130"`
+}
+
+func main() {
+	gin.SetMode(gin.ReleaseMode)
+	r := gin.Default()
+
+	api := r.Group("/api/v1")
+	api.POST("/usuarios", func(c *gin.Context) {
+		var dto CriarUsuario
+		if err := c.ShouldBindJSON(&dto); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"erro": err.Error()})
+			return
+		}
+		c.JSON(http.StatusCreated, gin.H{"nome": dto.Nome, "email": dto.Email})
+	})
+
+	api.GET("/usuarios/:id", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"id": c.Param("id")})
+	})
+
+	_ = r.Run(":8080")
+}
+```
+
+Simple token authentication middleware:
+```go
+package main
+
+import (
+	"net/http"
+	"strings"
+
+	"github.com/gin-gonic/gin"
+)
+
+func Auth() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		token := strings.TrimPrefix(c.GetHeader("Authorization"), "Bearer ")
+		if token == "" {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"erro": "missing token"})
+			return
+		}
+		c.Set("token", token)
+		c.Next()
+	}
+}
+```
+
+## Complete real-world example
+
+**Scenario:** In **Gin**, consider a Go route that needs to validate input and respond consistently.
+
+**Task:** Define the handler, HTTP status, input and output JSON, timeout, and injectable dependencies.
+
+**Verifiable result:** Run route tests with success, an invalid payload, and an unavailable dependency; confirm race and vet when applicable.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+- Using `c.BindJSON` instead of `ShouldBindJSON`: the first already responds 400 and aborts, taking away your control of the error.
+- Storing the `*gin.Context` and using it in a goroutine after the handler returned; use `c.Copy()` or extract the data beforehand.
+- Forgetting `c.Abort()` in the auth middleware and letting the handler run even without a token.
+- Not configuring trusted proxies and accepting a forged `X-Forwarded-For` in rate limiting and auditing.
+- Validating only with tags and forgetting business rules, such as an already-registered email, which needs a lookup and a 409 response.
+- Running in debug mode in production, with verbose logs and warnings in the console.
+
+## From basics to advanced
+
+### Basic
+- Gin is a web framework in Go, fast and with a radix-tree-based router.
+
+- `gin.Default()` already includes logger and recovery; `gin.New()` creates one without middleware.
+
+- A handler receives `*gin.Context`; `c.JSON(200, ...)` responds with JSON.
+
+- `c.Param('id')` reads a parameter, `c.Query('q')` reads the query, and `c.ShouldBindJSON` reads the body.
+
+- `gin.H` is a shortcut for a response map.
+
+```go
+package main
+import "github.com/gin-gonic/gin"
+func main() {
+    r := gin.Default()
+    r.GET("/usuarios/:id", func(c *gin.Context) {
+        c.JSON(200, gin.H{"id": c.Param("id"), "q": c.DefaultQuery("q", "resumo")})
+    })
+    r.Run(":8080")
+}
+```
+
+### Intermediate
+- `r.Group('/api')` groups routes; group middleware runs before the handlers.
+
+- Structs with `json` and `binding` tags validate input, e.g. `binding:"required,email"`.
+
+- `c.Set` and `c.Get` share values between middleware and handler.
+
+- `c.AbortWithStatusJSON(401, ...)` stops the chain on authentication failure.
+
+- Serve static files with `r.Static`, templates with `LoadHTMLGlob`, and uploads with `c.FormFile`.
+
+```go
+type Criar struct {
+    Nome  string `json:"nome" binding:"required,min=2"`
+    Email string `json:"email" binding:"required,email"`
+}
+func criar(c *gin.Context) {
+    var in Criar
+    if err := c.ShouldBindJSON(&in); err != nil {
+        c.JSON(400, gin.H{"erro": err.Error()})
+        return
+    }
+    c.JSON(201, in)
+}
+```
+
+### Advanced
+- Your own JWT middleware or `gin-jwt`, with claims in `c.Set('userID', ...)` and role checking.
+
+- Context with timeout for database and external HTTP using `c.Request.Context()`.
+
+- Tests with `httptest.NewRecorder` and `gin.CreateTestContext`, without starting a port.
+
+- `gin.SetMode(gin.ReleaseMode)` in production and an `http.Server` for graceful shutdown.
+
+- Observability: request-id middleware, structured logs, and Prometheus metrics.
+
+```go
+import ("net/http"; "net/http/httptest"; "testing")
+func TestHealth(t *testing.T) {
+    gin.SetMode(gin.TestMode)
+    r := gin.New()
+    r.GET("/health", func(c *gin.Context) { c.JSON(200, gin.H{"ok": true}) })
+    w := httptest.NewRecorder()
+    req, _ := http.NewRequest("GET", "/health", nil)
+    r.ServeHTTP(w, req)
+    if w.Code != 200 { t.Fatalf("expected 200, got %d", w.Code) }
+}
+```
+
+## Production and interview checklist
+- [ ] `gin.ReleaseMode` and trusted proxies configured according to the infrastructure
+- [ ] Input DTOs separate from the database model, with validation tags
+- [ ] Recovery middleware, structured logging, and request ID installed
+- [ ] Internal errors logged and external response generic, with no stack trace
+- [ ] Timeout on the `http.Server` instead of relying only on the default `r.Run`
+- [ ] Handler tests with `httptest` covering success, 400, and 401
+- [ ] I can compare Gin with plain `net/http` and explain where binding validates

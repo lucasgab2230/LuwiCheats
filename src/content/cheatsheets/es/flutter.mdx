@@ -1,0 +1,188 @@
+---
+title: "Flutter"
+slug: "flutter"
+locale: "es"
+category: "Móvil y BaaS"
+level: "Intermedio"
+description: "Widgets, estado, Riverpod/Bloc y navegación para apps multiplataforma con Dart."
+tags: [flutter, dart, mobile, riverpod]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+Flutter compila un único código Dart para Android, iOS, web y escritorio dibujando su propia UI con widgets, lo que da consistencia visual y hot reload rápido. Es fuerte para un MVP y un producto móvil con un equipo pequeño y diseño personalizado. No lo uses cuando la app exige un SDK nativo muy específico, un tamaño mínimo crítico o una integración profunda con la accesibilidad/apariencia nativa sin esfuerzo extra; en esos casos Kotlin/Swift puede compensar.
+
+## Conceptos que pide el mercado
+- **Widget inmutable**: Todo es un widget; StatelessWidget describe la UI a partir de parámetros y StatefulWidget guarda un State mutable con setState.
+- **Árbol y BuildContext**: El element tree reconcilia widgets; context localiza ancestros como Theme, MediaQuery y Provider, y no debe usarse después de dispose/await sin mounted.
+- **Constraints**: El padre pasa constraints, el hijo elige el tamaño, el padre lo posiciona; Expanded/Flexible solo funcionan dentro de Row/Column/ScrollView con eje limitado.
+- **Riverpod**: Los providers declaran dependencias fuera del árbol, con ref.watch para reaccionar, ref.read para acciones y ref.listen para efectos secundarios.
+- **Bloc/Cubit**: Entran eventos, salen estados inmutables vía stream; Cubit simplifica con métodos, Bloc explicita los eventos y facilita la auditoría.
+- **Navegación**: Navigator 1.0 usa una pila imperativa; go_router usa rutas declarativas, deep link, redirect de auth y ShellRoute para la navegación inferior.
+- **Async en la UI**: FutureBuilder/StreamBuilder exponen waiting/error/data; en producción prefiere el estado en el controller para probar y evitar refetch en el rebuild.
+- **Keys e identidad**: ValueKey preserva el estado en listas reordenables; sin key Flutter reutiliza el elemento por posición y mezcla el estado.
+- **Rendimiento**: const, ListView.builder, RepaintBoundary y evitar reconstruir toda la pantalla; haz profiling con DevTools, nunca juzgues por debug.
+- **Platform channels**: MethodChannel/EventChannel llaman a Kotlin/Swift; los plugins encapsulan eso, pero la versión y el permiso nativo siguen siendo tu responsabilidad.
+
+## Sintaxis y comandos esenciales
+| Item | Qué hace |
+| --- | --- |
+| `StatelessWidget / StatefulWidget` | UI sin estado propio / con State y ciclo initState-dispose |
+| `setState(() {})` | Marca dirty y programa el rebuild de ese State |
+| `ref.watch(provider)` | Se suscribe al provider y reconstruye cuando cambia |
+| `ref.read(provider.notifier)` | Lee sin suscribirse, ideal en onPressed |
+| `context.go('/home')` | Reemplaza la pila por la ruta en go_router |
+| `context.push('/detalhe/1')` | Apila una ruta manteniendo el volver |
+| `ListView.builder(itemBuilder:)` | Construye elementos bajo demanda para listas largas |
+| `flutter analyze / flutter test` | Análisis estático / pruebas unitarias y de widget |
+
+## Ejemplos
+Riverpod: provider asíncrono consumido con when, separando loading y error.
+
+```dart
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final tarefasProvider = FutureProvider<List<String>>((ref) async {
+  await Future<void>.delayed(const Duration(milliseconds: 300));
+  return ['Estudiar Dart', 'Publicar app'];
+});
+
+class TarefasPage extends ConsumerWidget {
+  const TarefasPage({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tarefas = ref.watch(tarefasProvider);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Tareas')),
+      body: tarefas.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(child: Text('Error: $e')),
+        data: (itens) => ListView.builder(
+          itemCount: itens.length,
+          itemBuilder: (_, i) => ListTile(title: Text(itens[i])),
+        ),
+      ),
+    );
+  }
+}
+```
+
+go_router con redirect de autenticación y parámetro de ruta.
+
+```dart
+import 'package:go_router/go_router.dart';
+
+final router = GoRouter(
+  initialLocation: '/',
+  redirect: (context, state) {
+    final logado = authState.logado; // tu fuente de verdad
+    final indoParaLogin = state.matchedLocation == '/login';
+    if (!logado && !indoParaLogin) return '/login';
+    if (logado && indoParaLogin) return '/';
+    return null;
+  },
+  routes: [
+    GoRoute(path: '/', builder: (_, __) => const HomePage()),
+    GoRoute(path: '/login', builder: (_, __) => const LoginPage()),
+    GoRoute(
+      path: '/produto/:id',
+      builder: (_, state) => ProdutoPage(id: state.pathParameters['id']!),
+    ),
+  ],
+);
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Flutter**, considera un flujo móvil que necesita funcionar con red inestable y estado vacío o autenticado.
+
+**Tarea:** Separa UI, datos remotos y caché local; trata loading, retry, sesión y ausencia de conexión.
+
+**Resultado verificable:** Prueba el login, el éxito offline o de red y el fallo del servicio; comprueba los datos locales, la fuga de sesión y la navegación.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Llamar a setState o usar context después de await sin comprobar mounted, generando un error de widget desmontado.
+- Poner Expanded dentro de Column dentro de SingleChildScrollView sin altura definida: unbounded height.
+- Usar ref.watch dentro de onPressed o ref.read en build, rompiendo la reactividad o reconstruyendo sin necesidad.
+- Hacer fetch en build/FutureBuilder creando un Future nuevo en cada rebuild y un bucle de peticiones.
+- Ignorar el dispose de TextEditingController, AnimationController y subscriptions, filtrando memoria.
+- Probar solo en el emulador de Android y descubrir tarde el permiso, la safe area y la fuente en iOS.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Flutter usa Dart y todo es un widget: `MaterialApp`, `Scaffold`, `Text`, `Column`, `Row`.
+- `StatelessWidget` no tiene estado propio; `build` describe la interfaz a partir de las entradas.
+- `StatefulWidget` con `setState` reconstruye la pantalla cuando cambia un valor local.
+- `runApp(const MeuApp())` es el punto de entrada en `main`.
+- El layout con `Padding`, `SizedBox`, `Expanded` y `ListView` cubre la mayoría de las pantallas.
+```dart
+import 'package:flutter/material.dart';
+void main() => runApp(const MeuApp());
+class MeuApp extends StatelessWidget {
+  const MeuApp({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      home: Scaffold(
+        appBar: AppBar(title: const Text('Hola')),
+        body: const Center(child: Text('Primera pantalla')),
+      ),
+    );
+  }
+}
+```
+
+### Intermedio
+- Navegación con `Navigator.push` y `MaterialPageRoute`, o rutas con nombre y `go_router`.
+- Formularios con `Form`, `TextFormField` y `validator` devolviendo un mensaje o `null`.
+- HTTP con el paquete `http`: `FutureBuilder` trata los estados de espera, error y datos.
+- Los modelos Dart con `fromJson` tipan las respuestas de la API en vez de mapas sueltos.
+- Estado compartido con `Provider`, `Riverpod` o `Bloc`, según el tamaño de la app.
+```dart
+class Contador extends StatefulWidget {
+  const Contador({super.key});
+  @override
+  State<Contador> createState() => _ContadorState();
+}
+class _ContadorState extends State<Contador> {
+  int valor = 0;
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: Center(child: Text('$valor')),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () => setState(() => valor++),
+          child: const Icon(Icons.add),
+        ),
+      );
+}
+```
+
+### Avanzado
+- Arquitectura en capas: pantalla, controller o bloc, repository y fuente de datos.
+- `const` donde sea posible y listas con `ListView.builder` evitan rebuild y asignación innecesarios.
+- Persistencia local con `shared_preferences` para lo simple y `drift` o `sqflite` para lo relacional.
+- Pruebas de widget con `testWidgets`, `WidgetTester` y `pumpWidget`; golden tests para lo visual.
+- Build de release con ofuscación, flavors por entorno y CI generando APK, AAB e IPA.
+```dart
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/material.dart';
+void main() {
+  testWidgets('muestra texto', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: Text('Hola')));
+    expect(find.text('Hola'), findsOneWidget);
+  });
+}
+```
+
+## Checklist de producción y entrevista
+- [ ] flutter analyze sin warnings y pruebas de widget para flujos críticos
+- [ ] Estados de loading, vacío, error y offline tratados en toda pantalla remota
+- [ ] Deep link y redirect de login probados con la app cerrada y abierta
+- [ ] Build release probado en un dispositivo débil, no solo debug
+- [ ] Permisos pedidos en el contexto de uso y denegados sin bloquear la app
+- [ ] Versiones de Flutter, Dart y plugins fijadas y changelog revisado en la actualización

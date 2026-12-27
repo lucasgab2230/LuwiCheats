@@ -1,0 +1,209 @@
+---
+title: "C"
+slug: "c"
+locale: "es"
+category: "Lenguajes y sistemas"
+level: "Intermedio"
+description: "Lenguaje de sistemas con punteros, memoria manual y control total del hardware."
+tags: [c, punteros, memoria, sistemas]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+C es el lenguaje de los sistemas operativos, los sistemas embebidos, los drivers y las bibliotecas que otros lenguajes llaman por debajo. Da control total de la memoria y del layout, sin recolector de basura ni red de seguridad. No lo uses para una aplicación de negocio común si un lenguaje gestionado lo resuelve, porque cada error de memoria se convierte en una falla de seguridad. En una entrevista, esperan punteros, stack vs heap, strings y comportamiento indefinido en la punta de la lengua.
+
+## Conceptos que pide el mercado
+
+- **Punteros**: Variable que guarda una dirección; `*` desreferencia, `&` obtiene la dirección y la aritmética avanza por elementos.
+- **Stack vs heap**: La variable local vive en la stack y muere al salir de la función; malloc asigna en la heap hasta el free.
+- **Arrays y decay**: El array decae a un puntero al primer elemento al pasarlo a una función, perdiendo el tamaño.
+- **Strings**: Secuencia de char terminada en un byte cero; sin él, printf y strlen leen más allá del buffer.
+- **Struct y padding**: El compilador inserta espacios por alineación; el orden de los campos cambia el sizeof de la struct.
+- **malloc, calloc, realloc**: Asignan memoria no inicializada, puesta a cero o redimensionada; comprueba siempre el NULL devuelto.
+- **Comportamiento indefinido**: Use-after-free, overflow con signo y acceso fuera del array pueden hacer cualquier cosa.
+- **Header y linkage**: .h declara, .c define; static limita al archivo y extern comparte entre unidades.
+- **const y restrict**: const promete no modificar a través del puntero; restrict promete que no hay aliasing.
+- **Puntero a función**: Permite callbacks y tablas de operaciones, base de qsort y del polimorfismo manual.
+- **FILE y errno**: fopen, fread y fclose con comprobación; errno explica la falla de la llamada al sistema.
+- **Sanitizers**: AddressSanitizer y UndefinedBehaviorSanitizer encuentran errores de memoria en las pruebas.
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| `gcc -std=c17 -Wall -Wextra -g main.c -o app` | Compila con los avisos activados y símbolos de depuración. |
+| `int *p = &x; *p = 10;` | Obtiene la dirección de x y escribe 10 a través del puntero. |
+| `malloc(n * sizeof *p)` | Asigna n elementos usando el tipo del propio puntero. |
+| `snprintf(buf, sizeof buf, "%s", texto)` | Formatea respetando el tamaño del buffer. |
+| `sizeof arr / sizeof arr[0]` | Cantidad de elementos, solo donde arr sigue siendo un array de verdad. |
+| `fopen(caminho, "rb")` | Abre un archivo binario; comprueba NULL antes de usarlo. |
+| `free(p); p = NULL;` | Libera y anula para no reutilizar un puntero colgante. |
+| `gcc -fsanitize=address,undefined main.c` | Compila con sanitizers para cazar errores en las pruebas. |
+
+## Ejemplos
+
+**Vector dinámico con realloc seguro**
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    size_t cap = 4, len = 0;
+    int *v = malloc(cap * sizeof *v);
+    if (!v) return 1;
+
+    for (int i = 0; i < 10; i++) {
+        if (len == cap) {
+            cap *= 2;
+            int *tmp = realloc(v, cap * sizeof *tmp);
+            if (!tmp) { free(v); return 1; }
+            v = tmp; // solo sobrescribe después de confirmar el éxito
+        }
+        v[len++] = i * i;
+    }
+
+    for (size_t i = 0; i < len; i++) printf("%d ", v[i]);
+    printf("\n");
+    free(v);
+    return 0;
+}
+```
+
+**Struct con qsort y puntero a función**
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct {
+    char nome[32];
+    int nota;
+} Aluno;
+
+static int por_nota(const void *a, const void *b) {
+    const Aluno *x = a, *y = b;
+    return (y->nota > x->nota) - (y->nota < x->nota);
+}
+
+int main(void) {
+    Aluno turma[] = {{"Ana", 9}, {"Bia", 10}, {"Caio", 7}};
+    size_t n = sizeof turma / sizeof turma[0];
+    qsort(turma, n, sizeof *turma, por_nota);
+    for (size_t i = 0; i < n; i++)
+        printf("%s %d\n", turma[i].nome, turma[i].nota);
+    return 0;
+}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **C**, considera un problema que debe resolverse con tipos claros y comportamiento predecible.
+
+**Tarea:** Implementa el programa más pequeño que reciba una entrada conocida, produzca una salida observable y trate el caso inválido.
+
+**Resultado verificable:** Compila o ejecuta con el caso normal y un caso límite; comprueba la memoria, los tipos, los errores y la salida esperada.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Usar strcpy, strcat o gets sin límite y desbordar el buffer de destino.
+- Asignar realloc directamente al mismo puntero y perder el bloque original si falla.
+- Devolver la dirección de una variable local y usar un puntero a una stack ya deshecha.
+- Olvidar el byte terminador al montar una string manualmente carácter a carácter.
+- Comparar int con size_t y que el negativo se convierta en un número gigante en la conversión.
+- Hacer free dos veces o usar la memoria después del free en un camino de error.
+- Confiar en que malloc puso la memoria a cero; quien la pone a cero es calloc.
+
+## De lo básico a lo avanzado
+
+### Básico
+
+- Todo programa empieza en `main`, y cada instrucción termina con punto y coma
+- Tipos primitivos: `int`, `char`, `float`, `double` y el modificador `unsigned`
+- `printf` y `scanf` de la biblioteca `stdio.h` hacen la entrada y salida formateada
+- Condicionales con `if`/`else`, bucles con `for`, `while` y `do while`
+- Los vectores tienen tamaño fijo e índices que empiezan en cero, sin verificación de límites
+
+```c
+#include <stdio.h>
+
+int main(void) {
+    int notas[] = {7, 8, 9, 10};
+    int soma = 0;
+    for (int i = 0; i < 4; i++) {
+        soma += notas[i];
+    }
+    printf("Promedio: %.1f\n", soma / 4.0);
+    return 0;
+}
+```
+
+### Intermedio
+
+- Los punteros guardan direcciones: `&` obtiene la dirección y `*` accede al valor apuntado
+- Las strings son vectores de `char` terminados en `\0`, manipuladas con `string.h`
+- `struct` agrupa campos de tipos diferentes y `typedef` crea alias de tipo
+- Memoria dinámica con `malloc`, `calloc`, `realloc` y liberación obligatoria con `free`
+- Archivos con `fopen`, `fprintf`, `fgets` y `fclose`, comprobando siempre el retorno `NULL`
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct {
+    char nome[50];
+    int idade;
+} Pessoa;
+
+int main(void) {
+    Pessoa *p = malloc(sizeof(Pessoa));
+    if (p == NULL) return 1;
+    strcpy(p->nome, "Ana");
+    p->idade = 30;
+    printf("%s tiene %d años\n", p->nome, p->idade);
+    free(p);
+    return 0;
+}
+```
+
+### Avanzado
+
+- Los punteros a función permiten callbacks, como el comparador de `qsort`
+- Preprocesador: `#define`, macros con parámetros y compilación condicional con `#ifdef`
+- Punteros dobles y matrices dinámicas para estructuras como listas enlazadas y árboles
+- `const`, `static`, `extern` y `volatile` controlan la inmutabilidad, el alcance y la visibilidad
+- Depuración y seguridad con Valgrind, AddressSanitizer y cuidado con el buffer overflow
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int comparar(const void *a, const void *b) {
+    return (*(int *)a) - (*(int *)b);
+}
+
+int main(void) {
+    int v[] = {5, 2, 9, 1, 7};
+    qsort(v, 5, sizeof(int), comparar);
+    for (int i = 0; i < 5; i++) printf("%d ", v[i]);
+    printf("\n");
+    return 0;
+}
+```
+
+## Checklist de producción y entrevista
+
+- [ ] Compilar con -Wall -Wextra -Werror y tratar cada aviso
+- [ ] Comprobar el retorno de malloc, fopen y toda llamada que pueda fallar
+- [ ] Definir el dueño de cada asignación y quién llama al free correspondiente
+- [ ] Preferir snprintf, strncpy con terminador y funciones con tamaño
+- [ ] Ejecutar pruebas con AddressSanitizer y UndefinedBehaviorSanitizer
+- [ ] Usar valgrind para cazar fugas en caminos de error
+- [ ] Proteger el header con include guard o pragma once
+- [ ] Documentar en el header si la función asume la propiedad del puntero recibido

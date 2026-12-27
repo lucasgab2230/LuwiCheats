@@ -1,0 +1,180 @@
+---
+title: "Programming Logic"
+slug: "logica-de-programacao"
+locale: "en"
+category: "Fundamentals"
+level: "Beginner"
+description: "Variables, operators, decisions, loops, functions, and abstraction for solving problems before the language."
+tags: [logica, pseudocodigo, variaveis, estruturas-de-controle]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+Programming logic is the process of turning an input into a correct output through data and ordered instructions. Use it before implementing any algorithm: describe the state, the decisions, and the end of the loop in pseudocode or a diagram. Do not confuse language syntax with reasoning; good logic can be written in JavaScript, Python, Java, or any other language.
+
+## Concepts the market asks for
+
+- **Variable and state**: a variable is a name for a value; state is the set of relevant values at a given moment. Name by intent and unit, such as `idadeEmAnos` or `saldoCentavos`.
+- **Types**: integer, real, text, boolean, and collection represent different forms of data; type errors can cause wrong calculations or production failures.
+- **Operators**: arithmetic operators calculate, relational ones compare, and logical ones combine conditions; `&&`, `||`, and `!` represent conjunction, disjunction, and negation.
+- **Precedence**: operations follow their own rules; use parentheses to make intent explicit, for example `(idade >= 18 && possuiDocumento)`.
+- **Conditional structures**: `if/else` chooses a path, while `switch` is useful for several known discrete values.
+- **Looping**: `for` iterates over a known quantity or collection; `while` repeats while a condition remains true.
+- **Invariants and termination**: every loop must change the state until the condition becomes false, avoiding an infinite loop.
+- **Function**: receives parameters, performs one responsibility, and returns a value or produces an effect; input and output must be clear.
+- **Scope**: where a name exists; local variables avoid state leakage and collisions.
+- **Input, processing, and output**: recommended method for analyzing problems: validate the input, apply the rules, and produce the expected result.
+- **Abstraction and decomposition**: split the problem into smaller parts with clear names and contracts.
+- **Execution tracing**: following line by line, with variable values, reveals state and flow errors.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| `valor = expressão` | Calculates and stores a new value in a variable |
+| `+ - * / %` | Adds, subtracts, multiplies, divides, and gets the remainder |
+| `== != < <= > >=` | Compares values or produces a boolean expression |
+| `&&` / `||` / `!` | Combines conditions; rules vary by language |
+| `if (condicao) { } else { }` | Runs different paths depending on a condition |
+| `for (i = inicio; i < fim; i++)` | Iterates over a defined range |
+| `while (condicao) { }` | Repeats while the condition is true |
+| `break` | Immediately ends the current loop |
+| `continue` | Skips to the next iteration |
+| `function nome(parametros) { return resultado }` | Encapsulates a reusable operation |
+
+## Examples
+
+Decision flow with validation up front:
+
+```javascript
+function podeAcessar(usuario) {
+  if (!usuario) return false;
+  if (usuario.bloqueado) return false;
+  if (!usuario.verificado) return false;
+  return usuario.idade >= 18;
+}
+
+console.log(podeAcessar({ idade: 20, verificado: true, bloqueado: false }));
+```
+
+Counting and accumulation:
+
+```javascript
+function somarPares(numeros) {
+  let soma = 0;
+
+  for (const numero of numeros) {
+    if (numero % 2 !== 0) continue;
+    soma += numero;
+  }
+
+  return soma;
+}
+
+console.log(somarPares([1, 2, 3, 4, 6])); // 12
+```
+
+Language-independent pseudocode:
+
+```text
+input: list notas
+somatorio <- 0
+quantidade <- tamanho(notas)
+
+if quantidade == 0:
+  return error "empty list"
+
+for each nota in notas:
+  somatorio <- somatorio + nota
+
+media <- somatorio / quantidade
+return media
+```
+
+## Complete real-world example
+
+**Scenario:** In **Programming Logic**, consider a problem that needs to be solved with a clear logical sequence and a provable result.
+
+**Task:** List input, output, preconditions, steps, and special cases before choosing an implementation.
+
+**Verifiable result:** Test minimal, typical, and boundary inputs; check complexity and explain why the output is correct.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+
+- Confusing assignment (`=`) with comparison (`==` or `===`) and changing a variable inside the condition.
+- Forgetting the increment or decrement in a `while`, creating an infinite loop.
+- Using an index past the end of the collection or starting at `1` in a language that indexes from `0`.
+- Negating a compound expression without parentheses and inverting the rule unintentionally.
+- Returning the average of an empty list or dividing by zero without validating the case.
+- Mixing input, processing, and output in a single hard-to-test function.
+- Optimizing before first making sure the algorithm produces the correct result.
+
+## From basics to advanced
+
+### Basic
+
+- Identify input, processing, output, and special cases before writing code.
+- Use variables with clear names and initialize state before the first read.
+- Prefer linear decisions and use `else` only when it represents a real second path.
+- Loop with `for` when there is a defined range and with `while` when there is a condition.
+- Mentally test the smallest case, the common case, and the boundary case.
+
+```text
+1. Read number
+2. If number < 0: say "negative"
+3. Else, if number == 0: say "zero"
+4. Else: say "positive"
+```
+
+### Intermediate
+
+- Decompose problems into functions that have a single purpose.
+- Separate validation from business rules and data transformation.
+- Use truth tables for compound conditions and guard clauses for invalid cases.
+- Define explicit preconditions, postconditions, and error cases.
+- Compare solutions by readability, correctness, and cost before micro-optimizing.
+
+```javascript
+function ehMaioridadeValida(idade, possuiDocumento) {
+  return idade >= 18 && possuiDocumento === true;
+}
+
+// Guard clauses make invalid cases explicit.
+function registrarUsuario(usuario) {
+  if (!usuario) throw new Error("User is required");
+  if (typeof usuario.nome !== "string" || !usuario.nome.trim()) {
+    throw new Error("Name is required");
+  }
+  return { ...usuario, ativo: true };
+}
+```
+
+### Advanced
+
+- Model state with invariants: conditions that must remain true after each transformation.
+- Use recursion only with a base case and guaranteed progress toward it.
+- Distinguish side effects from pure functions and preserve a predictable data flow.
+- Formulate algorithms in pseudocode and prove termination and correctness before implementation.
+- Treat concurrency as shared state and define visibility and synchronization.
+
+```javascript
+// Progressive recursion: each call reduces n until it reaches the base case.
+function potencia(base, expoente) {
+  if (expoente === 0) return 1;
+  if (expoente < 0) throw new RangeError("exponent must be non-negative");
+  return base * potencia(base, expoente - 1);
+}
+```
+
+## Production and interview checklist
+
+- [ ] I understood input, output, constraints, and edge cases before programming
+- [ ] Every loop has a termination condition and a state update
+- [ ] Compound operators have parentheses where intent could be ambiguous
+- [ ] Functions have a single responsibility and explicit error cases
+- [ ] Collections are validated before accessing an index or computing an average
+- [ ] I can explain the solution in pseudocode and justify its decisions

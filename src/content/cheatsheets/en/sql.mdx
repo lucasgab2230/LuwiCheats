@@ -1,0 +1,160 @@
+---
+title: "SQL"
+slug: "sql"
+locale: "en"
+category: "Databases"
+level: "Beginner"
+description: "Relational queries with JOIN, aggregation, indexes, transactions, and plan reading."
+tags: [sql, join, databases, queries]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+SQL is the declarative language of relational databases: you state the result and the optimizer chooses the path. It works for consistent CRUD, reporting, and analysis with JOIN and aggregation. Do not use a loose query without an index/parameter in production, and do not force SQL for a highly variable document with no schema where another model simplifies things.
+
+## Concepts the market asks for
+- **SELECT and logical order**: FROM, JOIN, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT; a SELECT alias does not exist in WHERE.
+- **JOIN**: INNER keeps the intersection, LEFT keeps the left side with NULL, RIGHT/FULL vary; a wrong condition multiplies rows.
+- **GROUP BY and HAVING**: WHERE filters rows before grouping, HAVING filters groups after COUNT/SUM.
+- **NULL**: NULL is neither zero nor empty; compare with IS NULL and remember that NULL in NOT IN can zero out the result.
+- **Key and constraint**: PK identifies, FK guarantees the reference, UNIQUE/CHECK/NOT NULL protect data better than validation only in the app.
+- **Index**: A structure, usually a B-tree, speeds up search/sorting and charges for writes/space; selectivity matters.
+- **ACID transaction**: BEGIN, COMMIT, and ROLLBACK group changes; isolation defines anomalies such as dirty reads and phantoms.
+- **Subquery and CTE**: WITH names a readable step; a correlated subquery can repeat per row and get expensive.
+- **Window function**: ROW_NUMBER, RANK, and SUM OVER compute per window without collapsing rows like GROUP BY.
+- **Parameter**: A placeholder avoids SQL injection and helps plan reuse; concatenating user input is a security flaw.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `SELECT ... FROM ... WHERE ...` | Projects columns filtering rows |
+| `LEFT JOIN b ON b.a_id = a.id` | Keeps a even with no match in b |
+| `GROUP BY cliente_id HAVING COUNT(*) > 1` | Groups and filters groups |
+| `ORDER BY criado_em DESC LIMIT 20` | Sorts and paginates, ideally with an index |
+| `INSERT INTO t (a) VALUES (?)` | Inserts with a parameter |
+| `UPDATE t SET status = ? WHERE id = ?` | Updates a specific target |
+| `BEGIN; ... COMMIT;` | Atomic transaction |
+| `EXPLAIN SELECT ...` | Shows the estimated execution plan |
+
+## Examples
+JOIN with aggregation: total per customer including those who never ordered.
+
+```sql
+SELECT c.id, c.nome,
+       COUNT(p.id) AS qtd_pedidos,
+       COALESCE(SUM(p.total), 0) AS total_gasto
+FROM clientes c
+LEFT JOIN pedidos p
+  ON p.cliente_id = c.id
+ AND p.status = 'pago'
+GROUP BY c.id, c.nome
+HAVING COALESCE(SUM(p.total), 0) > 1000
+ORDER BY total_gasto DESC
+LIMIT 20;
+```
+
+CTE and window function: the most recent order from each customer.
+
+```sql
+WITH ordenados AS (
+  SELECT p.*,
+         ROW_NUMBER() OVER (
+           PARTITION BY p.cliente_id
+           ORDER BY p.criado_em DESC, p.id DESC
+         ) AS rn
+  FROM pedidos p
+)
+SELECT id, cliente_id, total, criado_em
+FROM ordenados
+WHERE rn = 1;
+```
+
+## Complete real-world example
+
+**Scenario:** In **SQL**, consider a query that needs to return correct data without blocking or improperly changing records.
+
+**Task:** Write the filter, confirm indexes, define a transaction when there is a write, and handle empty rows.
+
+**Verifiable result:** Compare the result with known data, run EXPLAIN when available, and run the migration or query in a temporary database.
+
+**Completion criterion:** the solution must be reproducible by another person, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+- Putting the right-table filter in WHERE and turning a LEFT JOIN into an INNER JOIN without noticing.
+- Using COUNT(*) after a LEFT JOIN and counting 1 for a customer with no orders instead of COUNT(p.id).
+- SELECT * in production bringing a heavy column and breaking the contract when the schema changes.
+- UPDATE/DELETE without WHERE or without a transaction on important data.
+- A function on the indexed column, such as DATE(criado_em) = today, preventing simple use of the index.
+- Concatenating user text into the query and opening up SQL injection.
+
+## From basics to advanced
+
+### Basic
+- **SELECT and WHERE**: select explicit columns and filter rows; avoid `SELECT *` in application code.
+- **Sorting and limit**: `ORDER BY`, `LIMIT`, and `OFFSET` for deterministic paginated listings.
+- **Types and keys**: `PRIMARY KEY`, `NOT NULL`, `UNIQUE`, and correct types such as `DECIMAL` for money.
+- **INSERT, UPDATE, and DELETE**: always check the `WHERE` before changing or deleting data.
+- **NULL**: comparisons use `IS NULL` and `IS NOT NULL`, not ordinary equality.
+```sql
+CREATE TABLE produtos (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  nome VARCHAR(120) NOT NULL,
+  preco DECIMAL(10,2) NOT NULL CHECK (preco >= 0),
+  ativo BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+INSERT INTO produtos (nome, preco) VALUES ('Teclado', 199.90);
+
+SELECT id, nome, preco
+FROM produtos
+WHERE ativo = TRUE AND preco < 300
+ORDER BY preco ASC
+LIMIT 20;
+```
+
+### Intermediate
+- **JOINs**: `INNER JOIN` for matches, `LEFT JOIN` to keep records with no relation.
+- **Aggregation**: `GROUP BY`, `HAVING`, `COUNT`, `SUM`, and `AVG` for reports.
+- **Subqueries and CTEs**: `WITH` organizes long queries into readable, reusable steps.
+- **Indexes**: speed up frequent filters and joins, but cost space and writes.
+- **Transactions**: `BEGIN`, `COMMIT`, and `ROLLBACK` guarantee atomicity in operations across several tables.
+```sql
+WITH vendas AS (
+  SELECT cliente_id, SUM(total) AS total_vendido, COUNT(*) AS pedidos
+  FROM pedidos
+  WHERE criado_em >= DATE '2026-01-01'
+  GROUP BY cliente_id
+)
+SELECT c.nome, v.pedidos, v.total_vendido
+FROM clientes c
+JOIN vendas v ON v.cliente_id = c.id
+WHERE v.total_vendido > 1000
+ORDER BY v.total_vendido DESC;
+```
+
+### Advanced
+- **Window functions**: `ROW_NUMBER()`, `RANK()`, and `SUM() OVER (...)` compute without collapsing rows.
+- **Execution plans**: `EXPLAIN ANALYZE` reveals seq scans, estimated cost, and real bottlenecks.
+- **Composite and partial indexes**: column order matters; a partial index covers only relevant rows.
+- **Concurrency**: isolation levels, `SELECT ... FOR UPDATE`, and deadlock prevention by ordering accesses.
+- **Modeling and migration**: normalization, constraints in the database, and versioned, reversible migrations.
+```sql
+SELECT
+  cliente_id,
+  id AS pedido_id,
+  total,
+  ROW_NUMBER() OVER (
+    PARTITION BY cliente_id ORDER BY criado_em DESC
+  ) AS posicao_recente,
+  SUM(total) OVER (PARTITION BY cliente_id) AS total_cliente
+FROM pedidos;
+```
+
+## Production and interview checklist
+- [ ] Parameterized queries and no SELECT * in production code
+- [ ] Index designed for the WHERE, JOIN, and ORDER BY of hot queries
+- [ ] EXPLAIN checked at a volume similar to production
+- [ ] PK, FK, UNIQUE, and CHECK constraints reflecting the business rule
+- [ ] Short transaction, with no external call holding a lock
+- [ ] Stable pagination with a unique ORDER BY, not just a loose LIMIT

@@ -1,0 +1,155 @@
+---
+title: "Docker"
+slug: "docker"
+locale: "en"
+category: "DevOps & Cloud"
+level: "Beginner"
+description: "Containers to package an application and its dependencies into an image that runs the same on any machine."
+tags: [docker, containers, images]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+Use Docker to run an application with its dependencies isolated from the system: a local database identical to production, an app that starts with one command, predictable deploys. It is not a virtual machine: it shares the host kernel, so it doesn't isolate like a VM nor run another operating system. To orchestrate many containers across several servers, the next step is Swarm or Kubernetes.
+
+## Concepts the market asks for
+- **Image vs container**: an image is the immutable layered template; a container is the running instance, with a disposable write layer.
+- **Layers and cache**: each Dockerfile instruction becomes a reusable layer; the order of instructions decides whether the build is fast.
+- **Registry**: an image repository such as Docker Hub, GHCR, or ECR; a tag identifies a version, a digest (`@sha256:...`) is immutable.
+- **Volume vs bind mount**: a volume is managed by Docker, ideal for database data; a bind mount mirrors a host folder, ideal in development.
+- **Bridge network**: containers on the same user-defined network find each other by name; the default bridge doesn't have that DNS.
+- **Publishing a port**: `-p 8080:80` maps host to container; without it, nothing outside can reach the service.
+- **Environment variables**: configuration comes in via `-e` or `--env-file`, never baked into the image with a secret.
+- **Restart policy**: `--restart unless-stopped` brings the container back up after a crash or host reboot.
+- **Non-root user**: running as root in the container increases the damage from an escape; set `USER` in the image.
+- **Prune**: images, stopped containers, and build cache pile up and fill the disk without periodic cleanup.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `docker build -t app:1.0 .` | Builds an image from the folder's Dockerfile |
+| `docker run -d --name app -p 8080:3000 app:1.0` | Starts a container in the background publishing the port |
+| `docker ps` and `docker ps -a` | Lists running containers or all of them, including stopped ones |
+| `docker logs -f app` | Follows the container's standard output |
+| `docker exec -it app sh` | Opens a shell inside the running container |
+| `docker inspect app` | Full JSON: IP, mounts, env, and state |
+| `docker volume ls` and `docker network ls` | Lists existing volumes and networks |
+| `docker system df` and `docker system prune` | Shows disk usage and cleans up what isn't in use |
+| `docker stats` | Live CPU and memory for each container |
+
+## Examples
+Local database with a named volume and healthcheck:
+
+```bash
+docker volume create pgdata
+docker run -d --name db \
+  -e POSTGRES_PASSWORD=dev123 \
+  -e POSTGRES_DB=app \
+  -v pgdata:/var/lib/postgresql/data \
+  -p 5432:5432 \
+  --restart unless-stopped \
+  postgres:16-alpine
+docker exec -it db psql -U postgres -d app -c "select 1;"
+```
+
+Debugging a container that won't start:
+
+```bash
+docker ps -a
+docker logs --tail 100 app
+docker inspect app --format "{{.State.ExitCode}} {{.State.Error}}"
+docker run --rm -it --entrypoint sh app:1.0
+```
+
+## Complete real-world example
+
+**Scenario:** In **Docker**, consider a service that needs to be packaged, run, and diagnosed in an isolated environment.
+
+**Task:** Define configuration, ports, dependencies, restart, and health check with the least privilege possible.
+
+**Verifiable result:** Build it, bring up the environment, run a functional request, and review logs, status, and resource cleanup.
+
+**Completion criterion:** the solution must be reproducible by another person, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+- Storing important data only in the container layer: remove the container and you lose the database; use a volume.
+- Using the `latest` tag in production: today's deploy and tomorrow's rollback can be different images without you knowing.
+- Publishing a database port on `0.0.0.0` on a server: `-p 127.0.0.1:5432:5432` limits it to the host itself.
+- Confusing `docker stop` with removing: a stopped container still takes up disk and holds the name.
+- Baking a secret with `ENV` or `ARG` at build time: it stays visible in the image history for anyone who downloads it.
+- Running everything as root and bind-mounting your home: a compromised process writes to your files.
+
+## From basics to advanced
+
+### Basic
+- An image is the immutable template; a container is the running instance of it
+- `docker run -d -p 8080:80 nginx` starts in the background mapping a port
+- `docker ps` lists active containers and `ps -a` includes stopped ones
+- `docker logs -f` follows output and `exec -it` opens a shell in the container
+- Volumes persist data beyond the container's lifetime
+- A tag pins the image version; `latest` changes without warning
+
+```bash
+docker pull postgres:16
+
+docker run -d \
+  --name meu-banco \
+  -e POSTGRES_PASSWORD=senha \
+  -p 5432:5432 \
+  -v dados:/var/lib/postgresql/data \
+  postgres:16
+
+docker logs -f meu-banco
+docker exec -it meu-banco psql -U postgres
+```
+
+### Intermediate
+- The default bridge network doesn't resolve names; a custom network resolves by container name
+- `--restart unless-stopped` restarts the container after a reboot
+- Limits with `--memory` and `--cpus` prevent uncontrolled consumption
+- `docker inspect` shows a container's IP, mounts, and variables
+- Cleanup with `docker system prune` removes orphan images and containers
+- A private registry stores the company's internal images
+
+```bash
+docker network create app-net
+
+docker run -d --name db --network app-net \
+  -e POSTGRES_PASSWORD=senha postgres:16
+
+docker run -d --name api --network app-net \
+  --restart unless-stopped \
+  --memory 512m --cpus 0.5 \
+  -e DATABASE_URL=postgres://postgres:senha@db:5432/postgres \
+  minha/api:1.0
+```
+
+### Advanced
+- Rootless and a non-root user reduce the impact of a container escape
+- `--read-only` with `tmpfs` prevents unexpected writes to the filesystem
+- Capabilities should be dropped with `--cap-drop ALL` and only the necessary ones added back
+- BuildKit with cache mounts speeds up builds and registry cache speeds up CI
+- Vulnerability scanning with Trivy or Scout goes into the pipeline
+- Structured logs and a log driver prevent a full disk in production
+
+```bash
+docker run -d --name api-segura \
+  --read-only \
+  --tmpfs /tmp \
+  --cap-drop ALL \
+  --security-opt no-new-privileges \
+  --user 10001:10001 \
+  -p 8080:8080 \
+  minha/api:1.4.0
+
+docker scout cves minha/api:1.4.0
+```
+
+## Production and interview checklist
+- [ ] Image with a version tag or fixed digest, never just `latest` in production
+- [ ] Data in a volume with a tested backup, container treated as disposable
+- [ ] Process running as a non-root user and port exposed only where needed
+- [ ] Logs going to stdout/stderr so `docker logs` and the collector work
+- [ ] Healthcheck and restart policy defined for a service that must stay up
+- [ ] Be able to explain image, container, layer, volume, and network with examples

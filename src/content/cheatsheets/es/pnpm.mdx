@@ -1,0 +1,155 @@
+---
+title: "pnpm"
+slug: "pnpm"
+locale: "es"
+category: "Backend JS/TS"
+level: "Principiante"
+description: "Gestor rápido y estricto con store global, enlaces y workspaces sólidos."
+tags: [pnpm, monorepo, workspaces, paquetes]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+pnpm instala paquetes guardando cada versión una única vez en una store global y enlazando archivos por hard link, lo que ahorra disco y tiempo. node_modules no se aplana, así que importar un paquete que no declaraste falla en vez de funcionar por accidente. Es la opción común para monorepos con workspaces y filtros por paquete. No lo mezcles con npm o yarn en el mismo repositorio, ya que cada uno genera su propio lockfile y estructura.
+
+## Conceptos que pide el mercado
+- **Store direccionable por contenido**: Cada archivo de paquete existe una vez en disco y se reutiliza entre proyectos.
+- **node_modules estricto**: Solo las dependencias declaradas quedan accesibles; una phantom dependency se rompe en el momento, no en producción.
+- **Hard links y symlinks**: Los archivos vienen de la store por hard link y los paquetes se enlazan por symlink dentro de .pnpm.
+- **pnpm-workspace.yaml**: Declara qué carpetas son paquetes del monorepo, como apps/* y packages/*.
+- **Protocolo workspace:**: workspace:* enlaza un paquete local y se sustituye por la versión real al publicar.
+- **Filtro --filter**: Ejecuta un comando solo en un paquete o en sus dependientes, esencial en un monorepo grande.
+- **Catalogs**: Versiones compartidas definidas en el workspace y referenciadas por catalog: en package.json.
+- **Peer dependencies estrictas**: Un conflicto de peer aparece en el install; auto-install-peers puede activarse si el equipo lo decide.
+- **Overrides y patches**: pnpm.overrides fuerza una versión transitiva y patchedDependencies aplica un patch versionado.
+- **Scripts de build de dependencias**: Los paquetes con postinstall de compilación pueden exigir aprobación explícita en versiones recientes.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `pnpm install --frozen-lockfile` | Instala sin alterar el lock; equivalente a npm ci para CI. |
+| `pnpm add express` | Agrega una dependencia en el paquete actual o en la raíz con -w. |
+| `pnpm add -D -w typescript` | Instala una devDependency en la raíz del workspace. |
+| `pnpm --filter api dev` | Ejecuta el script dev solo del paquete llamado api. |
+| `pnpm -r build` | Ejecuta build recursivamente en todos los paquetes que tienen el script. |
+| `pnpm dlx create-vite` | Descarga y ejecuta un binario temporal, como npx. |
+| `pnpm why react` | Muestra quién trajo una determinada dependencia al árbol. |
+| `pnpm store prune` | Elimina de la store los paquetes no referenciados por ningún proyecto. |
+
+## Ejemplos
+**Workspace de monorepo**
+
+```yaml
+# pnpm-workspace.yaml
+packages:
+  - "apps/*"
+  - "packages/*"
+
+catalog:
+  typescript: ^5.6.0
+  vitest: ^2.0.0
+```
+
+```json
+{
+  "name": "api",
+  "private": true,
+  "dependencies": {
+    "@meu-projeto/shared": "workspace:*",
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
+```
+
+**Comandos del día a día en el monorepo**
+
+```bash
+pnpm install --frozen-lockfile
+pnpm --filter api... build   # api y sus dependencias del workspace
+pnpm --filter ...api test    # api y quien depende de ella
+pnpm add zod --filter api
+pnpm -r --if-present lint
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **pnpm**, considera un endpoint o módulo que necesita manejar entrada válida, entrada inválida y fallo externo.
+
+**Tarea:** Define contrato, validación, manejo de errores y resultado observable antes de implementar.
+
+**Resultado verificable:** Ejecuta la prueba unitaria y la prueba de integración relacionadas; revisa estado, cuerpo de la respuesta y ausencia de datos sensibles.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e indicar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Importar un paquete transitivo no declarado y descubrir solo en pnpm que no está accesible.
+- Ejecutar npm install dentro de un proyecto pnpm y generar un segundo lockfile en conflicto.
+- Crear un Dockerfile copiando node_modules con symlinks rotos en vez de instalar en la imagen.
+- Olvidar -w e instalar una herramienta compartida dentro de una sola app.
+- Usar workspace:* en un paquete que se publicará sin revisar la sustitución de versión.
+- Ignorar un aviso de peer dependency y tener dos copias de React o de una biblioteca con estado global.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Instalación global o mediante Corepack, que fija la versión por el campo `packageManager`
+- `pnpm install` lee el `package.json` y genera el `pnpm-lock.yaml` determinístico
+- `pnpm add` agrega una dependencia, `pnpm add -D` agrega una de desarrollo
+- `pnpm run` ejecuta scripts; `pnpm dlx` ejecuta un paquete sin instalarlo en el proyecto
+- Store global con hard links: los paquetes repetidos no ocupan disco de nuevo
+- La estructura `node_modules` no plana impide importar una dependencia no declarada
+```bash
+corepack enable
+pnpm init
+pnpm add react
+pnpm add -D vite typescript
+pnpm run dev
+pnpm dlx create-vite meu-app
+```
+
+### Intermedio
+- Workspaces con `pnpm-workspace.yaml` para monorepos con varios paquetes
+- El protocolo `workspace:*` enlaza paquetes locales sin publicar en el registro
+- `pnpm --filter` ejecuta un comando solo en un paquete del monorepo
+- `pnpm outdated` y `pnpm update` controlan la actualización con semver
+- Los overrides en `pnpm.overrides` fuerzan la versión de una dependencia transitiva
+- `pnpm store prune` limpia paquetes no referenciados de la store global
+```bash
+pnpm --filter @loja/web add @loja/ui@workspace:*
+pnpm --filter @loja/web run build
+pnpm -r run test
+pnpm outdated
+```
+
+### Avanzado
+- `pnpm deploy` genera una carpeta autosuficiente de un paquete para una imagen Docker ligera
+- Los catálogos con `catalog:` centralizan versiones compartidas en el workspace
+- Los patches con `pnpm patch` corrigen una dependencia de terceros de forma versionada
+- CI con `pnpm install --frozen-lockfile` falla si el lockfile diverge
+- La caché de la store en CI acelera la instalación sin descargar todo de nuevo
+- `onlyBuiltDependencies` controla qué paquetes pueden ejecutar scripts de build
+```yaml
+# pnpm-workspace.yaml
+packages:
+  - "apps/*"
+  - "packages/*"
+catalog:
+  react: ^19.0.0
+  typescript: ^5.7.0
+onlyBuiltDependencies:
+  - esbuild
+```
+
+## Checklist de producción y entrevista
+- [ ] Versionar pnpm-lock.yaml y usar --frozen-lockfile en CI
+- [ ] Declarar toda dependencia importada, sin depender del hoisting
+- [ ] Fijar packageManager en el package.json raíz con la versión de pnpm
+- [ ] Usar --filter para build y pruebas solo de lo que cambió en el monorepo
+- [ ] Centralizar versiones repetidas con catalog cuando tenga sentido
+- [ ] Probar la imagen Docker instalando desde cero, sin copiar node_modules local
+- [ ] Revisar overrides y patches en cada actualización grande de dependencia

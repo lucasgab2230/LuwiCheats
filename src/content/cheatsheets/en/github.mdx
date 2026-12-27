@@ -1,0 +1,146 @@
+---
+title: "GitHub"
+slug: "github"
+locale: "en"
+category: "DevOps & Cloud"
+level: "Beginner"
+description: "Git hosting platform with pull requests, code review, issues, and automation via Actions."
+tags: [github, pull-request, code-review]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+Use GitHub to host repositories, review code via pull request (PR), track work in Issues/Projects, and automate CI/CD with Actions. Do not confuse GitHub with Git: Git is the local versioning tool; GitHub is the service. For code that cannot leave the company network, consider GitHub Enterprise Server or self-hosted hosting.
+
+## Concepts the market asks for
+
+- **Fork vs branch**: a fork is a copy of the repo in your account, used in open source; a branch in the same repo is the normal flow in a team with write access.
+- **Pull request**: a merge proposal with diff, discussion, CI checks, and approvals; a draft PR signals work in progress without asking for review.
+- **CODEOWNERS**: a file that automatically requests review from whoever owns each folder and can block merging without the owner's approval.
+- **Branch protection / rulesets**: require a PR, approval, green checks, and forbid force push and deletion of main.
+- **Required checks**: Actions status checks that must pass before merging; the job name becomes the check name.
+- **Issues and Projects**: an issue is a work unit with labels and assignees; Projects is the board that organizes issues and PRs.
+- **Releases and tags**: a tag marks a version in Git; a release adds notes and binary artifacts for download.
+- **Dependabot**: opens automatic dependency update PRs and alerts about known vulnerabilities (CVE).
+- **Authentication**: SSH key or fine-grained token with minimal scope; password no longer works for push via HTTPS.
+- **GitHub CLI (gh)**: creates PRs, checks out someone else's PR, and shows checks from the terminal, without opening the browser.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| `gh auth login` | Authenticates the CLI in your account |
+| `gh repo clone owner/repo` | Clones using your configured protocol |
+| `gh pr create --fill` | Opens a PR using the commit title and body |
+| `gh pr checkout 123` | Downloads the branch of PR 123 to test locally |
+| `gh pr checks --watch` | Watches the CI checks until they finish |
+| `gh issue list --label bug` | Lists issues filtered by label |
+| `gh release create v1.2.0 --generate-notes` | Creates a release with notes generated from PRs |
+| `git remote -v` | Checks which repository you are pushing to |
+
+## Examples
+
+Complete PR flow via the CLI:
+
+```bash
+git switch -c fix/preco-negativo
+git commit -am "fix(cart): prevent negative price"
+git push -u origin fix/preco-negativo
+gh pr create --title "fix(cart): prevent negative price" \
+  --body "Closes #42. Tested with npm test."
+gh pr checks --watch
+gh pr merge --squash --delete-branch
+```
+
+CODEOWNERS requesting review from the right owners:
+
+```text
+# .github/CODEOWNERS
+*                @empresa/time-geral
+/src/pagamentos/ @empresa/time-pagamentos
+/.github/        @empresa/devops
+```
+
+## Complete real-world example
+
+**Scenario:** In **GitHub**, consider a service that needs to be packaged, run, and diagnosed in an isolated environment.
+
+**Task:** Define configuration, ports, dependencies, restart, and health check with the least privilege possible.
+
+**Verifiable result:** Build it, bring up the environment, run a functional request, and review logs, status, and resource cleanup.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly report when there is not enough evidence.
+
+## Common pitfalls
+
+- Pushing directly to main because protection was not configured: an error goes to production without review or CI.
+- A classic token with full scope stored in a script: prefer fine-grained, with expiration and only in the necessary repos.
+- Closing an issue without linking it to the PR: use `Closes #42` in the PR body to close it automatically on merge.
+- Reviewing only through the web diff without running the code: `gh pr checkout` and local testing catch what the diff hides.
+- Squash merging without realizing the original commits disappear from main: great for a clean history, bad if the team expects bisect by commit.
+- A secret pasted in an issue, PR, or Actions log: it stays indexed in history; rotate it immediately.
+
+## From basics to advanced
+
+### Basic
+- A repository hosts code, Git history, issues, pull requests, and releases in one place.
+- A README in Markdown is the project's showcase; the license defines how others may use the code.
+- An issue records a bug or task with title, description, labels, and assignees.
+- A fork creates a copy of the repository in your account; clone downloads a local copy with Git.
+- A pull request proposes merging one branch into another, with review and line-by-line discussion.
+- The default branch is usually `main`; protect it against direct pushes in team projects.
+
+```bash
+gh repo clone usuario/projeto
+cd projeto
+git switch -c fix/typo-readme
+git commit -am "docs: fix typo in README"
+git push -u origin fix/typo-readme
+gh pr create --fill
+```
+
+### Intermediate
+- PR review uses comments, code suggestions, approve, and request changes before merging.
+- Branch protection requires a PR, reviews, green checks, and an up-to-date branch before merging.
+- Issue and PR templates in `.github/` standardize bug and feature information and checklists.
+- Projects organizes issues and PRs into boards with status, custom fields, and automations.
+- Releases publish tags with notes and binaries; Dependabot opens dependency update PRs.
+- CODEOWNERS defines required reviewers by repository path.
+
+```text
+# .github/CODEOWNERS
+/src/api/        @time-backend
+*.sql            @time-dados
+/docs/           @time-docs
+# .github/pull_request_template.md
+## What changes
+## How to test
+- [ ] tests pass
+```
+
+### Advanced
+- Rulesets replace and extend branch protection with rules for branches, tags, and push, including across multiple repositories.
+- GitHub Apps and fine-grained tokens grant minimal access per repository and permission, preferable to broad classic tokens.
+- Code scanning with CodeQL, secret scanning, and push protection detect vulnerabilities and leaked credentials.
+- A merge queue tests PRs in a queue on top of the updated `main`, preventing the main branch from breaking in busy monorepos.
+- Organization with teams, custom roles, and SAML SSO controls access at scale with auditing.
+- GitHub's REST and GraphQL APIs automate triage, reports, and integrations with `gh api`.
+
+```bash
+gh api repos/{owner}/{repo}/pulls --jq '.[].title'
+gh pr list --label bug --state open
+gh issue create --title "Login bug" --label bug
+gh release create v1.2.0 --generate-notes
+gh repo view --web
+```
+
+## Production and interview checklist
+
+- [ ] Main protected: required PR, at least 1 approval, and required green checks
+- [ ] CODEOWNERS covering critical folders and `.github/` restricted to whoever maintains CI
+- [ ] PR template asking for context, how to test, and screenshots when there is UI
+- [ ] Dependabot and security alerts enabled, with a triage routine
+- [ ] Fine-grained tokens with expiration and mandatory 2FA in the organization
+- [ ] Know how to explain fork, upstream, and how to sync a fork with the original repo

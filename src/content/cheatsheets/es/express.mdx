@@ -1,0 +1,206 @@
+---
+title: "Express.js"
+slug: "express"
+locale: "es"
+category: "Backend JS/TS"
+level: "Intermedio"
+description: "Framework web minimalista para rutas, middlewares y APIs REST en Node.js."
+tags: [express, nodejs, api-rest, middleware]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+Express es el framework web más pedido en vacantes de Node por ser simple: rutas, middlewares encadenados y acceso directo a req/res. Funciona bien para APIs REST, BFF y servicios pequeños a medianos con la stack que armes alrededor. No trae validación, ORM, autenticación ni estandarización de errores, así que un proyecto serio necesita esas piezas explícitamente. Para equipos que quieren convención fuerte e inyección de dependencia, NestJS suele encajar mejor.
+
+## Conceptos que pide el mercado
+- **Middleware**: Función req, res, next ejecutada en orden; quien no responde ni llama next traba la petición.
+
+- **El orden importa**: express.json, cors, auth, rutas y error handler solo funcionan en el orden en que fueron registrados.
+
+- **Router modular**: express.Router separa rutas por recurso y permite middleware solo de ese grupo.
+
+- **Params, query y body**: req.params es la ruta, req.query es la URL, req.body exige un parser como express.json y validación.
+
+- **Error centralizado**: El handler con 4 parámetros err, req, res, next recibe lo que se pasó a next(err).
+
+- **Async y Express 5**: En Express 4, una Promise rechazada necesita wrapper o try/catch; en el 5, los rechazos se reenvían al error handler.
+
+- **Validación en el borde**: Zod, Joi o similar validan body/query antes del controller y generan un error 400 estandarizado.
+
+- **Seguridad básica**: helmet, cors restringido, rate limit, límite de body y trust proxy correcto detrás de un balanceador.
+
+- **Status y contrato**: 201 con Location en la creación, 204 sin cuerpo, 404/409/422 con cuerpo de error consistente.
+
+- **Autenticación**: El middleware verifica JWT o sesión, inyecta req.user y responde 401/403 sin filtrar detalle.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `app.use(express.json({ limit: '100kb' }))` | Parsea JSON con límite para evitar payload abusivo. |
+| `app.get('/users/:id', handler)` | Ruta GET con parámetro con nombre en req.params.id. |
+| `const router = express.Router()` | Crea un grupo de rutas montable con app.use('/users', router). |
+| `res.status(201).json(user)` | Define el status y serializa JSON cerrando la respuesta. |
+| `next(new AppError('no encontrado', 404))` | Desvía al error handler centralizado. |
+| `app.use((err, req, res, next) => {})` | La firma de 4 args identifica el manejador de errores. |
+| `req.query.page` | Lee la query string como string; convierte y valida el número. |
+| `app.listen(port)` | Levanta el servidor HTTP; en pruebas, exporta app sin listen y usa supertest. |
+
+## Ejemplos
+**Rutas modulares con validación y error centralizado**
+
+```js
+import express from "express";
+import { z } from "zod";
+
+const app = express();
+app.use(express.json({ limit: "100kb" }));
+
+const criarUsuario = z.object({
+  nome: z.string().min(2),
+  email: z.string().email(),
+});
+
+const router = express.Router();
+router.post("/", async (req, res, next) => {
+  try {
+    const dados = criarUsuario.parse(req.body);
+    const usuario = await db.usuarios.criar(dados); // tu repositorio
+    res.status(201).json(usuario);
+  } catch (err) {
+    next(err);
+  }
+});
+app.use("/usuarios", router);
+
+app.use((req, res) => res.status(404).json({ erro: "ruta no encontrada" }));
+
+// Error handler: siempre al final, con 4 parámetros
+app.use((err, req, res, next) => {
+  if (err instanceof z.ZodError) {
+    return res.status(400).json({ erro: "validación", detalhes: err.issues });
+  }
+  console.error(err);
+  res.status(err.status ?? 500).json({ erro: err.message ?? "error interno" });
+});
+
+export default app;
+```
+
+**Middleware de autenticación JWT**
+
+```js
+import jwt from "jsonwebtoken";
+
+export function autenticar(req, res, next) {
+  const [tipo, token] = (req.headers.authorization ?? "").split(" ");
+  if (tipo !== "Bearer" || !token) {
+    return res.status(401).json({ erro: "token ausente" });
+  }
+  try {
+    req.user = jwt.verify(token, process.env.JWT_SECRET);
+    next();
+  } catch {
+    res.status(401).json({ erro: "token inválido" });
+  }
+}
+
+// uso: router.get("/perfil", autenticar, perfilHandler)
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Express.js**, considera un endpoint o módulo que necesita manejar entrada válida, entrada inválida y falla externa.
+
+**Tarea:** Define contrato, validación, manejo de errores y resultado observable antes de implementar.
+
+**Resultado verificable:** Ejecuta la prueba unitaria y la prueba de integración relacionadas; revisa status, cuerpo de la respuesta y ausencia de datos sensibles.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Registrar el error handler antes de las rutas o con 3 parámetros, y que nunca sea llamado.
+- Olvidar next() en un middleware o llamar next después de ya responder, generando headers already sent.
+- Confiar en req.body sin validar tipo, tamaño y campos extra antes de guardar en la base de datos.
+- Usar cors con origin liberado junto con credentials, lo que el navegador bloquea y expone la API.
+- Dejar un handler async sin try/catch en Express 4 y que la petición quede colgada ante un error.
+- Retornar stack trace y mensaje de la base de datos en el 500 al cliente.
+
+## De lo básico a lo avanzado
+
+### Básico
+- `express()` crea la aplicación; `app.listen(porta)` levanta el servidor HTTP de Node.
+
+- Las rutas usan `app.get`, `app.post`, `app.put` y `app.delete` con camino y handler `(req, res)`.
+
+- `req.params` lee parámetros de la URL, `req.query` lee la query string y `req.body` exige parser.
+
+- `express.json()` es middleware integrado para interpretar JSON en el cuerpo de la petición.
+
+- `res.json(dados)` responde JSON y `res.status(201)` define el código HTTP antes del envío.
+
+```javascript
+import express from 'express';
+const app = express();
+app.use(express.json());
+app.get('/usuarios/:id', (req, res) => {
+  res.json({ id: req.params.id, detalhe: req.query.detalhe ?? 'resumo' });
+});
+app.post('/usuarios', (req, res) => res.status(201).json(req.body));
+app.listen(3000, () => console.log('http://localhost:3000'));
+```
+
+### Intermedio
+- `express.Router()` separa rutas por módulo y se monta con `app.use('/api', router)`.
+
+- Middleware es una función `(req, res, next)`; llamar `next()` sigue adelante, no llamarlo cierra el flujo.
+
+- El middleware de error tiene 4 parámetros `(err, req, res, next)` y debe ir después de las rutas.
+
+- La validación con `zod` o `joi` al inicio del handler evita confiar en `req.body` crudo.
+
+- `cors`, `helmet` y `express-rate-limit` cubren CORS, headers de seguridad y límite de peticiones.
+
+```javascript
+import { Router } from 'express';
+import { z } from 'zod';
+const router = Router();
+const schema = z.object({ nome: z.string().min(2), email: z.string().email() });
+router.post('/', (req, res, next) => {
+  const r = schema.safeParse(req.body);
+  if (!r.success) return res.status(400).json({ erros: r.error.issues });
+  res.status(201).json({ id: crypto.randomUUID(), ...r.data });
+});
+export default router;
+```
+
+### Avanzado
+- Los handlers `async` necesitan reenviar rechazos con `next(err)` o wrapper, si no el error desaparece.
+
+- Autenticación JWT en middleware: verificar `Authorization`, adjuntar el usuario en `req.user` y retornar `401`.
+
+- Upload con `multer`, streaming de respuesta y `res.download` para archivos grandes sin cargar todo en memoria.
+
+- Pruebas con `supertest` importando el `app` sin `listen`, separando `app.js` de `server.js`.
+
+- Producción: `trust proxy` detrás de proxy reverso, logs con `pino-http`, graceful shutdown en `SIGTERM`.
+
+```javascript
+import jwt from 'jsonwebtoken';
+export function auth(req, res, next) {
+  const token = req.headers.authorization?.replace('Bearer ', '');
+  if (!token) return res.status(401).json({ erro: 'sin token' });
+  try { req.user = jwt.verify(token, process.env.JWT_SECRET); next(); }
+  catch { res.status(401).json({ erro: 'token inválido' }); }
+}
+export const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+```
+
+## Checklist de producción y entrevista
+- [ ] Ordenar middlewares: parse, seguridad, auth, rutas, 404, error handler
+- [ ] Validar body, query y params con schema en toda ruta de escritura
+- [ ] Estandarizar el cuerpo de error y los códigos HTTP del contrato
+- [ ] Aplicar helmet, cors restringido, rate limit y límite de payload
+- [ ] Exportar app separado del listen para probar con supertest
+- [ ] Configurar trust proxy solo cuando haya un proxy confiable enfrente
+- [ ] Registrar el error 500 con requestId sin exponer detalle interno

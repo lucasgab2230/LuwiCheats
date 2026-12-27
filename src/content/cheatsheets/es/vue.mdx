@@ -1,0 +1,208 @@
+---
+title: "Vue.js"
+slug: "vue"
+locale: "es"
+category: "Frontend"
+level: "Intermedio"
+description: "Composition API, reactividad, Pinia y Nuxt: el Vue que piden hoy las vacantes."
+tags: [vue, composition-api, pinia]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+Vue combina una plantilla declarativa con reactividad fina: si cambia el dato, se actualiza solo lo que depende de él. Con script setup y la Composition API, la lógica se organiza por tema y se extrae en composables reutilizables. No mezcles la Options API en un proyecto nuevo ni guardes el estado global en una variable suelta teniendo Pinia.
+
+## Conceptos que pide el mercado
+
+- **Reactividad ref vs reactive**: ref envuelve el valor en .value y funciona para primitivos; reactive es un proxy de objeto y pierde la reactividad al desestructurarlo.
+- **computed**: Valor derivado con caché; getter puro, sin efectos secundarios. watch es para reaccionar con una acción.
+- **watch y watchEffect**: watch observa una fuente específica con el valor anterior/nuevo; el cleanup cancela la búsqueda anterior.
+- **Props, emits y v-model**: Las props bajan y son de solo lectura; el hijo avisa con emit; defineModel simplifica el v-model de componente.
+- **Slots**: Contenido pasado por el padre, incluido el slot con nombre y el scoped slot que recibe datos del hijo.
+- **Composables**: Una función useX encapsula estado y efectos reutilizables, equivalente al custom hook de React.
+- **Pinia**: La store oficial con state, getters y actions, tipada y sin las mutations de Vuex.
+- **Vue Router**: Rutas con lazy loading, guards de autenticación y parámetros tipados.
+- **Ciclo de vida**: onMounted accede al DOM, onUnmounted limpia listeners/timers; setup se ejecuta antes del montaje.
+- **Nuxt y SSR**: Renderización en el servidor con hidratación; cuidado con window/document fuera de onMounted.
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| `<script setup lang="ts">` | Composition API con tipos, sin export default |
+| `const busca = ref('')` | Estado reactivo; en la plantilla no necesita .value |
+| `const filtrados = computed(() => ...)` | Derivado con caché automática |
+| `defineProps<{ titulo: string }>()` | Props tipadas en tiempo de compilación |
+| `defineEmits<{ salvar: [id: string] }>()` | Eventos tipados del hijo al padre |
+| `v-if / v-else-if / v-for :key` | El condicional lo quita del DOM; v-show solo lo oculta con CSS |
+| `v-model en el input` | Atajo de :value + @input para el enlace bidireccional |
+| `onMounted(() => ...)` | DOM listo; lugar de bibliotecas externas y medición |
+
+## Ejemplos
+
+```vue
+<script setup lang="ts">
+import { computed, ref } from "vue";
+
+type Produto = { id: string; nome: string; preco: number };
+const props = defineProps<{ produtos: Produto[] }>();
+
+const busca = ref("");
+const filtrados = computed(() =>
+  props.produtos.filter(p =>
+    p.nome.toLowerCase().includes(busca.value.toLowerCase())
+  )
+);
+const total = computed(() =>
+  filtrados.value.reduce((soma, p) => soma + p.preco, 0)
+);
+</script>
+
+<template>
+  <input v-model="busca" type="search" placeholder="Buscar producto">
+  <p v-if="filtrados.length === 0">Ningún producto encontrado.</p>
+  <ul v-else>
+    <li v-for="p in filtrados" :key="p.id">
+      {{ p.nome }} — {{ p.preco.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) }}
+    </li>
+  </ul>
+  <strong>Total: {{ total.toFixed(2) }}</strong>
+</template>
+```
+
+```vue
+<!-- CampoTexto.vue: v-model de componente con defineModel -->
+<script setup lang="ts">
+const modelo = defineModel<string>({ required: true });
+defineProps<{ rotulo: string; erro?: string }>();
+</script>
+
+<template>
+  <label>
+    {{ rotulo }}
+    <input v-model="modelo" :aria-invalid="!!erro">
+  </label>
+  <p v-if="erro" role="alert">{{ erro }}</p>
+</template>
+
+<!-- Uso en el padre:
+<CampoTexto v-model="nome" rotulo="Nombre" :erro="erros.nome" />
+-->
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Vue.js**, considera una pantalla que necesita implementar el comportamiento con estados de carga, éxito, vacío y error.
+
+**Tarea:** Define el estado inicial, la interacción del usuario y la actualización de la interfaz con datos reales o mocks controlados.
+
+**Resultado verificable:** Prueba el camino feliz, una entrada vacía y una falla; comprueba el teclado, la responsividad y la ausencia de avisos en la consola.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Desestructurar un objeto reactive y perder la reactividad; usa toRefs o accede por la propiedad.
+- Mutar una prop en el hijo en vez de emitir un evento o usar v-model.
+- v-if y v-for en el mismo elemento; filtra antes con computed.
+- watch buscando datos sin cancelar la petición anterior, mostrando una respuesta vieja.
+- Olvidar :key o usar el índice en una lista que se reordena.
+- Acceder a window en el setup de una app Nuxt y romper la renderización en el servidor.
+
+## De lo básico a lo avanzado
+
+### Básico
+
+- **Single File Components**: los archivos `.vue` juntan el `template`, el `script` y el `style` del componente.
+- **Reactividad**: `ref` para valores y `reactive` para objetos; la plantilla se actualiza sola al cambiar.
+- **Directivas**: `v-if`, `v-for` con `:key`, `v-model` y los atajos `:` para bind y `@` para eventos.
+- **Props y emits**: los datos bajan por props tipadas y los eventos suben con `defineEmits`.
+- **Computed**: valores derivados con caché, preferibles a métodos llamados en la plantilla.
+
+```vue
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+
+const contador = ref(0)
+const dobro = computed(() => contador.value * 2)
+</script>
+
+<template>
+  <button @click="contador++">
+    Clics: {{ contador }} (doble: {{ dobro }})
+  </button>
+</template>
+```
+
+### Intermedio
+
+- **Composables**: extraer lógica reutilizable `useFetch`, `useLocalStorage` usando la Composition API.
+- **Ciclo de vida**: `onMounted` para efectos en el cliente y limpieza en `onUnmounted`.
+- **Vue Router**: rutas anidadas, parámetros, guards de navegación y lazy loading de páginas.
+- **Formularios**: `v-model` en componentes personalizados y validación antes del envío.
+- **Slots**: contenido proyectado por el padre, incluidos scoped slots para listas personalizables.
+
+```vue
+<script setup lang="ts">
+import { ref, onMounted } from 'vue'
+
+interface Produto { id: number; nome: string }
+const produtos = ref<Produto[]>([])
+const carregando = ref(true)
+
+onMounted(async () => {
+  try {
+    const r = await fetch('/api/produtos')
+    produtos.value = await r.json()
+  } finally {
+    carregando.value = false
+  }
+})
+</script>
+
+<template>
+  <p v-if="carregando">Cargando...</p>
+  <ul v-else>
+    <li v-for="p in produtos" :key="p.id">{{ p.nome }}</li>
+  </ul>
+</template>
+```
+
+### Avanzado
+
+- **Pinia**: stores tipadas para el estado global, con actions asíncronas y devtools.
+- **SSR/Nuxt**: renderización en el servidor, hidratación y cuidado con APIs solo del navegador.
+- **Performance**: `v-memo`, virtualización de listas largas y code splitting por ruta.
+- **TypeScript avanzado**: generics en componentes y props con `defineProps<T>()` y defaults.
+- **Pruebas**: Vitest + Vue Test Utils para componentes y Playwright para flujos de punta a punta.
+
+```ts
+import { defineStore } from 'pinia'
+import { ref, computed } from 'vue'
+
+interface Item { id: number; preco: number; qtd: number }
+
+export const useCarrinho = defineStore('carrinho', () => {
+  const itens = ref<Item[]>([])
+  const total = computed(() =>
+    itens.value.reduce((soma, i) => soma + i.preco * i.qtd, 0)
+  )
+  function adicionar(item: Item) {
+    const existente = itens.value.find((i) => i.id === item.id)
+    if (existente) existente.qtd += item.qtd
+    else itens.value.push(item)
+  }
+  return { itens, total, adicionar }
+})
+```
+
+## Checklist de producción y entrevista
+
+- [ ] script setup con TypeScript y props/emits tipados
+- [ ] Estado global en Pinia, estado de servidor con caché (TanStack Query Vue o useFetch de Nuxt)
+- [ ] Composables useX para la lógica repetida entre componentes
+- [ ] Pruebas con Vue Test Utils o Testing Library por comportamiento
+- [ ] Rutas con lazy loading y guard de autenticación
+- [ ] Explicar ref vs reactive y computed vs watch en una entrevista

@@ -1,0 +1,146 @@
+---
+title: "MySQL"
+slug: "mysql"
+locale: "es"
+category: "Bases de datos"
+level: "Intermedio"
+description: "InnoDB, índices, EXPLAIN, transacciones y diferencias prácticas con PostgreSQL."
+tags: [mysql, innodb, indices, banco-de-dados]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+MySQL con InnoDB es una base relacional muy usada en la web, con transacciones, FK, replicación y un ecosistema maduro, incluido MariaDB como fork compatible en parte. Funciona bien para CRUD y lectura escalada por réplica. No asumas un comportamiento idéntico al de PostgreSQL en JSON, CTE, aislamiento y DDL transaccional; revisa la versión 8 y el sql_mode antes de migrar una consulta.
+
+## Conceptos que pide el mercado
+- **InnoDB**: Engine transaccional por defecto con row lock, FK, MVCC y clustered index por la PK; MyISAM es legado sin transacciones.
+- **Clustered index**: El dato queda ordenado por la PK; una PK aleatoria grande fragmenta e hincha el índice secundario, que guarda la PK.
+- **Índice compuesto**: El orden importa por la regla del prefijo a la izquierda; un índice en (a,b) ayuda a a y a+b, no solo a b.
+- **EXPLAIN**: type ALL es escaneo, ref/range/index usan índice; Extra muestra Using filesort y Using temporary.
+- **Aislamiento por defecto**: Repeatable Read en InnoDB, con gap/next-key lock que evita fantasmas en un rango indexado y puede generar deadlock.
+- **sql_mode**: El strict mode rechaza truncamiento y fecha inválida; sin él MySQL puede ajustar el dato silenciosamente.
+- **utf8mb4**: Charset completo para emoji; el utf8 antiguo de MySQL es de hasta 3 bytes y corta caracteres.
+- **AUTO_INCREMENT**: Genera un id creciente por tabla; en replicación/cluster piensa en saltos y colisiones según la topología.
+- **JSON**: El tipo JSON valida y tiene funciones JSON_EXTRACT y columna generada indexable; no es el JSONB de Postgres.
+- **Diferencia con Postgres**: Sin RETURNING general clásico, DDL menos transaccional, boolean es tinyint, y FULL OUTER JOIN no existe directo.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `EXPLAIN SELECT ...` | Plan, tipo de acceso y filas estimadas |
+| `SHOW INDEX FROM pedidos` | Índices y cardinalidad |
+| `INSERT ... ON DUPLICATE KEY UPDATE` | Upsert por PK/UNIQUE |
+| `INSERT ... ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)` | Upsert recuperando el id existente |
+| `START TRANSACTION; ... COMMIT;` | Transacción InnoDB |
+| `SELECT ... FOR UPDATE` | Lock exclusivo de las filas leídas |
+| `CREATE INDEX idx ON t (a, b)` | Índice compuesto en el orden de uso |
+| `SET sql_mode = 'STRICT_TRANS_TABLES,...'` | Validación rígida de datos |
+
+## Ejemplos
+Consulta paginada apoyada en un índice compuesto y revisada con EXPLAIN.
+
+```sql
+CREATE INDEX idx_pedidos_cliente_data
+  ON pedidos (cliente_id, status, criado_em DESC);
+
+EXPLAIN
+SELECT id, total, criado_em
+FROM pedidos
+WHERE cliente_id = 42 AND status = 'pago'
+ORDER BY criado_em DESC
+LIMIT 20 OFFSET 0;
+```
+
+Transacción con lock de stock y upsert sin duplicar e-mail.
+
+```sql
+START TRANSACTION;
+SELECT estoque FROM produtos WHERE id = 10 FOR UPDATE;
+UPDATE produtos SET estoque = estoque - 1
+WHERE id = 10 AND estoque > 0;
+-- revisa ROW_COUNT() en la aplicación; si es 0, haz ROLLBACK
+COMMIT;
+
+INSERT INTO usuarios (email, nome)
+VALUES ('ana@exemplo.com', 'Ana')
+ON DUPLICATE KEY UPDATE nome = VALUES(nome);
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **MySQL**, considera una consulta que necesita retornar datos correctos sin bloquear o alterar registros indebidamente.
+
+**Tarea:** Escribe el filtro, confirma índices, define una transacción cuando haya escritura y trata las filas vacías.
+
+**Resultado verificable:** Compara el resultado con datos conocidos, ejecuta EXPLAIN cuando esté disponible y corre la migración o query en una base temporal.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Usar utf8 en vez de utf8mb4 y perder emoji o caracteres de 4 bytes.
+- Índice compuesto en el orden equivocado y consulta filtrando solo por la segunda columna.
+- OFFSET gigante escaneando millones de filas; prefiere paginación por cursor en la clave ordenada.
+- Transacción reteniendo un lock mientras llama a una API externa, generando espera y deadlock.
+- Asumir que el DDL hace rollback como en Postgres y dejar la migration a la mitad.
+- Comparar con una collation case-insensitive sin saberlo y aceptar un e-mail duplicado o no según la regla.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Base relacional: datos en tablas con filas y columnas, tipos definidos y clave primaria.
+- CRUD en SQL: `INSERT`, `SELECT`, `UPDATE` y `DELETE`, siempre con un `WHERE` consciente.
+- Filtros con `WHERE`, ordenación con `ORDER BY`, límite con `LIMIT` y alias con `AS`.
+- Tipos esenciales: `INT`, `VARCHAR`, `TEXT`, `DECIMAL(10,2)` para dinero, `DATE`, `DATETIME` y `BOOLEAN`.
+- `NULL` significa ausencia de valor; compara con `IS NULL`, nunca con igual.
+```sql
+CREATE TABLE produtos (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(120) NOT NULL,
+  preco DECIMAL(10,2) NOT NULL,
+  estoque INT NOT NULL DEFAULT 0,
+  criado_em DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+INSERT INTO produtos (nome, preco, estoque) VALUES ('Teclado', 199.90, 10);
+SELECT id, nome, preco FROM produtos WHERE estoque > 0 ORDER BY preco ASC LIMIT 10;
+```
+
+### Intermedio
+- `JOIN` combina tablas: `INNER JOIN` solo correspondencias, `LEFT JOIN` mantiene el lado izquierdo.
+- Agregación con `GROUP BY`, `COUNT`, `SUM`, `AVG` y filtro de grupo con `HAVING`.
+- Claves foráneas con `FOREIGN KEY` y acciones `ON DELETE CASCADE` o `RESTRICT`.
+- Los índices con `CREATE INDEX` aceleran la búsqueda pero cuestan escritura; revisa con `EXPLAIN`.
+- Transacciones con `START TRANSACTION`, `COMMIT` y `ROLLBACK` para operaciones atómicas.
+```sql
+SELECT c.nome, COUNT(p.id) AS pedidos, SUM(p.total) AS faturamento
+FROM clientes c
+LEFT JOIN pedidos p ON p.cliente_id = c.id AND p.status = 'pago'
+GROUP BY c.id, c.nome
+HAVING faturamento > 1000
+ORDER BY faturamento DESC;
+```
+
+### Avanzado
+- Optimización: índice compuesto en el orden correcto, evitar función en la columna del `WHERE`, cubrir la consulta con índice.
+- Niveles de aislamiento de InnoDB, locks de fila, deadlocks y lectura consistente con MVCC.
+- Window functions `ROW_NUMBER`, `RANK` y `LAG` con `OVER (PARTITION BY ... ORDER BY ...)`.
+- CTEs con `WITH`, subconsultas correlacionadas, `JSON` nativo y columnas generadas.
+- Replicación, backup con `mysqldump` o binlog, particionamiento y monitoreo del slow query log.
+```sql
+WITH ranking AS (
+  SELECT cliente_id, total,
+         ROW_NUMBER() OVER (PARTITION BY cliente_id ORDER BY criado_em DESC) AS rn
+  FROM pedidos
+)
+SELECT cliente_id, total AS ultimo_pedido
+FROM ranking
+WHERE rn = 1;
+```
+
+## Checklist de producción y entrevista
+- [ ] InnoDB, utf8mb4 y sql_mode estricto confirmados en el servidor
+- [ ] EXPLAIN sin type ALL en las consultas calientes con volumen realista
+- [ ] PK corta y creciente cuando sea posible para el clustered index
+- [ ] Deadlock tratado con retry y transacción corta ordenando los locks igual
+- [ ] Réplica leída con atraso de replicación en pantalla que exige dato fresco
+- [ ] Backup lógico/físico restaurado en prueba, no solo el archivo generado

@@ -1,0 +1,234 @@
+---
+title: "Design Patterns"
+slug: "design-patterns"
+locale: "es"
+category: "Arquitectura y calidad"
+level: "Intermedio"
+description: "Patrones GoF que la entrevista realmente pide — Strategy, Factory, Adapter, Decorator, Observer y otros — con código y cuándo evitarlos."
+tags: [design-patterns, gof, strategy, factory, observer]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+Design Patterns son soluciones con nombre para problemas recurrentes de diseño orientado a objetos, catalogadas por el GoF en creacionales, estructurales y de comportamiento. Usa el patrón cuando su problema aparece de verdad, como cambiar un algoritmo en tiempo de ejecución o adaptar una API externa, y el nombre ayuda al equipo a comunicarse. No uses un patrón por anticipación: Singleton, Factory y capas extra en código simple solo esconden el flujo y dificultan las pruebas.
+
+## Conceptos que pide el mercado
+
+- **Strategy (comportamiento)**: encapsula algoritmos intercambiables detrás de una interfaz, p. ej. cálculo de flete por transportista; elimina un if/else gigante y es el patrón más pedido.
+
+- **Factory Method / Abstract Factory (creacional)**: centraliza la creación de objetos cuya clase concreta varía, p. ej. crear un notificador de e-mail, SMS o push según el canal.
+
+- **Builder (creacional)**: monta un objeto complejo paso a paso con lectura fluente, común en query builders y configuración de petición de prueba.
+
+- **Singleton (creacional)**: una única instancia global; la entrevista pide el lado malo — estado global escondido, prueba difícil y concurrencia.
+
+- **Adapter (estructural)**: traduce la interfaz de un sistema externo a la interfaz que tu código espera, aislando un SDK de pago o de e-mail.
+
+- **Decorator (estructural)**: agrega comportamiento envolviendo el objeto, p. ej. caché o log alrededor de un repositorio sin alterar la clase original.
+
+- **Facade (estructural)**: interfaz simple para un subsistema complejo, p. ej. finalizarCompra escondiendo stock, pago y antifraude.
+
+- **Observer (comportamiento)**: los interesados son avisados cuando algo cambia; es la base de eventos, pub/sub y reactividad de frameworks front-end.
+
+- **Command (comportamiento)**: encapsula una acción como objeto, permitiendo cola, deshacer (undo) y log de operaciones.
+
+- **Template Method (comportamiento)**: esqueleto de algoritmo en la clase base con pasos sobrescritos por las subclases, común en importadores de archivo.
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| Strategy | Interfaz + implementaciones intercambiables inyectadas en quien la usa |
+| Factory | Función/clase que decide qué implementación concreta crear |
+| Adapter | Clase que implementa tu interfaz llamando a la API externa |
+| Decorator | Misma interfaz del objeto envuelto, agregando comportamiento |
+| Facade | Un método simple escondiendo varias llamadas internas |
+| Observer | subscribe/emit: publicar un evento sin conocer a los oyentes |
+| Builder | Métodos encadenables que montan y validan el objeto final |
+| Singleton | Instancia única; preferir inyección de dependencias en la mayoría de los casos |
+
+## Ejemplos
+
+Strategy sustituyendo el if/else de flete:
+
+```typescript
+interface FreteStrategy {
+  calcular(pesoKg: number): number; // devuelve centavos
+}
+
+class FreteCorreios implements FreteStrategy {
+  calcular(pesoKg: number) { return 1500 + pesoKg * 300; }
+}
+class FreteMotoboy implements FreteStrategy {
+  calcular(pesoKg: number) { return pesoKg <= 5 ? 1200 : 2500; }
+}
+
+class Checkout {
+  constructor(private readonly frete: FreteStrategy) {}
+  total(subtotalCentavos: number, pesoKg: number) {
+    return subtotalCentavos + this.frete.calcular(pesoKg);
+  }
+}
+
+// cambiar la regla es cambiar el objeto inyectado, sin tocar Checkout
+const checkout = new Checkout(new FreteMotoboy());
+```
+
+Observer simple y Factory de notificadores:
+
+```typescript
+type Ouvinte = (evento: { pedidoId: string }) => void;
+
+class PedidoEventos {
+  private ouvintes: Ouvinte[] = [];
+  assinar(ouvinte: Ouvinte) { this.ouvintes.push(ouvinte); }
+  publicar(evento: { pedidoId: string }) {
+    this.ouvintes.forEach((ouvinte) => ouvinte(evento));
+  }
+}
+
+function criarNotificador(canal: "email" | "sms" | "push") {
+  switch (canal) {
+    case "email": return new NotificadorEmail();
+    case "sms": return new NotificadorSms();
+    case "push": return new NotificadorPush();
+  }
+}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Design Patterns**, considera un cambio que necesita pasar por una revisión con responsabilidades y criterios claros.
+
+**Tarea:** Separa requisitos, límites del módulo, dependencias permitidas y el comportamiento que no puede cambiar.
+
+**Resultado verificable:** Revisa el diff, ejecuta las pruebas relevantes y explica cómo quedó aislada cada responsabilidad.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Aplicar cinco patrones en un CRUD y que nadie consiga seguir el flujo sin abrir diez archivos.
+- Singleton para conexión, config y caché convirtiéndose en variable global imposible de sustituir en pruebas.
+- Strategy con una única implementación que nunca cambia: era solo una función.
+- Observer sin tratar el error del oyente, donde un suscriptor roto tumba a quien publicó el evento.
+- Memorizar el nombre del patrón en la entrevista sin saber el problema que resuelve y el costo que cobra.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Los patrones GoF se dividen en creacionales, estructurales y de comportamiento
+
+- Singleton garantiza una única instancia, pero dificulta las pruebas y debe evitarse como estado global
+
+- Factory Method delega la creación del objeto a subclases o métodos fábrica
+
+- Observer desacopla a quien emite eventos de quien reacciona a ellos
+
+- Strategy cambia algoritmos en tiempo de ejecución sin cadenas de `if`
+
+- Prefiere composición a herencia para reutilizar comportamiento
+
+```python
+from typing import Protocol
+
+class Frete(Protocol):
+    def calcular(self, peso: float) -> float: ...
+
+class Sedex:
+    def calcular(self, peso: float) -> float:
+        return 20 + peso * 5
+
+class Pac:
+    def calcular(self, peso: float) -> float:
+        return 12 + peso * 3
+
+def total(frete: Frete, peso: float) -> float:
+    return frete.calcular(peso)
+
+print(total(Sedex(), 2))  # 30
+print(total(Pac(), 2))    # 18
+```
+
+### Intermedio
+- Adapter traduce una interfaz incompatible, común al integrar APIs externas
+
+- Decorator agrega comportamiento envolviendo el objeto, como caché y retry
+
+- Facade simplifica subsistemas complejos detrás de una API única
+
+- Repository aísla la persistencia y facilita cambiar la base de datos por un fake en pruebas
+
+- Dependency Injection entrega dependencias listas en vez de crearlas dentro de la clase
+
+- Command encapsula una acción como objeto, permitiendo cola, undo y log
+
+```python
+import functools, time
+
+def com_cache(fn):
+    cache = {}
+    @functools.wraps(fn)
+    def wrapper(chave):
+        if chave not in cache:
+            cache[chave] = fn(chave)
+        return cache[chave]
+    return wrapper
+
+@com_cache
+def buscar_usuario(id_):
+    time.sleep(0.1)
+    return {"id": id_, "nome": "Ana"}
+
+print(buscar_usuario(1))
+print(buscar_usuario(1))  # viene de la caché
+```
+
+### Avanzado
+- Circuit Breaker evita llamar repetidamente a un servicio roto y libera tras el timeout
+
+- Saga coordina transacciones distribuidas con acciones compensatorias
+
+- CQRS separa escritura y lectura cuando los modelos tienen necesidades muy diferentes
+
+- Event Sourcing guarda eventos en vez de solo el estado final, permitiendo auditoría y replay
+
+- Anti-corruption Layer protege el dominio de modelos legados o de terceros
+
+- Evalúa el costo: un patrón sin problema real se vuelve complejidad innecesaria
+
+```python
+import time
+
+class CircuitBreaker:
+    def __init__(self, limite=3, espera=30):
+        self.falhas = 0
+        self.limite = limite
+        self.espera = espera
+        self.abriu_em = None
+
+    def chamar(self, fn):
+        if self.abriu_em and time.time() - self.abriu_em < self.espera:
+            raise RuntimeError("circuito abierto")
+        try:
+            resultado = fn()
+            self.falhas = 0
+            self.abriu_em = None
+            return resultado
+        except Exception:
+            self.falhas += 1
+            if self.falhas >= self.limite:
+                self.abriu_em = time.time()
+            raise
+```
+
+## Checklist de producción y entrevista
+
+- [ ] Sé clasificar el patrón en creacional, estructural o de comportamiento
+- [ ] Explico el problema antes de citar el nombre del patrón
+- [ ] Strategy y Adapter aparecen donde hay variación e integración externa
+- [ ] Evito Singleton global; prefiero inyección de dependencias
+- [ ] Un patrón nuevo solo entra cuando aparece la segunda variación
+- [ ] Consigo mostrar el antes con if/else y el después con el patrón

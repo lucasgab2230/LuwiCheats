@@ -59,3 +59,23 @@
     border-radius: 999px; padding: 0.15rem 0.65rem; margin: 0 0.35rem 0.35rem 0; font-size: 0.85rem;
   }
 }
+
+@layer base {
+  .lang-switch {
+    display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden;
+  }
+  .lang-switch a { padding: 0.3rem 0.6rem; font-size: 0.82rem; font-weight: 600; }
+  .lang-switch a.lang-current { background: var(--accent); color: var(--bg); }
+  .lang-badge {
+    margin-left: 0.45rem; border: 1px solid var(--border); border-radius: 999px;
+    padding: 0.05rem 0.4rem; color: var(--muted); letter-spacing: 0;
+  }
+  .fallback-notice {
+    border: 1px solid var(--border); background: var(--surface);
+    border-radius: var(--radius); padding: 0.75rem 1rem;
+  }
+  @media (max-width: 640px) {
+    .site-header { flex-wrap: wrap; gap: 0.6rem; }
+    .site-header nav { flex-wrap: wrap; gap: 0.6rem; }
+  }
+}

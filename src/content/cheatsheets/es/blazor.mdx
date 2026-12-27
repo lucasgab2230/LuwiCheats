@@ -1,0 +1,159 @@
+---
+title: "Blazor"
+slug: "blazor"
+locale: "es"
+category: ".NET"
+level: "Intermedio"
+description: "Componentes Razor en C# en el servidor o en el navegador, con render modes de .NET 8, formularios y JS interop."
+tags: [blazor, razor, frontend]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+Blazor permite escribir front-end con C# y Razor, reutilizando modelos y validaciones del back-end .NET. En el modelo Server la UI corre en el servidor vía SignalR; en WebAssembly corre en el navegador tras descargar el runtime; .NET 8 unificó todo con render modes por componente. Úsalo para sistemas internos y equipos .NET que quieren evitar duplicar DTO en TypeScript. No es ideal para un sitio público enfocado en SEO y rendimiento inicial sin evaluar SSR estático, ni para una app que exige un ecosistema JS enorme.
+
+## Conceptos que pide el mercado
+- **Render modes .NET 8**: Static SSR, InteractiveServer, InteractiveWebAssembly e InteractiveAuto por componente o página.
+- **Blazor Server**: circuito SignalR por usuario, latencia de red en cada interacción y estado en la memoria del servidor.
+- **Blazor WebAssembly**: descarga inicial mayor, ejecución offline posible y llamadas HTTP a una API separada.
+- **Ciclo de vida**: `OnInitializedAsync`, `OnParametersSetAsync`, `OnAfterRenderAsync` e `IDisposable`.
+- **Parámetros y callbacks**: `[Parameter]` baja el dato, `EventCallback<T>` sube el evento sin acoplar el hijo al padre.
+- **Binding**: `@bind` y `@bind-Value` con eventos `oninput`/`onchange` según la necesidad.
+- **Formularios**: `EditForm`, `DataAnnotationsValidator`, `ValidationMessage` y `OnValidSubmit`.
+- **JS interop**: `IJSRuntime.InvokeAsync` solo tras el render, nunca durante el prerender en el servidor.
+- **Prerendering**: el HTML inicial en el servidor mejora la percepción, pero exige cuidado con el código que solo corre en el cliente.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `dotnet new blazor -n App` | Crea una app Blazor Web App en .NET 8+ |
+| `@page "/produtos/{Id:int}"` | Define la ruta del componente |
+| `@rendermode InteractiveServer` | Vuelve el componente interactivo en el servidor |
+| `@inject HttpClient Http` | Inyecta un servicio registrado en el DI |
+| `@onclick="SalvarAsync"` | Vincula el evento de clic a un método |
+| `@bind="modelo.Nome"` | Two-way binding en un input |
+| `StateHasChanged()` | Pide un nuevo render manualmente |
+| `NavigationManager.NavigateTo("/login")` | Navegación programática |
+
+## Ejemplos
+```razor
+@page "/contador"
+@rendermode InteractiveServer
+
+<h3>Contador: @atual</h3>
+<button class="btn btn-primary" @onclick="Incrementar">+1</button>
+
+@code {
+    [Parameter] public int Inicial { get; set; }
+    private int atual;
+    protected override void OnInitialized() => atual = Inicial;
+    private void Incrementar() => atual++;
+}
+```
+
+```razor
+<EditForm Model="modelo" OnValidSubmit="SalvarAsync">
+    <DataAnnotationsValidator />
+    <InputText @bind-Value="modelo.Nome" />
+    <ValidationMessage For="() => modelo.Nome" />
+    <button type="submit">Guardar</button>
+</EditForm>
+
+@code {
+    private ProdutoForm modelo = new();
+    private async Task SalvarAsync() => await Task.CompletedTask;
+    public class ProdutoForm
+    {
+        [Required(ErrorMessage = "Nombre obligatorio")]
+        public string Nome { get; set; } = "";
+    }
+}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Blazor**, considera una funcionalidad que necesita ser expuesta en una aplicación .NET con entrada, salida y error consistentes.
+
+**Tarea:** Modela tipos, inyecta dependencias, aplica validación y preserva el contrato público existente.
+
+**Resultado verificable:** Corre las pruebas unitarias y de integración relevantes; verifica build, tipado, logs y respuesta de la API o interfaz.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Llamar JS interop en `OnInitialized` con prerender: el navegador todavía no existe, usa `OnAfterRenderAsync`.
+- Guardar estado global mutable en un servicio singleton en el Server, filtrando datos entre usuarios.
+- Mutar `[Parameter]` dentro del hijo en vez de avisar al padre con `EventCallback`.
+- Usar `async void` en un handler y perder la excepción; prefiere `async Task`.
+- Ignorar la reconexión del circuito SignalR y dejar la pantalla congelada sin mensaje al usuario.
+- Descargar todo WebAssembly para una página simple que Static SSR resolvería.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Componentes `.razor` mezclando HTML y C#, con `@code` para la lógica y parámetros vía `[Parameter]`
+- Render modes en .NET 8+: `InteractiveServer`, `InteractiveWebAssembly` e `InteractiveAuto`
+- Binding con `@bind`, eventos con `@onclick` y renderizado condicional con `@if` y `@foreach`
+- Ruteo con `@page "/usuarios"` y parámetros de ruta como `@page "/usuarios/{Id:int}"`
+- Layouts con `MainLayout.razor`, `@Body` y componentes reutilizables que reciben `RenderFragment`
+
+```razor
+@page "/contador"
+@rendermode InteractiveServer
+
+<button @onclick="Incrementar">+1</button>
+<p>Total: @total</p>
+
+@code {
+    private int total;
+    private void Incrementar() => total++;
+}
+```
+
+### Intermedio
+- Formularios con `EditForm`, `InputText`, `DataAnnotationsValidator` y `OnValidSubmit`
+- Inyección de dependencias con `@inject HttpClient Http` y servicios registrados en `Program.cs`
+- Llamada a la API con `GetFromJsonAsync<T>` y estados de cargando, error y vacío bien tratados
+- JS interop con `IJSRuntime.InvokeVoidAsync` para bibliotecas que solo existen en JavaScript
+- Autenticación con `AuthorizeView`, `[Authorize]` y cascada de estado de autenticación
+
+```razor
+@inject HttpClient Http
+@if (usuarios is null) { <p>Cargando...</p> }
+else {
+    @foreach (var u in usuarios) { <p>@u.Nome</p> }
+}
+@code {
+    private Usuario[]? usuarios;
+    protected override async Task OnInitializedAsync() =>
+        usuarios = await Http.GetFromJsonAsync<Usuario[]>("api/usuarios");
+    record Usuario(int Id, string Nome);
+}
+```
+
+### Avanzado
+- Prerendering y streaming rendering con `[StreamRendering]` para una primera pintura rápida
+- Rendimiento: virtualización con `Virtualize`, `ShouldRender` controlado y `@key` en listas
+- Blazor Hybrid con .NET MAUI reutilizando componentes en escritorio y móvil
+- Pruebas de componente con bUnit, simulando clic, parámetros y servicios falsos
+- Publicación WebAssembly con trimming, compresión Brotli y caché de assets para una descarga menor
+
+```razor
+<Virtualize Items="itens" Context="item">
+    <div @key="item.Id">@item.Nome</div>
+</Virtualize>
+@code {
+    private List<Item> itens = Enumerable.Range(1, 10000)
+        .Select(i => new Item(i, $"Item {i}")).ToList();
+    record Item(int Id, string Nome);
+}
+```
+
+## Checklist de producción y entrevista
+- [ ] Comparar Server, WebAssembly, Auto y Static SSR con trade-offs reales
+- [ ] Elegir el render mode por página, no por reflejo en toda la app
+- [ ] Tratar loading, error y reconexión en toda pantalla interactiva
+- [ ] Validar el formulario en el cliente y de nuevo en la API
+- [ ] Medir el tamaño del bundle WASM y usar lazy loading si es necesario
+- [ ] Probar el componente con bUnit y el flujo crítico con prueba E2E

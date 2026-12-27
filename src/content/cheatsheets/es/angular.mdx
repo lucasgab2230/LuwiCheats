@@ -1,0 +1,225 @@
+---
+title: "Angular"
+slug: "angular"
+locale: "es"
+category: "Frontend"
+level: "Intermedio"
+description: "Componentes standalone, signals, RxJS y formularios reactivos en aplicaciones corporativas."
+tags: [angular, rxjs, signals]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+Angular es un framework completo y opinativo: enrutamiento, formularios, HTTP e inyección de dependencias vienen en la caja, y es común en banca, gobierno y productos corporativos. La versión actual usa componentes standalone y signals, con RxJS para flujos asíncronos. No crees un NgModule nuevo sin necesidad ni te suscribas a un observable manualmente donde el async pipe o un signal lo resuelve.
+
+## Conceptos que pide el mercado
+
+- **Componentes standalone**: El componente declara sus propios imports; prescinde de NgModule y facilita el lazy loading por ruta.
+
+- **Signals**: signal, computed y effect dan reactividad fina y síncrona; la lectura es una llamada a función: contador().
+
+- **RxJS**: Observable describe un flujo; switchMap cancela la búsqueda anterior, debounceTime espera a que se escriba, combineLatest une fuentes.
+
+- **Inyección de dependencias**: inject(Servico) o el constructor; providedIn root crea un singleton, un provider local crea una instancia por componente.
+
+- **Change detection OnPush**: Solo vuelve a renderizar con un input nuevo, un evento o un signal; exige inmutabilidad para no perder actualizaciones.
+
+- **Formularios reactivos**: FormGroup/FormControl tipados, validadores síncronos y asíncronos, estado touched/dirty para el error.
+
+- **Enrutamiento**: loadComponent perezoso, guard funcional canActivate, resolver y parámetro de ruta como input.
+
+- **HttpClient e interceptors**: Un interceptor funcional añade el token, trata el 401 y registra logs; nunca repartas headers entre servicios.
+
+- **Template moderno**: @if, @for con track obligatorio y @switch sustituyen a *ngIf/*ngFor con mejor tipado.
+
+- **SSR e hidratación**: Angular Universal renderiza en el servidor; evita el acceso directo a window/document.
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| `@Component({ standalone: true, imports: [...] })` | Componente autosuficiente sin NgModule |
+| `contador = signal(0); dobro = computed(() => this.contador() * 2)` | Estado reactivo y derivado |
+| `private http = inject(HttpClient)` | Inyección sin constructor verboso |
+| `@for (item of itens(); track item.id)` | Lista con identidad estable obligatoria |
+| `[formGroup]="form" e formControlName` | Formulario reactivo ligado al template |
+| `loadComponent: () => import('./pagina')` | Ruta con carga perezosa |
+| `valorChanges.pipe(debounceTime(300), switchMap(...))` | Búsqueda cancelando la petición anterior |
+| `takeUntilDestroyed()` | Termina la suscripción cuando el componente muere |
+
+## Ejemplos
+
+```typescript
+import { Component, computed, signal } from "@angular/core";
+
+@Component({
+  selector: "app-contador",
+  standalone: true,
+  template: `
+    <button (click)="decrementar()">-</button>
+    <span>{{ valor() }} (doble: {{ dobro() }})</span>
+    <button (click)="incrementar()">+</button>
+  `,
+})
+export class ContadorComponent {
+  valor = signal(0);
+  dobro = computed(() => this.valor() * 2);
+
+  incrementar() { this.valor.update(v => v + 1); }
+  decrementar() { this.valor.update(v => v - 1); }
+}
+```
+
+```typescript
+import { Component, DestroyRef, inject, signal } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { FormControl, ReactiveFormsModule } from "@angular/forms";
+import { debounceTime, distinctUntilChanged, switchMap } from "rxjs";
+import { ProdutoService } from "./produto.service";
+
+@Component({
+  selector: "app-busca",
+  standalone: true,
+  imports: [ReactiveFormsModule],
+  template: `
+    <input [formControl]="termo" type="search" placeholder="Buscar">
+    <ul>
+      @for (p of resultados(); track p.id) {
+        <li>{{ p.nome }}</li>
+      } @empty {
+        <li>No se encontró nada.</li>
+      }
+    </ul>
+  `,
+})
+export class BuscaComponent {
+  private servico = inject(ProdutoService);
+  private destroyRef = inject(DestroyRef);
+  termo = new FormControl("", { nonNullable: true });
+  resultados = signal<Array<{ id: string; nome: string }>>([]);
+
+  constructor() {
+    this.termo.valueChanges.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      switchMap(texto => this.servico.buscar(texto)),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(lista => this.resultados.set(lista));
+  }
+}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Angular**, considera una pantalla que necesita implementar el comportamiento con estados de carga, éxito, vacío y error.
+
+**Tarea:** Define el estado inicial, la interacción del usuario y la actualización de la interfaz con datos reales o mocks controlados.
+
+**Resultado verificable:** Prueba el camino feliz, una entrada vacía y un fallo; comprueba el teclado, la responsividad y la ausencia de avisos en la consola.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Subscribe sin unsubscribe filtrando memoria; prefiere el async pipe, un signal o takeUntilDestroyed.
+- Mutar un array dentro de un signal con push; crea una nueva referencia con update.
+- OnPush con un objeto mutado en el lugar y una pantalla que no se actualiza.
+- Formulario sin tipado (any) perdiendo la seguridad de `FormControl<string>`.
+- @for sin track adecuado o track por índice en una lista mutable.
+- Lógica de negocio dentro del componente en vez de un servicio inyectable y testeable.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Componente standalone con `@Component`, `selector`, `template` e `imports`, sin necesitar `NgModule` en proyectos nuevos
+
+- Data binding: interpolación con `{{ titulo }}`, property binding con `[src]`, event binding con `(click)` y two-way con `[(ngModel)]`
+
+- Directivas estructurales modernas `@if`, `@for` con `track` y `@switch`, que sustituyen a `*ngIf` y `*ngFor`
+
+- Servicios con `@Injectable({ providedIn: 'root' })` e inyección mediante `inject()` en vez del constructor
+
+- Signals con `signal()`, `computed()` y `effect()` para estado reactivo local sin RxJS
+
+```typescript
+import { Component, signal, computed } from '@angular/core';
+
+@Component({
+  selector: 'app-contador',
+  standalone: true,
+  template: `
+    <button (click)="incrementar()">+1</button>
+    <p>Total: {{ total() }} - doble: {{ dobro() }}</p>
+  `
+})
+export class ContadorComponent {
+  total = signal(0);
+  dobro = computed(() => this.total() * 2);
+  incrementar() { this.total.update(v => v + 1); }
+}
+```
+
+### Intermedio
+- Enrutamiento con `provideRouter(routes)`, rutas hijas, `loadComponent` para lazy loading y guards funcionales `CanActivateFn`
+
+- `HttpClient` con `provideHttpClient(withInterceptors([...]))` para token, retry y tratamiento de errores centralizado
+
+- Reactive Forms con `FormBuilder`, `Validators`, validadores personalizados y `valueChanges` con debounce
+
+- Comunicación entre componentes con `@Input()`, `@Output()` o las nuevas funciones `input()` y `output()`
+
+- RxJS en el trabajo real: `switchMap` para búsqueda, `combineLatest`, `takeUntilDestroyed()` para evitar fugas
+
+```typescript
+import { Component, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { toSignal } from '@angular/core/rxjs-interop';
+
+@Component({ selector: 'app-usuarios', standalone: true,
+  template: `@for (u of usuarios(); track u.id) { <p>{{ u.nome }}</p> }` })
+export class UsuariosComponent {
+  private http = inject(HttpClient);
+  usuarios = toSignal(this.http.get<any[]>('/api/usuarios'), { initialValue: [] });
+}
+```
+
+### Avanzado
+- Change detection `OnPush` y zoneless con `provideExperimentalZonelessChangeDetection()` para rendimiento
+
+- SSR e hidratación con `@angular/ssr`, `TransferState` y rutas renderizadas en el servidor o prerenderizadas
+
+- Tests con Jest o Vitest, `TestBed`, harnesses de Angular Material y tests de integración de rutas
+
+- Arquitectura por features, componentes smart y dumb, facade pattern y estado global con NgRx SignalStore
+
+- Accesibilidad, i18n con `$localize`, budgets en `angular.json` y análisis de bundle con source-map-explorer
+
+```typescript
+import { signalStore, withState, withMethods, patchState } from '@ngrx/signals';
+import { inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+
+export const UsuariosStore = signalStore(
+  { providedIn: 'root' },
+  withState({ itens: [] as any[], carregando: false }),
+  withMethods((store, http = inject(HttpClient)) => ({
+    async carregar() {
+      patchState(store, { carregando: true });
+      const itens = await firstValueFrom(http.get<any[]>('/api/usuarios'));
+      patchState(store, { itens, carregando: false });
+    }
+  }))
+);
+```
+
+## Checklist de producción y entrevista
+
+- [ ] Componentes standalone y rutas perezosas por funcionalidad
+- [ ] Signals para estado local, RxJS para flujo de eventos y HTTP
+- [ ] Formularios reactivos tipados con mensaje de error según touched
+- [ ] Interceptor para token y tratamiento global del 401
+- [ ] OnPush donde tenga sentido y track en toda lista
+- [ ] Test unitario de servicio y componente con TestBed o Testing Library

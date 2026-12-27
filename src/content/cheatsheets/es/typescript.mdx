@@ -1,0 +1,181 @@
+---
+title: "TypeScript"
+slug: "typescript"
+locale: "es"
+category: "Frontend"
+level: "Intermedio"
+description: "Generics, narrowing, utility types y strict mode para tipar sin que any se filtre por el codebase."
+tags: [typescript, tipos, generics]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+TypeScript agrega tipos estáticos que desaparecen en runtime: previene errores en compilación, pero no valida el dato que viene de la API. Usa strict desde el inicio y modela los estados imposibles como unión discriminada. No uses TypeScript como Java con una clase para todo, ni esparzas any y cast para callar al compilador.
+
+## Conceptos que pide el mercado
+
+- **strict mode**: Activa strictNullChecks, noImplicitAny y afines; sin él, null y undefined pasan desapercibidos.
+- **unknown vs any**: unknown exige narrowing antes del uso; any desactiva la comprobación y contamina lo que toque.
+- **Narrowing**: typeof, instanceof, in y el discriminante literal refinan el tipo dentro del bloque.
+- **Unión discriminada**: `type Estado = { status: 'ok', dados } | { status: 'erro', mensagem }` elimina el estado imposible.
+- **Generics con constraint**: `<T extends { id: string }>` preserva el tipo concreto exigiendo el mínimo necesario.
+- **Utility types**: Partial, Required, Pick, Omit, Record, ReturnType y Awaited derivan tipos sin repetir.
+- **keyof y typeof**: keyof T lista las claves; typeof valor extrae el tipo de una constante, base del enum de objeto con as const.
+- **satisfies y as const**: satisfies valida sin ensanchar el tipo; as const congela los literales y los vuelve readonly.
+- **type vs interface**: interface extiende y hace declaration merging; type hace unión, tupla y tipos condicionales.
+- **Validación en runtime**: La respuesta de la API es unknown hasta validarla con Zod o un guard propio; el cast no valida nada.
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| `"strict": true en tsconfig` | Base de cualquier proyecto serio; suma noUncheckedIndexedAccess |
+| `type Id = string & { readonly __brand: 'Id' }` | El branded type impide cambiar un id de usuario por uno de producto |
+| `Record<string, number>` | Objeto diccionario tipado |
+| `Pick<Usuario, 'id' \| 'nome'>` | Subconjunto de campos sin duplicar la definición |
+| `const rotas = {...} as const; type Rota = typeof rotas[keyof typeof rotas]` | Unión de valores literales derivada del objeto |
+| `valor satisfies Config` | Comprueba conformidad manteniendo una inferencia precisa |
+| `funcao<T extends object>(x: T): T` | Generic que devuelve el mismo tipo recibido |
+| `Exclude<Status, 'arquivado'>` | Elimina miembros de una unión |
+
+## Ejemplos
+
+```typescript
+type Resultado<T> =
+  | { status: "ok"; dados: T }
+  | { status: "erro"; mensagem: string };
+
+function renderizar<T>(r: Resultado<T>, mostrar: (d: T) => string): string {
+  switch (r.status) {
+    case "ok":   return mostrar(r.dados);   // narrowing: dados existe aquí
+    case "erro": return `Error: ${r.mensagem}`;
+  }
+}
+
+// Generic con constraint: acepta cualquier cosa que tenga id
+function indexarPorId<T extends { id: string }>(itens: T[]): Record<string, T> {
+  return Object.fromEntries(itens.map(item => [item.id, item]));
+}
+```
+
+```typescript
+interface Usuario {
+  id: string;
+  nome: string;
+  email: string;
+  papel: "admin" | "membro";
+}
+
+type UsuarioPublico = Omit<Usuario, "email">;
+type Atualizacao = Partial<Pick<Usuario, "nome" | "papel">>;
+
+// El dato externo entra como unknown y solo se vuelve Usuario tras validarlo
+function ehUsuario(valor: unknown): valor is Usuario {
+  return typeof valor === "object" && valor !== null
+    && "id" in valor && "nome" in valor;
+}
+
+async function buscarUsuario(id: string): Promise<Usuario> {
+  const resp = await fetch(`/api/usuarios/${id}`);
+  const json: unknown = await resp.json();
+  if (!ehUsuario(json)) throw new Error("Respuesta inesperada de la API");
+  return json;
+}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **TypeScript**, considera una pantalla que necesita implementar el comportamiento con estado de carga, éxito, vacío y error.
+
+**Tarea:** Define el estado inicial, la interacción del usuario y la actualización de la interfaz con datos reales o mocks controlados.
+
+**Resultado verificable:** Prueba el camino feliz, una entrada vacía y un fallo; confirma teclado, responsividad y ausencia de avisos en la consola.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Cast con as para forzar un tipo que el dato no tiene; el error solo aparece en runtime.
+- any en el retorno de una función pública contaminando a todos los llamadores.
+- Campo opcional confundido con anulable: nome?: string difiere de nome: string | null.
+- Acceder a arr[i] creyendo que nunca es undefined; activa noUncheckedIndexedAccess.
+- Enum numérico sin necesidad; la unión de literales serializa mejor y prescinde de import.
+- Tipar props de un componente con index signature genérica perdiendo el autocompletado.
+
+## De lo básico a lo avanzado
+
+### Principiante
+- **Tipos primitivos e inferencia**: anota parámetros y retornos; deja que TypeScript infiera las variables locales.
+- **Interfaces y type aliases**: `interface Usuario` para objetos, `type` para uniones y composiciones.
+- **Uniones y literales**: `type Status = 'ativo' | 'inativo'` impide valores fuera del dominio.
+- **Arrays y tuplas**: `string[]` para listas homogéneas y tupla para una posición con significado fijo.
+- **Strict mode**: `strict: true` en el `tsconfig.json` activa comprobaciones que evitan errores clásicos de `null`.
+```ts
+interface Usuario {
+  id: number
+  nome: string
+  email?: string
+}
+
+type Status = 'ativo' | 'inativo'
+
+function saudacao(usuario: Usuario, status: Status): string {
+  return status === 'ativo' ? `Hola, ${usuario.nome}` : 'Cuenta inactiva'
+}
+
+const ana: Usuario = { id: 1, nome: 'Ana' }
+console.log(saudacao(ana, 'ativo'))
+```
+
+### Intermedio
+- **Generics**: `function primeiro<T>(itens: T[]): T | undefined` preserva el tipo de entrada.
+- **Narrowing**: `typeof`, `in`, discriminated unions y type guards refinan tipos con seguridad.
+- **Utility types**: `Partial<T>`, `Pick<T, K>`, `Omit<T, K>` y `Record<K, V>` derivan tipos sin duplicar.
+- **Promises tipadas**: `async function buscar(): Promise<Usuario>` documenta el retorno asíncrono.
+- **Enums x uniones**: prefiere la unión de literales en la mayoría de los casos; es más simple y desaparece en el JS final.
+```ts
+type Resultado<T> =
+  | { ok: true; valor: T }
+  | { ok: false; erro: string }
+
+async function buscarUsuario(id: number): Promise<Resultado<Usuario>> {
+  const resposta = await fetch(`/api/usuarios/${id}`)
+  if (!resposta.ok) return { ok: false, erro: 'no encontrado' }
+  return { ok: true, valor: (await resposta.json()) as Usuario }
+}
+
+const r = await buscarUsuario(1)
+if (r.ok) console.log(r.valor.nome)
+```
+
+### Avanzado
+- **Mapped y conditional types**: transformar tipos programáticamente para APIs de biblioteca bien tipadas.
+- **Template literal types**: `` `on${Capitalize<string>}` `` modela nombres de eventos y rutas.
+- **Infer**: extraer tipos de retorno/parámetros con `infer` dentro de conditional types.
+- **Branded types**: impedir mezclar `UserId` con `OrderId`, ambos números, usando una marca fantasma.
+- **Validación en runtime**: los tipos desaparecen al compilar; valida la entrada externa con Zod o guards propios.
+```ts
+type UserId = number & { readonly __brand: 'UserId' }
+type OrderId = number & { readonly __brand: 'OrderId' }
+
+const userId = 1 as UserId
+const orderId = 1 as OrderId
+
+function buscarPedido(id: OrderId) { return id }
+// buscarPedido(userId) // error de compilación: marcas diferentes
+console.log(buscarPedido(orderId))
+
+type Retorno<T> = T extends (...args: never[]) => infer R ? R : never
+type N = Retorno<() => number> // number
+```
+
+## Checklist de producción y entrevista
+
+- [ ] tsconfig con strict y noUncheckedIndexedAccess activados
+- [ ] Cero any explícito fuera de una frontera justificada y comentada
+- [ ] Estados de UI como unión discriminada, sin booleanos combinables
+- [ ] Respuesta de API validada en runtime (Zod/guard), nunca solo cast
+- [ ] Tipos derivados con utility types en vez de interfaces copiadas
+- [ ] tsc --noEmit ejecutándose en CI junto al lint

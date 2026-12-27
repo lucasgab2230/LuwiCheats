@@ -1,0 +1,140 @@
+---
+title: "Harness Engineering"
+slug: "harness-engineering"
+locale: "en"
+category: "AI & Development"
+level: "Advanced"
+description: "Engineering the environment, tools, checks, and limits that make coding agents reliable."
+tags: [ia, agentes, harness, engenharia]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+Harness engineering designs the system around the model so an agent can carry out tasks with adequate context and verifiable results. It includes the workspace, tools, permissions, test feedback, observability, and stopping criteria; it is not a single standard nor a feature exclusive to one tool. Invest in it when agents repeat engineering tasks and the cost of failures or manual review justifies the automation.
+
+## Concepts the market asks for
+
+- **Harness**: control layer that receives tasks, builds context, calls the agent, runs tools, and verifies results.
+- **Context assembly**: selects relevant instructions, files, and evidence without sending the whole repository by default.
+- **Isolated workspace**: a dedicated branch, container, or checkout that limits collisions and makes the diff attributable.
+- **Tool contract**: input/output schema, authorization, timeout, and error behavior for each tool.
+- **Feedback loop**: lint, tests, typecheck, and logs that help detect and fix problems.
+- **Policy enforcement**: deterministic validations outside the model for paths, network, commands, and write actions.
+- **Idempotency**: safe repetition after a failure or timeout, especially when integrating with remote systems.
+- **Evals**: reference tasks and reproducible criteria to measure quality, regression, and completion rate.
+- **Observability**: traces of decisions and tools, with correlation and redaction of sensitive data.
+- **Human approval**: explicit gate for risky operations, code integration, and irreversible changes.
+- **Resilience**: budget, timeout, bounded retry, cancellation, and recoverable state.
+- **Quality metric**: validated success, escaped defects, rework, and total cost, not volume of lines generated.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| `timeout_ms` | Limits execution time per step or task |
+| `max_tool_calls` | Prevents tool cycles with no end |
+| `allowed_paths` | Restricts which files can be read or written |
+| `approval_required` | Blocks the action until human confirmation |
+| `validate_patch(diff)` | Applies deterministic rules before accepting the patch |
+| `evals/run --dataset tasks.jsonl` | Runs a fixed set of tasks, depending on the project tool |
+
+## Examples
+
+Real task specification sent to the harness:
+
+```text
+Task: fix the empty pagination bug in listarPedidos.
+
+Workspace: isolated branch.
+Allowed files:
+- src/services/listar-pedidos.ts
+- tests/listar-pedidos.test.ts
+
+Acceptance criteria:
+- an empty list must return pagination with items: [], total: 0 and hasNext: false;
+- a page beyond the last item must return 200 with an empty listing;
+- the public signature cannot change.
+
+Limits: 120 second timeout, 20 tool calls.
+Required steps: related tests, npm run check and diff review.
+Protected action: no writes to dependencies or configuration.
+Human approval: required before creating a commit or opening a pull request.
+```
+
+Real sketch of a harness contract:
+
+```ts
+const task = {
+  id: "fix-pagination-empty-list",
+  workspace: "isolated",
+  limits: { timeoutMs: 120_000, toolCalls: 20 },
+  allowedPaths: ["src/", "tests/"],
+  checks: ["npm test -- pagination", "npm run check"],
+  requireHumanApproval: true,
+};
+
+const result = await runAgent(task);
+await validatePaths(result.diff, task.allowedPaths);
+await runChecks(task.checks, result.workspace);
+await requestReview(result.diff);
+```
+
+## Complete real-world example
+
+**Scenario:** In **Harness Engineering**, consider a code task that needs to be investigated or automated with an explicit limit on files and actions.
+
+**Task:** Describe the goal, include the necessary context, forbid actions outside the scope, and require verifiable evidence.
+
+**Verifiable result:** Confirm the diff, run the smallest related test, and record which decisions still need human review.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+
+- Treating the prompt as the only security or compliance mechanism.
+- Letting the agent modify its own evaluation set without review.
+- Trying to fix test flakiness by increasing retries without a limit.
+- Sharing a workspace between parallel tasks that write to the same files.
+- Logging the full content of prompts and tools with no retention and redaction policy.
+- Measuring success by the agent's exit status without verifying the generated product.
+
+## From basics to advanced
+
+### Basic
+
+- Start with read scope and test execution before allowing writes.
+- Run tasks on an isolated branch or workspace and preserve a clear diff.
+- Limit commands and paths and provide concise project instructions.
+- Require a verifiable completion signal, such as relevant tests passing.
+
+### Intermediate
+
+- Define tool contracts with explicit schemas and errors.
+- Run lint, tests, and security checks as feedback separate from the model.
+- Record status, duration, and check results; remove tokens and sensitive data from logs.
+- Use bounded retries only for transient failures and make remote operations idempotent.
+
+### Advanced
+
+- Version the eval set and compare changes to model, prompt, tool, and environment.
+- Do root-cause analysis by category: context, planning, tool, patch, or evaluation.
+- Use per-task quotas, cooperative cancellation, and workspace cleanup after failures.
+- Separate security policies from agent-controlled context and test deliberate bypasses.
+- Use gradual rollout and human approval while quality metrics are not stable.
+
+## Production and interview checklist
+
+- [ ] Isolated environment, file scope, and least-privilege permissions
+- [ ] Limits on duration, calls, cost, and concurrency
+- [ ] Output validated by deterministic tools and project tests
+- [ ] Failures and retries are observable, bounded, and recoverable
+- [ ] Representative evals measure success and regression
+- [ ] Human review and data policy proportional to the risk
+
+## Official references
+
+- [Anthropic: building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
+- [OpenAI: agents](https://platform.openai.com/docs/guides/agents)
+- [OWASP: GenAI Security Project](https://genai.owasp.org/)

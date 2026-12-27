@@ -1,0 +1,204 @@
+---
+title: "GraphQL"
+slug: "graphql"
+locale: "es"
+category: "APIs y herramientas"
+level: "Intermedio"
+description: "Schema, resolvers, N+1 con DataLoader y control de costo de la consulta."
+tags: [graphql, api, dataloader, schema]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+GraphQL expone un schema tipado en un endpoint y el cliente pide exactamente los campos que necesita, ideal para pantallas variadas y varios clientes. No lo uses para upload/streaming simple o una API pública abierta sin límite de profundidad/costo, ni cuando un REST cacheable y simple lo resuelve con menos operación.
+
+## Conceptos que pide el mercado
+- **Schema SDL**: type, Query, Mutation, input, enum y escalar definen el contrato; ! es no nulo y la lista usa corchetes.
+- **Resolver**: Función por campo que recibe parent, args, context e info; un campo simple puede venir directo del objeto padre.
+- **Query vs. Mutation**: Query lee y puede paralelizar; Mutation altera, ejecuta los campos raíz en serie y debe devolver el objeto alterado.
+- **N+1**: Una lista de pedidos llamando al autor uno a uno; DataLoader agrupa claves en el mismo tick y cachea por petición.
+- **Context**: Usuario autenticado, loaders y servicios por petición; nunca un loader global compartiendo caché entre usuarios.
+- **Fragment y variable**: El fragment reutiliza una selección; la variable tipada evita interpolar texto y permite cachear el documento.
+- **Error parcial**: Un campo puede fallar con data parcial y errors con path; el no nulo propaga null hacia arriba.
+- **Paginación**: Una conexión con edges, node, cursor y pageInfo en el patrón Relay escala mejor que offset en una lista viva.
+- **Introspection**: El cliente descubre el schema; útil en desarrollo y generalmente desactivada/limitada en producción pública.
+- **Costo y profundidad**: Una consulta anidada puede convertirse en DoS; limita profundidad, complejidad y timeout, y usa persisted queries.
+
+## Sintaxis y comandos esenciales
+| Item | Qué hace |
+| --- | --- |
+| `type Query { pedido(id: ID!): Pedido }` | Consulta tipada con argumento obligatorio |
+| `type Mutation { criarPedido(input: ...): Pedido! }` | Escritura tipada |
+| `[Pedido!]!` | Lista no nula de ítems no nulos |
+| `resolver(parent, args, ctx)` | Resuelve un campo con contexto |
+| `new DataLoader(chaves => buscarEmLote(chaves))` | Agrupa y cachea por petición |
+| `fragment PedidoResumo on Pedido { id total }` | Selección reutilizable |
+| `...PedidoResumo` | Expande el fragment en la consulta |
+| `errors[].path` | Localiza el campo que falló |
+
+## Ejemplos
+Schema con relación Pedido a Cliente y mutation con input.
+
+```graphql
+type Cliente { id: ID!, nome: String! }
+type Pedido {
+  id: ID!
+  total: Float!
+  status: String!
+  cliente: Cliente!
+}
+input CriarPedidoInput { clienteId: ID!, total: Float! }
+
+type Query {
+  pedidos(status: String, first: Int = 20): [Pedido!]!
+  pedido(id: ID!): Pedido
+}
+type Mutation {
+  criarPedido(input: CriarPedidoInput!): Pedido!
+}
+```
+
+Resolver usando DataLoader para no disparar una query por pedido.
+
+```javascript
+import DataLoader from "dataloader";
+
+function criarContexto(usuario) {
+  const clienteLoader = new DataLoader(async (ids) => {
+    const clientes = await db.clientes.whereIn("id", ids);
+    const porId = new Map(clientes.map(c => [String(c.id), c]));
+    return ids.map(id => porId.get(String(id)) ?? null); // mismo orden
+  });
+  return { usuario, clienteLoader };
+}
+
+const resolvers = {
+  Query: {
+    pedidos: (_, { status, first }) => db.pedidos.listar({ status, limite: first }),
+  },
+  Pedido: {
+    cliente: (pedido, _, ctx) => ctx.clienteLoader.load(pedido.clienteId),
+  },
+};
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **GraphQL**, considera una integración que necesita intercambiar datos con un sistema externo de forma predecible.
+
+**Tarea:** Define método, URL, encabezados, payload, autenticación, timeout y respuesta esperada.
+
+**Resultado verificable:** Prueba éxito, 4xx, 5xx y timeout con mocks o un entorno controlado; valida el status y el formato antes de usar el resultado.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Resolver de lista buscando la relación ítem a ítem y creando un N+1 invisible en la prueba pequeña.
+- DataLoader global reutilizando caché y filtrando datos entre usuarios/peticiones.
+- Marcar todo como no nulo y que un campo fallido anule la respuesta entera.
+- Autorizar solo en la Query raíz y dejar un campo sensible accesible por otro camino del grafo.
+- Aceptar una consulta profunda/cara sin límite en un endpoint público.
+- Devolver la entidad del ORM entera y exponer un campo interno que entró en el schema por descuido.
+
+## De lo básico a lo avanzado
+
+### Básico
+- GraphQL es un lenguaje de consulta para APIs en el que el cliente pide exactamente los campos que necesita.
+- El schema define tipos como `User`, campos y relaciones; los tipos escalares incluyen `String`, `Int`, `Boolean` e `ID`.
+- Query lee datos, mutation altera datos y subscription recibe eventos en tiempo real.
+- Un campo obligatorio usa `!`, como `String!`; la lista usa corchetes, como `[Post!]!`.
+- Los argumentos filtran y paginan, por ejemplo `user(id: "1")` o `posts(limit: 10)`.
+- La introspección permite que herramientas como GraphiQL exploren el schema y autocompleten consultas.
+
+```graphql
+type User {
+  id: ID!
+  nome: String!
+  email: String!
+  posts: [Post!]!
+}
+
+type Post {
+  id: ID!
+  titulo: String!
+  autor: User!
+}
+
+type Query {
+  user(id: ID!): User
+  posts(limit: Int = 10): [Post!]!
+}
+```
+
+### Intermedio
+- El resolver es la función que busca el valor de cada campo, recibiendo padre, argumentos, contexto e info.
+- Las variables con `$id: ID!` separan los datos de la consulta y evitan armar strings manualmente.
+- Los fragments reutilizan conjuntos de campos y los aliases renombran campos en la respuesta.
+- Los input types agrupan datos de mutation, como `CreatePostInput`, separando la entrada de los tipos de salida.
+- Los errores van en el campo `errors` de la respuesta junto con datos parciales; trata un campo anulable como un posible `null`.
+- El contexto lleva el usuario autenticado, loaders y conexiones a todos los resolvers de la petición.
+
+```graphql
+query BuscarUsuario($id: ID!) {
+  user(id: $id) {
+    ...DadosBasicos
+    posts {
+      id
+      titulo
+    }
+  }
+  destaque: posts(limit: 1) {
+    titulo
+  }
+}
+
+fragment DadosBasicos on User {
+  id
+  nome
+  email
+}
+
+mutation CriarPost($input: CreatePostInput!) {
+  createPost(input: $input) {
+    id
+    titulo
+  }
+}
+```
+
+### Avanzado
+- El problema N+1 ocurre cuando cada ítem dispara una consulta; DataLoader agrupa y cachea por petición.
+- La paginación por cursor en el patrón Relay usa `edges`, `node` y `pageInfo` con `hasNextPage` y `endCursor`.
+- Las directivas personalizadas y `@defer` y `@stream` entregan partes de la respuesta de forma incremental.
+- Las persisted queries y el límite de profundidad y complejidad protegen contra consultas abusivas y caras.
+- Federation compone varios servicios GraphQL en un supergraph con entidades compartidas por clave.
+- La autorización debe verificarse en el resolver o en la capa de dominio, nunca solo ocultando un campo en el cliente.
+
+```javascript
+import DataLoader from "dataloader";
+
+const userLoader = new DataLoader(async (ids) => {
+  const users = await db.users.findByIds(ids);
+  const byId = new Map(users.map((u) => [u.id, u]));
+  return ids.map((id) => byId.get(id) ?? null);
+});
+
+export const resolvers = {
+  Post: {
+    autor: (post, _args, ctx) => ctx.loaders.user.load(post.autorId),
+  },
+  Query: {
+    posts: (_p, { first, after }) =>
+      paginarPorCursor({ first, after }),
+  },
+};
+```
+
+## Checklist de producción y entrevista
+- [ ] Schema revisado como contrato y cambio incompatible detectado en CI
+- [ ] DataLoader por petición en las relaciones de lista
+- [ ] Autorización en campo sensible, no solo en la entrada
+- [ ] Límite de profundidad, costo, timeout y tamaño de página
+- [ ] Introspection y playground evaluados para producción
+- [ ] Logs por operación nombrada sin variables sensibles

@@ -1,0 +1,177 @@
+---
+title: "SOLID"
+slug: "solid"
+locale: "en"
+category: "Architecture & Quality"
+level: "Intermediate"
+description: "The five SOLID principles with before/after code: SRP, OCP, LSP, ISP and DIP applied without excessive ceremony."
+tags: [solid, oop, design, refactoring, tests]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+SOLID is five object-oriented design principles for code that changes without breaking: single responsibility, open for extension, substitution, lean interfaces and dependency inversion. Use it as a review lens when a class changes for many reasons or testing requires bringing up the whole world. Don't use it as a bureaucratic checklist creating an interface for every class, because a principle applied without a problem becomes indirection.
+
+## Concepts the market asks for
+
+- **S - Single Responsibility**: a class should have one reason to change; a report that calculates, formats and saves to a file changes for three different reasons.
+- **O - Open/Closed**: open for extension, closed for modification; a new payment method enters as a new class, not by editing the existing if.
+- **L - Liskov Substitution**: a subtype must be able to replace the base type without breaking its users; the classic example is Square inheriting from Rectangle and breaking the expected area.
+- **I - Interface Segregation**: a client shouldn't depend on a method it doesn't use; a giant interface forces empty implementations or ones that throw exceptions.
+- **D - Dependency Inversion**: depend on abstractions, not implementations; a service depends on a repository interface, not on the Prisma class.
+- **Cohesion and coupling**: SOLID aims for high cohesion inside the class and low coupling between classes, which is the goal behind the five principles.
+- **Dependency injection**: the practical way to apply DIP by passing the implementation through the constructor, which also unlocks testing with fakes.
+- **Typical SRP violation**: a UsuarioService class that validates, saves, sends e-mail, generates PDFs and talks to an external API.
+- **Typical LSP violation**: an overridden method that throws an exception or requires a stronger precondition than the base class.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| SRP: split by reason to change | Breaks a God class into calculation, persistence and notification |
+| OCP: Strategy / polymorphism | A new variation enters as a new class, without editing tested code |
+| LSP: base contract | The subclass keeps the pre and postconditions expected by callers |
+| ISP: small interfaces | Who only reads depends only on Leitor, not on LeitorEscritorApagador |
+| DIP: interface in the domain | Infrastructure implements the contract the domain defined |
+| Constructor receiving dependencies | Makes the dependency explicit and replaceable in tests |
+| Fake/stub in tests | Practical proof that DIP was actually applied |
+| Composition over inheritance | Assembling behavior with objects avoids a fragile LSP hierarchy |
+
+## Examples
+
+OCP before: every new payment edits the same function.
+
+```typescript
+function processarPagamento(tipo: string, valorCentavos: number) {
+  if (tipo === "pix") return cobrarPix(valorCentavos);
+  if (tipo === "cartao") return cobrarCartao(valorCentavos);
+  if (tipo === "boleto") return gerarBoleto(valorCentavos);
+  throw new Error("Unknown type");
+}
+```
+
+OCP + DIP after: extension via a new class, dependency on an abstraction.
+
+```typescript
+interface PagamentoGateway {
+  cobrar(valorCentavos: number): Promise<{ aprovado: boolean }>;
+}
+
+class PagamentoPix implements PagamentoGateway {
+  async cobrar(valorCentavos: number) { return cobrarPix(valorCentavos); }
+}
+class PagamentoCartao implements PagamentoGateway {
+  async cobrar(valorCentavos: number) { return cobrarCartao(valorCentavos); }
+}
+
+class Checkout {
+  constructor(private readonly pagamento: PagamentoGateway) {}
+  async finalizar(valorCentavos: number) {
+    const resultado = await this.pagamento.cobrar(valorCentavos);
+    if (!resultado.aprovado) throw new Error("Payment declined");
+  }
+}
+```
+
+SRP and ISP: separating responsibilities and lean interfaces.
+
+```typescript
+// before: one interface that forces everyone to implement everything
+interface RepositorioCompleto {
+  ler(id: string): Promise<unknown>;
+  salvar(dado: unknown): Promise<void>;
+  apagar(id: string): Promise<void>;
+  exportarCsv(): Promise<string>;
+}
+
+// after: each client depends only on what it uses
+interface Leitor { ler(id: string): Promise<unknown>; }
+interface Escritor { salvar(dado: unknown): Promise<void>; }
+
+class RelatorioService {
+  constructor(private readonly leitor: Leitor) {} // doesn't know how to delete or export
+}
+```
+
+## Complete real-world example
+
+**Scenario:** In **SOLID**, consider a change that needs to go through a review with clear responsibilities and criteria.
+
+**Task:** Separate requirements, module boundaries, allowed dependencies and the behavior that cannot change.
+
+**Verifiable result:** Review the diff, run the relevant tests and explain how each responsibility ended up isolated.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases and clearly state when there is not enough evidence.
+
+## Common pitfalls
+
+- Creating an interface and implementation for every class by reflex, doubling files without gaining flexibility.
+- Saying SRP means doing literally one thing and slicing until nobody understands the flow.
+- Inheritance to reuse code breaking LSP, when composition would solve it.
+- Applying OCP where the variation never happens, paying for abstraction for an imaginary future.
+- DIP in name only: an interface defined next to the implementation and importing a framework type.
+
+## From basics to advanced
+
+### Basics
+- SOLID is 5 object-oriented design principles for code that is easy to change
+- S — Single Responsibility: one class, one reason to change
+- O — Open/Closed: open for extension, closed for modification
+- L — Liskov Substitution: a subtype must replace the base type without breaking behavior
+- I — Interface Segregation: small, specific interfaces, with no forced methods
+- D — Dependency Inversion: depend on abstractions, not concrete implementations
+
+```java
+// S: separate responsibilities
+class Pedido { /* order rules */ }
+class PedidoRepository { void salvar(Pedido p) { /* database */ } }
+class PedidoEmail { void confirmar(Pedido p) { /* e-mail */ } }
+```
+
+### Intermediate
+- OCP in practice: polymorphism/strategy instead of chains of `if` by type
+- DIP with dependency injection: the constructor receives an interface, the framework builds the graph
+- Classic violated LSP: `Quadrado extends Retangulo` breaking width/height expectations
+- ISP: splitting a fat interface (`Trabalhador` with `codar` and `vender`) into smaller roles
+- SOLID with tests: abstractions allow doubles (mock/fake) without touching infrastructure
+
+```java
+interface Desconto { BigDecimal aplicar(BigDecimal total); }
+class SemDesconto implements Desconto {
+    public BigDecimal aplicar(BigDecimal t) { return t; }
+}
+class DescontoVip implements Desconto {
+    public BigDecimal aplicar(BigDecimal t) { return t.multiply(new BigDecimal("0.9")); }
+}
+class Checkout {
+    private final Desconto desconto;
+    Checkout(Desconto desconto) { this.desconto = desconto; } // DIP + OCP
+    BigDecimal fechar(BigDecimal total) { return desconto.aplicar(total); }
+}
+```
+
+### Advanced
+- SOLID in architecture: ports and adapters (hexagonal) and module/layer boundaries
+- Balance: too much abstraction becomes a cost — apply it where there is real variation, not as ritual
+- Relationship with patterns: Strategy (OCP), Adapter (DIP), Decorator (OCP/SRP)
+- In functional languages: the same goals via composition, types and small functions
+- Code review: smells such as God classes, cascading `instanceof` and giant constructors
+
+```text
+Hexagonal (DIP at scale):
+[HTTP edge] -> inbound port -> [domain]
+[domain] -> outbound port (interface) <- database adapter
+[domain] -> outbound port (interface) <- e-mail adapter
+The domain doesn't know framework, database or HTTP.
+```
+
+## Production and interview checklist
+
+- [ ] I can give an example of a violation and a fix for each letter
+- [ ] The class changes for one identifiable main reason
+- [ ] A new variation enters without editing already tested code, when it is real
+- [ ] A subtype doesn't throw an exception where the base worked
+- [ ] Small interfaces, with no forced unused method
+- [ ] Dependencies enter through the constructor and are replaceable in tests

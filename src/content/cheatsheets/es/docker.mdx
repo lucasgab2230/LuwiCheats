@@ -1,0 +1,155 @@
+---
+title: "Docker"
+slug: "docker"
+locale: "es"
+category: "DevOps y cloud"
+level: "Principiante"
+description: "Contenedores para empaquetar una aplicación y sus dependencias en una imagen que se ejecuta igual en cualquier máquina."
+tags: [docker, containers, images]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+Usa Docker para ejecutar una aplicación con sus dependencias aisladas del sistema: una base de datos local igual a la de producción, una app que arranca con un comando, un despliegue predecible. No es una máquina virtual: comparte el kernel del host, así que no aísla como una VM ni ejecuta otro sistema operativo. Para orquestar muchos contenedores en varios servidores, el paso siguiente es Swarm o Kubernetes.
+
+## Conceptos que pide el mercado
+- **Imagen vs contenedor**: la imagen es el molde inmutable en capas; el contenedor es la instancia en ejecución, con una capa de escritura descartable.
+- **Capas y caché**: cada instrucción del Dockerfile se convierte en una capa reutilizable; el orden de las instrucciones decide si el build es rápido.
+- **Registry**: repositorio de imágenes como Docker Hub, GHCR o ECR; el tag identifica la versión, el digest (`@sha256:...`) es inmutable.
+- **Volumen vs bind mount**: el volumen lo gestiona Docker, ideal para datos de base de datos; el bind mount refleja una carpeta del host, ideal en desarrollo.
+- **Red bridge**: los contenedores en la misma red definida por el usuario se encuentran por nombre; la bridge por defecto no tiene ese DNS.
+- **Publicar un puerto**: `-p 8080:80` mapea el host al contenedor; sin eso, nada de fuera accede al servicio.
+- **Variables de entorno**: la configuración entra por `-e` o `--env-file`, nunca horneada en la imagen con un secreto.
+- **Restart policy**: `--restart unless-stopped` vuelve a levantar el contenedor tras un crash o un reinicio del host.
+- **Usuario no root**: ejecutar como root en el contenedor aumenta el daño de una fuga; define `USER` en la imagen.
+- **Prune**: imágenes, contenedores detenidos y caché de build se acumulan y llenan el disco sin limpieza periódica.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `docker build -t app:1.0 .` | Construye una imagen a partir del Dockerfile de la carpeta |
+| `docker run -d --name app -p 8080:3000 app:1.0` | Levanta un contenedor en background publicando el puerto |
+| `docker ps` y `docker ps -a` | Lista los contenedores en ejecución o todos, incluidos los detenidos |
+| `docker logs -f app` | Sigue la salida estándar del contenedor |
+| `docker exec -it app sh` | Abre una shell dentro del contenedor en ejecución |
+| `docker inspect app` | JSON completo: IP, mounts, env y estado |
+| `docker volume ls` y `docker network ls` | Lista los volúmenes y redes existentes |
+| `docker system df` y `docker system prune` | Muestra el uso de disco y limpia lo que no está en uso |
+| `docker stats` | CPU y memoria de cada contenedor en vivo |
+
+## Ejemplos
+Base de datos local con volumen nombrado y healthcheck:
+
+```bash
+docker volume create pgdata
+docker run -d --name db \
+  -e POSTGRES_PASSWORD=dev123 \
+  -e POSTGRES_DB=app \
+  -v pgdata:/var/lib/postgresql/data \
+  -p 5432:5432 \
+  --restart unless-stopped \
+  postgres:16-alpine
+docker exec -it db psql -U postgres -d app -c "select 1;"
+```
+
+Depurando un contenedor que no arranca:
+
+```bash
+docker ps -a
+docker logs --tail 100 app
+docker inspect app --format "{{.State.ExitCode}} {{.State.Error}}"
+docker run --rm -it --entrypoint sh app:1.0
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Docker**, considera un servicio que necesita empaquetarse, ejecutarse y diagnosticarse en un entorno aislado.
+
+**Tarea:** Define configuración, puertos, dependencias, reinicio y health check con el mínimo privilegio posible.
+
+**Resultado verificable:** Haz el build, levanta el entorno, ejecuta una petición funcional y revisa logs, estado y limpieza de los recursos.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e indicar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Guardar datos importantes solo en la capa del contenedor: si eliminas el contenedor, pierdes la base de datos; usa un volumen.
+- Usar el tag `latest` en producción: el despliegue de hoy y el rollback de mañana pueden ser imágenes distintas sin que lo sepas.
+- Publicar el puerto de la base de datos en `0.0.0.0` en un servidor: `-p 127.0.0.1:5432:5432` lo limita al propio host.
+- Confundir `docker stop` con eliminar: un contenedor detenido sigue ocupando disco y reteniendo el nombre.
+- Hornear un secreto con `ENV` o `ARG` en el build: queda visible en el historial de la imagen para quien la descargue.
+- Ejecutar todo como root y montar un bind mount del home: un proceso comprometido escribe en tus archivos.
+
+## De lo básico a lo avanzado
+
+### Básico
+- La imagen es el molde inmutable; el contenedor es la instancia en ejecución de ella
+- `docker run -d -p 8080:80 nginx` arranca en background mapeando un puerto
+- `docker ps` lista los contenedores activos y `ps -a` incluye los detenidos
+- `docker logs -f` sigue la salida y `exec -it` abre una shell en el contenedor
+- Los volúmenes persisten los datos más allá de la vida del contenedor
+- El tag fija la versión de la imagen; `latest` cambia sin aviso
+
+```bash
+docker pull postgres:16
+
+docker run -d \
+  --name meu-banco \
+  -e POSTGRES_PASSWORD=senha \
+  -p 5432:5432 \
+  -v dados:/var/lib/postgresql/data \
+  postgres:16
+
+docker logs -f meu-banco
+docker exec -it meu-banco psql -U postgres
+```
+
+### Intermedio
+- La red bridge por defecto no resuelve nombres; una red personalizada resuelve por nombre del contenedor
+- `--restart unless-stopped` vuelve a encender el contenedor tras un reinicio
+- Los límites con `--memory` y `--cpus` evitan un consumo descontrolado
+- `docker inspect` muestra la IP, los mounts y las variables de un contenedor
+- La limpieza con `docker system prune` elimina imágenes y contenedores huérfanos
+- Un registry privado guarda las imágenes internas de la empresa
+
+```bash
+docker network create app-net
+
+docker run -d --name db --network app-net \
+  -e POSTGRES_PASSWORD=senha postgres:16
+
+docker run -d --name api --network app-net \
+  --restart unless-stopped \
+  --memory 512m --cpus 0.5 \
+  -e DATABASE_URL=postgres://postgres:senha@db:5432/postgres \
+  minha/api:1.0
+```
+
+### Avanzado
+- Rootless y un usuario no root reducen el impacto de una fuga del contenedor
+- `--read-only` con `tmpfs` impide escrituras inesperadas en el filesystem
+- Las capabilities deben eliminarse con `--cap-drop ALL` y reponer solo lo necesario
+- BuildKit con cache mount acelera el build y la caché del registry acelera el CI
+- El escaneo de vulnerabilidades con Trivy o Scout entra en el pipeline
+- Los logs estructurados y un driver de log evitan un disco lleno en producción
+
+```bash
+docker run -d --name api-segura \
+  --read-only \
+  --tmpfs /tmp \
+  --cap-drop ALL \
+  --security-opt no-new-privileges \
+  --user 10001:10001 \
+  -p 8080:8080 \
+  minha/api:1.4.0
+
+docker scout cves minha/api:1.4.0
+```
+
+## Checklist de producción y entrevista
+- [ ] Imagen con tag de versión o digest fijo, nunca solo `latest` en producción
+- [ ] Datos en un volumen con backup probado, contenedor tratado como descartable
+- [ ] Proceso ejecutándose como usuario no root y puerto expuesto solo donde hace falta
+- [ ] Logs yendo a stdout/stderr para que `docker logs` y el colector funcionen
+- [ ] Healthcheck y restart policy definidos para un servicio que debe mantenerse en pie
+- [ ] Saber explicar imagen, contenedor, capa, volumen y red con ejemplos

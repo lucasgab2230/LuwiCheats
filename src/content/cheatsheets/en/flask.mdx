@@ -1,0 +1,159 @@
+---
+title: "Flask"
+slug: "flask"
+locale: "en"
+category: "Python & AI/ML"
+level: "Beginner"
+description: "WSGI microframework with blueprints and extensions for lean APIs and web apps."
+tags: [flask, wsgi, api, blueprints]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+Flask is a WSGI microframework: routing, request/response, and Jinja, and you choose the rest through extensions. Use it for a small API, an internal service, and an MVP with full control. Do not use it when you need admin, ORM, auth, and migrations integrated out of the box; Django delivers more ready-made, and for native async/OpenAPI, FastAPI is better.
+
+## Concepts the market asks for
+- **App factory**: `create_app(config)` lets you test with a different config and avoids circular imports.
+- **Blueprints**: group routes by domain (`auth`, `api`) with `url_prefix`; register them in the factory, not in a loose import.
+- **Application and request context**: `current_app`, `request`, `g`, and `session` are context-local proxies, not ordinary global variables.
+- **Extensions**: Flask-SQLAlchemy, Flask-Migrate/Alembic, Flask-Login, Marshmallow; initialize them with `init_app(app)`.
+- **Jinja2**: template inheritance, autoescape against XSS, and filters; do not build HTML with an f-string from user input.
+- **Errors**: `@app.errorhandler(404)`, `abort(403)`, and consistent error JSON for APIs.
+- **Session and cookies**: cookie signed with `SECRET_KEY`; sensitive data does not go in the client session.
+- **WSGI and Gunicorn**: the dev server is not production; synchronous workers, timeout, and reverse proxy matter.
+- **Validation**: Flask does not validate payloads on its own; use Marshmallow/Pydantic and a clear 422 response.
+- **Test client**: `app.test_client()` without starting a port, with an isolated test database.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `flask --app app run --debug` | Dev server with reload |
+| `@bp.get("/itens/<int:id>")` | GET route with a typed converter |
+| `request.get_json(silent=True)` | JSON with no exception if invalid |
+| `jsonify({"ok": True}), 201` | JSON response with status |
+| `url_for("auth.login")` | URL from the blueprint endpoint |
+| `flask db upgrade` | Applies Alembic migrations |
+| `gunicorn -w 4 -b 0.0.0.0:8000 "app:create_app()"` | WSGI production |
+
+## Examples
+```python
+from flask import Flask, Blueprint, jsonify, request, abort
+
+bp = Blueprint("itens", __name__, url_prefix="/itens")
+ITENS = {}
+
+@bp.post("/")
+def criar():
+    dados = request.get_json(silent=True) or {}
+    nome = dados.get("nome")
+    if not nome:
+        abort(422, description="nome is required")
+    item = {"id": len(ITENS) + 1, "nome": nome}
+    ITENS[item["id"]] = item
+    return jsonify(item), 201
+
+def create_app():
+    app = Flask(__name__)
+    app.register_blueprint(bp)
+    return app
+```
+
+```python
+from flask_sqlalchemy import SQLAlchemy
+db = SQLAlchemy()
+
+class Usuario(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(255), unique=True, nullable=False)
+
+def init_extensions(app):
+    db.init_app(app)
+```
+
+## Complete real-world example
+
+**Scenario:** In **Flask**, consider a data flow that needs to produce a repeatable, detectable result in normal and edge cases.
+
+**Task:** Separate input, processing, and output; validate types and handle missing files or models with a clear error.
+
+**Verifiable result:** Run the normal case and at least one edge case; record the dependencies, the command used, and the shape of the output.
+
+**Completion criterion:** the solution must be reproducible by another person, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+- Creating a global `app = Flask(__name__)` and importing a model that imports app, creating a circular import.
+- Using `request.form` in a JSON API or forgetting `Content-Type: application/json` on the client.
+- Storing mutable global state across Gunicorn workers; each process has its own memory.
+- Returning 200 with `{"erro": ...}` instead of the correct HTTP status.
+- Leaving `debug=True` in production, exposing the Werkzeug debugger.
+
+## From basics to advanced
+
+### Basic
+- `Flask(__name__)` creates the application; `@app.route('/')` or `@app.get('/')` registers a route.
+- Returning a string becomes HTML, returning a dict becomes JSON automatically in current versions.
+- Converters in the URL such as `/usuario/<int:id>` already convert and validate the type.
+- `request.args` reads the query, `request.form` reads the form, and `request.get_json()` reads JSON.
+- Run with `flask --app main run --debug` only in development.
+```python
+from flask import Flask, request
+app = Flask(__name__)
+@app.get('/')
+def inicio():
+    return {'ok': True}
+@app.get('/usuarios/<int:uid>')
+def usuario(uid):
+    return {'id': uid, 'detalhe': request.args.get('detalhe', 'resumo')}
+@app.post('/usuarios')
+def criar():
+    dados = request.get_json(force=True)
+    return dados, 201
+```
+
+### Intermediate
+- `Blueprint` separates routes by module and is registered with `app.register_blueprint(bp, url_prefix='/api')`.
+- `render_template` uses Jinja2; automatic escaping protects against XSS in HTML templates.
+- `session` stores signed data in a cookie; it requires a strong `app.secret_key` from the environment.
+- `@app.errorhandler(404)` standardizes error pages and responses.
+- Flask-SQLAlchemy adds an ORM; Flask-Migrate manages migrations with Alembic.
+```python
+from flask import Blueprint, abort, jsonify
+bp = Blueprint('usuarios', __name__, url_prefix='/usuarios')
+USUARIOS = {1: {'id': 1, 'nome': 'Ana'}}
+@bp.get('/<int:uid>')
+def detalhe(uid):
+    usuario = USUARIOS.get(uid)
+    if usuario is None:
+        abort(404, description='user not found')
+    return jsonify(usuario)
+```
+
+### Advanced
+- The application factory `create_app(config)` makes testing and multiple configurations easier.
+- Extensions follow the `init_app(app)` pattern: SQLAlchemy, Login, Limiter, CORS.
+- Authentication with Flask-Login for sessions or JWT with Flask-JWT-Extended for APIs.
+- Production never uses the built-in server: Gunicorn or uWSGI behind a reverse proxy.
+- Tests with `app.test_client()` and a separate test config, with a temporary database per test.
+```python
+from flask import Flask
+def create_app(config=None):
+    app = Flask(__name__)
+    app.config.from_mapping(SECRET_KEY='dev', TESTING=False)
+    if config:
+        app.config.update(config)
+    @app.get('/health')
+    def health():
+        return {'status': 'ok'}
+    return app
+if __name__ == '__main__':
+    create_app().run(debug=True)
+```
+
+## Production and interview checklist
+- [ ] I can explain blueprint, app factory, and the two contexts
+- [ ] Config per environment and a strong `SECRET_KEY` outside the code
+- [ ] Validation, auth, and rate limiting on public routes
+- [ ] Gunicorn, logs, healthcheck, and migrations in the deploy
+- [ ] Tests with test_client covering 201, 404, and 422
+- [ ] CORS restricted to the real origin, not `*` with credentials

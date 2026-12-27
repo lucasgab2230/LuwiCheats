@@ -1,0 +1,157 @@
+---
+title: "Kof"
+slug: "kof"
+locale: "es"
+category: "Java e IA"
+level: "Principiante"
+description: "Guía de estudio y contribución del proyecto Kof, de Melissa Santos (A Mina do Java), sin presumir ninguna API no comprobada en el repositorio oficial."
+tags: [java, open-source, estudio]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+Este cheatsheet es una guía de estudio sobre Kof, proyecto asociado a Melissa Santos, conocida como A Mina do Java, y no una referencia de API. Aquí no se afirma ningún método, clase o comando específico de Kof: toda API debe comprobarse en el repositorio oficial de la autora, en la versión o commit que estés usando. Usa esta ruta para estudiar el proyecto, preparar una contribución y hablar de él en una entrevista con honestidad sobre lo que verificaste. No uses este texto para citar una firma de método, instalar una dependencia o prometer un comportamiento que no viste en el código oficial.
+
+## Conceptos que pide el mercado
+- **Fuente oficial primero**: localizar el repositorio de la autora y distinguirlo de forks, copias y tutoriales de terceros.
+
+- **README como contrato inicial**: el objetivo del proyecto, los requisitos, la instalación y los ejemplos solo valen si están ahí.
+
+- **Licencia**: verificar la licencia en el repositorio antes de reutilizar código en un proyecto propio o comercial.
+
+- **Versión y commit**: anotar la tag, branch o hash estudiado, pues la API de un proyecto en evolución puede cambiar.
+
+- **Build del proyecto**: identificar desde el repositorio si usa Maven, Gradle u otro, y qué versión de Java exige.
+
+- **Estructura de paquetes**: mapear módulos y paquetes leyendo el código, sin inventar arquitectura a partir del nombre.
+
+- **Pruebas existentes**: ejecutar y leer las pruebas oficiales para entender el comportamiento esperado de verdad.
+
+- **Issues y contribución**: leer la guía de contribución, las issues abiertas y el patrón de pull request antes de programar.
+
+- **Comunidad de la autora**: seguir los canales oficiales de A Mina do Java para contexto, sin tratar un post como documentación de API.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `git clone <url-do-repositorio-oficial>` | Clona solo desde la dirección confirmada de la autora |
+| `git log --oneline -5` | Registra el commit estudiado para citar con precisión |
+| `ls` y lectura del README | Confirma la estructura real antes de cualquier comando |
+| Revisar `pom.xml` o `build.gradle` si existen | Identifica el build y la versión de Java declarados |
+| Comando de prueba indicado en el README | Ejecuta las pruebas como el proyecto lo documenta |
+| `git branch` y `git status` | Garantiza una branch propia antes de contribuir |
+| Abrir una issue antes de un PR grande | Valida la idea con la mantenedora y la comunidad |
+
+## Ejemplos
+```markdown
+# Ficha de estudio de Kof (completar solo con lo comprobado)
+- Repositorio oficial: <url confirmada>
+- Commit/tag estudiado: <hash o tag>
+- Licencia encontrada: <nombre, según el archivo del repo>
+- Java y build declarados: <copiar del archivo de build>
+- Lo que el README dice que hace el proyecto: <resumen fiel>
+- Ejemplo que ejecuté: <archivo/prueba oficial ejecutado>
+- Dudas abiertas: <lo que no está documentado>
+```
+
+```bash
+# Ruta de verificación, sin presumir API ni build
+git clone <url-do-repositorio-oficial>
+cd <pasta-do-projeto>
+git log --oneline -5
+ls -la
+# Lee el README, la licencia y la guía de contribución.
+# Solo entonces ejecuta el comando de build/prueba documentado.
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Kof**, considera una aplicación Java que necesita integrar el comportamiento sin acoplar la implementación técnica al dominio.
+
+**Tarea:** Define interfaz, configuración, tratamiento de error y prueba con una implementación sustituible.
+
+**Resultado verificable:** Ejecuta la prueba del módulo, el build configurado y la integración mínima; revisa el contrato y los recursos liberados.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Inventar un método o clase de Kof en el currículum, en una entrevista o en código sin haberlo visto en el repositorio oficial.
+- Estudiar desde un fork desactualizado y atribuir a la autora un comportamiento que ya cambió o eliminó.
+- Citar un ejemplo de redes sociales como si fuera documentación estable de API.
+- Abrir un pull request grande sin leer la guía de contribución ni discutirlo antes en una issue.
+- Reutilizar código sin revisar la licencia y sin dar crédito como ella exige.
+- Decir que dominas el proyecto habiendo solo visto contenido sobre él, sin ejecutar las pruebas oficiales.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Progresión conceptual de estudio (ilustrativo): identifica qué significa la sigla en tu contexto antes de estudiar cualquier API, pues aquí no hay API presumida
+
+- Fundamentos que sostienen el tema: vocabulario, problema que resuelve y dónde encaja en el sistema
+
+- Lectura guiada: documentación oficial, glosario y un ejemplo mínimo comentado
+
+- Práctica deliberada: reproducir el ejemplo, cambiar una variable por vez y anotar el efecto
+
+- Criterio de avance: explicar el concepto en voz alta sin consultar material
+
+```text
+[Ilustrativo - pseudocódigo genérico]
+entrada -> concepto central -> salida observable
+1. describe la entrada
+2. aplica la regla estudiada
+3. comprueba la salida esperada
+```
+
+### Intermedio
+- Progresión conceptual de estudio (ilustrativo): casos de uso reales, límites y alternativas al tema
+
+- Integración: cómo el concepto conversa con datos, errores, pruebas y observabilidad en el proyecto
+
+- Errores comunes de principiantes y cómo diagnosticarlos con logs, ejemplos mínimos e hipótesis
+
+- Buenas prácticas del ecosistema, sin asumir comandos o funciones específicas
+
+- Proyecto pequeño de consolidación con criterios de aceptación escritos antes del código
+
+```text
+[Ilustrativo - plan de estudio aplicado]
+- Caso real elegido:
+
+- Entradas y salidas esperadas:
+
+- Fallas probables y cómo detectarlas:
+
+- Prueba que demuestra el comportamiento:
+```
+
+### Avanzado
+- Progresión conceptual de estudio (ilustrativo): trade-offs, costo, rendimiento y mantenimiento en producción
+
+- Lectura de código/diseño de proyectos maduros y comparación de enfoques
+
+- Profundización teórica: artículos, especificaciones y charlas de referencia del tema
+
+- Mentoría y revisión: explicar, revisar código de otros y documentar decisiones (ADR)
+
+- Especialización: elegir un subtema y producir un estudio de caso medible
+
+```text
+[Ilustrativo - matriz de decisión]
+Criterio        | Opción A | Opción B
+Simplicidad     |          |
+Rendimiento     |          |
+Mantenimiento   |          |
+Riesgo          |          |
+Decisión y motivo:
+```
+
+## Checklist de producción y entrevista
+- [ ] Confirmar el repositorio oficial de la autora y registrar URL, tag o commit
+- [ ] Leer el README, la licencia y la guía de contribución por completo
+- [ ] Ejecutar el build y las pruebas exactamente como están documentados, anotando el resultado
+- [ ] Mapear paquetes y módulos desde el código, sin presumir API
+- [ ] Preparar un ejemplo mínimo solo con recursos vistos en el código oficial
+- [ ] Elegir una issue adecuada, comentar la intención y solo entonces abrir un PR pequeño
+- [ ] En la entrevista, separar claramente lo que estudiaste, lo que ejecutaste y lo que aún no sabes

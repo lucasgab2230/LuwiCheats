@@ -1,0 +1,160 @@
+---
+title: "OpenCV"
+slug: "opencv"
+locale: "es"
+category: "Python e IA/ML"
+level: "Intermedio"
+description: "Imagen, vídeo, filtros, contornos y detección con arrays NumPy en BGR."
+tags: [opencv, visión-computacional, imagen, numpy]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+OpenCV es la biblioteca clásica de visión: lectura, filtros, geometría, contornos y vídeo en tiempo real, integrada con NumPy. Úsala para preprocesamiento, inspección, OCR/detección clásica y el pipeline antes de una red neuronal. No sustituye a un modelo aprendido para reconocimiento semántico complejo; combínala con PyTorch/ONNX.
+
+## Conceptos que pide el mercado
+- **Imagen como ndarray**: shape `(altura, ancho, canales)`, dtype `uint8` 0-255 y orden **BGR**, no RGB.
+- **Espacios de color**: `cvtColor` a GRAY, HSV para segmentar color, LAB; el umbral en HSV tolera la luz mejor que RGB.
+- **Resize y geometría**: `resize` con interpolación, recorte por slicing, `warpAffine/warpPerspective` para corregir un documento.
+- **Filtros**: GaussianBlur, medianBlur para sal y pimienta, bilateral preserva el borde y Canny para bordes.
+- **Umbral y morfología**: Otsu, adaptiveThreshold, erode/dilate/open/close con kernel para limpiar la máscara.
+- **Contornos**: `findContours`, `contourArea`, `boundingRect`, `approxPolyDP` para forma y conteo.
+- **Vídeo**: `VideoCapture`, FPS, `VideoWriter`, liberar con `release()` y tratar el frame vacío.
+- **Detección clásica**: Haar cascade, HOG, template matching y features ORB/SIFT para matching.
+- **Módulo DNN**: `cv2.dnn.readNetFromONNX`, blobFromImage con scale/mean/swapRB correctos.
+- **Calibración**: tablero de ajedrez, `calibrateCamera`, distorsión y homografía para medición en el mundo real.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `img = cv2.imread("foto.jpg")` | Lee en BGR o `None` si falla |
+| `cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)` | Convierte a gris |
+| `cv2.resize(img, (640, 480))` | Redimensiona a ancho x alto |
+| `cv2.GaussianBlur(gray, (5,5), 0)` | Suaviza el ruido |
+| `cv2.Canny(gray, 50, 150)` | Mapa de bordes |
+| `cv2.threshold(gray, 0, 255, cv2.THRESH_OTSU)` | Binarización automática |
+| `cv2.imwrite("saida.png", img)` | Guarda la imagen |
+| `cap = cv2.VideoCapture(0)` | Abre la webcam o un archivo |
+
+## Ejemplos
+```python
+import cv2
+
+img = cv2.imread("documento.jpg")
+if img is None:
+    raise FileNotFoundError("documento.jpg")
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+gray = cv2.GaussianBlur(gray, (5, 5), 0)
+_, binaria = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+contornos, _ = cv2.findContours(binaria, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+maior = max(contornos, key=cv2.contourArea)
+x, y, w, h = cv2.boundingRect(maior)
+cv2.rectangle(img, (x, y), (x + w, y + h), (0, 255, 0), 2)
+cv2.imwrite("resultado.png", img)
+```
+
+```python
+import cv2
+cap = cv2.VideoCapture("video.mp4")
+try:
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+        mascara = cv2.inRange(hsv, (35, 80, 80), (85, 255, 255))  # verde aproximado
+        cv2.imshow("mascara", mascara)
+        if cv2.waitKey(1) & 0xFF == ord("q"):
+            break
+finally:
+    cap.release()
+    cv2.destroyAllWindows()
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **OpenCV**, considera un flujo de datos que necesita producir un resultado repetible y detectable en casos normales y límite.
+
+**Tarea:** Separa entrada, procesamiento y salida; valida tipos y trata archivos o modelos ausentes con un error claro.
+
+**Resultado verificable:** Ejecuta el caso normal y al menos un caso límite; registra dependencias, el comando usado y la forma de la salida.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Olvidar BGR y alimentar un modelo que espera RGB, bajando la precisión sin error.
+- `resize` recibe `(ancho, alto)`, pero `shape` es `(alto, ancho)`; intercambiarlos invierte la imagen.
+- No comprobar `imread is None` y un `cap.read()` falso, generando un error lejos de la causa.
+- Kernel par o umbral fijo que se rompe con cambios de iluminación; prefiere Otsu/adaptativo/HSV.
+- Usar `imshow` en un servidor headless; guarda un archivo o usa `opencv-python-headless`.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Imagen como array NumPy: alto, ancho y canales en `img.shape`, valores de `0` a `255`
+- Orden de canales BGR en OpenCV, diferente de RGB; convertir con `cv2.cvtColor`
+- Lectura, visualización y guardado con `cv2.imread`, `cv2.imshow` y `cv2.imwrite`
+- Escala de grises, umbralización con `cv2.threshold` y desenfoque con `cv2.GaussianBlur`
+- Dibujar formas y texto con `cv2.rectangle`, `cv2.circle` y `cv2.putText`
+- Las coordenadas empiezan en la esquina superior izquierda: eje `x` a la derecha, `y` hacia abajo
+```python
+import cv2
+
+img = cv2.imread("foto.jpg")
+cinza = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+suave = cv2.GaussianBlur(cinza, (5, 5), 0)
+_, binaria = cv2.threshold(suave, 127, 255, cv2.THRESH_BINARY)
+cv2.imwrite("saida.png", binaria)
+print(img.shape, binaria.mean())
+```
+
+### Intermedio
+- Detección de bordes con `cv2.Canny` y contornos con `cv2.findContours`
+- Morfología: erosión, dilatación y apertura con `cv2.morphologyEx` para limpiar ruido
+- Espacio HSV para segmentar color, más estable que BGR ante variaciones de luz
+- Transformaciones geométricas: `cv2.resize`, `cv2.warpAffine` y `cv2.warpPerspective`
+- Vídeo con `cv2.VideoCapture`, lectura frame a frame y liberación con `release`
+- Template matching con `cv2.matchTemplate` para localizar un patrón conocido
+```python
+import cv2
+import numpy as np
+
+img = cv2.imread("pecas.jpg")
+hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+mascara = cv2.inRange(hsv, np.array([35, 80, 80]), np.array([85, 255, 255]))
+contornos, _ = cv2.findContours(mascara, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+for c in contornos:
+    if cv2.contourArea(c) > 500:
+        x, y, w, h = cv2.boundingRect(c)
+        cv2.rectangle(img, (x, y), (x + w, y + h), (0, 255, 0), 2)
+cv2.imwrite("detectado.jpg", img)
+```
+
+### Avanzado
+- Calibración de cámara con tablero de ajedrez y `cv2.calibrateCamera` para corregir la distorsión
+- Features SIFT y ORB, matching con `BFMatcher` y estimación de homografía con RANSAC
+- Flujo óptico de Lucas-Kanade con `cv2.calcOpticalFlowPyrLK` para seguir puntos
+- Inferencia de modelos ONNX y redes profundas con `cv2.dnn.readNetFromONNX`
+- Estimación de pose con `cv2.solvePnP` a partir de puntos 3D y 2D correspondientes
+- Optimización: operaciones vectorizadas, `cv2.UMat` y reducción de resolución antes del procesamiento
+```python
+import cv2
+
+orb = cv2.ORB_create(1000)
+a = cv2.imread("a.jpg", cv2.IMREAD_GRAYSCALE)
+b = cv2.imread("b.jpg", cv2.IMREAD_GRAYSCALE)
+kp_a, des_a = orb.detectAndCompute(a, None)
+kp_b, des_b = orb.detectAndCompute(b, None)
+matcher = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
+matches = sorted(matcher.match(des_a, des_b), key=lambda m: m.distance)[:30]
+print("matches buenos:", len(matches), "distancia media:", sum(m.distance for m in matches) / len(matches))
+```
+
+## Checklist de producción y entrevista
+- [ ] Sé explicar BGR, shape, dtype y slicing de ROI
+- [ ] Pipeline probado con luz, ángulo y resolución diferentes a los del laboratorio
+- [ ] Cámara/archivo liberados y FPS medido de extremo a extremo
+- [ ] Parámetros de filtro versionados, no un número mágico suelto
+- [ ] Entrada inválida y frame vacío tratados sin derribar el servicio
+- [ ] Cuando lo clásico no basta, el blob y la normalización coinciden con el modelo ONNX

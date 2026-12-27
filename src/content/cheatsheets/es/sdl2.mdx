@@ -1,0 +1,197 @@
+---
+title: "SDL2"
+slug: "sdl2"
+locale: "es"
+category: "APIs y herramientas"
+level: "Intermedio"
+description: "Window, Renderer y Texture acelerados, eventos, gamepad y camino hacia SDL3."
+tags: [sdl2, c, juegos, renderizado]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+SDL2 es la generación que cambió la surface de pantalla por ventana, renderer acelerado y textura en GPU, con audio, gamepad y múltiples ventanas. Es una base sólida para un juego 2D, un emulador y una herramienta multimedia en C/C++. No la uses esperando un engine completo con escena, física y editor, y en un proyecto nuevo compárala con SDL3, la evolución actual con API revisada, antes de fijar una dependencia larga.
+
+## Conceptos que pide el mercado
+- **SDL2 vs SDL 1.2 vs SDL3**: SDL2 jubila SetVideoMode por Window/Renderer; SDL3 renombra y reorganiza funciones, usa propiedades y mejora audio/cámara, exigiendo un port, no solo recompilar.
+
+- **Window y Renderer**: SDL_CreateWindow crea la ventana, SDL_CreateRenderer elige un backend acelerado, por software o con vsync según la flag.
+
+- **Texture**: Imagen en la GPU creada desde una surface o en streaming para píxeles dinámicos; dibujar es SDL_RenderCopy con origen/destino.
+
+- **Render loop**: Limpiar, dibujar en orden, SDL_RenderPresent; lógica con delta time separada de la tasa de dibujo.
+
+- **Evento y teclado**: SDL_PollEvent para la cola, SDL_GetKeyboardState para la tecla mantenida; la entrada de texto es un subsistema propio.
+
+- **Game controller**: SDL_GameController mapea el mando a un layout estándar con archivo de mappings, distinto del joystick crudo.
+
+- **Audio**: SDL_OpenAudioDevice y cola con SDL_QueueAudio o callback; el formato y la conversión deben ser explícitos.
+
+- **Tiempo**: SDL_GetPerformanceCounter/Frequency mide un delta preciso; SDL_GetTicks sirve para milisegundos simples.
+
+- **Rect y escala**: SDL_Rect entero y FRect float, SDL_RenderSetLogicalSize mantiene la resolución lógica con letterbox.
+
+- **Error y recurso**: Casi todo devuelve NULL o un código negativo con SDL_GetError; destruye textura, renderer y ventana en orden inverso.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `SDL_Init(SDL_INIT_VIDEO / SDL_INIT_AUDIO)` | Inicia los subsistemas |
+| `SDL_CreateWindow(titulo, x, y, w, h, flags)` | Crea la ventana |
+| `SDL_CreateRenderer(janela, -1, SDL_RENDERER_ACCELERATED)` | Renderer acelerado |
+| `SDL_CreateTextureFromSurface(renderer, surface)` | Sube los píxeles a la GPU |
+| `SDL_RenderClear / SDL_RenderCopy / SDL_RenderPresent` | Limpia / dibuja / presenta |
+| `SDL_PollEvent(&e)` | Evento sin bloquear |
+| `SDL_GetKeyboardState(NULL)` | Estado actual de las teclas |
+| `SDL_Delay / SDL_GetPerformanceCounter` | Pausa / reloj de alta resolución |
+
+## Ejemplos
+Ventana, renderer con vsync y rectángulo dibujado por frame.
+
+```c
+#include <SDL2/SDL.h>
+
+int main(int argc, char **argv) {
+    if (SDL_Init(SDL_INIT_VIDEO) != 0) return 1;
+    SDL_Window *janela = SDL_CreateWindow("Juego",
+        SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+        800, 600, SDL_WINDOW_SHOWN);
+    SDL_Renderer *r = SDL_CreateRenderer(janela, -1,
+        SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    if (!janela || !r) { SDL_Quit(); return 1; }
+
+    int rodando = 1;
+    while (rodando) {
+        SDL_Event e;
+        while (SDL_PollEvent(&e))
+            if (e.type == SDL_QUIT) rodando = 0;
+        SDL_SetRenderDrawColor(r, 20, 24, 40, 255);
+        SDL_RenderClear(r);
+        SDL_SetRenderDrawColor(r, 80, 200, 120, 255);
+        SDL_Rect caixa = { 100, 80, 64, 64 };
+        SDL_RenderFillRect(r, &caixa);
+        SDL_RenderPresent(r);
+    }
+    SDL_DestroyRenderer(r);
+    SDL_DestroyWindow(janela);
+    SDL_Quit();
+    return 0;
+}
+```
+
+Textura a partir de una surface BMP, liberando la surface tras subirla a la GPU.
+
+```c
+SDL_Surface *tmp = SDL_LoadBMP("nave.bmp");
+if (!tmp) { SDL_Log("BMP: %s", SDL_GetError()); return 1; }
+SDL_Texture *nave = SDL_CreateTextureFromSurface(renderer, tmp);
+SDL_FreeSurface(tmp); /* la textura ya copió los píxeles */
+
+SDL_Rect destino = { 200, 150, 64, 64 };
+SDL_RenderCopy(renderer, nave, NULL, &destino);
+SDL_RenderPresent(renderer);
+/* al cerrar: SDL_DestroyTexture(nave); */
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **SDL2**, considera una integración que necesita intercambiar datos con un sistema externo de forma predecible.
+
+**Tarea:** Define método, URL, cabeceras, payload, autenticación, timeout y respuesta esperada.
+
+**Resultado verificable:** Prueba éxito, 4xx, 5xx y timeout con mocks o un entorno controlado; valida el estado y el formato antes de usar el resultado.
+
+**Criterio de conclusión:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Usar SDL_Surface como pantalla en código SDL2 y perder la aceleración, mezclando la mentalidad de la 1.2.
+- Crear la textura dentro del loop en cada frame en vez de cargarla una vez y reutilizarla.
+- Mover al personaje por frame sin delta time, quedando rápido en un monitor de 144 Hz y lento a 30 FPS.
+- No comprobar NULL de ventana/renderer/textura y sufrir un segfault sin leer SDL_GetError.
+- Destruir el renderer antes que las texturas u olvidar SDL_Quit, filtrando recursos de GPU/ventana.
+- Suponer que recompilar en SDL3 basta, sin revisar nombres y comportamiento cambiados en el port.
+
+## De lo básico a lo avanzado
+
+### Básico
+- SDL2 es la versión estable clásica de SDL: ventana, renderer 2D, eventos, audio y gamepad en C
+
+- Headers en `SDL2/SDL.h`; en Windows el `main` necesita la firma estándar que espera la lib
+
+- `SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)` y comprobación de error con `SDL_GetError`
+
+- Superficie (`SDL_Surface`, CPU) vs textura (`SDL_Texture`, GPU): prefiere la textura en el renderer
+
+- Destruye en orden inverso de creación: textura, renderer, ventana, `SDL_Quit`
+
+```c
+#include <SDL2/SDL.h>
+#include <stdio.h>
+
+int main(int argc, char *argv[]) {
+    if (SDL_Init(SDL_INIT_VIDEO) != 0) {
+        printf("Error: %s\n", SDL_GetError());
+        return 1;
+    }
+    SDL_Window *win = SDL_CreateWindow("SDL2",
+        SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 800, 600, SDL_WINDOW_SHOWN);
+    SDL_Renderer *ren = SDL_CreateRenderer(win, -1,
+        SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    SDL_SetRenderDrawColor(ren, 0, 128, 255, 255);
+    SDL_RenderClear(ren);
+    SDL_RenderPresent(ren);
+    SDL_Delay(2000);
+    SDL_DestroyRenderer(ren);
+    SDL_DestroyWindow(win);
+    SDL_Quit();
+    return 0;
+}
+```
+
+### Intermedio
+- Sprites con SDL2_image: `IMG_Init(IMG_INIT_PNG)` e `IMG_LoadTexture`
+
+- Animación por frames: recorte de origen (`src rect`) avanzando con el tiempo
+
+- SDL2_ttf para texto (`TTF_OpenFont`, `TTF_RenderText_Blended`) y SDL2_mixer para sonido
+
+- Eventos de ventana (`SDL_WINDOWEVENT_RESIZED`), texto tecleado (`SDL_TEXTINPUT`) y gamepad
+
+- Tilemaps: rejilla de IDs dibujada desde un atlas, con culling de lo que está fuera de pantalla
+
+```c
+// animación: 4 frames de 64x64 uno al lado del otro en el atlas
+int frame = (SDL_GetTicks() / 150) % 4;
+SDL_Rect src = {frame * 64, 0, 64, 64};
+SDL_Rect dst = {(int)x, (int)y, 128, 128};
+SDL_RenderCopyEx(ren, atlas, &src, &dst, 0, NULL,
+                 virado ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+```
+
+### Avanzado
+- Física simple propia o Box2D: paso fijo de simulación separado del renderizado
+
+- Partículas, parallax e iluminación 2D con render targets y blend aditivo
+
+- Empaquetado multiplataforma: CMake con `find_package(SDL2)`, vcpkg o Conan
+
+- Optimización: evitar crear/destruir texturas por frame, agrupar draw calls por textura
+
+- Migración a SDL3 cuando tenga sentido, aislando la capa de plataforma del juego
+
+```cmake
+cmake_minimum_required(VERSION 3.16)
+project(jogo C)
+find_package(SDL2 REQUIRED)
+add_executable(jogo main.c)
+target_link_libraries(jogo PRIVATE SDL2::SDL2 SDL2::SDL2main)
+```
+
+## Checklist de producción y entrevista
+- [ ] Delta time o timestep fijo definido para lógica y física
+- [ ] Textura cargada una vez, atlas evaluado y vsync probado
+- [ ] Resize, pantalla completa y resolución lógica probados en un monitor distinto
+- [ ] Teclado, ratón y game controller tratados con desconexión
+- [ ] Recursos destruidos en orden inverso y error registrado con SDL_GetError
+- [ ] SDL3 evaluado para un proyecto nuevo y coste del port registrado

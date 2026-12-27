@@ -1,0 +1,148 @@
+---
+title: "Software Architecture"
+slug: "arquitetura-de-software"
+locale: "en"
+category: "Architecture & Quality"
+level: "Advanced"
+description: "How to choose architectural styles, document decisions with ADRs and C4, and balance quality attributes without overengineering."
+tags: [arquitetura, adr, c4, escalabilidade, trade-offs]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+
+Architecture is the set of decisions that are hard to change later: boundaries between modules, how they communicate, where the data lives, and how the system fails. Use explicit architectural thinking when there are requirements for scale, availability, integration, or a large team, recording why each decision was made. Do not use microservices, queues, and distributed cache just because they are fashionable in a small CRUD, since each new piece charges a cost in deployment, observability, and consistency.
+
+## Concepts the market asks for
+
+- **Quality attributes**: measurable non-functional requirements, such as p95 latency below 300 ms, 99.9% availability, and recovery RPO/RTO; without a number, it is just an opinion.
+- **Architectural styles**: modular monolith, layered architecture, client-server, event-driven, microservices, and serverless; each trades simplicity for scale and team autonomy.
+- **Modular monolith**: a single deployment with well-defined internal modules and boundaries; usually the best starting point, and it makes extracting services later easier.
+- **Trade-offs and CAP**: in a distributed system with a network partition, you choose between strong consistency and availability; interviews require explaining what the user perceives in each choice.
+- **ADR (Architecture Decision Record)**: a short document with context, decision, alternatives, and consequences; it avoids re-discussing the same decision every time the team changes.
+- **C4 model**: diagrams at 4 levels — Context, Containers, Components, and Code — to communicate with technical and non-technical audiences without one giant unreadable diagram.
+- **Conway's Law**: architecture tends to mirror how teams communicate; a service boundary that cuts a team in half creates permanent friction.
+- **Fitness functions**: automated tests that protect an architectural characteristic, for example preventing the payments module from importing the reports module.
+- **Strangler Fig**: migrating a legacy system by putting a facade in front of it and replacing pieces gradually, instead of rewriting everything at once.
+- **Boundaries and coupling**: dependencies should point to stable abstractions; temporal coupling (needing the other side to be up) is different from data coupling (sharing a table).
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| ADR: Context / Decision / Consequences | Minimum format to record why a choice was made and what it costs |
+| C4 Level 1 - Context | Shows the system, users, and external systems, with no technology detail |
+| C4 Level 2 - Containers | Shows deployable applications and databases, e.g. API, worker, PostgreSQL, queue |
+| C4 Level 3 - Components | Details the internal components of a container and their responsibilities |
+| p50 / p95 / p99 latency | Percentiles that reveal the tail experience, hidden by the average |
+| RTO and RPO | Maximum time to come back and maximum acceptable data loss in a disaster |
+| Fitness function in CI | Fails the build if an architectural rule is broken |
+| Sequence diagram | Shows the order of calls in a critical flow, such as checkout |
+
+## Examples
+
+A real ADR, short and reviewable in a pull request:
+
+```markdown
+# ADR-007: Queue for sending e-mails
+
+## Context
+Sign-up responds in 900 ms at p95 because it waits for the e-mail
+provider. During campaign peaks, timeouts create duplicate sign-ups.
+
+## Decision
+Publish the UsuarioCadastrado event to a queue and send the e-mail
+in a worker, with exponential retry and a dead-letter queue.
+
+## Alternatives considered
+- Increase the timeout: keeps the user waiting.
+- Send in a thread in the same process: loses the job if the process crashes.
+
+## Consequences
++ Sign-up responds in under 200 ms again.
+- E-mail may be delayed a few seconds; requires monitoring the DLQ.
+```
+
+C4 container level in Mermaid, versionable alongside the code:
+
+```mermaid
+flowchart LR
+    usuario[User] --> web[Web App - Next.js]
+    web --> api[API - Node.js]
+    api --> db[(PostgreSQL)]
+    api --> fila[Queue - SQS]
+    fila --> worker[E-mail Worker]
+    worker --> provedor[External e-mail provider]
+```
+
+## Complete real-world example
+
+**Scenario:** In **Software Architecture**, consider a change that needs to go through a review with clear responsibilities and criteria.
+
+**Task:** Separate requirements, module boundaries, allowed dependencies, and the behavior that must not change.
+
+**Verifiable result:** Review the diff, run the relevant tests, and explain how each responsibility ended up isolated.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+
+- Designing for millions of users before having the first thousand, paying for complexity without validating the product.
+- Confusing a pretty diagram with architecture: if there is no decision about failure, data, and deployment, it is just a drawing.
+- Sharing the same database between services and calling it microservices; it becomes a distributed monolith, the worst of both worlds.
+- Recording a decision without alternatives and consequences, turning the ADR into minutes that nobody can challenge later.
+- Ignoring operational cost: each new technology requires backup, monitoring, updates, and someone who knows how to debug it at 3 a.m.
+
+## From basics to advanced
+
+### Basic
+- Architecture is a decision that is hard to reverse: boundaries, communication, and where each responsibility lives
+- Classic layers presentation, application, domain, and infrastructure, with dependencies pointing inward
+- A well-modularized monolith is usually the right starting point before microservices
+- Non-functional requirements guide the choice: latency, availability, cost, security, and team
+- C4 diagrams: context, containers, components, and code, each level for an audience
+```text
+[Client] -> [API] -> [Use Cases] -> [Domain]
+                          |
+                     [Repositories] -> [Database]
+Rule: inner layers never know the outer ones.
+```
+
+### Intermediate
+- SOLID applied: dependency inversion lets you swap database, queue, and provider without touching the domain
+- Integration patterns: synchronous REST, asynchronous messaging, webhook, and polling, with coupling trade-offs
+- Layered cache: CDN, application, and database, with invalidation and TTL defined per piece of data
+- Database per service versus shared database, distributed transactions, and eventual consistency
+- ADRs to record the context, decision, and consequences of each architectural choice
+```markdown
+# ADR-003: Use a queue for sending e-mail
+## Context
+Synchronous sending increases sign-up latency and fails without retry.
+## Decision
+Publish the UsuarioCadastrado event to a queue; a worker sends it with retry.
+## Consequences
+Faster sign-up; e-mail may be delayed seconds; requires idempotency.
+```
+
+### Advanced
+- Microservices only with clear domain boundaries, independent deployment, and observability maturity
+- Event-driven with the outbox pattern, saga for long transactions, and CQRS when reading and writing diverge
+- Resilience: timeout, retry with backoff and jitter, circuit breaker, bulkhead, and graceful degradation
+- Stateless horizontal scalability, sharding, read replicas, and queues to absorb peaks
+- FinOps and governance: cost per request, limits, fitness functions, and automated architecture tests
+```text
+Order created -> writes order + event in the same transaction (outbox)
+Relay publishes -> Queue -> Inventory reserves -> Payment charges
+Payment failure -> compensating event -> Inventory releases the reservation (saga)
+```
+
+## Production and interview checklist
+
+- [ ] I can explain the trade-off of my choice, not just its advantage
+- [ ] Quality attributes have numbers: latency, availability, expected volume
+- [ ] Relevant decisions are in ADRs versioned with the code
+- [ ] There is an up-to-date C4 context and container diagram
+- [ ] I know what happens when each external dependency goes down
+- [ ] I can defend why not to use microservices in this case
+- [ ] Fitness functions or dependency lint protect the module boundaries

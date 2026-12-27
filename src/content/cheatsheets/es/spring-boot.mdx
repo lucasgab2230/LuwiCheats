@@ -1,0 +1,178 @@
+---
+title: "Spring Boot"
+slug: "spring-boot"
+locale: "es"
+category: "Java e IA"
+level: "Intermedio"
+description: "APIs Java productivas con autoconfiguración, Spring Data JPA, Security, Actuator y pruebas por capas."
+tags: [spring-boot, java, api]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+Spring Boot acelera las aplicaciones Spring con starters, autoconfiguración y servidor embebido, y es el estándar en las vacantes Java en Brasil. Úsalo para APIs REST, microservicios y sistemas corporativos que necesitan JPA, seguridad y observabilidad integradas. No lo uses para una función diminuta donde el cold start y la memoria son críticos sin comparar Quarkus o Micronaut. En las entrevistas preguntan cómo la autoconfiguración decide los beans, la transacción y el filtro de seguridad.
+
+## Conceptos que pide el mercado
+- **Autoconfiguración**: `@SpringBootApplication` activa las condiciones `@ConditionalOnClass` y `@ConditionalOnMissingBean`.
+- **Starters**: `spring-boot-starter-web`, `data-jpa`, `security`, `actuator` traen dependencias coherentes.
+- **Inyección por constructor**: dependencia explícita, inmutable y fácil de probar, sin field injection.
+- **Profiles y propiedades**: `application.yml`, `spring.profiles.active` y variables de entorno por ambiente.
+- **Spring Data JPA**: `JpaRepository`, consulta derivada, `@Query`, paginación con `Pageable`.
+- **Transacciones**: `@Transactional` vía proxy, rollback en `RuntimeException`, cuidado con la autoinvocación.
+- **Spring Security**: cadena de filtros, `SecurityFilterChain`, JWT como resource server OAuth2.
+- **Validación**: Bean Validation con `@Valid`, `@NotBlank` y manejo global con `@RestControllerAdvice`.
+- **Actuator**: `/actuator/health`, `info`, `metrics` con exposición controlada y protegida.
+- **Pruebas por capas**: `@WebMvcTest`, `@DataJpaTest` y Testcontainers para integración real.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `./mvnw spring-boot:run` | Levanta la aplicación en desarrollo |
+| `@RestController` + `@GetMapping("/produtos")` | Endpoint REST con JSON |
+| `@Service` / `@Repository` | Capa de negocio / persistencia |
+| `repository.findById(id)` | Búsqueda por clave primaria vía Spring Data |
+| `@Transactional` | Delimita la transacción en el método público |
+| `--spring.profiles.active=dev` | Activa un profile al iniciar |
+| `/actuator/health` | Salud de la aplicación y de las dependencias |
+| `@Valid @RequestBody PedidoRequest req` | Valida el cuerpo antes del controller |
+
+## Ejemplos
+```java
+@RestController
+@RequestMapping("/produtos")
+class ProdutoController {
+    private final ProdutoService service;
+    ProdutoController(ProdutoService service) { this.service = service; }
+
+    @GetMapping("/{id}")
+    ResponseEntity<ProdutoResponse> buscar(@PathVariable Long id) {
+        return service.buscar(id)
+            .map(ResponseEntity::ok)
+            .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+}
+```
+
+```java
+@Bean
+SecurityFilterChain security(HttpSecurity http) throws Exception {
+    return http
+        .csrf(csrf -> csrf.disable())
+        .sessionManagement(s -> s.sessionCreationPolicy(
+            SessionCreationPolicy.STATELESS))
+        .authorizeHttpRequests(auth -> auth
+            .requestMatchers("/actuator/health").permitAll()
+            .anyRequest().authenticated())
+        .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))
+        .build();
+}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Spring Boot**, considera una aplicación Java que necesita integrar el comportamiento sin acoplar la implementación técnica al dominio.
+
+**Tarea:** Define la interfaz, la configuración, el manejo de errores y una prueba con una implementación sustituible.
+
+**Resultado verificable:** Ejecuta la prueba del módulo, el build configurado y la integración mínima; revisa el contrato y los recursos liberados.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e indicar claramente cuándo no hay evidencia suficiente.
+
+## Errores comunes
+- Llamar un método `@Transactional` desde la misma clase: el proxy no intercepta y la transacción no se abre.
+- N+1 de JPA al acceder a una colección lazy en un bucle sin `join fetch` o `@EntityGraph`.
+- Dejar `spring.jpa.open-in-view=true` enmascarando consultas fuera de la transacción.
+- Exponer todos los endpoints de Actuator en internet, incluidos `env` y `heapdump`.
+- Usar field injection y esconder tantas dependencias que el constructor se vuelva inviable.
+- Devolver una entidad JPA en el controller, filtrando campos y rompiendo la serialización lazy.
+
+## De lo básico a lo avanzado
+
+### Básico
+- **Aplicación y autoconfiguración**: `@SpringBootApplication` combina configuración, escaneo de componentes y autoconfiguración a partir de las dependencias en el classpath.
+- **Controllers REST**: `@RestController`, `@GetMapping`, `@PostMapping`, `@PathVariable` y `@RequestBody` mapean HTTP a métodos Java.
+- **Inyección de dependencias**: prefiere la inyección por constructor; `@Service`, `@Repository` y `@Component` registran beans en el contenedor.
+- **Configuración externa**: `application.yml`, profiles `dev`/`prod` y variables de entorno evitan valores fijos en el código.
+- **DTOs y validación**: records como DTO y `@Valid` con `@NotBlank` separan la API pública de las entidades internas.
+
+```java
+@RestController
+@RequestMapping("/api/produtos")
+class ProdutoController {
+    private final ProdutoService service;
+    ProdutoController(ProdutoService service) { this.service = service; }
+
+    @GetMapping("/{id}")
+    ProdutoDto buscar(@PathVariable Long id) {
+        return service.buscar(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    ProdutoDto criar(@Valid @RequestBody NovoProdutoDto dto) {
+        return service.criar(dto);
+    }
+}
+record NovoProdutoDto(@NotBlank String nome, @Positive BigDecimal preco) {}
+```
+
+### Intermedio
+- **Spring Data JPA**: `JpaRepository`, métodos derivados como `findByNomeContainingIgnoreCase` y `@Query` para consultas específicas.
+- **Transacciones**: `@Transactional` en métodos de servicio que alteran varios registros; la lectura puede usar `readOnly = true`.
+- **Manejo de errores**: `@RestControllerAdvice` estandariza las respuestas de error, por ejemplo en el formato Problem Details.
+- **Paginación y ordenación**: `Pageable` y `Page<T>` evitando devolver listas ilimitadas en endpoints de listado.
+- **Pruebas**: `@WebMvcTest` para el controller, `@DataJpaTest` para el repositorio y Testcontainers para integración real.
+
+```java
+@Service
+class PedidoService {
+    private final PedidoRepository pedidos;
+    PedidoService(PedidoRepository pedidos) { this.pedidos = pedidos; }
+
+    @Transactional
+    Pedido confirmar(Long id) {
+        Pedido pedido = pedidos.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        pedido.confirmar();
+        return pedidos.save(pedido);
+    }
+
+    @Transactional(readOnly = true)
+    Page<Pedido> listar(Pageable pageable) {
+        return pedidos.findAll(pageable);
+    }
+}
+```
+
+### Avanzado
+- **Seguridad**: Spring Security con OAuth2 Resource Server, JWT, reglas por ruta y `@PreAuthorize` por método.
+- **Observabilidad**: Actuator, Micrometer, métricas, health checks y tracing distribuido para diagnosticar producción.
+- **Rendimiento**: caché con `@Cacheable`, pool HikariCP ajustado, evitar N+1 con `JOIN FETCH` y proyecciones.
+- **Mensajería y eventos**: publicación de eventos de dominio, Kafka/RabbitMQ y patrón outbox para consistencia.
+- **Resiliencia**: timeouts, reintentos con backoff, circuit breaker e idempotencia en operaciones críticas.
+
+```java
+@Configuration
+@EnableMethodSecurity
+class SecurityConfig {
+    @Bean
+    SecurityFilterChain filtro(HttpSecurity http) throws Exception {
+        return http
+            .csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.GET, "/api/produtos/**").permitAll()
+                .anyRequest().authenticated())
+            .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()))
+            .build();
+    }
+}
+```
+
+## Checklist de producción y entrevista
+- [ ] Explicar la autoconfiguración y cómo sobrescribir un bean por defecto
+- [ ] Separar controller, service, repository y DTO de entrada/salida
+- [ ] Configurar Security stateless con JWT y reglas por ruta
+- [ ] Revisar el SQL generado, los índices y la paginación en todo listado
+- [ ] Proteger Actuator y exponer solo el health/metrics necesarios
+- [ ] Cubrir con pruebas por capas e integración con Testcontainers

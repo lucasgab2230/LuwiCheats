@@ -1,0 +1,184 @@
+---
+title: ".NET Core"
+slug: "dotnet-core"
+locale: "es"
+category: ".NET"
+level: "Intermedio"
+description: "Del .NET Core legado al .NET 5+ unificado: qué cambió, qué aún aparece en vacantes y cómo migrar con seguridad."
+tags: [dotnet-core, dotnet, migracion]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+
+.NET Core fue la reescritura multiplataforma de .NET Framework, lanzada para correr en Linux, macOS y Windows y en contenedores. A partir de .NET 5, el nombre Core cayó: .NET 6, 7, 8 y siguientes son la evolución directa de .NET Core, unificando runtime, BCL y SDK. En vacantes legadas aún aparecen .NET Core 2.1/3.1, `netcoreapp3.1`, Startup.cs y paquetes antiguos, todos fuera de soporte y pidiendo migración. No inicies un proyecto nuevo en .NET Core 3.1 ni lo confundas con .NET Framework 4.x, que es Windows-only y otra línea.
+
+## Conceptos que pide el mercado
+
+- **Unificación .NET 5+**: un único producto, versionado anual, versiones pares LTS como .NET 6 y 8 e impares STS.
+- **.NET Framework vs. Core**: Framework tiene System.Web, WCF clásico y Windows; Core/.NET moderno tiene ASP.NET Core y Kestrel.
+- **CoreCLR y BCL**: runtime con JIT, GC y biblioteca base; Native AOT y trimming son opciones de publish, no el estándar.
+- **SDK-style csproj**: glob de archivos, `TargetFramework` como `net8.0` en vez de `netcoreapp3.1`.
+- **.NET Standard**: puente histórico de compatibilidad de bibliotecas; hoy prefiere `netstandard2.0` solo si necesitas alcanzar Framework.
+- **Generic Host**: `Host.CreateDefaultBuilder` y después `WebApplication.CreateBuilder` unifican DI, config y logging.
+- **Runtime Identifier (RID)**: `linux-x64`, `win-x64`, `linux-arm64` definen publish framework-dependent o self-contained.
+- **NuGet y compatibilidad**: el paquete necesita soportar el TFM objetivo; el error NU1201 generalmente indica incompatibilidad.
+- **Soporte y seguridad**: las versiones fuera de soporte no reciben parches, argumento central para migrar un sistema legado.
+
+## Sintaxis y comandos esenciales
+
+| Elemento | Qué hace |
+| --- | --- |
+| `dotnet --list-sdks` | Enumera los SDKs instalados en la máquina |
+| `dotnet --list-runtimes` | Enumera los runtimes ASP.NET Core y .NET instalados |
+| `dotnet new webapi -n Api` | Crea una API en el SDK actual, no en el Core antiguo |
+| `dotnet publish -c Release -r linux-x64 --self-contained` | Publica un binario con el runtime embebido |
+| `dotnet tool install -g dotnet-ef` | Instala una herramienta global, ej. EF Core CLI |
+| `<TargetFramework>net8.0</TargetFramework>` | Define el objetivo moderno en el csproj |
+| `global.json` | Fija la versión de SDK para todo el repositorio |
+| `dotnet outdated` vía herramienta | Ayuda a auditar paquetes desactualizados |
+
+## Ejemplos
+
+```xml
+<!-- Legado encontrado en una vacante antigua -->
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>netcoreapp3.1</TargetFramework>
+  </PropertyGroup>
+</Project>
+
+<!-- Objetivo de migración -->
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+</Project>
+```
+
+```csharp
+// Antes: Program.cs + Startup.cs separados
+// Después (.NET 6+): hospedaje mínimo unificado
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddControllers();
+var app = builder.Build();
+app.MapControllers();
+app.Run();
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **.NET Core**, considera una funcionalidad que necesita ser expuesta en una aplicación .NET con entrada, salida y error consistentes.
+
+**Tarea:** Modela tipos, inyecta dependencias, aplica validación y preserva el contrato público existente.
+
+**Resultado verificable:** Ejecuta las pruebas unitarias y de integración relevantes; comprueba build, tipado, logs y respuesta de la API o interfaz.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+
+- Creer que actualizar solo el `TargetFramework` basta: paquetes, Startup y APIs eliminadas rompen el build.
+- Depender de APIs Windows-only como Registry o System.Drawing.Common en un contenedor Linux.
+- Mantener .NET Core 3.1 en producción sin parches de seguridad por miedo a la migración.
+- Publicar self-contained sin el RID correcto y generar un artefacto que no corre en el servidor.
+- Mezclar una biblioteca `netstandard2.0` con recursos nuevos de C# sin verificar la compatibilidad de lenguaje.
+
+## De lo básico a lo avanzado
+
+### Principiante
+
+- .NET es multiplataforma; el SDK compila y el runtime ejecuta
+- `dotnet new webapi` crea el proyecto y `dotnet run` lo levanta con hot reload vía `watch`
+- `Program.cs` usa top-level statements y minimal APIs desde .NET 6
+- El proyecto `.csproj` enumera paquetes NuGet y el framework objetivo
+- `appsettings.json` guarda la configuración por entorno
+- La inyección de dependencia ya viene en `WebApplicationBuilder`
+
+```csharp
+var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+
+app.MapGet("/", () => "¡Hola, mundo!");
+app.MapGet("/produtos/{id:int}", (int id) =>
+    Results.Ok(new { Id = id, Nome = "Teclado" }));
+
+app.Run();
+```
+
+### Intermedio
+
+- Los controllers con atributos atienden APIs más grandes y organizadas
+- Entity Framework Core mapea clases a tablas con migrations
+- Ciclos de vida de DI: `Transient`, `Scoped` por petición y `Singleton`
+- El middleware forma el pipeline y el orden de registro importa
+- Validación con DataAnnotations o FluentValidation en la entrada de la API
+- `IConfiguration` y el Options pattern tipan la configuración
+
+```csharp
+public class Produto
+{
+    public int Id { get; set; }
+    public string Nome { get; set; } = "";
+    public decimal Preco { get; set; }
+}
+
+public class AppDb : DbContext
+{
+    public AppDb(DbContextOptions<AppDb> opcoes) : base(opcoes) { }
+    public DbSet<Produto> Produtos => Set<Produto>();
+}
+
+// Program.cs
+builder.Services.AddDbContext<AppDb>(o =>
+    o.UseNpgsql(builder.Configuration.GetConnectionString("Banco")));
+
+app.MapGet("/produtos", async (AppDb db) =>
+    await db.Produtos.AsNoTracking().ToListAsync());
+```
+
+### Avanzado
+
+- Autenticación JWT con `AddAuthentication` y políticas de autorización por claim
+- BackgroundService y colas procesan trabajo fuera de la petición
+- Caché distribuida con Redis e `IDistributedCache` escala entre instancias
+- Pruebas de integración con `WebApplicationFactory` levantan la API en memoria
+- Publicación con `dotnet publish` e imagen oficial `mcr.microsoft.com/dotnet/aspnet`
+- Observabilidad con Serilog, OpenTelemetry y health checks
+
+```csharp
+builder.Services.AddAuthentication("Bearer")
+    .AddJwtBearer(opcoes =>
+    {
+        opcoes.Authority = "https://auth.exemplo.com";
+        opcoes.Audience = "minha-api";
+    });
+builder.Services.AddAuthorization(opcoes =>
+{
+    opcoes.AddPolicy("Admin", p => p.RequireClaim("papel", "admin"));
+});
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapDelete("/produtos/{id:int}", async (int id, AppDb db) =>
+{
+    var produto = await db.Produtos.FindAsync(id);
+    if (produto is null) return Results.NotFound();
+    db.Produtos.Remove(produto);
+    await db.SaveChangesAsync();
+    return Results.NoContent();
+}).RequireAuthorization("Admin");
+```
+
+## Checklist de producción y entrevista
+
+- [ ] Explicar la línea de tiempo: Framework, Core 1-3.1, .NET 5+ unificado
+- [ ] Inventariar TFMs, paquetes NuGet y APIs incompatibles antes de migrar
+- [ ] Subir de versión en etapas comprobables, ej. 3.1 a 6 LTS y después 8 LTS
+- [ ] Ejecutar pruebas automatizadas y smoke tests en cada etapa de la migración
+- [ ] Ajustar el Dockerfile a imágenes `mcr.microsoft.com/dotnet/sdk` y `aspnet` actuales
+- [ ] Fijar el SDK con `global.json` y tratar el fin de soporte en el calendario del equipo

@@ -1,0 +1,149 @@
+---
+title: "PyTorch"
+slug: "pytorch"
+locale: "en"
+category: "Python & AI/ML"
+level: "Advanced"
+description: "Tensors, autograd, GPU training, and exporting deep learning models."
+tags: [pytorch, deep-learning, gpu, training]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+PyTorch is the standard for research and much of production DL thanks to eager mode, dynamic autograd, and the Hugging Face ecosystem. Use it to train/fine-tune vision, NLP, and audio. Do not use it for simple tabular ML where XGBoost does the job, nor for mobile inference without converting to ONNX/TFLite/CoreML.
+
+## Concepts the market asks for
+- **Tensor and device**: `torch.tensor`, `dtype`, `shape`, `.to("cuda")`; mixing CPU/GPU causes a device error.
+- **Autograd**: `requires_grad`, `loss.backward()`, gradients accumulate until `optimizer.zero_grad()`.
+- **nn.Module**: layers in `__init__`, flow in `forward`; `model.train()` vs. `model.eval()` changes Dropout/BatchNorm.
+- **Dataset/DataLoader**: `batch_size`, `shuffle` in training, `num_workers`, `pin_memory`, and custom collate.
+- **Loss and optimizer**: CrossEntropy already includes log-softmax, AdamW with weight decay, scheduler, and gradient clipping.
+- **Mixed precision**: `torch.autocast` + `GradScaler` on CUDA speeds things up and reduces memory.
+- **Checkpoint**: save `state_dict`, optimizer, epoch, and config; `torch.load(weights_only=True)` for safety.
+- **Transfer learning**: pretrained backbone, freeze layers, swap the head, and fine-tune with a smaller LR.
+- **torch.compile**: can speed up training/inference, but compile time and fallback need to be measured.
+- **Export**: `torch.onnx.export`/`torch.export`, dynamic shapes, and numeric validation against the original model.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `x = torch.randn(32, 3, 224, 224, device=device)` | Image batch |
+| `logits = model(x)` | Forward calls `forward` via hooks |
+| `loss.backward(); optimizer.step()` | Gradient and update |
+| `with torch.no_grad():` | Inference without a graph |
+| `torch.cuda.is_available()` | Detects GPU |
+| `model.to(device)` | Moves parameters and buffers |
+| `torch.save(model.state_dict(), "modelo.pt")` | Saves weights |
+
+## Examples
+```python
+import torch
+from torch import nn
+
+class MLP(nn.Module):
+    def __init__(self, entrada=784, classes=10):
+        super().__init__()
+        self.rede = nn.Sequential(nn.Flatten(), nn.Linear(entrada, 128), nn.ReLU(), nn.Linear(128, classes))
+    def forward(self, x):
+        return self.rede(x)
+```
+
+```python
+device = "cuda" if torch.cuda.is_available() else "cpu"
+model = MLP().to(device)
+opt = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
+criterion = nn.CrossEntropyLoss()
+model.train()
+for x, y in train_loader:
+    x, y = x.to(device), y.to(device)
+    opt.zero_grad(set_to_none=True)
+    with torch.autocast(device_type="cuda", enabled=device == "cuda"):
+        loss = criterion(model(x), y)
+    loss.backward()
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    opt.step()
+```
+
+## Complete real-world example
+
+**Scenario:** In **PyTorch**, consider a data flow that needs to produce a repeatable, detectable result in normal and edge cases.
+
+**Task:** Separate input, processing, and output; validate types and handle missing files or models with a clear error.
+
+**Verifiable result:** Run the normal case and at least one edge case; record dependencies, the command used, and the output shape.
+
+**Completion criteria:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+- Forgetting `model.eval()` + `no_grad()` in validation and the metric swinging because of Dropout.
+- Applying Softmax before `CrossEntropyLoss`, which already expects logits.
+- A silently wrong shape from broadcasting, e.g. target `(batch,1)` against prediction `(batch,)`.
+- Train/test leakage when normalizing with the mean of the whole dataset or augmenting validation.
+- Saving the whole model with pickle and failing to load it in another version; prefer `state_dict`.
+
+## From basics to advanced
+
+### Basic
+- Tensor is the central array, with `shape`, `dtype`, and device in `device`
+- Operations are vectorized and run on CPU or GPU with `.to("cuda")`
+- `requires_grad=True` enables tracking to compute gradients
+- Autograd records operations and `backward` fills the `.grad` attribute
+- `nn.Module` organizes layers; `forward` defines the data path
+- An optimizer such as `SGD` or `Adam` updates weights from the gradients
+```python
+import torch
+
+x = torch.tensor([2.0], requires_grad=True)
+y = x ** 2 + 3 * x
+y.backward()
+print(y.item(), x.grad.item())
+```
+
+### Intermediate
+- `Dataset` and `DataLoader` deliver shuffled batches in parallel
+- Training loop: zero the gradient, forward, loss, `backward`, and `step`
+- `model.train()` and `model.eval()` toggle dropout and batch norm
+- Save and load weights with `state_dict` and `torch.save`
+- Ready-made loss functions such as `CrossEntropyLoss` and `MSELoss`
+- Data augmentation with transforms improves generalization on images
+```python
+import torch
+from torch import nn
+
+modelo = nn.Sequential(nn.Linear(10, 32), nn.ReLU(), nn.Linear(32, 3))
+otim = torch.optim.Adam(modelo.parameters(), lr=1e-3)
+perda_fn = nn.CrossEntropyLoss()
+x, alvo = torch.randn(16, 10), torch.randint(0, 3, (16,))
+otim.zero_grad()
+perda = perda_fn(modelo(x), alvo)
+perda.backward()
+otim.step()
+print(perda.item())
+```
+
+### Advanced
+- Mixed precision with `autocast` speeds up GPU training without losing stability
+- Distributed training with `DistributedDataParallel` across several GPUs and nodes
+- `torch.compile` fuses operations and reduces Python overhead
+- Quantization and export to ONNX or TorchScript to serve the model
+- Gradient checkpointing trades computation for memory in large models
+- Profiling with `torch.profiler` finds CPU, GPU, and data bottlenecks
+```python
+import torch
+from torch import nn
+
+modelo = torch.compile(nn.Linear(128, 10).cuda())
+x = torch.randn(64, 128, device="cuda")
+with torch.autocast(device_type="cuda", dtype=torch.float16):
+    saida = modelo(x)
+print(saida.shape, saida.dtype)
+```
+
+## Production and interview checklist
+- [ ] I can design a training loop and explain backward, zero_grad, and eval
+- [ ] Seed, versions, dataset, and hyperparameters recorded per experiment
+- [ ] The right metric for imbalance, not just accuracy
+- [ ] Batch/LR/precision measured on a real GPU with memory monitored
+- [ ] Model exported and compared numerically before deploy
+- [ ] Inference with timeout, batch, and CPU fallback defined

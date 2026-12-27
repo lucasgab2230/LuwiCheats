@@ -1,0 +1,210 @@
+---
+title: "Gin"
+slug: "gin"
+locale: "es"
+category: "Frameworks de Go"
+level: "Intermedio"
+description: "Framework web de Go rápido con enrutamiento, middleware, binding y validación vía tags."
+tags: [gin, go, api]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+Gin es el framework web de Go más popular, construido sobre `net/http` con un enrutador propio muy rápido, middleware en cadena y binding de JSON con validación por tags. Es una gran elección para APIs REST cuando el equipo quiere productividad sin salir del ecosistema estándar de handlers. No es necesario para servicios mínimos que el `net/http` con el enrutador de Go 1.22 ya resuelve, ni cuando se quiere cero dependencia externa.
+
+## Conceptos que pide el mercado
+- **Engine y modos**: `gin.Default()` ya trae Logger y Recovery; `gin.New()` empieza limpio. `gin.SetMode(gin.ReleaseMode)` en producción.
+
+- **Contexto `*gin.Context`**: concentra request, response, parámetros y valores por petición; no debe usarse fuera del handler sin `Copy()`.
+
+- **Rutas y grupos**: `GET`, `POST`, parámetros `:id`, wildcard `*caminho` y `Group("/api/v1")` con middleware por grupo.
+
+- **Binding y validación**: `ShouldBindJSON`, `ShouldBindQuery` y `ShouldBindUri` con tags `binding:"required,email"` de go-playground/validator.
+
+- **Respuestas JSON**: `c.JSON(status, objeto)`, `c.AbortWithStatusJSON` para interrumpir la cadena ya respondiendo un error.
+
+- **Middleware**: funciones `gin.HandlerFunc` que llaman `c.Next()` para seguir o `c.Abort()` para bloquear, ideales para auth, log y CORS.
+
+- **Errores**: recopilar con `c.Error(err)` y estandarizar la respuesta en middleware, en vez de filtrar un error interno en el cuerpo.
+
+- **Trusted proxies**: `SetTrustedProxies` controla cuándo `c.ClientIP()` confía en `X-Forwarded-For`, relevante detrás de un load balancer.
+
+- **Pruebas con httptest**: montar la engine en modo de prueba y disparar requests sin levantar un puerto real.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `go get github.com/gin-gonic/gin` | Instala el framework en el módulo |
+| `r := gin.Default()` | Engine con Logger y Recovery |
+| `r.GET("/usuarios/:id", handler)` | Ruta con parámetro de path |
+| `c.Param("id")` | Lee un parámetro de path como string |
+| `c.Query("pagina")` | Lee la query string |
+| `c.ShouldBindJSON(&dto)` | Hace bind del cuerpo JSON y valida las tags |
+| `c.JSON(http.StatusOK, gin.H{"ok": true})` | Responde JSON con status |
+| `r.Run(":8080")` | Levanta el servidor HTTP en el puerto |
+
+## Ejemplos
+API con grupo, binding validado y error estandarizado:
+```go
+package main
+
+import (
+	"net/http"
+
+	"github.com/gin-gonic/gin"
+)
+
+type CriarUsuario struct {
+	Nome  string `json:"nome" binding:"required,min=2"`
+	Email string `json:"email" binding:"required,email"`
+	Idade int    `json:"idade" binding:"gte=0,lte=130"`
+}
+
+func main() {
+	gin.SetMode(gin.ReleaseMode)
+	r := gin.Default()
+
+	api := r.Group("/api/v1")
+	api.POST("/usuarios", func(c *gin.Context) {
+		var dto CriarUsuario
+		if err := c.ShouldBindJSON(&dto); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"erro": err.Error()})
+			return
+		}
+		c.JSON(http.StatusCreated, gin.H{"nome": dto.Nome, "email": dto.Email})
+	})
+
+	api.GET("/usuarios/:id", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"id": c.Param("id")})
+	})
+
+	_ = r.Run(":8080")
+}
+```
+
+Middleware de autenticación por token simple:
+```go
+package main
+
+import (
+	"net/http"
+	"strings"
+
+	"github.com/gin-gonic/gin"
+)
+
+func Auth() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		token := strings.TrimPrefix(c.GetHeader("Authorization"), "Bearer ")
+		if token == "" {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"erro": "token ausente"})
+			return
+		}
+		c.Set("token", token)
+		c.Next()
+	}
+}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Gin**, considera una ruta de Go que necesita validar la entrada y responder de forma consistente.
+
+**Tarea:** Define handler, status HTTP, JSON de entrada y salida, timeout y dependencias inyectables.
+
+**Resultado verificable:** Ejecuta pruebas de la ruta con éxito, payload inválido y dependencia no disponible; confirma race y vet cuando aplique.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Usar `c.BindJSON` en vez de `ShouldBindJSON`: el primero ya responde 400 y aborta, quitándote el control del error.
+- Guardar el `*gin.Context` y usarlo en una goroutine después de que el handler retornó; usa `c.Copy()` o extrae los datos antes.
+- Olvidar `c.Abort()` en el middleware de auth y dejar que el handler se ejecute incluso sin token.
+- No configurar trusted proxies y aceptar un `X-Forwarded-For` falsificado en rate limit y auditoría.
+- Validar solo con tags y olvidar la regla de negocio, como un e-mail ya registrado, que necesita consulta y retorno 409.
+- Correr en modo debug en producción, con logs verbosos y avisos en la consola.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Gin es un framework web en Go, rápido y con enrutador basado en árbol radix.
+
+- `gin.Default()` ya incluye logger y recovery; `gin.New()` crea uno sin middleware.
+
+- El handler recibe `*gin.Context`; `c.JSON(200, ...)` responde JSON.
+
+- `c.Param('id')` lee un parámetro, `c.Query('q')` lee la query y `c.ShouldBindJSON` lee el cuerpo.
+
+- `gin.H` es un atajo para el mapa de respuesta.
+
+```go
+package main
+import "github.com/gin-gonic/gin"
+func main() {
+    r := gin.Default()
+    r.GET("/usuarios/:id", func(c *gin.Context) {
+        c.JSON(200, gin.H{"id": c.Param("id"), "q": c.DefaultQuery("q", "resumo")})
+    })
+    r.Run(":8080")
+}
+```
+
+### Intermedio
+- `r.Group('/api')` agrupa rutas; el middleware del grupo corre antes de los handlers.
+
+- Structs con tags `json` y `binding` validan la entrada, ejemplo `binding:"required,email"`.
+
+- `c.Set` y `c.Get` comparten valores entre middleware y handler.
+
+- `c.AbortWithStatusJSON(401, ...)` interrumpe la cadena ante una falla de autenticación.
+
+- Servir estáticos con `r.Static`, plantillas con `LoadHTMLGlob` y upload con `c.FormFile`.
+
+```go
+type Criar struct {
+    Nome  string `json:"nome" binding:"required,min=2"`
+    Email string `json:"email" binding:"required,email"`
+}
+func criar(c *gin.Context) {
+    var in Criar
+    if err := c.ShouldBindJSON(&in); err != nil {
+        c.JSON(400, gin.H{"erro": err.Error()})
+        return
+    }
+    c.JSON(201, in)
+}
+```
+
+### Avanzado
+- Middleware JWT propio o `gin-jwt`, con claims en `c.Set('userID', ...)` y verificación de rol.
+
+- Contexto con timeout para base de datos y HTTP externo usando `c.Request.Context()`.
+
+- Pruebas con `httptest.NewRecorder` y `gin.CreateTestContext`, sin levantar un puerto.
+
+- `gin.SetMode(gin.ReleaseMode)` en producción y servidor `http.Server` para shutdown elegante.
+
+- Observabilidad: middleware de request-id, logs estructurados y métricas de Prometheus.
+
+```go
+import ("net/http"; "net/http/httptest"; "testing")
+func TestHealth(t *testing.T) {
+    gin.SetMode(gin.TestMode)
+    r := gin.New()
+    r.GET("/health", func(c *gin.Context) { c.JSON(200, gin.H{"ok": true}) })
+    w := httptest.NewRecorder()
+    req, _ := http.NewRequest("GET", "/health", nil)
+    r.ServeHTTP(w, req)
+    if w.Code != 200 { t.Fatalf("esperado 200, vino %d", w.Code) }
+}
+```
+
+## Checklist de producción y entrevista
+- [ ] `gin.ReleaseMode` y trusted proxies configurados según la infraestructura
+- [ ] DTOs de entrada separados del model de base de datos, con tags de validación
+- [ ] Middleware de Recovery, log estructurado y request ID instalados
+- [ ] Errores internos registrados y respuesta externa genérica, sin stack trace
+- [ ] Timeout en el `http.Server` en vez de depender solo del `r.Run` por defecto
+- [ ] Pruebas de handler con `httptest` cubriendo éxito, 400 y 401
+- [ ] Sé comparar Gin con `net/http` puro y explicar dónde valida el binding

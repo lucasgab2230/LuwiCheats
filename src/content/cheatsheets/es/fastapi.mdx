@@ -1,0 +1,185 @@
+---
+title: "FastAPI"
+slug: "fastapi"
+locale: "es"
+category: "Python e IA/ML"
+level: "Intermedio"
+description: "API async tipada con Pydantic, Depends y OpenAPI automático."
+tags: [fastapi, pydantic, async, api]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+FastAPI crea APIs tipadas con validación Pydantic, inyección de dependencias y documentación OpenAPI automática. Úsalo para una API moderna, un microservicio y un backend de IA. No es un framework full-stack: sin admin/ORM/auth listos; para un producto CRUD completo, Django puede acelerar más.
+
+## Conceptos que pide el mercado
+- **Pydantic v2**: `BaseModel`, `Field`, `field_validator`, `model_config = ConfigDict(from_attributes=True)` y schemas separados de entrada/salida.
+
+- **Path/query/body**: el tipo en la firma decide el origen; `Path(ge=1)`, `Query(max_length=...)` generan un 422 automático.
+
+- **Depends**: inyecta sesión de DB, usuario actual y paginación; una dependencia puede tener `yield` para cerrar un recurso.
+
+- **async def vs def**: `async` para I/O asíncrono; un `def` común se ejecuta en un threadpool, bueno para una librería bloqueante.
+
+- **Status y response_model**: `status_code=201`, `response_model` filtra un campo sensible como el hash de la contraseña.
+
+- **HTTPException y handlers**: un error de dominio se convierte en el status correcto, sin filtrar el stack trace.
+
+- **Lifespan**: sustituye a `on_event` para abrir un pool/modelo ML al arrancar y cerrarlo al apagar.
+
+- **Seguridad**: `OAuth2PasswordBearer`, JWT validado en una dependencia y scopes cuando hace falta.
+
+- **BackgroundTasks vs cola**: tarea corta posrespuesta; trabajo largo/retry pide Celery/RQ/Arq.
+
+- **TestClient/httpx**: prueba con `dependency_overrides` para cambiar DB y auth.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `uvicorn app.main:app --reload` | Servidor de desarrollo ASGI |
+| `@router.post("/itens", status_code=201)` | Ruta en un router modular |
+| `async def get_db(): yield session` | Dependencia con limpieza |
+| `Depends(get_current_user)` | Auth reutilizable |
+| `BaseModel` + `Field(min_length=1)` | Validación declarativa |
+| `GET /docs` y `/openapi.json` | Swagger y contrato generados |
+| `BackgroundTasks.add_task(fn, arg)` | Se ejecuta después de la respuesta |
+
+## Ejemplos
+```python
+from fastapi import FastAPI, Depends, HTTPException
+from pydantic import BaseModel, Field
+
+app = FastAPI(title="Itens")
+
+class ItemIn(BaseModel):
+    nome: str = Field(min_length=1, max_length=80)
+    preco: float = Field(gt=0)
+
+class ItemOut(ItemIn):
+    id: int
+
+def paginacao(limit: int = 20, offset: int = 0):
+    return {"limit": min(limit, 100), "offset": offset}
+
+@app.post("/itens", response_model=ItemOut, status_code=201)
+async def criar(item: ItemIn):
+    return {"id": 1, **item.model_dump()}
+```
+
+```python
+from fastapi import APIRouter
+router = APIRouter(prefix="/pedidos", tags=["pedidos"])
+
+@router.get("/{pedido_id}")
+async def detalhe(pedido_id: int, page=Depends(paginacao)):
+    if pedido_id == 0:
+        raise HTTPException(404, "pedido no encontrado")
+    return {"id": pedido_id, "page": page}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **FastAPI**, considera un flujo de datos que debe producir un resultado repetible y detectable en casos normales y límite.
+
+**Tarea:** Separa entrada, procesamiento y salida; valida tipos y trata archivos o modelos ausentes con un error claro.
+
+**Resultado verificable:** Ejecuta el caso normal y al menos un caso límite; registra dependencias, el comando usado y la forma de la salida.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e indicar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Llamar a un driver síncrono de base de datos o a `requests` dentro de `async def`, bloqueando el event loop.
+- Reutilizar el mismo schema de entrada y salida y filtrar `senha_hash` o aceptar `is_admin` del cliente.
+- Olvidar `await` y devolver una corrutina serializada como un error extraño.
+- Poner reglas de negocio en la ruta; extrae un servicio testeable sin HTTP.
+- Confiar en un JWT sin validar expiración, firma y emisor.
+
+## De lo básico a lo avanzado
+
+### Básico
+- `FastAPI()` crea la app; decoradores como `@app.get('/itens')` registran rutas.
+
+- Los type hints en los parámetros se convierten en validación y documentación automática en `/docs`.
+
+- Los modelos `BaseModel` de Pydantic validan el cuerpo JSON y generan el schema OpenAPI.
+
+- Un parámetro sin valor por defecto en la ruta es obligatorio; con valor por defecto se convierte en query opcional.
+
+- Ejecuta con `uvicorn main:app --reload` en desarrollo.
+
+```python
+from fastapi import FastAPI
+from pydantic import BaseModel
+app = FastAPI()
+class Item(BaseModel):
+    nome: str
+    preco: float
+@app.get('/itens/{item_id}')
+def ler(item_id: int, q: str | None = None):
+    return {'item_id': item_id, 'q': q}
+@app.post('/itens', status_code=201)
+def criar(item: Item):
+    return item
+```
+
+### Intermedio
+- `Depends` inyecta dependencias como sesión de base de datos, usuario actual y paginación.
+
+- `APIRouter` organiza rutas por dominio con `prefix` y `tags`.
+
+- `response_model` filtra campos de la salida, ocultando por ejemplo la contraseña con hash.
+
+- `HTTPException(status_code=404, detail='no encontrado')` estandariza errores.
+
+- `async def` solo compensa con I/O asíncrono real; el código bloqueante pide un `def` común.
+
+```python
+from fastapi import APIRouter, Depends, HTTPException
+router = APIRouter(prefix='/usuarios', tags=['usuarios'])
+def paginacao(skip: int = 0, limit: int = 20):
+    return {'skip': skip, 'limit': min(limit, 100)}
+@router.get('/')
+def listar(p: dict = Depends(paginacao)):
+    return {'itens': [], **p}
+@router.get('/{uid}')
+def detalhe(uid: int):
+    if uid <= 0:
+        raise HTTPException(404, 'usuario no encontrado')
+    return {'id': uid}
+```
+
+### Avanzado
+- Seguridad con `OAuth2PasswordBearer` y JWT: una dependencia valida el token y devuelve el usuario.
+
+- `lifespan` gestiona startup y shutdown, como pool de conexiones y cliente HTTP.
+
+- `BackgroundTasks` para tareas ligeras posrespuesta; una cola real pide Celery, RQ o Arq.
+
+- Middleware y exception handlers globales para log, request-id y error estandarizado.
+
+- Pruebas con `TestClient` o `httpx.AsyncClient` y override de dependencias vía `app.dependency_overrides`.
+
+```python
+from contextlib import asynccontextmanager
+from fastapi import Depends, FastAPI
+from fastapi.security import OAuth2PasswordBearer
+oauth2 = OAuth2PasswordBearer(tokenUrl='token')
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.cache = {}
+    yield
+    app.state.cache.clear()
+app = FastAPI(lifespan=lifespan)
+@app.get('/me')
+def me(token: str = Depends(oauth2)):
+    return {'token_presente': bool(token)}
+```
+
+## Checklist de producción y entrevista
+- [ ] Sé explicar Depends, Pydantic v2 y async vs threadpool
+- [ ] Workers de Uvicorn/Gunicorn dimensionados y timeout en el proxy
+- [ ] Migraciones Alembic, pool de DB y transacción por request
+- [ ] OpenAPI revisado, versionado y errores estandarizados
+- [ ] Auth probada con token expirado y usuario de otro dueño
+- [ ] Métricas, log con request-id y healthcheck sin depender de todo

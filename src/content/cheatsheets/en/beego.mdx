@@ -1,0 +1,191 @@
+---
+title: "Beego"
+slug: "beego"
+locale: "en"
+category: "Go Frameworks"
+level: "Intermediate"
+description: "Full-stack MVC-style Go framework with ORM, controller-based routing, and the bee tool."
+tags: [beego, go, mvc]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Overview and when to use it
+Beego is a full-stack MVC-style Go framework, with controllers, its own ORM, sessions, cache, templates, and the `bee` command-line tool to generate and run the project. It makes sense in enterprise systems that want convention and batteries included, common in companies with a Beego legacy. It is not the natural choice for new lean APIs, where Gin, Echo, or Chi give less coupling, nor for those who want to stay close to the standard `net/http`.
+
+## Concepts the market asks for
+- **Controllers**: structs that embed `web.Controller` and implement `Get`, `Post`, `Put`, and `Delete` methods according to the HTTP verb.
+- **Routing**: `web.Router("/usuarios/:id", &controllers.UsuarioController{})` in `routers/router.go`, plus annotations and namespaces.
+- **Namespaces**: `web.NewNamespace("/api/v1", ...)` groups routes and filters by version or area of the system.
+- **Filters**: `web.InsertFilter` registers middleware at points such as `BeforeRouter`, `BeforeExec`, and `AfterExec`, for auth and logging.
+- **Beego ORM**: models registered with `orm.RegisterModel`, queries with `QueryTable`, filters, and relationships, similar to Django ORM.
+- **Configuration**: `conf/app.conf` with `appname`, `httpport`, `runmode`, and reading via `web.AppConfig`.
+- **Responses**: `c.Data["json"] = resp` followed by `c.ServeJSON()`, or `c.Ctx.Output.JSON` directly on the context.
+- **Validation**: the `validation` package with struct tags and checking of accumulated errors.
+- **bee tool**: `bee new`, `bee run` with hot reload, and `bee generate` for scaffolding models and controllers.
+
+## Essential syntax and commands
+| Item | What it does |
+| --- | --- |
+| `go get github.com/beego/beego/v2` | Installs Beego v2 |
+| `go install github.com/beego/bee/v2@latest` | Installs the bee CLI |
+| `bee new minhaapi` | Generates the project structure |
+| `bee run` | Runs with automatic recompilation in dev |
+| `web.Router("/usuarios", &UsuarioController{})` | Binds a route to the controller |
+| `c.GetString(":id")` | Reads a route parameter in the controller |
+| `c.ServeJSON()` | Serializes `c.Data["json"]` as the response |
+| `web.Run()` | Starts the server with the app.conf config |
+
+## Examples
+API controller reading a parameter and returning JSON:
+```go
+package controllers
+
+import (
+	"github.com/beego/beego/v2/server/web"
+)
+
+type UsuarioController struct {
+	web.Controller
+}
+
+func (c *UsuarioController) Get() {
+	id := c.GetString(":id")
+	c.Data["json"] = map[string]string{"id": id}
+	c.ServeJSON()
+}
+
+func (c *UsuarioController) Post() {
+	var entrada struct {
+		Nome  string `json:"nome"`
+		Email string `json:"email"`
+	}
+	if err := c.ParseForm(&entrada); err != nil {
+		c.CustomAbort(400, "invalid data")
+	}
+	c.Ctx.Output.SetStatus(201)
+	c.Data["json"] = entrada
+	c.ServeJSON()
+}
+```
+
+Route registration with namespace and authentication filter:
+```go
+package routers
+
+import (
+	"minhaapi/controllers"
+
+	"github.com/beego/beego/v2/server/web"
+	"github.com/beego/beego/v2/server/web/context"
+)
+
+func init() {
+	web.InsertFilter("/api/*", web.BeforeRouter, func(ctx *context.Context) {
+		if ctx.Input.Header("Authorization") == "" {
+			ctx.Output.SetStatus(401)
+			ctx.Output.Body([]byte("missing token"))
+		}
+	})
+
+	ns := web.NewNamespace("/api/v1",
+		web.NSRouter("/usuarios/:id", &controllers.UsuarioController{}),
+	)
+	web.AddNamespace(ns)
+}
+```
+
+## Complete real-world example
+
+**Scenario:** In **Beego**, consider a Go route that needs to validate input and respond consistently.
+
+**Task:** Define the handler, HTTP status, input and output JSON, timeout, and injectable dependencies.
+
+**Verifiable result:** Run route tests with success, invalid payload, and unavailable dependency; confirm race and vet when applicable.
+
+**Completion criterion:** the solution must be reproducible by someone else, use explicit data or cases, and clearly state when there is not enough evidence.
+
+## Common pitfalls
+- Mixing the Beego v1 import `github.com/astaxie/beego` with v2 `github.com/beego/beego/v2` in the same project.
+- Forgetting to register the model in the ORM with `orm.RegisterModel` and getting an error only at runtime.
+- Using `ParseForm` expecting JSON: a JSON body requires reading `c.Ctx.Input.RequestBody` with `json.Unmarshal`.
+- Leaving `runmode = dev` in production, exposing a detailed error page and unnecessary recompilation.
+- Putting business rules inside the controller instead of a testable service layer.
+- Not configuring `copyrequestbody = true` in app.conf and reading an empty request body.
+
+## From basics to advanced
+
+### Basic
+- MVC-style web framework in Go: controllers, models, views, and centralized routing
+- Structure generated by the `bee` tool: `controllers`, `models`, `routers` folders and `conf/app.conf`
+- Controller embedding `web.Controller`, with `Get()`, `Post()`, `Put()`, and `Delete()` methods
+- Routes registered with `web.Router("/usuarios", &controllers.UsuarioController{})`
+- JSON response with `c.Data["json"] = dados` followed by `c.ServeJSON()`
+
+```go
+package controllers
+
+import "github.com/beego/beego/v2/server/web"
+
+type UsuarioController struct{ web.Controller }
+
+func (c *UsuarioController) Get() {
+    c.Data["json"] = map[string]string{"nome": "Ana"}
+    c.ServeJSON()
+}
+```
+
+### Intermediate
+- Built-in ORM with `orm.RegisterModel`, `QueryTable`, filters, and relationships between models
+- Validation with the `validation` package and reading a JSON body with `json.Unmarshal(c.Ctx.Input.RequestBody, &v)`
+- Filters and middleware with `web.InsertFilter` for authentication, logging, and CORS
+- Sessions and cookies enabled in `app.conf`, with `c.SetSession` and `c.GetSession`
+- Per-environment configuration in `conf/app.conf`, read with `web.AppConfig.String("chave")`
+
+```go
+func (c *UsuarioController) Post() {
+    var u models.Usuario
+    if err := json.Unmarshal(c.Ctx.Input.RequestBody, &u); err != nil {
+        c.Ctx.Output.SetStatus(400)
+        c.Data["json"] = map[string]string{"erro": "invalid json"}
+        c.ServeJSON()
+        return
+    }
+    o := orm.NewOrm()
+    id, _ := o.Insert(&u)
+    c.Data["json"] = map[string]int64{"id": id}
+    c.ServeJSON()
+}
+```
+
+### Advanced
+- Route annotations in comments and automatic Swagger documentation generation with `bee generate docs`
+- Cache with the `cache` package using Redis or memory, and scheduled tasks with the `task` package
+- Tests with `httptest` over `web.BeeApp.Handlers`, without starting a real server
+- Deploying the single binary with `bee pack`, environment variables, and a reverse proxy in front
+- Evaluating maintenance: for new APIs, compare with Gin, Echo, or Fiber, which are lighter and more active
+
+```go
+// @router /:id [get]
+func (c *UsuarioController) Buscar() {
+    id, _ := c.GetInt64(":id")
+    u := models.Usuario{Id: id}
+    o := orm.NewOrm()
+    if err := o.Read(&u); err != nil {
+        c.Ctx.Output.SetStatus(404)
+        c.Data["json"] = map[string]string{"erro": "not found"}
+    } else {
+        c.Data["json"] = u
+    }
+    c.ServeJSON()
+}
+```
+
+## Production and interview checklist
+- [ ] `runmode = prod` and `copyrequestbody` configured in app.conf
+- [ ] Authentication and logging filters registered at the right points in the cycle
+- [ ] ORM models registered and migrations controlled outside automatic sync
+- [ ] Thin controllers delegating to services
+- [ ] Errors returned as standardized JSON, with no HTML page in the API
+- [ ] Binary build tested without the bee CLI, as in the real deploy
+- [ ] I can explain Beego's MVC and when to prefer a lean framework

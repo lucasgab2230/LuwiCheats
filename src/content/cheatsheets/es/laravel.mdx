@@ -1,0 +1,203 @@
+---
+title: "Laravel"
+slug: "laravel"
+locale: "es"
+category: "Lenguajes y sistemas"
+level: "Intermedio"
+description: "Framework PHP full-stack con Eloquent, migrations, colas y autenticación listos para producción."
+tags: [laravel, php, framework]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+Laravel es el framework PHP más pedido en el mercado, con enrutamiento, ORM Eloquent, Blade, colas, cache, autenticación y la CLI Artisan integrados por convención. Brilla en sistemas web, paneles administrativos, e-commerce y APIs que necesitan salir rápido sin reinventar infraestructura. No es ideal cuando el equipo quiere control mínimo y un microservicio liviano en PHP puro o Slim, ni para cargas de tiempo real intensas sin servicios complementarios.
+
+## Conceptos que pide el mercado
+- **Eloquent ORM**: models con relaciones `hasMany`, `belongsTo`, `belongsToMany`, eager loading con `with()` para evitar N+1 y scopes reutilizables.
+- **Migrations, seeders y factories**: versionado del esquema de la base de datos, datos de ejemplo para dev y generación de registros para tests.
+- **Service container e inyección de dependencias**: bind de interfaces a implementaciones, resolución automática en el constructor y service providers para registrar servicios.
+- **Middleware**: capas antes y después de la ruta para auth, throttle, CORS y logs; grupos `web` con sesión y CSRF y `api` stateless.
+- **Form Requests y validación**: reglas declarativas, mensajes personalizados y `authorize()` separando la validación del controller.
+- **Policies y Gates**: autorización por recurso, respondiendo quién puede ver, editar o eliminar un model específico.
+- **Colas y jobs**: `dispatch` de jobs asíncronos con drivers database, Redis o SQS, retries, backoff y jobs fallidos monitoreados.
+- **Blade y componentes**: templates con escape automático, layouts, componentes y slots, además de Livewire o Inertia cuando hay un front reactivo.
+- **Artisan, config y cache**: comandos generadores, `.env` por entorno, `config:cache`, `route:cache` y cache de aplicación con Redis.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `php artisan serve` | Levanta el servidor de desarrollo |
+| `php artisan make:model Pedido -mfc` | Genera model con migration, factory y controller |
+| `php artisan migrate --seed` | Aplica migrations y corre seeders |
+| `php artisan route:list` | Lista rutas, métodos, nombres y middleware |
+| `php artisan queue:work --tries=3` | Procesa jobs de la cola con hasta 3 intentos |
+| `php artisan tinker` | REPL para probar Eloquent y servicios |
+| `php artisan test` | Corre la suite PHPUnit o Pest del proyecto |
+| `Route::apiResource('pedidos', PedidoController::class)` | Registra el CRUD de API sin rutas de formulario |
+
+## Ejemplos
+Ruta de API con controller liviano y eager loading:
+```php
+<?php
+// routes/api.php
+use App\Http\Controllers\PedidoController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::apiResource('pedidos', PedidoController::class);
+});
+```
+```php
+<?php
+namespace App\Http\Controllers;
+
+use App\Http\Requests\StorePedidoRequest;
+use App\Models\Pedido;
+use Illuminate\Http\JsonResponse;
+
+class PedidoController extends Controller
+{
+    public function index(): JsonResponse
+    {
+        $pedidos = Pedido::with('itens')->latest()->paginate(20);
+        return response()->json($pedidos);
+    }
+
+    public function store(StorePedidoRequest $request): JsonResponse
+    {
+        $pedido = $request->user()->pedidos()->create($request->validated());
+        return response()->json($pedido, 201);
+    }
+}
+```
+
+Form Request con validación y autorización:
+```php
+<?php
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class StorePedidoRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user() !== null;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'cliente_id' => ['required', 'exists:clientes,id'],
+            'itens' => ['required', 'array', 'min:1'],
+            'itens.*.produto_id' => ['required', 'exists:produtos,id'],
+            'itens.*.quantidade' => ['required', 'integer', 'min:1'],
+        ];
+    }
+}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Laravel**, considera un problema que necesita resolverse con tipos claros y comportamiento predecible.
+
+**Tarea:** Implementa el programa más pequeño que reciba una entrada conocida, produzca una salida observable y trate el caso inválido.
+
+**Resultado verificable:** Compila o ejecuta con el caso normal y un caso límite; revisa memoria, tipos, errores y salida esperada.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- N+1: acceder a una relación dentro de un loop sin `with()` y generar cientos de queries por página.
+- Mass assignment sin `$fillable` o `$guarded`, permitiendo que el usuario grabe campos como `is_admin` directo desde el request.
+- Poner reglas de negocio pesadas en el controller en vez de un service, action o model, dificultando el test y el reuso.
+- Usar `env()` fuera de los archivos de config; con `config:cache` activo, `env()` devuelve null en producción.
+- Olvidar el worker de cola corriendo con supervisor y descubrir que los e-mails y jobs nunca salieron.
+- Devolver un model crudo con campos sensibles sin API Resource para controlar lo que expone la API.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Estructura MVC: rutas en `routes/web.php`, controllers, vistas Blade y models Eloquent
+- Artisan: `php artisan serve`, `make:controller`, `make:model -m` y `migrate`
+- Blade: `{{ $variavel }}` escapa HTML; directivas `@if`, `@foreach` y layouts con `@extends`
+- Eloquent básico: `User::all()`, `find`, `create` con `$fillable` y relaciones iniciales
+- Validación con `$request->validate([...])` y mensajes de error en la vista
+- `.env` para configuración, nunca versionar secretos
+```php
+<?php
+// routes/web.php
+use Illuminate\Support\Facades\Route;
+use App\Models\Produto;
+
+Route::get('/produtos', function () {
+    $produtos = Produto::orderBy('nome')->get();
+    return view('produtos.index', compact('produtos'));
+});
+
+Route::post('/produtos', function () {
+    $dados = request()->validate([
+        'nome' => ['required', 'string', 'max:120'],
+        'preco' => ['required', 'numeric', 'min:0'],
+    ]);
+    Produto::create($dados);
+    return redirect('/produtos')->with('ok', '¡Producto creado!');
+});
+```
+
+### Intermedio
+- Relaciones Eloquent: `hasMany`, `belongsTo`, `belongsToMany` y eager loading con `with()` contra el N+1
+- Form Requests, Policies/Gates para autorización y middleware de autenticación
+- API REST con Resources, paginación, códigos de estado HTTP correctos y Sanctum para tokens
+- Colas (jobs), eventos/listeners, notificaciones y agendamiento en el scheduler
+- Tests Feature/Unit con factories, seeders y base de datos en memoria
+- Subida de archivos con Storage, cache y traducción/localización
+```php
+<?php
+namespace App\Http\Controllers;
+
+use App\Models\Pedido;
+use Illuminate\Http\Request;
+
+class PedidoController extends Controller
+{
+    public function index(Request $request)
+    {
+        return Pedido::with('cliente', 'itens')
+            ->when($request->status, fn ($q, $s) => $q->where('status', $s))
+            ->latest()
+            ->paginate(15);
+    }
+}
+```
+
+### Avanzado
+- Rendimiento: índices, query profiling, cache Redis, colas Horizon y Octane cuando tenga sentido
+- Arquitectura: Actions/Services, DTOs, eventos de dominio y fronteras claras sin overengineering
+- Seguridad: CSRF, mass assignment, SQL injection vía bindings, rate limiting y auditoría
+- Multi-tenancy, pagos con webhooks idempotentes y consistencia transaccional
+- Deploy: colas/workers supervisados, zero-downtime, logs, Sentry y health checks
+- Paquetes y contribución: service providers, config publicable y tests de integración
+```php
+<?php
+use Illuminate\Support\Facades\DB;
+use App\Models\Pedido;
+use App\Jobs\EnviarConfirmacao;
+
+DB::transaction(function () use ($pedidoId) {
+    $pedido = Pedido::lockForUpdate()->findOrFail($pedidoId);
+    if ($pedido->status === 'pago') return; // idempotencia del webhook
+    $pedido->update(['status' => 'pago']);
+    EnviarConfirmacao::dispatch($pedido)->afterCommit();
+});
+```
+
+## Checklist de producción y entrevista
+- [ ] `APP_DEBUG=false`, `config:cache` y `route:cache` aplicados en el deploy
+- [ ] Eager loading revisado y queries lentas monitoreadas, sin N+1 conocido
+- [ ] Validación en Form Requests y autorización en Policies, no solo en el front
+- [ ] Colas con worker supervisado, retries definidos y tabla de jobs fallidos vigilada
+- [ ] Migrations reversibles y seeders separados de los datos de producción
+- [ ] Tests de feature cubriendo rutas críticas con base de datos de test aislada
+- [ ] Sé explicar el container de DI, el ciclo de vida del request y la diferencia entre middleware `web` y `api`

@@ -1,0 +1,136 @@
+---
+title: "Postman"
+slug: "postman"
+locale: "es"
+category: "APIs y herramientas"
+level: "Principiante"
+description: "Collections, entornos, variables, pruebas y Newman para validar una API en CI."
+tags: [postman, api, pruebas, http]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+Postman organiza peticiones en collections, cambia de entorno por variable y automatiza la verificación con scripts de prueba. Sirve para explorar una API, documentar un ejemplo vivo y correr regresión con Newman. No lo uses como sustituto de pruebas unitarias/de integración en el repositorio ni guardes secretos reales en una collection compartida o exportada.
+
+## Conceptos que pide el mercado
+- **Collection y carpeta**: Agrupa peticiones por dominio/flujo; el orden importa cuando una llamada depende del token/id de la anterior.
+- **Environment vs. variable**: baseUrl y token cambian entre dev/homologación/prod; la variable de collection es el valor por defecto y el environment la sobrescribe.
+- **Ámbitos**: Global, collection, environment, data y local tienen precedencia; el local del script gana y desaparece al final.
+- **Pre-request script**: Corre antes y genera timestamp, firma o token, guardándolo con pm.environment.set.
+- **Pruebas con pm.test**: Aserción de status, JSON, tiempo y schema; una prueba fallida aparece en el runner incluso con status 200.
+- **Auth heredada**: Bearer/OAuth2 en la collection y heredado en las peticiones reduce repetición y filtraciones por copia.
+- **Runner y data file**: Ejecuta la collection con CSV/JSON iterando escenarios; Newman hace lo mismo en la terminal/CI.
+- **Mock y monitor**: El mock server simula respuestas a partir de ejemplos guardados; el monitor agenda verificaciones, pero no sustituye la observabilidad.
+- **Dinámicas**: $guid, $timestamp y $randomInt generan un valor por envío, útiles para idempotencia y registro único.
+- **Secreto**: Variable secret enmascarada y vault/CI secret; exportar la collection puede llevarse el valor si no lo limpias.
+
+## Sintaxis y comandos esenciales
+| Item | Qué hace |
+| --- | --- |
+| `{{baseUrl}}/v1/pedidos` | Variable de entorno en la URL |
+| `pm.environment.set('token', valor)` | Guarda una variable para las próximas llamadas |
+| `pm.response.to.have.status(201)` | Aserción de status |
+| `pm.expect(json.id).to.be.a('number')` | Aserción de campo |
+| `pm.request.headers.add({key, value})` | Header dinámico en el pre-request |
+| `{{$guid}}` | UUID dinámico por petición |
+| `newman run collection.json -e env.json` | Ejecuta en CI |
+| `Authorization: Bearer {{token}}` | Auth parametrizada |
+
+## Ejemplos
+Pre-request que genera una clave de idempotencia nueva en cada envío.
+
+```javascript
+// Pestaña Pre-request
+pm.environment.set("idempotencyKey", pm.variables.replaceIn("{{$guid}}"));
+pm.environment.set("agora", new Date().toISOString());
+```
+
+Prueba que valida status, cuerpo y guarda el id creado para el siguiente paso.
+
+```javascript
+// Pestaña Tests (Post-response)
+pm.test("creó el pedido", function () {
+  pm.response.to.have.status(201);
+  const json = pm.response.json();
+  pm.expect(json.id).to.be.a("number");
+  pm.expect(json.status).to.eql("pendente");
+  pm.expect(pm.response.responseTime).to.be.below(1000);
+  pm.environment.set("pedidoId", json.id);
+});
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **Postman**, considera una integración que necesita intercambiar datos con un sistema externo de forma predecible.
+
+**Tarea:** Define método, URL, encabezados, payload, autenticación, timeout y respuesta esperada.
+
+**Resultado verificable:** Prueba éxito, 4xx, 5xx y timeout con mocks o un entorno controlado; valida el status y el formato antes de usar el resultado.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e informar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Pegar token y contraseña reales en la collection y compartirla/exportarla al equipo o a Git.
+- Probar solo el status 200 sin validar el cuerpo, aceptando una respuesta errónea como éxito.
+- Depender del orden manual sin que un script guarde el token/id, rompiendo en el Runner/Newman.
+- Apuntar al environment de producción sin darse cuenta y crear/borrar datos reales probando.
+- Variable con el mismo nombre en varios ámbitos y no saber qué valor se usó.
+- Collection gigante sin carpeta, nombre o descripción convertida en un historial imposible de mantener.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Una petición combina método, URL, headers, cuerpo y parámetros de query
+- Las colecciones agrupan peticiones por API o flujo, con carpetas por recurso
+- Variables de entorno como `{{baseUrl}}` cambian el host sin editar cada llamada
+- Cuerpo en JSON con header `Content-Type` igual a `application/json`
+- La respuesta muestra status, tiempo, tamaño y cuerpo formateado o crudo
+- El historial guarda llamadas recientes para repetir y depurar rápido
+
+```text
+GET {{baseUrl}}/produtos?limite=10
+Authorization: Bearer {{token}}
+Accept: application/json
+
+Respuesta esperada: 200 OK con lista en JSON
+```
+
+### Intermedio
+- Los scripts de pre-petición generan timestamp, firma o datos aleatorios
+- Las pruebas con `pm.test` validan status, schema y campos de la respuesta
+- Extraer el token de la respuesta y guardarlo en una variable para las próximas llamadas
+- Environments separados para desarrollo, homologación y producción
+- Data files CSV o JSON corren la colección varias veces con entradas distintas
+- Los mock servers simulan la API a partir de ejemplos guardados en la colección
+
+```javascript
+pm.test("status 200 y lista", function () {
+    pm.response.to.have.status(200);
+    const dados = pm.response.json();
+    pm.expect(dados).to.be.an("array");
+    pm.environment.set("primeiroId", dados[0].id);
+});
+```
+
+### Avanzado
+- Newman corre colecciones en CI y falla el pipeline si alguna prueba se rompe
+- Los monitores ejecutan colecciones agendadas y alertan en caso de fallo
+- Documentación generada de la colección, con ejemplos publicados para el equipo
+- Gobernanza de API con reglas de lint sobre la especificación OpenAPI
+- Los flujos visuales encadenan llamadas con condicionales sin escribir código
+- Secretos en vault y variables enmascaradas evitan filtrar tokens en el workspace
+
+```bash
+npm install -g newman
+newman run colecao.json -e producao.json --reporters cli,junit --reporter-junit-export resultado.xml
+echo "código de salida: $?"
+```
+
+## Checklist de producción y entrevista
+- [ ] Entornos separados y producción protegida de clics accidentales
+- [ ] Secretos fuera de la collection exportada y rotados si se filtran
+- [ ] Pruebas de status, cuerpo, error 4xx y tiempo en los flujos críticos
+- [ ] La collection corre en Newman/CI sin depender de clics manuales
+- [ ] Ejemplos guardados actualizados cuando cambia el contrato
+- [ ] Variables documentadas con un valor de ejemplo no sensible

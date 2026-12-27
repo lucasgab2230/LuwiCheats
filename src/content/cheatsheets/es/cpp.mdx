@@ -1,0 +1,204 @@
+---
+title: "C++"
+slug: "cpp"
+locale: "es"
+category: "Lenguajes y sistemas"
+level: "Avanzado"
+description: "C++ moderno con RAII, smart pointers, STL, templates y semántica de movimiento."
+tags: [cpp, raii, stl, smart-pointers]
+updatedAt: 2026-12-27
+contributors: [luwicheats, lucasgab2230]
+---
+
+## Visión general y cuándo usarlo
+C++ moderno ofrece el rendimiento de C con abstracciones de costo cero: RAII gestiona recursos, la STL trae contenedores probados y los templates generan código especializado. Se pide en videojuegos, finanzas, sistemas embebidos, infraestructura y en cualquier lugar donde importa la latencia. No escribas C con clases usando new crudo y delete manual, porque la entrevista exige el estilo moderno. Tampoco es la opción más rápida para un CRUD común, donde el costo de compilación y la complejidad pesan.
+
+## Conceptos que pide el mercado
+- **RAII**: el recurso pertenece a un objeto y el destructor lo libera al final del ámbito, incluso con excepciones.
+- **unique_ptr**: propiedad exclusiva sin costo extra; move la transfiere y el origen queda nulo.
+- **shared_ptr y weak_ptr**: conteo de referencias atómico para propiedad compartida; weak_ptr rompe ciclos sin poseer.
+- **Move semantics**: un rvalue permite robar el buffer interno en vez de copiar; std::move solo hace el cast.
+- **Referencias y const**: const T& lee sin copiar, T& modifica y T&& recibe un temporal para mover.
+- **Contenedores STL**: vector es el predeterminado, unordered_map busca en O(1) promedio, map ordena en O(log n), deque y list son de nicho.
+- **Iterator invalidation**: push_back puede reasignar el vector e invalidar iteradores, punteros y referencias guardados.
+- **Templates**: código genérico resuelto en compilación; los conceptos de C++20 restringen el tipo aceptado.
+- **Lambda y captura**: capturar por referencia puede quedar colgando si el objeto muere antes de la llamada.
+- **Polimorfismo**: función virtual con destructor virtual en la base; guardar por valor causa slicing.
+- **Regla del cero**: si los miembros ya gestionan recursos, no declares destructor, copia ni move manualmente.
+- **optional, variant, expected**: expresan ausencia, suma de tipos y error sin excepción ni puntero nulo centinela.
+- **Excepciones y noexcept**: el destructor y move deben ser noexcept; una excepción no atraviesa una frontera C.
+
+## Sintaxis y comandos esenciales
+| Elemento | Qué hace |
+| --- | --- |
+| `g++ -std=c++20 -Wall -Wextra -O2 main.cpp -o app` | Compila C++20 optimizado con avisos activados. |
+| `auto p = std::make_unique<Widget>(args);` | Crea un unique_ptr sin new explícito y seguro ante excepciones. |
+| `std::vector<int> v; v.reserve(100);` | Reserva capacidad y evita reasignaciones repetidas. |
+| `for (const auto& item : itens)` | Range-for sin copiar cada elemento. |
+| `std::sort(v.begin(), v.end(), [](int a, int b){ return a > b; });` | Ordena con un comparador lambda. |
+| `auto [chave, valor] = *mapa.begin();` | Structured binding desarma un par y un struct. |
+| `std::optional<int> talvez;` | Valor que puede no existir, comprobado con has_value o if. |
+| `std::lock_guard<std::mutex> lock(m);` | Bloquea el mutex y lo desbloquea al final del ámbito vía RAII. |
+
+## Ejemplos
+**RAII y polimorfismo con unique_ptr**
+
+```cpp
+#include <iostream>
+#include <memory>
+#include <vector>
+
+struct Forma {
+    virtual double area() const = 0;
+    virtual ~Forma() = default;
+};
+
+struct Circulo : Forma {
+    double r;
+    explicit Circulo(double raio) : r(raio) {}
+    double area() const override { return 3.14159 * r * r; }
+};
+
+struct Quadrado : Forma {
+    double lado;
+    explicit Quadrado(double l) : lado(l) {}
+    double area() const override { return lado * lado; }
+};
+
+int main() {
+    std::vector<std::unique_ptr<Forma>> formas;
+    formas.push_back(std::make_unique<Circulo>(2.0));
+    formas.push_back(std::make_unique<Quadrado>(3.0));
+
+    for (const auto& forma : formas)
+        std::cout << forma->area() << '\n';
+    // unique_ptr libera todo al salir del ámbito, sin delete manual
+}
+```
+
+**STL: conteo con unordered_map y ordenación**
+
+```cpp
+#include <algorithm>
+#include <iostream>
+#include <string>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+
+int main() {
+    std::vector<std::string> palavras = {"cpp", "stl", "cpp", "raii", "stl", "cpp"};
+    std::unordered_map<std::string, int> contagem;
+    for (const auto& palavra : palavras) ++contagem[palavra];
+
+    std::vector<std::pair<std::string, int>> ranking(
+        contagem.begin(), contagem.end());
+    std::sort(ranking.begin(), ranking.end(),
+              [](const auto& a, const auto& b) { return a.second > b.second; });
+
+    for (const auto& [palavra, total] : ranking)
+        std::cout << palavra << ": " << total << '\n';
+}
+```
+
+## Ejemplo real completo
+
+**Escenario:** En **C++**, considera un problema que debe resolverse con tipos claros y comportamiento predecible.
+
+**Tarea:** Implementa el programa más pequeño que reciba una entrada conocida, produzca una salida observable y trate el caso inválido.
+
+**Resultado verificable:** Compila o ejecuta con el caso normal y un caso límite; comprueba memoria, tipos, errores y salida esperada.
+
+**Criterio de finalización:** la solución debe ser reproducible por otra persona, usar datos o casos explícitos e indicar claramente cuando no haya evidencia suficiente.
+
+## Errores comunes
+- Guardar una referencia o un iterador de un vector y usarlo después de un push_back que reasignó.
+- Crear un ciclo de shared_ptr entre padre e hijo y filtrar ambos para siempre.
+- Capturar una variable local por referencia en una lambda ejecutada después del ámbito.
+- Olvidar el destructor virtual en la base y filtrar la parte derivada al borrar por el puntero base.
+- Guardar un objeto polimórfico por valor en un vector y sufrir slicing silencioso.
+- Mezclar new con delete de array o usar delete en memoria de malloc.
+- Pasar strings y vectors grandes por valor sin necesidad en una función caliente.
+
+## De lo básico a lo avanzado
+
+### Básico
+- Compilación con `g++ -std=c++20 main.cpp -o app`, incluyendo `<iostream>` para entrada y salida
+- `std::cout` y `std::cin` con los operadores de inserción y extracción
+- Tipos como `int`, `double`, `bool`, `char` y deducción con `auto`
+- `std::string` y `std::vector` sustituyen arrays y strings al estilo C
+- Las referencias con `&` pasan parámetros sin copiar y sin puntero explícito
+
+```cpp
+#include <iostream>
+#include <vector>
+
+int main() {
+    std::vector<int> notas{7, 8, 9, 10};
+    int soma = 0;
+    for (int nota : notas) soma += nota;
+    std::cout << "Promedio: " << soma / 4.0 << "\n";
+    return 0;
+}
+```
+
+### Intermedio
+- Clases con constructor, destructor, encapsulación y lista de inicialización
+- RAII: recurso adquirido en el constructor y liberado en el destructor automáticamente
+- Punteros inteligentes `std::unique_ptr` y `std::shared_ptr` evitan fugas de memoria
+- STL: `std::map`, `std::unordered_map`, `std::sort`, `std::find_if` y lambdas
+- Sobrecarga de operadores y funciones, además de `const` correcto en métodos y parámetros
+
+```cpp
+#include <iostream>
+#include <memory>
+#include <string>
+
+class Conta {
+public:
+    explicit Conta(std::string dono) : dono_(std::move(dono)), saldo_(0) {}
+    void depositar(double valor) { saldo_ += valor; }
+    double saldo() const { return saldo_; }
+private:
+    std::string dono_;
+    double saldo_;
+};
+
+int main() {
+    auto conta = std::make_unique<Conta>("Ana");
+    conta->depositar(150.0);
+    std::cout << conta->saldo() << "\n";
+}
+```
+
+### Avanzado
+- Los templates y conceptos de C++20 restringen tipos genéricos con mensajes claros
+- Semántica de movimiento con `std::move`, rvalue references y regla de los cinco
+- Concurrencia con `std::thread`, `std::mutex`, `std::async` y `std::atomic`
+- Los ranges y views de C++20 componen pipelines perezosos sobre colecciones
+- CMake organiza el build, pruebas con Catch2 o GoogleTest y sanitizers en CI
+
+```cpp
+#include <iostream>
+#include <ranges>
+#include <vector>
+
+int main() {
+    std::vector<int> numeros{1, 2, 3, 4, 5, 6};
+    auto paresDobro = numeros
+        | std::views::filter([](int n) { return n % 2 == 0; })
+        | std::views::transform([](int n) { return n * 2; });
+    for (int n : paresDobro) std::cout << n << " ";
+    std::cout << "\n"; // 4 8 12
+}
+```
+
+## Checklist de producción y entrevista
+- [ ] Preferir unique_ptr y solo subir a shared_ptr con propiedad realmente compartida
+- [ ] Aplicar la regla del cero y dejar que los miembros gestionen los recursos
+- [ ] Marcar destructor virtual en toda base polimórfica
+- [ ] Compilar con -Wall -Wextra y ejecutar clang-tidy en el proyecto
+- [ ] Probar con AddressSanitizer y UndefinedBehaviorSanitizer en un build de prueba
+- [ ] Pasar por referencia const y mover al transferir la propiedad
+- [ ] Medir con un profiler antes de optimizar un contenedor o algoritmo
+- [ ] Fijar el estándar del lenguaje en CMake y en CI, como C++20
