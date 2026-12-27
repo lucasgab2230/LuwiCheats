@@ -22,6 +22,9 @@
   .brand-icon { color: var(--accent); }
   .site-header nav { display: flex; gap: 1rem; align-items: center; }
   .site-header nav a { color: var(--text); text-decoration: none; }
+  .site-header nav .github-link { display: inline-flex; align-items: center; }
+  .github-link svg { width: 1.4rem; height: 1.4rem; fill: currentColor; }
+  .github-link:hover { color: var(--accent); }
   #theme-toggle {
     background: var(--surface); color: var(--text);
     border: 1px solid var(--border); border-radius: 999px; padding: 0.35rem 0.8rem; cursor: pointer;
