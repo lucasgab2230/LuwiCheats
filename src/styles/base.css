@@ -79,3 +79,13 @@
     .site-header nav { flex-wrap: wrap; gap: 0.6rem; }
   }
 }
+
+@layer base {
+  .lang-links { display: flex; gap: 0.6rem; flex-wrap: wrap; margin: 1rem 0 0.25rem; }
+  .lang-links a {
+    border: 1px solid var(--border); border-radius: 999px; padding: 0.45rem 1rem;
+    color: var(--text); text-decoration: none; font-weight: 600; background: var(--surface);
+  }
+  .lang-links a:hover { border-color: var(--accent); }
+  .lang-links a.lang-link-current { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+}
