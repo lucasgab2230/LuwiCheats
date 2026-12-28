@@ -1,0 +1,81 @@
+---
+title: "Cryptography for Developers"
+slug: "criptografia-para-desenvolvedores"
+locale: "en"
+category: "Cybersecurity"
+level: "Intermediate"
+description: "Hashing, symmetric and asymmetric encryption, AES-GCM, TLS, keys and secrets: what to use, what never to invent, and what interviews ask."
+tags: [cryptography, aes, tls, hash, security]
+updatedAt: 2026-12-28
+contributors: [lucasgab2230]
+---
+
+## Overview and when to use it
+
+Rule number one: do not invent cryptography. Use proven algorithms, maintained libraries and, when possible, your cloud's key service (KMS). Cryptography provides confidentiality (nobody reads it), integrity (nobody changes it unnoticed) and authenticity (it came from who it claims). Encoding such as Base64 is not encryption: anyone can decode it. For data in transit, TLS solves it; for data at rest, disk/database encryption plus field-level encryption on sensitive data.
+
+## Concepts the market asks for
+
+- **Hash**: one-way function (SHA-256, SHA-3). Good for integrity and fingerprints, not for storing passwords by itself.
+- **Password hashing**: Argon2id/bcrypt are slow on purpose and use a salt; a different category of function.
+- **Symmetric**: the same key encrypts and decrypts. AES-256-GCM and ChaCha20-Poly1305 are today's defaults, with built-in authentication (AEAD).
+- **Asymmetric**: public/private key pair (RSA, ECDSA, Ed25519). Used for signatures, key exchange and identity; too slow for large data.
+- **Hybrid**: in practice you encrypt data with a random symmetric key and protect that key with the asymmetric one. That is how TLS and PGP work.
+- **Nonce/IV**: unique value per operation. Reusing a nonce with the same key in AES-GCM breaks security.
+- **TLS/HTTPS**: confidentiality + integrity + server identity via certificate. HSTS forces browsers to refuse HTTP.
+- **Secrets**: keys outside the code, in environment variables or a vault (Vault, KMS, Secret Manager), rotated periodically.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| `openssl rand -hex 32` | Generates 32 secure random bytes (key/token) |
+| `sha256sum file` | Fingerprint to verify integrity |
+| `openssl s_client -connect example.com:443` | Inspects a server's certificate and TLS |
+| AES-256-GCM | Default authenticated cipher for data at rest |
+| Ed25519 | Modern signatures, fast with short keys |
+| Argon2id | Currently recommended password hash |
+
+## Examples
+
+Encrypting and decrypting with AES-256-GCM in Node.js:
+
+```js
+import { randomBytes, createCipheriv, createDecipheriv } from 'node:crypto';
+
+const key = Buffer.from(process.env.AES_KEY, 'hex'); // 32 bytes, outside the code
+const nonce = randomBytes(12); // unique per operation, can travel with the ciphertext
+
+const cipher = createCipheriv('aes-256-gcm', key, nonce);
+const encrypted = Buffer.concat([cipher.update('sensitive data', 'utf8'), cipher.final()]);
+const tag = cipher.getAuthTag(); // store nonce + tag + ciphertext
+
+const decipher = createDecipheriv('aes-256-gcm', key, nonce);
+decipher.setAuthTag(tag);
+const plain = Buffer.concat([decipher.update(encrypted), decipher.final()]).toString('utf8');
+```
+
+Generating a strong key:
+
+```bash
+openssl rand -hex 32
+```
+
+## Common pitfalls
+
+- Using ECB: equal blocks produce equal ciphertext and leak data patterns.
+- Reusing a nonce/IV with the same key, or generating predictable IVs.
+- Keys and secrets committed to Git: bots find them in minutes; rotate and purge history.
+- Comparing tokens/hashes with `==`: leaks timing. Use constant-time comparison.
+- Randomness from `Math.random()`: not secure. Use `crypto.randomBytes` or equivalent.
+- Encrypting without authentication (plain AES-CBC): attackers tamper with ciphertext unnoticed. Prefer AEAD (GCM/ChaCha20-Poly1305).
+- Thinking a hash is reversible encryption, or that Base64 protects anything.
+
+## Production and interview checklist
+
+- [ ] I can tell hashing, encoding and encryption apart.
+- [ ] Data in transit with TLS and HSTS; at rest with AEAD and managed keys.
+- [ ] Unique nonce per operation and randomness only from cryptographic sources.
+- [ ] Secrets outside the code, rotated, least-privilege access.
+- [ ] Passwords with Argon2id/bcrypt, never plain SHA-256.
+- [ ] No home-grown algorithms in production.

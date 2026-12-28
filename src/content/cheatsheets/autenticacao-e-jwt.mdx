@@ -1,0 +1,83 @@
+---
+title: "Autenticação e JWT"
+slug: "autenticacao-e-jwt"
+category: "Cibersegurança"
+level: "Intermediário"
+description: "Sessões, JWT, access e refresh token, OAuth 2.0, OpenID Connect, MFA e hash de senha sem cair nas armadilhas clássicas."
+tags: [autenticacao, jwt, oauth, seguranca, mfa]
+updatedAt: 2026-12-28
+contributors: [lucasgab2230]
+---
+
+## Visão geral e quando usar
+
+Autenticação responde "quem é você?"; autorização responde "o que você pode fazer?". Para aplicação web tradicional, sessão no servidor com cookie `httpOnly` continua simples e revogável. JWT faz sentido quando vários serviços precisam validar a identidade sem consultar um banco central a cada requisição, mas cobra o preço: token emitido não se revoga sozinho antes de expirar. Não implemente login do zero se um provedor consagrado (ou a biblioteca do seu framework) resolve; gaste energia nas regras de autorização do seu domínio.
+
+## Conceitos que o mercado pede
+
+- **Sessão vs. token**: sessão guarda o estado no servidor e manda só um id no cookie; JWT carrega os dados (claims) assinados no próprio token.
+- **Estrutura do JWT**: `header.payload.signature`, tudo em Base64URL. Payload não é criptografado: qualquer pessoa lê, então nada de senha ou dado sensível dentro.
+- **Access token**: vida curta (minutos), vai em toda requisição. **Refresh token**: vida longa (dias), serve só para renovar o access token e deve ser rotacionado a cada uso.
+- **OAuth 2.0**: protocolo de autorização delegada ("entrar com Google/GitHub"). **OpenID Connect (OIDC)**: camada de identidade sobre o OAuth que entrega quem é o usuário.
+- **Hash de senha**: Argon2id ou bcrypt, com salt único por usuário. MD5/SHA-256 puro é rápido demais e quebra com força bruta em GPU.
+- **MFA/2FA**: segundo fator (app autenticador TOTP, chave física) reduz muito o impacto de senha vazada.
+- **Revogação**: sessão revoga apagando do servidor; JWT exige lista de bloqueio, expiração curta ou rotação de chaves.
+
+## Sintaxe e comandos essenciais
+
+| Item | O que faz |
+| --- | --- |
+| `Authorization: Bearer <token>` | Envia o access token na requisição |
+| Claim `exp` | Momento em que o token expira (obrigatório conferir) |
+| Claim `sub` | Identificador do usuário dono do token |
+| Claim `iss` / `aud` | Quem emitiu / para quem o token vale |
+| Cookie `httpOnly; Secure; SameSite=Lax` | Guarda sessão/refresh sem acesso via JavaScript |
+| `alg: RS256` ou `ES256` | Assinatura assimétrica: chave privada assina, pública valida |
+
+## Exemplos
+
+Validação de JWT no servidor (pseudocódigo próximo do real):
+
+```js
+import { jwtVerify, createRemoteJWKSet } from 'jose';
+
+const JWKS = createRemoteJWKSet(new URL('https://auth.exemplo.com/.well-known/jwks.json'));
+
+async function autenticar(req) {
+  const token = req.headers.authorization?.replace('Bearer ', '');
+  if (!token) throw new Error('sem token');
+  const { payload } = await jwtVerify(token, JWKS, {
+    issuer: 'https://auth.exemplo.com',
+    audience: 'minha-api',
+    algorithms: ['RS256'], // nunca aceitar o alg que o token pedir
+  });
+  return payload.sub; // id do usuário autenticado
+}
+```
+
+Hash de senha com Argon2id:
+
+```js
+import argon2 from 'argon2';
+
+const hash = await argon2.hash(senha); // guardar só o hash no banco
+const ok = await argon2.verify(hash, senhaDigitada);
+```
+
+## Armadilhas comuns
+
+- Aceitar `alg: none` ou deixar o token escolher o algoritmo: confusão de algoritmo é falha clássica de JWT.
+- Guardar access token em `localStorage`: qualquer XSS lê e rouba. Prefira cookie `httpOnly`.
+- Access token com validade de dias "para não deslogar": vazou, vale por dias. Curto + refresh rotacionado.
+- Conferir só a assinatura e esquecer `exp`, `iss` e `aud`.
+- Tratar autenticação como autorização: estar logado não significa poder acessar o recurso de outro usuário (IDOR).
+- Mensagem de erro que revela se o e-mail existe: facilita enumeração de contas.
+
+## Checklist de produção e entrevista
+
+- [ ] Sei explicar sessão vs. JWT e quando cada um vence.
+- [ ] Access token curto, refresh rotacionado e revogável.
+- [ ] Senhas com Argon2id/bcrypt, nunca texto puro nem hash rápido.
+- [ ] Validação confere assinatura, `exp`, `iss`, `aud` e algoritmo fixo.
+- [ ] Cookies com `httpOnly`, `Secure` e `SameSite` definidos.
+- [ ] MFA disponível, pelo menos para contas administrativas.
