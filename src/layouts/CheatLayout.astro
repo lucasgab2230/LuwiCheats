@@ -1,6 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import { htmlLang, localePrefix, ui, type Locale } from '../i18n/ui';
+import { interviewFileFor } from '../lib/interview';
 
 interface Props {
   title: string;
@@ -18,6 +19,8 @@ const t = ui[locale];
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const home = `${base}${localePrefix(locale)}`;
 const updated = updatedAt.toLocaleDateString(htmlLang[locale]);
+const interviewFile = interviewFileFor(slug);
+const trainHref = `${base}${localePrefix(locale)}${t.interviewPath}?tech=${slug}`;
 const sourcePath = fallback || locale === 'pt'
   ? `src/content/cheatsheets/${slug}.mdx`
   : `src/content/cheatsheets/${locale}/${slug}.mdx`;
@@ -39,8 +42,29 @@ const sourcePath = fallback || locale === 'pt'
       </p>
     )}
     <p class="source">{t.source}: <code>{sourcePath}</code>, {t.updatedAt} {updated}</p>
+    {interviewFile && (
+      <aside class="train-cta">
+        <p>{t.trainTopicText(interviewFile.questions.length)}</p>
+        <a class="train-cta-btn" href={trainHref}>{t.trainTopic}</a>
+      </aside>
+    )}
     <div class="prose" lang={fallback ? 'pt-BR' : undefined}>
       <slot />
     </div>
   </article>
 </BaseLayout>
+
+<style>
+  .train-cta {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 0.75rem 1.25rem; margin: 1.25rem 0;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); padding: 1rem 1.25rem;
+  }
+  .train-cta p { margin: 0; font-size: 1.05rem; }
+  .train-cta-btn {
+    display: inline-block; padding: 0.8rem 1.4rem; border-radius: var(--radius);
+    background: var(--accent); color: var(--bg); font-weight: 700; text-decoration: none;
+  }
+  .train-cta-btn:hover { text-decoration: underline; }
+</style>

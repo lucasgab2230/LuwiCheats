@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { localePrefix, type Locale } from '../i18n/ui';
+import { categoryKey, interviewFiles } from '../lib/interview';
 
 interface Props {
   locale: Locale;
@@ -14,10 +15,15 @@ const strings = {
     heading: 'Treinar para entrevistas',
     lead: 'Flashcards de perguntas reais de entrevista, a partir dos cheatsheets. Tente responder de cabeça, confira a resposta e marque como foi. Sem cronômetro e sem cadastro: seu progresso fica salvo neste navegador.',
     mixed: 'Começar treino misturado',
-    byCategory: 'Treinar por categoria',
+    byCategory: 'Trilhas por categoria',
     byTech: 'Treinar por tecnologia',
     questions: (n: number) => `${n} perguntas`,
     mastered: (n: number) => `${n} dominadas`,
+    pending: (n: number) => `${n} pendentes`,
+    nextTitle: 'Próximo treino sugerido',
+    nextText: 'A trilha {name} tem {n} perguntas pendentes. Que tal treinar ela agora?',
+    allMastered: 'Você dominou todas as perguntas cadastradas. Faça um treino misturado para revisar.',
+    startTrack: 'Começar esta trilha',
     showAnswer: 'Mostrar resposta',
     knew: 'Sabia',
     partial: 'Mais ou menos',
@@ -43,10 +49,15 @@ const strings = {
     heading: 'Interview training',
     lead: 'Flashcards with real interview questions, built from the cheatsheets. Try to answer in your head, check the answer and rate yourself. No timer and no sign-up: your progress is saved in this browser.',
     mixed: 'Start mixed training',
-    byCategory: 'Train by category',
+    byCategory: 'Category tracks',
     byTech: 'Train by technology',
     questions: (n: number) => `${n} questions`,
     mastered: (n: number) => `${n} mastered`,
+    pending: (n: number) => `${n} pending`,
+    nextTitle: 'Suggested next training',
+    nextText: 'The {name} track has {n} pending questions. How about training it now?',
+    allMastered: 'You have mastered every available question. Try a mixed training to review.',
+    startTrack: 'Start this track',
     showAnswer: 'Show answer',
     knew: 'I knew it',
     partial: 'Sort of',
@@ -72,10 +83,15 @@ const strings = {
     heading: 'Entrenar para entrevistas',
     lead: 'Flashcards con preguntas reales de entrevista, a partir de los cheatsheets. Intenta responder de memoria, revisa la respuesta y marca cómo te fue. Sin cronómetro y sin registro: tu progreso se guarda en este navegador.',
     mixed: 'Empezar entrenamiento mezclado',
-    byCategory: 'Entrenar por categoría',
+    byCategory: 'Rutas por categoría',
     byTech: 'Entrenar por tecnología',
     questions: (n: number) => `${n} preguntas`,
     mastered: (n: number) => `${n} dominadas`,
+    pending: (n: number) => `${n} pendientes`,
+    nextTitle: 'Próximo entrenamiento sugerido',
+    nextText: 'La ruta {name} tiene {n} preguntas pendientes. ¿Entrenamos esa ahora?',
+    allMastered: 'Dominaste todas las preguntas disponibles. Haz un entrenamiento mezclado para repasar.',
+    startTrack: 'Empezar esta ruta',
     showAnswer: 'Mostrar respuesta',
     knew: 'Sabía',
     partial: 'Más o menos',
@@ -99,25 +115,7 @@ const strings = {
 } as const;
 const t = strings[locale];
 
-interface InterviewFile {
-  slug: string;
-  title: string;
-  category: Record<Locale, string>;
-  questions: {
-    id: string;
-    level: string;
-    pt: { question: string; answer: string };
-    en: { question: string; answer: string };
-    es: { question: string; answer: string };
-  }[];
-}
-
-const modules = import.meta.glob<{ default: InterviewFile }>('../data/interview/*.json', {
-  eager: true,
-});
-const files = Object.values(modules)
-  .map((m) => m.default)
-  .sort((a, b) => a.title.localeCompare(b.title));
+const files = interviewFiles;
 
 const allQuestions = files.flatMap((f) =>
   f.questions.map((q) => ({
@@ -125,6 +123,7 @@ const allQuestions = files.flatMap((f) =>
     slug: f.slug,
     tech: f.title,
     category: f.category[locale],
+    categoryKey: categoryKey(f),
     level: t.level[q.level] ?? q.level,
     question: q[locale].question,
     answer: q[locale].answer,
@@ -132,10 +131,15 @@ const allQuestions = files.flatMap((f) =>
   })),
 );
 
-const categories = [...new Map(allQuestions.map((q) => [q.category, 0])).keys()].map((name) => ({
-  name,
-  count: allQuestions.filter((q) => q.category === name).length,
-}));
+const categories = [...new Map(files.map((f) => [categoryKey(f), f])).values()].map((f) => {
+  const trackFiles = files.filter((x) => categoryKey(x) === categoryKey(f));
+  return {
+    key: categoryKey(f),
+    name: f.category[locale],
+    count: trackFiles.reduce((sum, x) => sum + x.questions.length, 0),
+    techs: trackFiles.map((x) => x.title).join(' · '),
+  };
+});
 ---
 
 <BaseLayout title={t.title} description={t.lead} locale={locale}>
@@ -150,13 +154,24 @@ const categories = [...new Map(allQuestions.map((q) => [q.category, 0])).keys()]
       <button id="it-resume" class="it-btn" type="button" hidden>{t.resume}</button>
     </p>
 
+    <section id="it-next" class="it-next" hidden>
+      <h2>{t.nextTitle}</h2>
+      <p id="it-next-text"></p>
+      <button id="it-next-btn" class="it-btn it-btn-primary" type="button" data-label={t.startTrack}>{t.startTrack}</button>
+    </section>
+
     <h2>{t.byCategory}</h2>
     <div class="grid">
       {categories.map((c) => (
-        <button class="card it-card-btn" type="button" data-category={c.name}>
+        <button class="card it-card-btn" type="button" data-category-key={c.key}>
           <span class="card-category">{c.name}</span>
+          <span class="card-meta">{c.techs}</span>
+          <span class="it-track-bar" aria-hidden="true">
+            <span class="it-track-fill" data-progress-category={c.key}></span>
+          </span>
           <span class="card-meta">
-            {t.questions(c.count)} · <span data-mastered-category={c.name}>{t.mastered(0)}</span>
+            {t.questions(c.count)} · <span data-mastered-category={c.key}>{t.mastered(0)}</span>
+            {' · '}<span data-pending-category={c.key}>{t.pending(c.count)}</span>
           </span>
         </button>
       ))}
@@ -168,8 +183,12 @@ const categories = [...new Map(allQuestions.map((q) => [q.category, 0])).keys()]
         <button class="card it-card-btn" type="button" data-tech={f.slug}>
           <span class="card-category">{f.category[locale]}</span>
           <strong>{f.title}</strong>
+          <span class="it-track-bar" aria-hidden="true">
+            <span class="it-track-fill" data-progress-tech={f.slug}></span>
+          </span>
           <span class="card-meta">
             {t.questions(f.questions.length)} · <span data-mastered-tech={f.slug}>{t.mastered(0)}</span>
+            {' · '}<span data-pending-tech={f.slug}>{t.pending(f.questions.length)}</span>
           </span>
         </button>
       ))}
@@ -227,7 +246,7 @@ const categories = [...new Map(allQuestions.map((q) => [q.category, 0])).keys()]
       masteredTemplate: t.mastered(0),
     } })}
   />
-  <script define:vars={{ locale, questionOfParts: t.questionOf(0, 0), masteredWord: t.mastered(0).replace(/^0\s*/, ''), resetConfirm: t.resetConfirm }}>
+  <script define:vars={{ locale, questionOfParts: t.questionOf(0, 0), masteredWord: t.mastered(0).replace(/^0\s*/, ''), pendingWord: t.pending(0).replace(/^0\s*/, ''), nextText: t.nextText, allMastered: t.allMastered, mixedLabel: t.mixed, resetConfirm: t.resetConfirm }}>
     const data = JSON.parse(document.getElementById('it-data').textContent);
     const QUESTIONS = data.questions;
     const byId = new Map(QUESTIONS.map((q) => [q.id, q]));
@@ -248,15 +267,61 @@ const categories = [...new Map(allQuestions.map((q) => [q.category, 0])).keys()]
     function boxOf(id) { return progress[id]?.box ?? 0; }
     function isMastered(id) { return boxOf(id) >= 3; }
 
-    function refreshMastered() {
+    let suggestedCategoryKey = null;
+
+    function statsFor(pool) {
+      const mastered = pool.filter((q) => isMastered(q.id)).length;
+      const weak = pool.filter((q) => (progress[q.id]?.seen ?? 0) > 0 && boxOf(q.id) < 2).length;
+      return { total: pool.length, mastered, pending: pool.length - mastered, weak };
+    }
+
+    function refreshProgress() {
+      const categoryStats = new Map();
       document.querySelectorAll('[data-mastered-category]').forEach((el) => {
-        const n = QUESTIONS.filter((q) => q.category === el.dataset.masteredCategory && isMastered(q.id)).length;
-        el.textContent = `${n} ${masteredWord}`;
+        const pool = QUESTIONS.filter((q) => q.categoryKey === el.dataset.masteredCategory);
+        const stats = statsFor(pool);
+        categoryStats.set(el.dataset.masteredCategory, { ...stats, name: pool[0]?.category ?? '' });
+        el.textContent = `${stats.mastered} ${masteredWord}`;
+      });
+      document.querySelectorAll('[data-pending-category]').forEach((el) => {
+        const stats = categoryStats.get(el.dataset.pendingCategory);
+        if (stats) el.textContent = `${stats.pending} ${pendingWord}`;
+      });
+      document.querySelectorAll('[data-progress-category]').forEach((el) => {
+        const stats = categoryStats.get(el.dataset.progressCategory);
+        el.style.width = stats && stats.total ? `${Math.round((stats.mastered / stats.total) * 100)}%` : '0%';
       });
       document.querySelectorAll('[data-mastered-tech]').forEach((el) => {
-        const n = QUESTIONS.filter((q) => q.slug === el.dataset.masteredTech && isMastered(q.id)).length;
-        el.textContent = `${n} ${masteredWord}`;
+        const pool = QUESTIONS.filter((q) => q.slug === el.dataset.masteredTech);
+        const stats = statsFor(pool);
+        el.textContent = `${stats.mastered} ${masteredWord}`;
+        const pendingEl = document.querySelector(`[data-pending-tech="${el.dataset.masteredTech}"]`);
+        if (pendingEl) pendingEl.textContent = `${stats.pending} ${pendingWord}`;
+        const barEl = document.querySelector(`[data-progress-tech="${el.dataset.masteredTech}"]`);
+        if (barEl) barEl.style.width = stats.total ? `${Math.round((stats.mastered / stats.total) * 100)}%` : '0%';
       });
+
+      // Sugestão: trilha com mais perguntas pendentes (erradas pesam extra).
+      let best = null;
+      for (const [key, stats] of categoryStats) {
+        const score = stats.pending + stats.weak;
+        if (stats.pending > 0 && (!best || score > best.score)) best = { key, score, ...stats };
+      }
+      const nextEl = $('it-next');
+      if (best) {
+        suggestedCategoryKey = best.key;
+        $('it-next-text').textContent = nextText.replace('{name}', best.name).replace('{n}', String(best.pending));
+        $('it-next-btn').textContent = $('it-next-btn').dataset.label;
+        nextEl.hidden = false;
+      } else if (QUESTIONS.length && QUESTIONS.every((q) => isMastered(q.id))) {
+        suggestedCategoryKey = null;
+        $('it-next-text').textContent = allMastered;
+        $('it-next-btn').textContent = mixedLabel;
+        nextEl.hidden = false;
+      } else {
+        nextEl.hidden = true;
+      }
+
       const saved = loadSession();
       $('it-resume').hidden = !(saved && saved.index < saved.ids.length);
     }
@@ -349,7 +414,7 @@ const categories = [...new Map(allQuestions.map((q) => [q.category, 0])).keys()]
       $('it-retry').hidden = review.length === 0;
       $('it-retry').onclick = () => startSession(review);
       session = null; saveSession();
-      refreshMastered();
+      refreshProgress();
       $('it-back').focus();
     }
 
@@ -359,9 +424,16 @@ const categories = [...new Map(allQuestions.map((q) => [q.category, 0])).keys()]
       : 'Sabia: {k} · Mais ou menos: {p} · Não sabia: {d}';
 
     $('it-mixed').addEventListener('click', () => startSession(QUESTIONS));
-    document.querySelectorAll('[data-category]').forEach((btn) =>
+    document.querySelectorAll('[data-category-key]').forEach((btn) =>
       btn.addEventListener('click', () =>
-        startSession(QUESTIONS.filter((q) => q.category === btn.dataset.category))));
+        startSession(QUESTIONS.filter((q) => q.categoryKey === btn.dataset.categoryKey))));
+    $('it-next-btn').addEventListener('click', () => {
+      if (suggestedCategoryKey) {
+        startSession(QUESTIONS.filter((q) => q.categoryKey === suggestedCategoryKey));
+      } else {
+        startSession(QUESTIONS);
+      }
+    });
     document.querySelectorAll('[data-tech]').forEach((btn) =>
       btn.addEventListener('click', () =>
         startSession(QUESTIONS.filter((q) => q.slug === btn.dataset.tech))));
@@ -385,20 +457,34 @@ const categories = [...new Map(allQuestions.map((q) => [q.category, 0])).keys()]
     });
     $('it-quit').addEventListener('click', () => {
       sessionEl.hidden = true; summaryEl.hidden = true; menuEl.hidden = false;
-      refreshMastered();
+      refreshProgress();
     });
     $('it-back').addEventListener('click', () => {
       summaryEl.hidden = true; menuEl.hidden = false;
-      refreshMastered();
+      refreshProgress();
     });
     $('it-reset').addEventListener('click', () => {
       if (!confirm(resetConfirm)) return;
       progress = {}; saveProgress(progress);
       session = null; saveSession();
-      refreshMastered();
+      refreshProgress();
     });
 
-    refreshMastered();
+    refreshProgress();
+
+    const params = new URLSearchParams(window.location.search);
+    const techParam = params.get('tech');
+    const categoryParam = params.get('category');
+    const deepPool = techParam
+      ? QUESTIONS.filter((q) => q.slug === techParam)
+      : categoryParam
+        ? QUESTIONS.filter((q) => q.categoryKey === categoryParam)
+        : [];
+    if (deepPool.length) {
+      // Consome o parâmetro para um F5 não reiniciar a sessão sem querer.
+      window.history.replaceState(null, '', window.location.pathname);
+      startSession(deepPool);
+    }
   </script>
 </BaseLayout>
 
@@ -413,6 +499,18 @@ const categories = [...new Map(allQuestions.map((q) => [q.category, 0])).keys()]
   .it-btn-ghost { background: transparent; }
   .it-card-btn { font: inherit; text-align: left; cursor: pointer; }
   .it-reset-row { margin-top: 2rem; }
+  .it-next {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); padding: 1.25rem; margin: 1.5rem 0;
+  }
+  .it-next h2 { margin-top: 0; }
+  .it-next p { font-size: 1.1rem; }
+  .it-track-bar {
+    display: block; height: 10px; margin: 0.6rem 0;
+    border: 1px solid var(--border); border-radius: 999px;
+    background: var(--bg); overflow: hidden;
+  }
+  .it-track-fill { display: block; height: 100%; width: 0; background: var(--accent); transition: width 0.25s ease; }
   .it-session-top {
     display: flex; justify-content: space-between; align-items: center; gap: 1rem;
     font-size: 1.05rem; font-weight: 600;

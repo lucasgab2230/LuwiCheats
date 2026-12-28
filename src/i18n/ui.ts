@@ -25,6 +25,9 @@ export const ui = {
     cheatsheets: 'Cheatsheets',
     interview: 'Entrevistas',
     interviewPath: 'entrevistas/',
+    trainTopic: 'Treinar perguntas deste tema',
+    trainTopicText: (n: number) =>
+      `Este tema tem ${n} perguntas de entrevista cadastradas. Treine com flashcards, sem cronômetro.`,
     github: 'Repositório LuwiCheats no GitHub',
     theme: 'Tema',
     themeLabel: 'Alternar tema',
@@ -54,6 +57,9 @@ export const ui = {
     cheatsheets: 'Cheatsheets',
     interview: 'Interviews',
     interviewPath: 'interviews/',
+    trainTopic: 'Train questions on this topic',
+    trainTopicText: (n: number) =>
+      `This topic has ${n} interview questions available. Train with flashcards, no timer.`,
     github: 'LuwiCheats repository on GitHub',
     theme: 'Theme',
     themeLabel: 'Toggle theme',
@@ -83,6 +89,9 @@ export const ui = {
     cheatsheets: 'Cheatsheets',
     interview: 'Entrevistas',
     interviewPath: 'entrevistas/',
+    trainTopic: 'Entrenar preguntas de este tema',
+    trainTopicText: (n: number) =>
+      `Este tema tiene ${n} preguntas de entrevista disponibles. Entrena con flashcards, sin cronómetro.`,
     github: 'Repositorio LuwiCheats en GitHub',
     theme: 'Tema',
     themeLabel: 'Cambiar tema',
