@@ -1,0 +1,80 @@
+---
+title: "Criptografia para Desenvolvedores"
+slug: "criptografia-para-desenvolvedores"
+category: "Cibersegurança"
+level: "Intermediário"
+description: "Hash, criptografia simétrica e assimétrica, AES-GCM, TLS, chaves e secrets: o que usar, o que nunca inventar e o que entrevista cobra."
+tags: [criptografia, aes, tls, hash, seguranca]
+updatedAt: 2026-12-28
+contributors: [lucasgab2230]
+---
+
+## Visão geral e quando usar
+
+A regra número um: não invente criptografia. Use algoritmos consagrados, bibliotecas mantidas e, quando possível, o serviço de chaves da nuvem (KMS). Criptografia serve para confidencialidade (ninguém lê), integridade (ninguém altera sem ser percebido) e autenticidade (foi quem diz ser). Codificação como Base64 não é criptografia: qualquer pessoa decodifica. Para dado em trânsito, TLS resolve; para dado em repouso, criptografia de disco/banco mais criptografia de campo nos dados sensíveis.
+
+## Conceitos que o mercado pede
+
+- **Hash**: função de mão única (SHA-256, SHA-3). Serve para integridade e impressão digital, não para guardar senha sozinho.
+- **Hash de senha**: Argon2id/bcrypt são lentos de propósito e usam salt; é outra categoria de função.
+- **Simétrica**: mesma chave cifra e decifra. AES-256-GCM e ChaCha20-Poly1305 são os padrões atuais, já com autenticação (AEAD).
+- **Assimétrica**: par chave pública/privada (RSA, ECDSA, Ed25519). Serve para assinatura, troca de chaves e identidade; é lenta para cifrar dado grande.
+- **Híbrido**: na prática, cifra-se o dado com chave simétrica aleatória e protege-se essa chave com a assimétrica. É assim que TLS e PGP funcionam.
+- **Nonce/IV**: valor único por operação. Reutilizar nonce com a mesma chave em AES-GCM quebra a segurança.
+- **TLS/HTTPS**: confidencialidade + integridade + identidade do servidor via certificado. HSTS força o navegador a não aceitar HTTP.
+- **Secrets**: chave fora do código, em variável de ambiente ou cofre (Vault, KMS, Secret Manager), com rotação periódica.
+
+## Sintaxe e comandos essenciais
+
+| Item | O que faz |
+| --- | --- |
+| `openssl rand -hex 32` | Gera 32 bytes aleatórios seguros (chave/token) |
+| `sha256sum arquivo` | Impressão digital para conferir integridade |
+| `openssl s_client -connect exemplo.com:443` | Inspeciona certificado e TLS de um servidor |
+| AES-256-GCM | Cifra autenticada padrão para dado em repouso |
+| Ed25519 | Assinatura moderna, rápida e com chave curta |
+| Argon2id | Hash de senha recomendado atualmente |
+
+## Exemplos
+
+Cifrar e decifrar com AES-256-GCM em Node.js:
+
+```js
+import { randomBytes, createCipheriv, createDecipheriv } from 'node:crypto';
+
+const chave = Buffer.from(process.env.CHAVE_AES, 'hex'); // 32 bytes, fora do código
+const nonce = randomBytes(12); // único a cada operação, pode ir junto do texto cifrado
+
+const cipher = createCipheriv('aes-256-gcm', chave, nonce);
+const cifrado = Buffer.concat([cipher.update('dado sensível', 'utf8'), cipher.final()]);
+const tag = cipher.getAuthTag(); // guardar nonce + tag + cifrado
+
+const decipher = createDecipheriv('aes-256-gcm', chave, nonce);
+decipher.setAuthTag(tag);
+const claro = Buffer.concat([decipher.update(cifrado), decipher.final()]).toString('utf8');
+```
+
+Gerando uma chave forte:
+
+```bash
+openssl rand -hex 32
+```
+
+## Armadilhas comuns
+
+- Usar ECB: blocos iguais geram cifrados iguais e vazam o padrão do dado.
+- Reutilizar nonce/IV com a mesma chave, ou gerar IV previsível.
+- Chave e secret commitados no Git: robô encontra em minutos; rotacione e tire do histórico.
+- Comparar token/hash com `==`: vaza tempo de resposta (timing attack). Use comparação em tempo constante.
+- Aleatoriedade com `Math.random()`: não é seguro. Use `crypto.randomBytes` ou equivalente.
+- Cifrar sem autenticação (AES-CBC puro): atacante altera o cifrado sem ser percebido. Prefira AEAD (GCM/ChaCha20-Poly1305).
+- Achar que hash é criptografia reversível, ou que Base64 protege alguma coisa.
+
+## Checklist de produção e entrevista
+
+- [ ] Sei diferenciar hash, codificação e criptografia.
+- [ ] Dado em trânsito com TLS e HSTS; em repouso com AEAD e chave gerenciada.
+- [ ] Nonce único por operação e aleatoriedade só de fonte criptográfica.
+- [ ] Secrets fora do código, com rotação e acesso mínimo.
+- [ ] Senha com Argon2id/bcrypt, nunca SHA-256 puro.
+- [ ] Nenhum algoritmo caseiro em produção.

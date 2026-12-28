@@ -1,0 +1,84 @@
+---
+title: "Authentication and JWT"
+slug: "autenticacao-e-jwt"
+locale: "en"
+category: "Cybersecurity"
+level: "Intermediate"
+description: "Sessions, JWT, access and refresh tokens, OAuth 2.0, OpenID Connect, MFA and password hashing without the classic pitfalls."
+tags: [authentication, jwt, oauth, security, mfa]
+updatedAt: 2026-12-28
+contributors: [lucasgab2230]
+---
+
+## Overview and when to use it
+
+Authentication answers "who are you?"; authorization answers "what can you do?". For a traditional web app, a server-side session with an `httpOnly` cookie is still simple and revocable. JWT makes sense when several services must validate identity without hitting a central database on every request, but it has a price: an issued token does not revoke itself before it expires. Do not build login from scratch if a proven provider (or your framework's library) solves it; spend your energy on your domain's authorization rules.
+
+## Concepts the market asks for
+
+- **Session vs. token**: a session keeps state on the server and sends only an id in the cookie; a JWT carries signed data (claims) inside the token itself.
+- **JWT structure**: `header.payload.signature`, all Base64URL. The payload is not encrypted: anyone can read it, so keep passwords and sensitive data out.
+- **Access token**: short-lived (minutes), sent on every request. **Refresh token**: long-lived (days), used only to renew the access token and rotated on every use.
+- **OAuth 2.0**: delegated authorization protocol ("sign in with Google/GitHub"). **OpenID Connect (OIDC)**: identity layer on top of OAuth that tells you who the user is.
+- **Password hashing**: Argon2id or bcrypt, with a unique salt per user. Plain MD5/SHA-256 is far too fast and falls to GPU brute force.
+- **MFA/2FA**: a second factor (TOTP authenticator app, hardware key) greatly reduces the impact of a leaked password.
+- **Revocation**: sessions revoke by deleting server state; JWT needs a blocklist, short expiry, or key rotation.
+
+## Essential syntax and commands
+
+| Item | What it does |
+| --- | --- |
+| `Authorization: Bearer <token>` | Sends the access token with the request |
+| `exp` claim | When the token expires (always verify it) |
+| `sub` claim | Identifier of the user who owns the token |
+| `iss` / `aud` claims | Who issued it / who the token is meant for |
+| Cookie `httpOnly; Secure; SameSite=Lax` | Stores session/refresh without JavaScript access |
+| `alg: RS256` or `ES256` | Asymmetric signing: private key signs, public key verifies |
+
+## Examples
+
+Validating a JWT on the server (close-to-real pseudocode):
+
+```js
+import { jwtVerify, createRemoteJWKSet } from 'jose';
+
+const JWKS = createRemoteJWKSet(new URL('https://auth.example.com/.well-known/jwks.json'));
+
+async function authenticate(req) {
+  const token = req.headers.authorization?.replace('Bearer ', '');
+  if (!token) throw new Error('missing token');
+  const { payload } = await jwtVerify(token, JWKS, {
+    issuer: 'https://auth.example.com',
+    audience: 'my-api',
+    algorithms: ['RS256'], // never accept the alg the token asks for
+  });
+  return payload.sub; // authenticated user id
+}
+```
+
+Password hashing with Argon2id:
+
+```js
+import argon2 from 'argon2';
+
+const hash = await argon2.hash(password); // store only the hash
+const ok = await argon2.verify(hash, typedPassword);
+```
+
+## Common pitfalls
+
+- Accepting `alg: none` or letting the token choose the algorithm: algorithm confusion is a classic JWT flaw.
+- Storing the access token in `localStorage`: any XSS can read and steal it. Prefer an `httpOnly` cookie.
+- Access tokens valid for days "so users don't get logged out": if leaked, they work for days. Short-lived plus rotated refresh.
+- Checking only the signature and forgetting `exp`, `iss` and `aud`.
+- Treating authentication as authorization: being logged in does not grant access to another user's resource (IDOR).
+- Error messages that reveal whether an email exists: enables account enumeration.
+
+## Production and interview checklist
+
+- [ ] I can explain session vs. JWT and when each one wins.
+- [ ] Short access token, rotated and revocable refresh token.
+- [ ] Passwords with Argon2id/bcrypt, never plain text or fast hashes.
+- [ ] Validation checks signature, `exp`, `iss`, `aud` and a fixed algorithm.
+- [ ] Cookies with `httpOnly`, `Secure` and `SameSite` set.
+- [ ] MFA available, at least for admin accounts.
