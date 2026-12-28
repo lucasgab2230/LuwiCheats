@@ -1,0 +1,435 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { localePrefix, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+const strings = {
+  pt: {
+    title: 'Treinar para entrevistas | LuwiCheats',
+    heading: 'Treinar para entrevistas',
+    lead: 'Flashcards de perguntas reais de entrevista, a partir dos cheatsheets. Tente responder de cabeça, confira a resposta e marque como foi. Sem cronômetro e sem cadastro: seu progresso fica salvo neste navegador.',
+    mixed: 'Começar treino misturado',
+    byCategory: 'Treinar por categoria',
+    byTech: 'Treinar por tecnologia',
+    questions: (n: number) => `${n} perguntas`,
+    mastered: (n: number) => `${n} dominadas`,
+    showAnswer: 'Mostrar resposta',
+    knew: 'Sabia',
+    partial: 'Mais ou menos',
+    didntKnow: 'Não sabia',
+    seeCheatsheet: 'Ver no cheatsheet',
+    questionOf: (i: number, n: number) => `Pergunta ${i} de ${n}`,
+    summaryTitle: 'Resumo da sessão',
+    reviewTitle: 'Para revisar',
+    retryErrors: 'Treinar de novo o que errei',
+    backToMenu: 'Voltar ao menu de treino',
+    reset: 'Zerar meu progresso',
+    resetConfirm: 'Zerar todo o progresso do treino neste navegador?',
+    resume: 'Continuar sessão em andamento',
+    quit: 'Encerrar sessão',
+    level: { iniciante: 'Iniciante', intermediário: 'Intermediário', avançado: 'Avançado' } as Record<string, string>,
+    resultLine: (k: number, p: number, d: number) =>
+      `Sabia: ${k} · Mais ou menos: ${p} · Não sabia: ${d}`,
+    allGood: 'Mandou bem: nada para revisar nesta sessão.',
+    keyboardHint: 'Teclas 1, 2 e 3 também funcionam para avaliar.',
+  },
+  en: {
+    title: 'Interview training | LuwiCheats',
+    heading: 'Interview training',
+    lead: 'Flashcards with real interview questions, built from the cheatsheets. Try to answer in your head, check the answer and rate yourself. No timer and no sign-up: your progress is saved in this browser.',
+    mixed: 'Start mixed training',
+    byCategory: 'Train by category',
+    byTech: 'Train by technology',
+    questions: (n: number) => `${n} questions`,
+    mastered: (n: number) => `${n} mastered`,
+    showAnswer: 'Show answer',
+    knew: 'I knew it',
+    partial: 'Sort of',
+    didntKnow: "I didn't know",
+    seeCheatsheet: 'See the cheatsheet',
+    questionOf: (i: number, n: number) => `Question ${i} of ${n}`,
+    summaryTitle: 'Session summary',
+    reviewTitle: 'To review',
+    retryErrors: 'Retry what I missed',
+    backToMenu: 'Back to the training menu',
+    reset: 'Reset my progress',
+    resetConfirm: 'Reset all training progress in this browser?',
+    resume: 'Continue session in progress',
+    quit: 'End session',
+    level: { iniciante: 'Beginner', intermediário: 'Intermediate', avançado: 'Advanced' } as Record<string, string>,
+    resultLine: (k: number, p: number, d: number) =>
+      `Knew it: ${k} · Sort of: ${p} · Didn't know: ${d}`,
+    allGood: 'Well done: nothing to review in this session.',
+    keyboardHint: 'Keys 1, 2 and 3 also work to rate yourself.',
+  },
+  es: {
+    title: 'Entrenar para entrevistas | LuwiCheats',
+    heading: 'Entrenar para entrevistas',
+    lead: 'Flashcards con preguntas reales de entrevista, a partir de los cheatsheets. Intenta responder de memoria, revisa la respuesta y marca cómo te fue. Sin cronómetro y sin registro: tu progreso se guarda en este navegador.',
+    mixed: 'Empezar entrenamiento mezclado',
+    byCategory: 'Entrenar por categoría',
+    byTech: 'Entrenar por tecnología',
+    questions: (n: number) => `${n} preguntas`,
+    mastered: (n: number) => `${n} dominadas`,
+    showAnswer: 'Mostrar respuesta',
+    knew: 'Sabía',
+    partial: 'Más o menos',
+    didntKnow: 'No sabía',
+    seeCheatsheet: 'Ver en el cheatsheet',
+    questionOf: (i: number, n: number) => `Pregunta ${i} de ${n}`,
+    summaryTitle: 'Resumen de la sesión',
+    reviewTitle: 'Para repasar',
+    retryErrors: 'Repetir lo que fallé',
+    backToMenu: 'Volver al menú de entrenamiento',
+    reset: 'Borrar mi progreso',
+    resetConfirm: '¿Borrar todo el progreso del entrenamiento en este navegador?',
+    resume: 'Continuar sesión en curso',
+    quit: 'Terminar sesión',
+    level: { iniciante: 'Principiante', intermediário: 'Intermedio', avançado: 'Avanzado' } as Record<string, string>,
+    resultLine: (k: number, p: number, d: number) =>
+      `Sabía: ${k} · Más o menos: ${p} · No sabía: ${d}`,
+    allGood: 'Muy bien: nada que repasar en esta sesión.',
+    keyboardHint: 'Las teclas 1, 2 y 3 también sirven para evaluar.',
+  },
+} as const;
+const t = strings[locale];
+
+interface InterviewFile {
+  slug: string;
+  title: string;
+  category: Record<Locale, string>;
+  questions: {
+    id: string;
+    level: string;
+    pt: { question: string; answer: string };
+    en: { question: string; answer: string };
+    es: { question: string; answer: string };
+  }[];
+}
+
+const modules = import.meta.glob<{ default: InterviewFile }>('../data/interview/*.json', {
+  eager: true,
+});
+const files = Object.values(modules)
+  .map((m) => m.default)
+  .sort((a, b) => a.title.localeCompare(b.title));
+
+const allQuestions = files.flatMap((f) =>
+  f.questions.map((q) => ({
+    id: q.id,
+    slug: f.slug,
+    tech: f.title,
+    category: f.category[locale],
+    level: t.level[q.level] ?? q.level,
+    question: q[locale].question,
+    answer: q[locale].answer,
+    cheatsheetUrl: `${base}${localePrefix(locale)}cheatsheets/${f.slug}/`,
+  })),
+);
+
+const categories = [...new Map(allQuestions.map((q) => [q.category, 0])).keys()].map((name) => ({
+  name,
+  count: allQuestions.filter((q) => q.category === name).length,
+}));
+---
+
+<BaseLayout title={t.title} description={t.lead} locale={locale}>
+  <section class="hero">
+    <h1>{t.heading}</h1>
+    <p class="lead">{t.lead}</p>
+  </section>
+
+  <section id="it-menu">
+    <p>
+      <button id="it-mixed" class="it-btn it-btn-primary" type="button">{t.mixed}</button>
+      <button id="it-resume" class="it-btn" type="button" hidden>{t.resume}</button>
+    </p>
+
+    <h2>{t.byCategory}</h2>
+    <div class="grid">
+      {categories.map((c) => (
+        <button class="card it-card-btn" type="button" data-category={c.name}>
+          <span class="card-category">{c.name}</span>
+          <span class="card-meta">
+            {t.questions(c.count)} · <span data-mastered-category={c.name}>{t.mastered(0)}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+
+    <h2>{t.byTech}</h2>
+    <div class="grid">
+      {files.map((f) => (
+        <button class="card it-card-btn" type="button" data-tech={f.slug}>
+          <span class="card-category">{f.category[locale]}</span>
+          <strong>{f.title}</strong>
+          <span class="card-meta">
+            {t.questions(f.questions.length)} · <span data-mastered-tech={f.slug}>{t.mastered(0)}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+
+    <p class="it-reset-row">
+      <button id="it-reset" class="it-btn it-btn-ghost" type="button">{t.reset}</button>
+    </p>
+  </section>
+
+  <section id="it-session" hidden aria-live="polite">
+    <p class="it-session-top">
+      <span id="it-progress-label"></span>
+      <button id="it-quit" class="it-btn it-btn-ghost" type="button">{t.quit}</button>
+    </p>
+    <div class="it-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="it-bar">
+      <div id="it-bar-fill"></div>
+    </div>
+    <article class="it-flashcard">
+      <p class="card-category"><span id="it-q-meta"></span></p>
+      <h2 id="it-q-text"></h2>
+      <div id="it-answer" hidden>
+        <p id="it-a-text"></p>
+        <p><a id="it-cheatsheet-link" href="#">{t.seeCheatsheet}</a></p>
+      </div>
+      <p id="it-show-row">
+        <button id="it-show" class="it-btn it-btn-primary" type="button">{t.showAnswer}</button>
+      </p>
+      <div id="it-grade" hidden>
+        <button class="it-btn it-grade-btn" type="button" data-grade="knew">1 · {t.knew}</button>
+        <button class="it-btn it-grade-btn" type="button" data-grade="partial">2 · {t.partial}</button>
+        <button class="it-btn it-grade-btn" type="button" data-grade="didnt">3 · {t.didntKnow}</button>
+        <p class="card-meta">{t.keyboardHint}</p>
+      </div>
+    </article>
+  </section>
+
+  <section id="it-summary" hidden aria-live="polite">
+    <h2>{t.summaryTitle}</h2>
+    <p class="lead" id="it-summary-line"></p>
+    <h3>{t.reviewTitle}</h3>
+    <ul id="it-review-list"></ul>
+    <p id="it-all-good" hidden>{t.allGood}</p>
+    <p class="it-summary-actions">
+      <button id="it-retry" class="it-btn it-btn-primary" type="button">{t.retryErrors}</button>
+      <button id="it-back" class="it-btn" type="button">{t.backToMenu}</button>
+    </p>
+  </section>
+
+  <script
+    type="application/json"
+    id="it-data"
+    set:html={JSON.stringify({ questions: allQuestions, strings: {
+      questionOf: null,
+      masteredTemplate: t.mastered(0),
+    } })}
+  />
+  <script define:vars={{ locale, questionOfParts: t.questionOf(0, 0), masteredWord: t.mastered(0).replace(/^0\s*/, ''), resetConfirm: t.resetConfirm }}>
+    const data = JSON.parse(document.getElementById('it-data').textContent);
+    const QUESTIONS = data.questions;
+    const byId = new Map(QUESTIONS.map((q) => [q.id, q]));
+    const PROGRESS_KEY = 'luwicheats-interview-progress';
+    const SESSION_KEY = 'luwicheats-interview-session';
+    const SESSION_SIZE = 10;
+
+    const $ = (id) => document.getElementById(id);
+    const menuEl = $('it-menu'), sessionEl = $('it-session'), summaryEl = $('it-summary');
+
+    function loadProgress() {
+      try { return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || {}; } catch { return {}; }
+    }
+    function saveProgress(p) { localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)); }
+    let progress = loadProgress();
+    let session = null;
+
+    function boxOf(id) { return progress[id]?.box ?? 0; }
+    function isMastered(id) { return boxOf(id) >= 3; }
+
+    function refreshMastered() {
+      document.querySelectorAll('[data-mastered-category]').forEach((el) => {
+        const n = QUESTIONS.filter((q) => q.category === el.dataset.masteredCategory && isMastered(q.id)).length;
+        el.textContent = `${n} ${masteredWord}`;
+      });
+      document.querySelectorAll('[data-mastered-tech]').forEach((el) => {
+        const n = QUESTIONS.filter((q) => q.slug === el.dataset.masteredTech && isMastered(q.id)).length;
+        el.textContent = `${n} ${masteredWord}`;
+      });
+      const saved = loadSession();
+      $('it-resume').hidden = !(saved && saved.index < saved.ids.length);
+    }
+
+    function loadSession() {
+      try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch { return null; }
+    }
+    function saveSession() {
+      if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      else localStorage.removeItem(SESSION_KEY);
+    }
+
+    // Seleção ponderada estilo Leitner: caixas menores (erradas/novas) pesam mais.
+    function pick(pool, size) {
+      const weighted = pool.map((q) => ({ q, w: 4 - boxOf(q.id) + Math.random() * 2 }));
+      weighted.sort((a, b) => b.w - a.w);
+      return weighted.slice(0, Math.min(size, pool.length)).map((x) => x.q.id);
+    }
+
+    function startSession(pool) {
+      if (!pool.length) return;
+      session = { ids: pick(pool, SESSION_SIZE), index: 0, results: {} };
+      saveSession();
+      showSession();
+    }
+
+    function showSession() {
+      menuEl.hidden = true; summaryEl.hidden = true; sessionEl.hidden = false;
+      renderQuestion();
+    }
+
+    function questionLabel(i, n) {
+      // questionOfParts vem como "Pergunta 0 de 0" no idioma da página.
+      return questionOfParts.replace('0', String(i)).replace('0', String(n));
+    }
+
+    function renderQuestion() {
+      const q = byId.get(session.ids[session.index]);
+      if (!q) return finishSession();
+      $('it-progress-label').textContent = questionLabel(session.index + 1, session.ids.length);
+      const pct = Math.round((session.index / session.ids.length) * 100);
+      $('it-bar').setAttribute('aria-valuenow', String(pct));
+      $('it-bar-fill').style.width = pct + '%';
+      $('it-q-meta').textContent = `${q.category} · ${q.tech} · ${q.level}`;
+      $('it-q-text').textContent = q.question;
+      $('it-a-text').textContent = q.answer;
+      $('it-cheatsheet-link').href = q.cheatsheetUrl;
+      $('it-answer').hidden = true;
+      $('it-grade').hidden = true;
+      $('it-show-row').hidden = false;
+      $('it-show').focus();
+    }
+
+    function grade(kind) {
+      const id = session.ids[session.index];
+      const box = boxOf(id);
+      const next = kind === 'knew' ? Math.min(3, box + 1) : kind === 'partial' ? Math.max(1, box) : 0;
+      progress[id] = { box: next, seen: (progress[id]?.seen ?? 0) + 1, last: Date.now() };
+      saveProgress(progress);
+      session.results[id] = kind;
+      session.index += 1;
+      saveSession();
+      if (session.index >= session.ids.length) finishSession();
+      else renderQuestion();
+    }
+
+    function finishSession() {
+      const results = session.results;
+      const counts = { knew: 0, partial: 0, didnt: 0 };
+      const review = [];
+      for (const id of session.ids) {
+        const r = results[id];
+        if (r) counts[r] += 1;
+        if (r && r !== 'knew') review.push(byId.get(id));
+      }
+      sessionEl.hidden = true; menuEl.hidden = true; summaryEl.hidden = false;
+      const line = $('it-summary-line');
+      line.textContent = line.dataset.template
+        .replace('{k}', counts.knew).replace('{p}', counts.partial).replace('{d}', counts.didnt);
+      const list = $('it-review-list');
+      list.innerHTML = '';
+      for (const q of review) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = q.cheatsheetUrl; a.textContent = q.tech;
+        li.append(`${q.question} — `, a);
+        list.appendChild(li);
+      }
+      $('it-all-good').hidden = review.length > 0;
+      $('it-retry').hidden = review.length === 0;
+      $('it-retry').onclick = () => startSession(review);
+      session = null; saveSession();
+      refreshMastered();
+      $('it-back').focus();
+    }
+
+    $('it-summary-line').dataset.template =
+      locale === 'en' ? "Knew it: {k} · Sort of: {p} · Didn't know: {d}"
+      : locale === 'es' ? 'Sabía: {k} · Más o menos: {p} · No sabía: {d}'
+      : 'Sabia: {k} · Mais ou menos: {p} · Não sabia: {d}';
+
+    $('it-mixed').addEventListener('click', () => startSession(QUESTIONS));
+    document.querySelectorAll('[data-category]').forEach((btn) =>
+      btn.addEventListener('click', () =>
+        startSession(QUESTIONS.filter((q) => q.category === btn.dataset.category))));
+    document.querySelectorAll('[data-tech]').forEach((btn) =>
+      btn.addEventListener('click', () =>
+        startSession(QUESTIONS.filter((q) => q.slug === btn.dataset.tech))));
+    $('it-resume').addEventListener('click', () => {
+      const saved = loadSession();
+      if (saved) { session = saved; showSession(); }
+    });
+    $('it-show').addEventListener('click', () => {
+      $('it-answer').hidden = false;
+      $('it-grade').hidden = false;
+      $('it-show-row').hidden = true;
+      document.querySelector('[data-grade="knew"]').focus();
+    });
+    document.querySelectorAll('[data-grade]').forEach((btn) =>
+      btn.addEventListener('click', () => grade(btn.dataset.grade)));
+    document.addEventListener('keydown', (e) => {
+      if (sessionEl.hidden || $('it-grade').hidden) return;
+      if (e.key === '1') grade('knew');
+      else if (e.key === '2') grade('partial');
+      else if (e.key === '3') grade('didnt');
+    });
+    $('it-quit').addEventListener('click', () => {
+      sessionEl.hidden = true; summaryEl.hidden = true; menuEl.hidden = false;
+      refreshMastered();
+    });
+    $('it-back').addEventListener('click', () => {
+      summaryEl.hidden = true; menuEl.hidden = false;
+      refreshMastered();
+    });
+    $('it-reset').addEventListener('click', () => {
+      if (!confirm(resetConfirm)) return;
+      progress = {}; saveProgress(progress);
+      session = null; saveSession();
+      refreshMastered();
+    });
+
+    refreshMastered();
+  </script>
+</BaseLayout>
+
+<style>
+  .it-btn {
+    font: inherit; font-size: 1.05rem; cursor: pointer;
+    padding: 0.8rem 1.4rem; border-radius: var(--radius);
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  }
+  .it-btn:hover { border-color: var(--accent); }
+  .it-btn-primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; }
+  .it-btn-ghost { background: transparent; }
+  .it-card-btn { font: inherit; text-align: left; cursor: pointer; }
+  .it-reset-row { margin-top: 2rem; }
+  .it-session-top {
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    font-size: 1.05rem; font-weight: 600;
+  }
+  .it-bar {
+    height: 12px; border: 1px solid var(--border); border-radius: 999px;
+    background: var(--surface); overflow: hidden; margin-bottom: 1rem;
+  }
+  #it-bar-fill { height: 100%; width: 0; background: var(--accent); transition: width 0.25s ease; }
+  .it-flashcard {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); padding: 1.5rem;
+  }
+  .it-flashcard h2 { font-size: clamp(1.4rem, 3.5vw, 1.9rem); line-height: 1.3; }
+  #it-a-text { font-size: 1.1rem; }
+  #it-grade { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1rem; }
+  .it-grade-btn { flex: 1 1 160px; }
+  .it-summary-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  #it-review-list li { margin-bottom: 0.5rem; font-size: 1.05rem; }
+</style>

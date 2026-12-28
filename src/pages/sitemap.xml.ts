@@ -1,5 +1,5 @@
 import { getCollection } from 'astro:content';
-import { localePrefix, locales } from '../i18n/ui';
+import { localePrefix, locales, ui } from '../i18n/ui';
 
 export async function GET({ site }: { site?: URL }) {
   const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -7,6 +7,7 @@ export async function GET({ site }: { site?: URL }) {
   const entries = (await getCollection('cheatsheets')).filter((e) => e.data.locale === 'pt');
   const paths = [
     ...locales.map((l) => `${base}${localePrefix(l)}`),
+    ...locales.map((l) => `${base}${localePrefix(l)}${ui[l].interviewPath}`),
     ...entries.flatMap((e) =>
       locales.map((l) => `${base}${localePrefix(l)}cheatsheets/${e.data.slug}/`),
     ),

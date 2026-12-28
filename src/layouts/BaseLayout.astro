@@ -21,7 +21,16 @@ const home = `${base}${localePrefix(locale)}`;
 const pathname = Astro.url.pathname;
 const relative = (pathname.startsWith(base) ? pathname.slice(base.length) : pathname.replace(/^\//, ''))
   .replace(/^(en|es)\//, '');
-const alternatePath = (l: Locale) => `${base}${localePrefix(l)}${relative}`;
+// A página de treino tem slug diferente em inglês (interviews).
+const interviewSlugs: Record<string, Locale> = {
+  'entrevistas/': 'pt',
+  'interviews/': 'en',
+};
+const alternatePath = (l: Locale) => {
+  if (relative in interviewSlugs) return `${base}${localePrefix(l)}${ui[l].interviewPath}`;
+  return `${base}${localePrefix(l)}${relative}`;
+};
+const interviewHref = `${base}${localePrefix(locale)}${t.interviewPath}`;
 const absolute = (path: string) => new URL(path, Astro.site ?? Astro.url.origin).href;
 const canonical = absolute(pathname);
 ---
@@ -58,6 +67,7 @@ const canonical = absolute(pathname);
       </a>
       <nav>
         <a href={home}>{t.cheatsheets}</a>
+        <a href={interviewHref}>{t.interview}</a>
         <div class="lang-switch" role="group" aria-label={t.language}>
           {locales.map((l) => (
             <a
