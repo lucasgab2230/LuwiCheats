@@ -1,0 +1,139 @@
+{
+  "slug": "express",
+  "title": "Express.js",
+  "category": {
+    "pt": "Backend JS/TS",
+    "en": "Backend JS/TS",
+    "es": "Backend JS/TS"
+  },
+  "questions": [
+    {
+      "id": "express-01",
+      "level": "iniciante",
+      "pt": {
+        "question": "O que é o Express e o que ele adiciona sobre o Node.js puro?",
+        "answer": "Express é um framework web minimalista sobre o HTTP do Node, com roteamento, middlewares encadeados e acesso direto a req e res. Ele não traz validação, ORM, autenticação nem padronização de erros, então essas peças são escolhidas e montadas pela equipe. É ótimo para APIs REST e BFFs; para convenção forte e injeção de dependência, o NestJS costuma encaixar melhor."
+      },
+      "en": {
+        "question": "What is Express, and what does it add on top of plain Node.js?",
+        "answer": "Express is a minimalist web framework on top of Node's HTTP, with routing, chained middleware, and direct access to req and res. It does not include validation, an ORM, authentication, or standardized errors, so the team picks and assembles those pieces. It is great for REST APIs and BFFs; for strong conventions and dependency injection, NestJS usually fits better."
+      },
+      "es": {
+        "question": "¿Qué es Express y qué añade sobre Node.js puro?",
+        "answer": "Express es un framework web minimalista sobre el HTTP de Node, con enrutamiento, middlewares encadenados y acceso directo a req y res. No trae validación, ORM, autenticación ni estandarización de errores, así que esas piezas las elige y monta el equipo. Es ideal para APIs REST y BFF; para convenciones fuertes e inyección de dependencias, NestJS suele encajar mejor."
+      }
+    },
+    {
+      "id": "express-02",
+      "level": "iniciante",
+      "pt": {
+        "question": "Qual é a diferença entre req.params, req.query e req.body?",
+        "answer": "req.params guarda parâmetros da rota, como o id em /users/:id, e req.query guarda a query string, como ?page=2, sempre como string. Já req.body é o corpo da requisição e só existe depois de um parser como express.json(). Todos vêm do cliente, então precisam ser convertidos e validados antes do uso."
+      },
+      "en": {
+        "question": "What is the difference between req.params, req.query, and req.body?",
+        "answer": "req.params holds route parameters, such as the id in /users/:id, and req.query holds the query string, such as ?page=2, always as strings. req.body is the request body and only exists after a parser such as express.json(). All of them come from the client, so they must be converted and validated before use."
+      },
+      "es": {
+        "question": "¿Cuál es la diferencia entre req.params, req.query y req.body?",
+        "answer": "req.params guarda los parámetros de la ruta, como el id en /users/:id, y req.query guarda la query string, como ?page=2, siempre como string. req.body es el cuerpo de la petición y solo existe después de un parser como express.json(). Todos vienen del cliente, así que hay que convertirlos y validarlos antes de usarlos."
+      }
+    },
+    {
+      "id": "express-03",
+      "level": "intermediário",
+      "pt": {
+        "question": "O que é um middleware no Express e por que a ordem de registro importa?",
+        "answer": "Middleware é uma função (req, res, next) executada na ordem em que foi registrada; quem não responde nem chama next() trava a requisição. Por isso express.json(), cors e autenticação vêm antes das rotas, e o error handler vai por último. Se a autenticação for registrada depois da rota, ela simplesmente nunca protege aquela rota."
+      },
+      "en": {
+        "question": "What is middleware in Express, and why does registration order matter?",
+        "answer": "Middleware is a (req, res, next) function that runs in the order it was registered; if it neither responds nor calls next(), the request hangs. That is why express.json(), cors, and authentication come before the routes, and the error handler goes last. If authentication is registered after a route, it simply never protects that route."
+      },
+      "es": {
+        "question": "¿Qué es un middleware en Express y por qué importa el orden de registro?",
+        "answer": "Un middleware es una función (req, res, next) que se ejecuta en el orden en que fue registrada; si no responde ni llama a next(), la petición se queda colgada. Por eso express.json(), cors y la autenticación van antes de las rutas, y el error handler va al final. Si la autenticación se registra después de una ruta, simplemente nunca protege esa ruta."
+      }
+    },
+    {
+      "id": "express-04",
+      "level": "intermediário",
+      "pt": {
+        "question": "Como você organiza as rotas de uma API Express grande?",
+        "answer": "Uso express.Router() para separar as rotas por recurso, como users e orders, e monto cada um com app.use('/users', router). Isso permite aplicar middlewares só naquele grupo, como exigir admin apenas nas rotas administrativas. Controllers, serviços e validação ficam em arquivos próprios, deixando o arquivo principal só com a montagem do app."
+      },
+      "en": {
+        "question": "How do you organize routes in a large Express API?",
+        "answer": "I use express.Router() to split routes by resource, such as users and orders, and mount each one with app.use('/users', router). That allows middleware scoped to a single group, such as requiring admin only on administrative routes. Controllers, services, and validation live in their own files, leaving the main file to just assemble the app."
+      },
+      "es": {
+        "question": "¿Cómo organizas las rutas de una API Express grande?",
+        "answer": "Uso express.Router() para separar las rutas por recurso, como users y orders, y monto cada uno con app.use('/users', router). Eso permite aplicar middlewares solo a ese grupo, como exigir admin únicamente en las rutas administrativas. Los controladores, servicios y la validación quedan en archivos propios, y el archivo principal solo monta la app."
+      }
+    },
+    {
+      "id": "express-05",
+      "level": "intermediário",
+      "pt": {
+        "question": "Como funciona o tratamento centralizado de erros no Express?",
+        "answer": "Um handler com quatro parâmetros, (err, req, res, next), é reconhecido como tratador de erros e recebe o que foi passado para next(err). Ele responde com status e corpo de erro consistentes, sem vazar stack trace em produção. No Express 4, uma Promise rejeitada precisa de try/catch ou wrapper; no Express 5, as rejeições são encaminhadas automaticamente a esse handler."
+      },
+      "en": {
+        "question": "How does centralized error handling work in Express?",
+        "answer": "A handler with four parameters, (err, req, res, next), is recognized as the error handler and receives whatever was passed to next(err). It responds with a consistent status and error body, without leaking stack traces in production. In Express 4, a rejected Promise needs try/catch or a wrapper; in Express 5, rejections are forwarded to that handler automatically."
+      },
+      "es": {
+        "question": "¿Cómo funciona el manejo centralizado de errores en Express?",
+        "answer": "Un handler con cuatro parámetros, (err, req, res, next), se reconoce como manejador de errores y recibe lo que se pasó a next(err). Responde con un status y un cuerpo de error consistentes, sin filtrar el stack trace en producción. En Express 4, una Promise rechazada necesita try/catch o un wrapper; en Express 5, los rechazos se reenvían automáticamente a ese handler."
+      }
+    },
+    {
+      "id": "express-06",
+      "level": "intermediário",
+      "pt": {
+        "question": "Onde você valida a entrada e quais status HTTP usa numa API REST?",
+        "answer": "Valido body, query e params na borda, com Zod ou Joi, antes do controller, retornando 400 com erro padronizado quando algo está inválido. Na criação respondo 201 com o recurso (e Location, se fizer sentido), 204 sem corpo em exclusões e 404, 409 ou 422 conforme o caso. Assim o controller só trabalha com dados já confiáveis."
+      },
+      "en": {
+        "question": "Where do you validate input, and which HTTP status codes do you use in a REST API?",
+        "answer": "I validate body, query, and params at the edge, with Zod or Joi, before the controller, returning 400 with a standardized error when something is invalid. On creation I respond 201 with the resource (and Location, if it makes sense), 204 with no body on deletions, and 404, 409, or 422 as appropriate. That way the controller only works with data that is already trustworthy."
+      },
+      "es": {
+        "question": "¿Dónde validas la entrada y qué códigos HTTP usas en una API REST?",
+        "answer": "Valido body, query y params en el borde, con Zod o Joi, antes del controlador, devolviendo 400 con un error estandarizado cuando algo es inválido. Al crear respondo 201 con el recurso (y Location, si tiene sentido), 204 sin cuerpo en eliminaciones y 404, 409 o 422 según el caso. Así el controlador solo trabaja con datos ya confiables."
+      }
+    },
+    {
+      "id": "express-07",
+      "level": "avançado",
+      "pt": {
+        "question": "Como você implementa autenticação e autorização com middleware?",
+        "answer": "Um middleware verifica o JWT ou a sessão, injeta o usuário em req.user e chama next(); sem credencial válida, responde 401. A autorização é outro middleware, aplicado por rota ou grupo, que checa o papel do usuário e responde 403 quando ele não tem permissão. As mensagens de erro não devem vazar se o recurso existe ou qual regra falhou."
+      },
+      "en": {
+        "question": "How do you implement authentication and authorization with middleware?",
+        "answer": "One middleware verifies the JWT or session, injects the user into req.user, and calls next(); without a valid credential, it responds 401. Authorization is a separate middleware, applied per route or group, that checks the user's role and responds 403 when permission is missing. Error messages should not leak whether the resource exists or which rule failed."
+      },
+      "es": {
+        "question": "¿Cómo implementas autenticación y autorización con middleware?",
+        "answer": "Un middleware verifica el JWT o la sesión, inyecta el usuario en req.user y llama a next(); sin una credencial válida, responde 401. La autorización es otro middleware, aplicado por ruta o grupo, que revisa el rol del usuario y responde 403 cuando no tiene permiso. Los mensajes de error no deben revelar si el recurso existe ni qué regla falló."
+      }
+    },
+    {
+      "id": "express-08",
+      "level": "avançado",
+      "pt": {
+        "question": "Quais cuidados de segurança e produção você aplica a um app Express?",
+        "answer": "Uso helmet, CORS restrito às origens reais, rate limit e limite de tamanho no express.json() para evitar payload abusivo. Atrás de um balanceador, configuro trust proxy corretamente, senão o rate limit e os logs enxergam o IP errado. Para testar, exporto o app sem app.listen() e uso supertest, subindo o servidor só no ponto de entrada."
+      },
+      "en": {
+        "question": "What security and production measures do you apply to an Express app?",
+        "answer": "I use helmet, CORS restricted to the real origins, rate limiting, and a size limit on express.json() to prevent abusive payloads. Behind a load balancer, I configure trust proxy correctly, otherwise rate limiting and logs see the wrong IP. For testing, I export the app without app.listen() and use supertest, starting the server only at the entry point."
+      },
+      "es": {
+        "question": "¿Qué medidas de seguridad y producción aplicas a una app Express?",
+        "answer": "Uso helmet, CORS restringido a los orígenes reales, rate limit y límite de tamaño en express.json() para evitar payloads abusivos. Detrás de un balanceador, configuro trust proxy correctamente, si no el rate limit y los logs ven la IP equivocada. Para probar, exporto la app sin app.listen() y uso supertest, levantando el servidor solo en el punto de entrada."
+      }
+    }
+  ]
+}

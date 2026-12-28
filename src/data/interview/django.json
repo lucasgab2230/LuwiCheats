@@ -1,0 +1,139 @@
+{
+  "slug": "django",
+  "title": "Django",
+  "category": {
+    "pt": "Backend Python",
+    "en": "Backend Python",
+    "es": "Backend Python"
+  },
+  "questions": [
+    {
+      "id": "django-01",
+      "level": "iniciante",
+      "pt": {
+        "question": "O que é o padrão MVT do Django e como ele se relaciona com o MVC?",
+        "answer": "No MVT, o Model define os dados e o ORM, a View recebe a requisição e aplica a lógica, e o Template renderiza o HTML. É o MVC com nomes trocados: a View do Django faz o papel do Controller, e o Template faz o do View. O projeto é dividido em apps por domínio, como accounts e billing, e não em camadas técnicas gigantes."
+      },
+      "en": {
+        "question": "What is Django's MVT pattern, and how does it relate to MVC?",
+        "answer": "In MVT, the Model defines the data and the ORM, the View receives the request and applies the logic, and the Template renders the HTML. It is MVC with renamed parts: Django's View plays the Controller role, and the Template plays the View role. The project is split into apps by domain, such as accounts and billing, not into giant technical layers."
+      },
+      "es": {
+        "question": "¿Qué es el patrón MVT de Django y cómo se relaciona con MVC?",
+        "answer": "En MVT, el Model define los datos y el ORM, la View recibe la petición y aplica la lógica, y el Template renderiza el HTML. Es MVC con los nombres cambiados: la View de Django hace el papel del Controller, y el Template el de la View. El proyecto se divide en apps por dominio, como accounts y billing, y no en capas técnicas gigantes."
+      }
+    },
+    {
+      "id": "django-02",
+      "level": "iniciante",
+      "pt": {
+        "question": "O que significa dizer que um QuerySet do Django é lazy?",
+        "answer": "Significa que encadear filter(), exclude() e annotate() só monta a consulta; o SQL só executa ao iterar, chamar len() ou list(), ou fatiar o QuerySet. Isso permite compor consultas em etapas e reutilizar a base sem ir ao banco várias vezes. O cuidado é não avaliar o mesmo QuerySet repetidamente achando que ele está em cache."
+      },
+      "en": {
+        "question": "What does it mean that a Django QuerySet is lazy?",
+        "answer": "It means chaining filter(), exclude(), and annotate() only builds the query; the SQL runs only when you iterate, call len() or list(), or slice the QuerySet. That lets you compose queries in steps and reuse the base without hitting the database several times. The catch is not evaluating the same QuerySet repeatedly assuming it is cached."
+      },
+      "es": {
+        "question": "¿Qué significa que un QuerySet de Django sea lazy?",
+        "answer": "Significa que encadenar filter(), exclude() y annotate() solo arma la consulta; el SQL se ejecuta recién al iterar, llamar len() o list(), o trocear el QuerySet. Eso permite componer consultas por etapas y reutilizar la base sin ir a la base de datos varias veces. El cuidado es no evaluar el mismo QuerySet repetidamente creyendo que está en caché."
+      }
+    },
+    {
+      "id": "django-03",
+      "level": "intermediário",
+      "pt": {
+        "question": "Qual é a diferença entre select_related e prefetch_related? Como eles evitam o N+1?",
+        "answer": "select_related faz um JOIN e serve para ForeignKey e OneToOne, trazendo o objeto relacionado na mesma consulta. prefetch_related faz consultas extras separadas e monta o cache em Python, servindo para ManyToMany e relações reversas. Sem um dos dois, acessar o relacionado dentro de um loop gera uma consulta por item: o problema N+1."
+      },
+      "en": {
+        "question": "What is the difference between select_related and prefetch_related? How do they avoid N+1?",
+        "answer": "select_related performs a JOIN and works for ForeignKey and OneToOne, fetching the related object in the same query. prefetch_related runs separate extra queries and builds the cache in Python, working for ManyToMany and reverse relations. Without either, accessing the related object inside a loop generates one query per item: the N+1 problem."
+      },
+      "es": {
+        "question": "¿Cuál es la diferencia entre select_related y prefetch_related? ¿Cómo evitan el N+1?",
+        "answer": "select_related hace un JOIN y sirve para ForeignKey y OneToOne, trayendo el objeto relacionado en la misma consulta. prefetch_related hace consultas extra separadas y arma la caché en Python, sirviendo para ManyToMany y relaciones inversas. Sin uno de los dos, acceder al relacionado dentro de un bucle genera una consulta por ítem: el problema N+1."
+      }
+    },
+    {
+      "id": "django-04",
+      "level": "intermediário",
+      "pt": {
+        "question": "Como funcionam as migrations do Django?",
+        "answer": "makemigrations gera arquivos de migration a partir das mudanças nos models, e migrate aplica essas migrations no banco, na ordem das dependências. Migrations de dados usam RunPython e devem ser reversíveis ou documentadas, porque afetam dados reais. Elas vão versionadas no Git junto com o código, para todos os ambientes evoluírem igual."
+      },
+      "en": {
+        "question": "How do Django migrations work?",
+        "answer": "makemigrations generates migration files from model changes, and migrate applies them to the database, in dependency order. Data migrations use RunPython and should be reversible or documented, because they affect real data. They are versioned in Git alongside the code, so every environment evolves the same way."
+      },
+      "es": {
+        "question": "¿Cómo funcionan las migraciones de Django?",
+        "answer": "makemigrations genera archivos de migración a partir de los cambios en los models, y migrate los aplica en la base de datos, en el orden de las dependencias. Las migraciones de datos usan RunPython y deben ser reversibles o estar documentadas, porque afectan datos reales. Van versionadas en Git junto con el código, para que todos los entornos evolucionen igual."
+      }
+    },
+    {
+      "id": "django-05",
+      "level": "intermediário",
+      "pt": {
+        "question": "Numa API com Django REST Framework, qual é o papel de Serializer, ViewSet e Router?",
+        "answer": "O Serializer valida a entrada e serializa a saída, convertendo entre JSON e objetos do Django. O ViewSet concentra as ações de um recurso, como list, create e retrieve, e o Router gera as rotas automaticamente a partir dele. O acesso é controlado com permission_classes, por exemplo IsAuthenticated, em cada view."
+      },
+      "en": {
+        "question": "In a Django REST Framework API, what are the roles of Serializer, ViewSet, and Router?",
+        "answer": "The Serializer validates input and serializes output, converting between JSON and Django objects. The ViewSet holds the actions for a resource, such as list, create, and retrieve, and the Router generates the routes automatically from it. Access is controlled with permission_classes, such as IsAuthenticated, on each view."
+      },
+      "es": {
+        "question": "En una API con Django REST Framework, ¿cuál es el papel de Serializer, ViewSet y Router?",
+        "answer": "El Serializer valida la entrada y serializa la salida, convirtiendo entre JSON y objetos de Django. El ViewSet concentra las acciones de un recurso, como list, create y retrieve, y el Router genera las rutas automáticamente a partir de él. El acceso se controla con permission_classes, por ejemplo IsAuthenticated, en cada view."
+      }
+    },
+    {
+      "id": "django-06",
+      "level": "intermediário",
+      "pt": {
+        "question": "Como você evita que um usuário acesse objetos de outro usuário (IDOR) no Django?",
+        "answer": "Nunca busco só pelo id vindo da URL; filtro também pelo dono, por exemplo get_object_or_404(Pedido, pk=pk, dono=request.user). Assim, um objeto alheio retorna 404, sem nem confirmar que ele existe. Além disso, uso autenticação, grupos e permissões para controlar quem pode executar cada ação."
+      },
+      "en": {
+        "question": "How do you prevent a user from accessing another user's objects (IDOR) in Django?",
+        "answer": "I never look up by the id from the URL alone; I also filter by the owner, for example get_object_or_404(Order, pk=pk, owner=request.user). That way, someone else's object returns 404, without even confirming it exists. On top of that, I use authentication, groups, and permissions to control who can perform each action."
+      },
+      "es": {
+        "question": "¿Cómo evitas que un usuario acceda a objetos de otro usuario (IDOR) en Django?",
+        "answer": "Nunca busco solo por el id que viene de la URL; filtro también por el dueño, por ejemplo get_object_or_404(Pedido, pk=pk, propietario=request.user). Así, un objeto ajeno devuelve 404, sin siquiera confirmar que existe. Además, uso autenticación, grupos y permisos para controlar quién puede ejecutar cada acción."
+      }
+    },
+    {
+      "id": "django-07",
+      "level": "avançado",
+      "pt": {
+        "question": "Quando usar transaction.atomic, select_for_update e F() no Django?",
+        "answer": "transaction.atomic garante que um bloco de escritas aconteça por inteiro ou seja desfeito, como debitar e creditar numa transferência. Dentro dela, select_for_update trava as linhas lidas para proteger saldo e estoque de acessos simultâneos. Já F() faz o incremento direto no banco, evitando a condição de corrida de ler, somar em Python e salvar."
+      },
+      "en": {
+        "question": "When do you use transaction.atomic, select_for_update, and F() in Django?",
+        "answer": "transaction.atomic ensures a block of writes happens entirely or is rolled back, such as debiting and crediting in a transfer. Inside it, select_for_update locks the rows being read to protect balances and stock from concurrent access. F() performs the increment directly in the database, avoiding the race condition of reading, adding in Python, and saving."
+      },
+      "es": {
+        "question": "¿Cuándo usar transaction.atomic, select_for_update y F() en Django?",
+        "answer": "transaction.atomic garantiza que un bloque de escrituras ocurra por completo o se revierta, como debitar y acreditar en una transferencia. Dentro de ella, select_for_update bloquea las filas leídas para proteger saldo y stock de accesos simultáneos. F() hace el incremento directo en la base de datos, evitando la condición de carrera de leer, sumar en Python y guardar."
+      }
+    },
+    {
+      "id": "django-08",
+      "level": "avançado",
+      "pt": {
+        "question": "Qual é a diferença entre middleware e signals no Django, e quando evitar signals?",
+        "answer": "Middleware intercepta toda requisição e resposta, servindo para preocupações transversais como autenticação, CORS e logging. Signals reagem a eventos, como post_save de um model, desacoplando quem emite de quem escuta. Evito signals quando uma chamada explícita resolve, porque o fluxo escondido dificulta depurar e testar."
+      },
+      "en": {
+        "question": "What is the difference between middleware and signals in Django, and when should you avoid signals?",
+        "answer": "Middleware intercepts every request and response, handling cross-cutting concerns such as authentication, CORS, and logging. Signals react to events, such as a model's post_save, decoupling the sender from the listener. I avoid signals when an explicit call does the job, because the hidden flow makes debugging and testing harder."
+      },
+      "es": {
+        "question": "¿Cuál es la diferencia entre middleware y signals en Django, y cuándo evitar signals?",
+        "answer": "El middleware intercepta cada petición y respuesta, sirviendo para temas transversales como autenticación, CORS y logging. Los signals reaccionan a eventos, como el post_save de un model, desacoplando a quien emite de quien escucha. Evito signals cuando una llamada explícita resuelve, porque el flujo escondido dificulta depurar y probar."
+      }
+    }
+  ]
+}

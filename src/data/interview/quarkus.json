@@ -1,0 +1,139 @@
+{
+  "slug": "quarkus",
+  "title": "Quarkus",
+  "category": {
+    "pt": "Backend Java",
+    "en": "Backend Java",
+    "es": "Backend Java"
+  },
+  "questions": [
+    {
+      "id": "quarkus-01",
+      "level": "iniciante",
+      "pt": {
+        "question": "O que é o Quarkus e como ele se compara ao Spring Boot?",
+        "answer": "Quarkus é um framework Java cloud-native, pensado para contêiner e Kubernetes, que move trabalho para o build e reduz startup e consumo de memória. O Spring Boot faz muito em runtime, com reflexão e proxies dinâmicos, enquanto o Quarkus gera metadados e proxies na compilação. Quarkus brilha em microsserviços e cold start; para monolitos legados, o ganho precisa ser medido."
+      },
+      "en": {
+        "question": "What is Quarkus, and how does it compare to Spring Boot?",
+        "answer": "Quarkus is a cloud-native Java framework, designed for containers and Kubernetes, that moves work to build time and reduces startup time and memory usage. Spring Boot does a lot at runtime, with reflection and dynamic proxies, while Quarkus generates metadata and proxies at compile time. Quarkus shines in microservices and cold starts; for legacy monoliths, the gain needs to be measured."
+      },
+      "es": {
+        "question": "¿Qué es Quarkus y cómo se compara con Spring Boot?",
+        "answer": "Quarkus es un framework Java cloud-native, pensado para contenedores y Kubernetes, que mueve trabajo al build y reduce el arranque y el consumo de memoria. Spring Boot hace mucho en runtime, con reflexión y proxies dinámicos, mientras Quarkus genera metadatos y proxies en la compilación. Quarkus brilla en microservicios y cold start; para monolitos legados, la ganancia hay que medirla."
+      }
+    },
+    {
+      "id": "quarkus-02",
+      "level": "iniciante",
+      "pt": {
+        "question": "O que o dev mode do Quarkus oferece no dia a dia?",
+        "answer": "Com ./mvnw quarkus:dev, o código recarrega ao salvar, sem reiniciar o processo manualmente, e a Dev UI expõe configurações e extensões no navegador. Os Dev Services sobem banco, Kafka e outros serviços via Testcontainers automaticamente em dev e teste. Isso elimina boa parte do setup manual de infraestrutura local."
+      },
+      "en": {
+        "question": "What does Quarkus dev mode offer day to day?",
+        "answer": "With ./mvnw quarkus:dev, code reloads on save, without manually restarting the process, and the Dev UI exposes configuration and extensions in the browser. Dev Services start databases, Kafka, and other services via Testcontainers automatically in dev and tests. That removes much of the manual local infrastructure setup."
+      },
+      "es": {
+        "question": "¿Qué ofrece el dev mode de Quarkus en el día a día?",
+        "answer": "Con ./mvnw quarkus:dev, el código se recarga al guardar, sin reiniciar el proceso manualmente, y la Dev UI expone configuraciones y extensiones en el navegador. Los Dev Services levantan base de datos, Kafka y otros servicios vía Testcontainers automáticamente en dev y pruebas. Eso elimina buena parte del setup manual de infraestructura local."
+      }
+    },
+    {
+      "id": "quarkus-03",
+      "level": "intermediário",
+      "pt": {
+        "question": "Como funciona a injeção de dependência no Quarkus?",
+        "answer": "Ela segue o CDI, implementado pelo ArC: anoto classes com escopos como @ApplicationScoped ou @RequestScoped e injeto com @Inject. @ApplicationScoped cria uma instância compartilhada, ideal para serviços sem estado, enquanto @RequestScoped vive só durante a requisição. Como o ArC resolve tudo no build, erros de injeção aparecem na compilação, não em produção."
+      },
+      "en": {
+        "question": "How does dependency injection work in Quarkus?",
+        "answer": "It follows CDI, implemented by ArC: I annotate classes with scopes such as @ApplicationScoped or @RequestScoped and inject them with @Inject. @ApplicationScoped creates one shared instance, ideal for stateless services, while @RequestScoped lives only for the request. Because ArC resolves everything at build time, injection errors show up at compile time, not in production."
+      },
+      "es": {
+        "question": "¿Cómo funciona la inyección de dependencias en Quarkus?",
+        "answer": "Sigue CDI, implementado por ArC: anoto clases con alcances como @ApplicationScoped o @RequestScoped y las inyecto con @Inject. @ApplicationScoped crea una instancia compartida, ideal para servicios sin estado, mientras @RequestScoped vive solo durante la petición. Como ArC resuelve todo en el build, los errores de inyección aparecen en la compilación, no en producción."
+      }
+    },
+    {
+      "id": "quarkus-04",
+      "level": "intermediário",
+      "pt": {
+        "question": "Como você cria um endpoint REST no Quarkus?",
+        "answer": "Uso Jakarta REST: uma classe com @Path('/produtos'), métodos com @GET ou @POST e @Produces(MediaType.APPLICATION_JSON) para serializar com Jackson. Parâmetros vêm com @PathParam e @QueryParam, e a validação com Bean Validation é integrada. Retornando Response, controlo status como 201 e 404 explicitamente."
+      },
+      "en": {
+        "question": "How do you create a REST endpoint in Quarkus?",
+        "answer": "I use Jakarta REST: a class with @Path('/products'), methods with @GET or @POST, and @Produces(MediaType.APPLICATION_JSON) to serialize with Jackson. Parameters come through @PathParam and @QueryParam, and Bean Validation is integrated. By returning Response, I control statuses such as 201 and 404 explicitly."
+      },
+      "es": {
+        "question": "¿Cómo creas un endpoint REST en Quarkus?",
+        "answer": "Uso Jakarta REST: una clase con @Path('/productos'), métodos con @GET o @POST y @Produces(MediaType.APPLICATION_JSON) para serializar con Jackson. Los parámetros vienen con @PathParam y @QueryParam, y la validación con Bean Validation está integrada. Devolviendo Response, controlo estados como 201 y 404 explícitamente."
+      }
+    },
+    {
+      "id": "quarkus-05",
+      "level": "intermediário",
+      "pt": {
+        "question": "O que é o Panache e quais são seus dois estilos de uso?",
+        "answer": "Panache é a camada que simplifica o Hibernate ORM no Quarkus, reduzindo o boilerplate de CRUD. No estilo Active Record, a entidade estende PanacheEntity e ganha métodos como Produto.findById(id) e list(). No estilo Repository, a lógica fica numa classe separada, o que alguns times preferem para separar domínio de persistência."
+      },
+      "en": {
+        "question": "What is Panache, and what are its two usage styles?",
+        "answer": "Panache is the layer that simplifies Hibernate ORM in Quarkus, reducing CRUD boilerplate. In the Active Record style, the entity extends PanacheEntity and gains methods such as Product.findById(id) and list(). In the Repository style, the logic lives in a separate class, which some teams prefer to separate domain from persistence."
+      },
+      "es": {
+        "question": "¿Qué es Panache y cuáles son sus dos estilos de uso?",
+        "answer": "Panache es la capa que simplifica Hibernate ORM en Quarkus, reduciendo el boilerplate de CRUD. En el estilo Active Record, la entidad extiende PanacheEntity y gana métodos como Producto.findById(id) y list(). En el estilo Repository, la lógica queda en una clase separada, lo que algunos equipos prefieren para separar dominio de persistencia."
+      }
+    },
+    {
+      "id": "quarkus-06",
+      "level": "intermediário",
+      "pt": {
+        "question": "Como funciona a configuração no Quarkus, incluindo perfis?",
+        "answer": "A configuração fica em application.properties e é lida de forma tipada com @ConfigProperty. Perfis prefixam propriedades, como %dev e %prod, então a mesma chave pode ter valores diferentes por ambiente. Segredos vêm de variáveis de ambiente, nunca commitados no arquivo de propriedades."
+      },
+      "en": {
+        "question": "How does configuration work in Quarkus, including profiles?",
+        "answer": "Configuration lives in application.properties and is read in a typed way with @ConfigProperty. Profiles prefix properties, such as %dev and %prod, so the same key can hold different values per environment. Secrets come from environment variables, never committed in the properties file."
+      },
+      "es": {
+        "question": "¿Cómo funciona la configuración en Quarkus, incluyendo perfiles?",
+        "answer": "La configuración vive en application.properties y se lee de forma tipada con @ConfigProperty. Los perfiles prefijan propiedades, como %dev y %prod, así la misma clave puede tener valores distintos por entorno. Los secretos vienen de variables de entorno, nunca commiteados en el archivo de propiedades."
+      }
+    },
+    {
+      "id": "quarkus-07",
+      "level": "avançado",
+      "pt": {
+        "question": "Quais são os ganhos e os custos do native image com GraalVM?",
+        "answer": "O binário nativo inicia em milissegundos e consome bem menos memória, o que ajuda em funções e autoscaling. Em troca, o build é lento e reflexão dinâmica, proxies e recursos carregados em runtime precisam ser declarados ou evitados. Por isso vale testar o native image cedo, e não descobrir as restrições só na véspera do deploy."
+      },
+      "en": {
+        "question": "What are the benefits and costs of GraalVM native image?",
+        "answer": "The native binary starts in milliseconds and uses far less memory, which helps with functions and autoscaling. In return, the build is slow, and dynamic reflection, proxies, and resources loaded at runtime must be declared or avoided. That is why it pays to test the native image early, not discover the restrictions right before deployment."
+      },
+      "es": {
+        "question": "¿Cuáles son las ganancias y los costos del native image con GraalVM?",
+        "answer": "El binario nativo arranca en milisegundos y consume mucha menos memoria, lo que ayuda en funciones y autoscaling. A cambio, el build es lento y la reflexión dinámica, los proxies y los recursos cargados en runtime deben declararse o evitarse. Por eso conviene probar el native image temprano, y no descubrir las restricciones justo antes del deploy."
+      }
+    },
+    {
+      "id": "quarkus-08",
+      "level": "avançado",
+      "pt": {
+        "question": "Quando usar o modelo reativo com Mutiny no Quarkus?",
+        "answer": "Uso quando o gargalo é espera de I/O, como muitas chamadas concorrentes a APIs e banco, e bloquear threads sairia caro. No Mutiny, Uni representa um único item assíncrono e Multi representa um fluxo de itens. O cuidado é nunca bloquear o event loop com código síncrono pesado, senão o ganho do modelo reativo some."
+      },
+      "en": {
+        "question": "When should you use the reactive model with Mutiny in Quarkus?",
+        "answer": "I use it when the bottleneck is waiting on I/O, such as many concurrent calls to APIs and databases, and blocking threads would be expensive. In Mutiny, Uni represents a single asynchronous item and Multi represents a stream of items. The key care is never blocking the event loop with heavy synchronous code, otherwise the reactive model's gain disappears."
+      },
+      "es": {
+        "question": "¿Cuándo usar el modelo reactivo con Mutiny en Quarkus?",
+        "answer": "Lo uso cuando el cuello de botella es la espera de I/O, como muchas llamadas concurrentes a APIs y base de datos, y bloquear hilos saldría caro. En Mutiny, Uni representa un único ítem asíncrono y Multi representa un flujo de ítems. El cuidado es nunca bloquear el event loop con código síncrono pesado, si no la ganancia del modelo reactivo desaparece."
+      }
+    }
+  ]
+}
