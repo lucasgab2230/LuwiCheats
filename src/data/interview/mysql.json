@@ -1,0 +1,139 @@
+{
+  "slug": "mysql",
+  "title": "MySQL",
+  "category": {
+    "pt": "Banco de dados",
+    "en": "Databases",
+    "es": "Bases de datos"
+  },
+  "questions": [
+    {
+      "id": "mysql-01",
+      "level": "iniciante",
+      "pt": {
+        "question": "Qual é a diferença entre InnoDB e MyISAM no MySQL?",
+        "answer": "InnoDB é a engine padrão e transacional: suporta transações, chaves estrangeiras, lock por linha e MVCC. MyISAM é legado, sem transações nem FK, e trava a tabela inteira na escrita. Para qualquer aplicação atual, a escolha é InnoDB; MyISAM só aparece em sistemas antigos."
+      },
+      "en": {
+        "question": "What is the difference between InnoDB and MyISAM in MySQL?",
+        "answer": "InnoDB is the default, transactional engine: it supports transactions, foreign keys, row-level locking, and MVCC. MyISAM is legacy, with no transactions or foreign keys, and it locks the whole table on writes. For any current application, the choice is InnoDB; MyISAM only shows up in old systems."
+      },
+      "es": {
+        "question": "¿Cuál es la diferencia entre InnoDB y MyISAM en MySQL?",
+        "answer": "InnoDB es el motor predeterminado y transaccional: soporta transacciones, claves foráneas, bloqueo por fila y MVCC. MyISAM es legado, sin transacciones ni FK, y bloquea la tabla entera al escribir. Para cualquier aplicación actual, la elección es InnoDB; MyISAM solo aparece en sistemas antiguos."
+      }
+    },
+    {
+      "id": "mysql-02",
+      "level": "iniciante",
+      "pt": {
+        "question": "Por que usar utf8mb4 em vez de utf8 no MySQL?",
+        "answer": "O utf8 antigo do MySQL guarda no máximo 3 bytes por caractere, então emojis e alguns caracteres raros são cortados ou geram erro. O utf8mb4 é o UTF-8 completo, com até 4 bytes, e deve ser o charset de tabelas, colunas e conexão. Também vale conferir a collation, que define como comparações e ordenações tratam acentos e maiúsculas."
+      },
+      "en": {
+        "question": "Why use utf8mb4 instead of utf8 in MySQL?",
+        "answer": "MySQL's old utf8 stores at most 3 bytes per character, so emojis and some rare characters get cut off or raise errors. utf8mb4 is full UTF-8, up to 4 bytes, and should be the charset for tables, columns, and the connection. It is also worth checking the collation, which defines how comparisons and sorting handle accents and case."
+      },
+      "es": {
+        "question": "¿Por qué usar utf8mb4 en vez de utf8 en MySQL?",
+        "answer": "El utf8 antiguo de MySQL guarda como máximo 3 bytes por carácter, así que los emojis y algunos caracteres raros se cortan o generan error. utf8mb4 es el UTF-8 completo, con hasta 4 bytes, y debe ser el charset de tablas, columnas y conexión. También conviene revisar la collation, que define cómo las comparaciones y ordenamientos tratan acentos y mayúsculas."
+      }
+    },
+    {
+      "id": "mysql-03",
+      "level": "intermediário",
+      "pt": {
+        "question": "Como funciona um índice composto e a regra do prefixo à esquerda?",
+        "answer": "Um índice em (cliente_id, status, criado_em) é ordenado primeiro por cliente_id, depois por status e depois pela data. Ele ajuda consultas que filtram por cliente_id, ou por cliente_id e status, mas não uma que filtre só por status. Por isso a ordem das colunas do índice deve seguir o padrão real das consultas, incluindo a ordenação."
+      },
+      "en": {
+        "question": "How does a composite index work, and what is the leftmost-prefix rule?",
+        "answer": "An index on (customer_id, status, created_at) is ordered first by customer_id, then by status, then by date. It helps queries filtering by customer_id, or by customer_id and status, but not one filtering only by status. That is why the column order in the index should follow the real query patterns, including sorting."
+      },
+      "es": {
+        "question": "¿Cómo funciona un índice compuesto y la regla del prefijo a la izquierda?",
+        "answer": "Un índice en (cliente_id, status, creado_en) se ordena primero por cliente_id, después por status y después por la fecha. Ayuda a consultas que filtran por cliente_id, o por cliente_id y status, pero no a una que filtre solo por status. Por eso el orden de las columnas del índice debe seguir el patrón real de las consultas, incluyendo el ordenamiento."
+      }
+    },
+    {
+      "id": "mysql-04",
+      "level": "intermediário",
+      "pt": {
+        "question": "Como você usa o EXPLAIN para diagnosticar uma consulta lenta?",
+        "answer": "Rodo EXPLAIN na consulta e olho o type: ALL significa varredura completa da tabela, enquanto ref, range e index indicam uso de índice. Também confiro as linhas estimadas e o Extra, onde Using filesort e Using temporary sinalizam ordenação ou agrupamento caros. Com isso, decido se falta índice, se o índice está na ordem errada ou se a consulta precisa ser reescrita."
+      },
+      "en": {
+        "question": "How do you use EXPLAIN to diagnose a slow query?",
+        "answer": "I run EXPLAIN on the query and check the type: ALL means a full table scan, while ref, range, and index indicate index usage. I also check the estimated rows and the Extra column, where Using filesort and Using temporary signal expensive sorting or grouping. From that, I decide whether an index is missing, in the wrong order, or the query needs rewriting."
+      },
+      "es": {
+        "question": "¿Cómo usas EXPLAIN para diagnosticar una consulta lenta?",
+        "answer": "Ejecuto EXPLAIN en la consulta y miro el type: ALL significa barrido completo de la tabla, mientras ref, range e index indican uso de índice. También reviso las filas estimadas y el Extra, donde Using filesort y Using temporary señalan ordenamientos o agrupaciones caros. Con eso decido si falta un índice, si está en el orden equivocado o si la consulta hay que reescribirla."
+      }
+    },
+    {
+      "id": "mysql-05",
+      "level": "intermediário",
+      "pt": {
+        "question": "Como você protege o estoque numa compra simultânea no MySQL?",
+        "answer": "Abro uma transação, leio o produto com SELECT ... FOR UPDATE para travar a linha, confiro o estoque e só então desconto e confirmo com COMMIT. Quem chegar depois espera o lock, enxergando o estoque já atualizado. Transações curtas e sempre travando as linhas na mesma ordem reduzem o risco de deadlock."
+      },
+      "en": {
+        "question": "How do you protect stock during simultaneous purchases in MySQL?",
+        "answer": "I open a transaction, read the product with SELECT ... FOR UPDATE to lock the row, check the stock, and only then decrement and COMMIT. Whoever arrives later waits for the lock, seeing the already updated stock. Short transactions that always lock rows in the same order reduce the risk of deadlocks."
+      },
+      "es": {
+        "question": "¿Cómo proteges el stock en una compra simultánea en MySQL?",
+        "answer": "Abro una transacción, leo el producto con SELECT ... FOR UPDATE para bloquear la fila, reviso el stock y recién entonces descuento y confirmo con COMMIT. Quien llegue después espera el bloqueo, viendo el stock ya actualizado. Transacciones cortas y bloqueando siempre las filas en el mismo orden reducen el riesgo de deadlock."
+      }
+    },
+    {
+      "id": "mysql-06",
+      "level": "intermediário",
+      "pt": {
+        "question": "O que é um upsert no MySQL e como ele é feito?",
+        "answer": "Upsert é inserir ou atualizar se já existir, numa operação só e sem condição de corrida entre um SELECT e um INSERT separados. No MySQL, uso INSERT ... ON DUPLICATE KEY UPDATE, que dispara quando a inserção viola uma PK ou UNIQUE, como o e-mail do usuário. Assim, cadastrar o mesmo e-mail duas vezes atualiza o registro em vez de duplicá-lo."
+      },
+      "en": {
+        "question": "What is an upsert in MySQL, and how is it done?",
+        "answer": "An upsert inserts or updates if the row already exists, in a single operation and without the race condition between a separate SELECT and INSERT. In MySQL, I use INSERT ... ON DUPLICATE KEY UPDATE, which triggers when the insert violates a PK or UNIQUE key, such as the user's email. That way, registering the same email twice updates the record instead of duplicating it."
+      },
+      "es": {
+        "question": "¿Qué es un upsert en MySQL y cómo se hace?",
+        "answer": "Un upsert es insertar o actualizar si ya existe, en una sola operación y sin la condición de carrera entre un SELECT y un INSERT separados. En MySQL uso INSERT ... ON DUPLICATE KEY UPDATE, que se dispara cuando la inserción viola una PK o UNIQUE, como el email del usuario. Así, registrar el mismo email dos veces actualiza el registro en vez de duplicarlo."
+      }
+    },
+    {
+      "id": "mysql-07",
+      "level": "avançado",
+      "pt": {
+        "question": "Qual é o nível de isolamento padrão do InnoDB e o que são gap locks?",
+        "answer": "O padrão é Repeatable Read: dentro da transação, leituras repetidas enxergam o mesmo retrato dos dados. Para evitar linhas fantasma em faixas indexadas, o InnoDB usa gap locks e next-key locks, que travam também os intervalos entre registros. Isso protege a consistência, mas aumenta a chance de deadlock quando transações travam faixas em ordens diferentes."
+      },
+      "en": {
+        "question": "What is InnoDB's default isolation level, and what are gap locks?",
+        "answer": "The default is Repeatable Read: within a transaction, repeated reads see the same snapshot of the data. To prevent phantom rows in indexed ranges, InnoDB uses gap locks and next-key locks, which also lock the intervals between records. That protects consistency, but raises the chance of deadlocks when transactions lock ranges in different orders."
+      },
+      "es": {
+        "question": "¿Cuál es el nivel de aislamiento predeterminado de InnoDB y qué son los gap locks?",
+        "answer": "El predeterminado es Repeatable Read: dentro de la transacción, las lecturas repetidas ven la misma foto de los datos. Para evitar filas fantasma en rangos indexados, InnoDB usa gap locks y next-key locks, que bloquean también los intervalos entre registros. Eso protege la consistencia, pero aumenta la probabilidad de deadlock cuando las transacciones bloquean rangos en órdenes distintos."
+      }
+    },
+    {
+      "id": "mysql-08",
+      "level": "avançado",
+      "pt": {
+        "question": "Por que uma chave primária UUID aleatória pode prejudicar o InnoDB?",
+        "answer": "No InnoDB, os dados ficam ordenados pela PK no índice clusterizado, e cada índice secundário guarda a PK junto. UUIDs aleatórios inserem no meio da árvore, fragmentando páginas e inchando todos os índices secundários. Por isso, IDs crescentes, como AUTO_INCREMENT ou UUID ordenável, costumam performar melhor em tabelas grandes."
+      },
+      "en": {
+        "question": "Why can a random UUID primary key hurt InnoDB?",
+        "answer": "In InnoDB, data is ordered by the PK in the clustered index, and every secondary index stores the PK alongside. Random UUIDs insert into the middle of the tree, fragmenting pages and bloating every secondary index. That is why increasing ids, such as AUTO_INCREMENT or a sortable UUID, usually perform better on large tables."
+      },
+      "es": {
+        "question": "¿Por qué una clave primaria UUID aleatoria puede perjudicar a InnoDB?",
+        "answer": "En InnoDB, los datos quedan ordenados por la PK en el índice clusterizado, y cada índice secundario guarda la PK junto. Los UUID aleatorios insertan en el medio del árbol, fragmentando páginas e hinchando todos los índices secundarios. Por eso, ids crecientes, como AUTO_INCREMENT o un UUID ordenable, suelen rendir mejor en tablas grandes."
+      }
+    }
+  ]
+}

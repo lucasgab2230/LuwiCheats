@@ -1,0 +1,139 @@
+{
+  "slug": "flask",
+  "title": "Flask",
+  "category": {
+    "pt": "Backend Python",
+    "en": "Backend Python",
+    "es": "Backend Python"
+  },
+  "questions": [
+    {
+      "id": "flask-01",
+      "level": "iniciante",
+      "pt": {
+        "question": "O que é o Flask e quando você o escolheria em vez do Django?",
+        "answer": "Flask é um microframework WSGI: ele entrega roteamento, request/response e templates Jinja, e o resto é escolhido via extensions. Escolho Flask para APIs pequenas, serviços internos e MVPs em que quero controle total da stack. Se o projeto precisa de ORM, admin, autenticação e migrations prontos, o Django entrega mais de fábrica."
+      },
+      "en": {
+        "question": "What is Flask, and when would you choose it over Django?",
+        "answer": "Flask is a WSGI microframework: it provides routing, request/response, and Jinja templates, and everything else is chosen through extensions. I pick Flask for small APIs, internal services, and MVPs where I want full control of the stack. If the project needs an ORM, admin, authentication, and migrations out of the box, Django delivers more by default."
+      },
+      "es": {
+        "question": "¿Qué es Flask y cuándo lo elegirías en vez de Django?",
+        "answer": "Flask es un microframework WSGI: entrega enrutamiento, request/response y plantillas Jinja, y el resto se elige vía extensions. Elijo Flask para APIs pequeñas, servicios internos y MVP en los que quiero control total del stack. Si el proyecto necesita ORM, admin, autenticación y migraciones listos, Django entrega más de fábrica."
+      }
+    },
+    {
+      "id": "flask-02",
+      "level": "iniciante",
+      "pt": {
+        "question": "Como você cria uma rota que recebe JSON e responde com status 201 no Flask?",
+        "answer": "Registro a rota com @bp.post('/itens') e leio o corpo com request.get_json(silent=True), que retorna None em vez de levantar exceção se o JSON for inválido. Depois de validar os campos, retorno jsonify(item), 201. Conversores tipados na rota, como <int:id>, já rejeitam valores fora do formato esperado."
+      },
+      "en": {
+        "question": "How do you create a route that receives JSON and responds with status 201 in Flask?",
+        "answer": "I register the route with @bp.post('/items') and read the body with request.get_json(silent=True), which returns None instead of raising if the JSON is invalid. After validating the fields, I return jsonify(item), 201. Typed converters in the route, such as <int:id>, already reject values that do not match the expected format."
+      },
+      "es": {
+        "question": "¿Cómo creas una ruta que recibe JSON y responde con status 201 en Flask?",
+        "answer": "Registro la ruta con @bp.post('/items') y leo el cuerpo con request.get_json(silent=True), que devuelve None en vez de lanzar una excepción si el JSON es inválido. Después de validar los campos, devuelvo jsonify(item), 201. Los conversores tipados en la ruta, como <int:id>, ya rechazan valores fuera del formato esperado."
+      }
+    },
+    {
+      "id": "flask-03",
+      "level": "intermediário",
+      "pt": {
+        "question": "O que é o padrão application factory no Flask e por que usá-lo?",
+        "answer": "É uma função create_app(config) que cria e configura o app, registra blueprints e extensions, e retorna a instância pronta. Isso permite testar com uma configuração diferente, como banco de teste isolado, sem tocar no app de produção. Também evita import circular, porque nada depende de um app global criado na importação."
+      },
+      "en": {
+        "question": "What is the application factory pattern in Flask, and why use it?",
+        "answer": "It is a create_app(config) function that creates and configures the app, registers blueprints and extensions, and returns the ready instance. That lets you test with a different configuration, such as an isolated test database, without touching the production app. It also avoids circular imports, because nothing depends on a global app created at import time."
+      },
+      "es": {
+        "question": "¿Qué es el patrón application factory en Flask y por qué usarlo?",
+        "answer": "Es una función create_app(config) que crea y configura la app, registra blueprints y extensions, y devuelve la instancia lista. Eso permite probar con una configuración distinta, como una base de datos de prueba aislada, sin tocar la app de producción. También evita imports circulares, porque nada depende de una app global creada al importar."
+      }
+    },
+    {
+      "id": "flask-04",
+      "level": "intermediário",
+      "pt": {
+        "question": "Para que servem os Blueprints no Flask?",
+        "answer": "Blueprints agrupam rotas por domínio, como auth e api, cada um com seu url_prefix, e são registrados no app dentro da factory. Isso mantém o projeto organizado conforme cresce, em vez de todas as rotas num arquivo só. Com url_for('auth.login'), gero URLs pelo nome do endpoint, sem espalhar caminhos fixos pelo código."
+      },
+      "en": {
+        "question": "What are Blueprints for in Flask?",
+        "answer": "Blueprints group routes by domain, such as auth and api, each with its own url_prefix, and are registered on the app inside the factory. That keeps the project organized as it grows, instead of putting every route in a single file. With url_for('auth.login'), I generate URLs by endpoint name, without scattering hard-coded paths through the code."
+      },
+      "es": {
+        "question": "¿Para qué sirven los Blueprints en Flask?",
+        "answer": "Los Blueprints agrupan rutas por dominio, como auth y api, cada uno con su url_prefix, y se registran en la app dentro de la factory. Eso mantiene el proyecto organizado a medida que crece, en vez de todas las rutas en un solo archivo. Con url_for('auth.login'), genero URLs por el nombre del endpoint, sin esparcir rutas fijas por el código."
+      }
+    },
+    {
+      "id": "flask-05",
+      "level": "intermediário",
+      "pt": {
+        "question": "O que são application context e request context no Flask?",
+        "answer": "São contextos que o Flask empilha durante o processamento: o de aplicação expõe current_app e g, e o de requisição expõe request e session. Esses objetos são proxies locais ao contexto, não variáveis globais comuns, por isso cada requisição enxerga os seus próprios valores. Fora de um contexto ativo, acessá-los levanta erro, o que aparece muito em scripts e tarefas em background."
+      },
+      "en": {
+        "question": "What are the application context and request context in Flask?",
+        "answer": "They are contexts Flask pushes during processing: the application context exposes current_app and g, and the request context exposes request and session. These objects are context-local proxies, not regular global variables, so each request sees its own values. Outside an active context, accessing them raises an error, which shows up often in scripts and background tasks."
+      },
+      "es": {
+        "question": "¿Qué son el application context y el request context en Flask?",
+        "answer": "Son contextos que Flask apila durante el procesamiento: el de aplicación expone current_app y g, y el de petición expone request y session. Esos objetos son proxies locales al contexto, no variables globales comunes, por eso cada petición ve sus propios valores. Fuera de un contexto activo, acceder a ellos lanza un error, algo frecuente en scripts y tareas en segundo plano."
+      }
+    },
+    {
+      "id": "flask-06",
+      "level": "intermediário",
+      "pt": {
+        "question": "Como você valida payloads e trata erros numa API Flask?",
+        "answer": "O Flask não valida payload sozinho, então uso Marshmallow ou Pydantic e retorno 422 com os campos inválidos quando a validação falha. Para erros HTTP, uso abort(403) e handlers com @app.errorhandler(404) que respondem JSON de erro consistente. Assim o cliente sempre recebe o mesmo formato, seja erro de validação, de rota ou do servidor."
+      },
+      "en": {
+        "question": "How do you validate payloads and handle errors in a Flask API?",
+        "answer": "Flask does not validate payloads by itself, so I use Marshmallow or Pydantic and return 422 with the invalid fields when validation fails. For HTTP errors, I use abort(403) and handlers with @app.errorhandler(404) that respond with consistent error JSON. That way the client always receives the same format, whether the error is validation, routing, or server-side."
+      },
+      "es": {
+        "question": "¿Cómo validas payloads y manejas errores en una API Flask?",
+        "answer": "Flask no valida el payload por sí solo, así que uso Marshmallow o Pydantic y devuelvo 422 con los campos inválidos cuando la validación falla. Para errores HTTP, uso abort(403) y handlers con @app.errorhandler(404) que responden un JSON de error consistente. Así el cliente siempre recibe el mismo formato, sea error de validación, de ruta o del servidor."
+      }
+    },
+    {
+      "id": "flask-07",
+      "level": "avançado",
+      "pt": {
+        "question": "Como funciona a sessão do Flask e o que não deve ir nela?",
+        "answer": "Por padrão, a sessão é um cookie assinado com a SECRET_KEY: o cliente guarda os dados e o servidor só verifica que não foram adulterados. Assinatura não é criptografia, então o conteúdo é legível e dado sensível nunca vai na sessão do cliente. A SECRET_KEY precisa ser forte e vir de variável de ambiente, senão qualquer um forja sessões."
+      },
+      "en": {
+        "question": "How does Flask's session work, and what should never go in it?",
+        "answer": "By default, the session is a cookie signed with the SECRET_KEY: the client stores the data and the server only verifies it was not tampered with. Signing is not encryption, so the content is readable and sensitive data never belongs in a client-side session. The SECRET_KEY must be strong and come from an environment variable, otherwise anyone can forge sessions."
+      },
+      "es": {
+        "question": "¿Cómo funciona la sesión de Flask y qué no debe ir en ella?",
+        "answer": "Por defecto, la sesión es una cookie firmada con la SECRET_KEY: el cliente guarda los datos y el servidor solo verifica que no fueron alterados. Firmar no es cifrar, así que el contenido es legible y ningún dato sensible va en la sesión del cliente. La SECRET_KEY debe ser fuerte y venir de una variable de entorno, si no cualquiera puede falsificar sesiones."
+      }
+    },
+    {
+      "id": "flask-08",
+      "level": "avançado",
+      "pt": {
+        "question": "Como você coloca um app Flask em produção?",
+        "answer": "Nunca uso o servidor de desenvolvimento; rodo o app atrás do Gunicorn, um servidor WSGI, por exemplo gunicorn -w 4 -b 0.0.0.0:8000 'app:create_app()'. O número de workers e o timeout precisam combinar com o perfil da aplicação, porque cada worker síncrono atende uma requisição por vez. Normalmente há ainda um proxy reverso na frente, cuidando de TLS e arquivos estáticos."
+      },
+      "en": {
+        "question": "How do you put a Flask app into production?",
+        "answer": "I never use the development server; I run the app behind Gunicorn, a WSGI server, for example gunicorn -w 4 -b 0.0.0.0:8000 'app:create_app()'. The worker count and timeout must match the application's profile, because each synchronous worker handles one request at a time. There is usually also a reverse proxy in front, handling TLS and static files."
+      },
+      "es": {
+        "question": "¿Cómo pones una app Flask en producción?",
+        "answer": "Nunca uso el servidor de desarrollo; ejecuto la app detrás de Gunicorn, un servidor WSGI, por ejemplo gunicorn -w 4 -b 0.0.0.0:8000 'app:create_app()'. El número de workers y el timeout deben combinar con el perfil de la aplicación, porque cada worker síncrono atiende una petición por vez. Normalmente hay además un proxy inverso delante, encargándose de TLS y archivos estáticos."
+      }
+    }
+  ]
+}
