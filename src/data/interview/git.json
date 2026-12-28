@@ -1,0 +1,139 @@
+{
+  "slug": "git",
+  "title": "Git",
+  "category": {
+    "pt": "DevOps e cloud",
+    "en": "DevOps & Cloud",
+    "es": "DevOps y cloud"
+  },
+  "questions": [
+    {
+      "id": "git-01",
+      "level": "iniciante",
+      "pt": {
+        "question": "Qual é a diferença entre working tree, staging area e commit?",
+        "answer": "A working tree é onde você edita os arquivos; a staging area (index) guarda o que foi selecionado com git add para o próximo commit; o commit é o snapshot gravado no histórico. O git add -p permite selecionar só parte de um arquivo, e git diff --staged mostra exatamente o que vai ser commitado."
+      },
+      "en": {
+        "question": "What is the difference between the working tree, the staging area, and a commit?",
+        "answer": "The working tree is where you edit files; the staging area (index) holds what was selected with git add for the next commit; the commit is the snapshot recorded in history. git add -p lets you stage only part of a file, and git diff --staged shows exactly what will be committed."
+      },
+      "es": {
+        "question": "¿Cuál es la diferencia entre working tree, staging area y commit?",
+        "answer": "El working tree es donde editas los archivos; la staging area (index) guarda lo seleccionado con git add para el próximo commit; el commit es el snapshot grabado en el historial. git add -p permite seleccionar solo parte de un archivo, y git diff --staged muestra exactamente lo que se va a commitear."
+      }
+    },
+    {
+      "id": "git-02",
+      "level": "iniciante",
+      "pt": {
+        "question": "O que é uma branch e o que significa estar em detached HEAD?",
+        "answer": "Branch é só um ponteiro móvel para um commit, não uma cópia da pasta, por isso criar branch é quase instantâneo; o HEAD aponta para a branch atual. Detached HEAD é estar direto num commit sem branch: commits feitos ali podem sumir se você trocar de lugar sem criar uma branch para guardá-los."
+      },
+      "en": {
+        "question": "What is a branch and what does being in detached HEAD mean?",
+        "answer": "A branch is just a movable pointer to a commit, not a copy of the folder, which is why creating one is nearly instant; HEAD points to the current branch. Detached HEAD means being directly on a commit with no branch: commits made there can disappear if you switch away without creating a branch to keep them."
+      },
+      "es": {
+        "question": "¿Qué es una branch y qué significa estar en detached HEAD?",
+        "answer": "Una branch es solo un puntero móvil a un commit, no una copia de la carpeta, por eso crearla es casi instantáneo; HEAD apunta a la branch actual. Detached HEAD es estar directamente en un commit sin branch: los commits hechos ahí pueden desaparecer si cambias de lugar sin crear una branch para guardarlos."
+      }
+    },
+    {
+      "id": "git-03",
+      "level": "iniciante",
+      "pt": {
+        "question": "Adicionei um arquivo ao .gitignore, mas ele continua sendo versionado. Por quê? E se eu commitar um segredo?",
+        "answer": "O .gitignore só afeta arquivos ainda não rastreados; se o arquivo já foi commitado, ele continua versionado até você rodar git rm --cached arquivo. Se um segredo como o .env foi commitado, apagar depois não basta, pois ele segue no histórico: rotacione a credencial e, se necessário, limpe o histórico com filter-repo."
+      },
+      "en": {
+        "question": "I added a file to .gitignore but it is still being tracked. Why? And what if I commit a secret?",
+        "answer": ".gitignore only affects files that are not tracked yet; if the file was already committed, it stays tracked until you run git rm --cached file. If a secret such as .env was committed, deleting it later is not enough because it remains in history: rotate the credential and, if needed, clean the history with filter-repo."
+      },
+      "es": {
+        "question": "Agregué un archivo al .gitignore, pero sigue versionado. ¿Por qué? ¿Y si commiteo un secreto?",
+        "answer": "El .gitignore solo afecta archivos aún no rastreados; si el archivo ya fue commiteado, sigue versionado hasta que ejecutes git rm --cached archivo. Si un secreto como el .env fue commiteado, borrarlo después no basta, porque sigue en el historial: rota la credencial y, si hace falta, limpia el historial con filter-repo."
+      }
+    },
+    {
+      "id": "git-04",
+      "level": "intermediário",
+      "pt": {
+        "question": "Qual é a diferença entre merge e rebase e quando o rebase é proibido?",
+        "answer": "O merge integra as branches preservando o histórico e criando um merge commit quando há divergência. O rebase reaplica seus commits sobre outra base, gerando histórico linear, mas reescreve os hashes. Por isso, nunca faça rebase numa branch pública ou compartilhada: isso quebra o clone de todo mundo; rebase é só para o seu histórico local."
+      },
+      "en": {
+        "question": "What is the difference between merge and rebase, and when is rebase forbidden?",
+        "answer": "Merge integrates branches while preserving history, creating a merge commit when they have diverged. Rebase replays your commits onto another base, producing a linear history, but it rewrites the hashes. That is why you should never rebase a public or shared branch: it breaks everyone else's clone; rebase is only for your local history."
+      },
+      "es": {
+        "question": "¿Cuál es la diferencia entre merge y rebase y cuándo está prohibido el rebase?",
+        "answer": "El merge integra las branches preservando el historial y creando un merge commit cuando hay divergencia. El rebase reaplica tus commits sobre otra base, generando un historial lineal, pero reescribe los hashes. Por eso nunca hagas rebase en una branch pública o compartida: rompe el clon de todos; el rebase es solo para tu historial local."
+      }
+    },
+    {
+      "id": "git-05",
+      "level": "intermediário",
+      "pt": {
+        "question": "Qual é a diferença entre git reset --soft, --mixed e --hard?",
+        "answer": "Os três movem a branch para outro commit, mas tratam o resto de forma diferente: o --soft mantém staging e working tree, o --mixed (padrão) limpa a staging e mantém os arquivos, e o --hard descarta staging e working tree. Mudança não commitada apagada pelo --hard não vai para o reflog e se perde, então guarde com stash antes se tiver dúvida."
+      },
+      "en": {
+        "question": "What is the difference between git reset --soft, --mixed, and --hard?",
+        "answer": "All three move the branch to another commit but treat the rest differently: --soft keeps the staging area and working tree, --mixed (the default) clears staging and keeps the files, and --hard discards both staging and working tree. Uncommitted changes wiped by --hard do not go to the reflog and are lost, so stash first if in doubt."
+      },
+      "es": {
+        "question": "¿Cuál es la diferencia entre git reset --soft, --mixed y --hard?",
+        "answer": "Los tres mueven la branch a otro commit, pero tratan el resto de forma distinta: --soft mantiene staging y working tree, --mixed (el predeterminado) limpia la staging y mantiene los archivos, y --hard descarta staging y working tree. Un cambio no commiteado borrado por --hard no va al reflog y se pierde, así que guárdalo con stash antes si tienes dudas."
+      }
+    },
+    {
+      "id": "git-06",
+      "level": "intermediário",
+      "pt": {
+        "question": "Um merge ruim já foi enviado para o remoto. Você desfaz com reset ou com revert? Por quê?",
+        "answer": "Com git revert, que cria um novo commit que desfaz as mudanças sem reescrever o histórico já publicado. Reset em histórico compartilhado reescreve hashes e exige force push, quebrando o trabalho de quem já baixou aqueles commits. Regra prática: histórico local pode ser reescrito; histórico publicado se corrige com revert."
+      },
+      "en": {
+        "question": "A bad merge was already pushed to the remote. Do you undo it with reset or revert? Why?",
+        "answer": "With git revert, which creates a new commit that undoes the changes without rewriting already published history. Resetting shared history rewrites hashes and requires a force push, breaking the work of anyone who already pulled those commits. Rule of thumb: local history can be rewritten; published history is fixed with revert."
+      },
+      "es": {
+        "question": "Un merge malo ya fue enviado al remoto. ¿Lo deshaces con reset o con revert? ¿Por qué?",
+        "answer": "Con git revert, que crea un nuevo commit que deshace los cambios sin reescribir el historial ya publicado. Resetear un historial compartido reescribe hashes y exige force push, rompiendo el trabajo de quien ya descargó esos commits. Regla práctica: el historial local puede reescribirse; el publicado se corrige con revert."
+      }
+    },
+    {
+      "id": "git-07",
+      "level": "avançado",
+      "pt": {
+        "question": "Como recuperar um commit perdido depois de um reset ou rebase errado?",
+        "answer": "Use git reflog, o registro local de onde o HEAD e as branches já apontaram, para achar o hash do commit perdido. Depois crie uma branch a partir dele, por exemplo git switch -c recuperado HEAD@{2}, enquanto o objeto ainda existir no repositório. Isso só salva o que foi commitado: mudança nunca commitada não entra no reflog."
+      },
+      "en": {
+        "question": "How do you recover a lost commit after a wrong reset or rebase?",
+        "answer": "Use git reflog, the local record of where HEAD and branches have pointed, to find the lost commit's hash. Then create a branch from it, for example git switch -c recovered HEAD@{2}, while the object still exists in the repository. This only saves what was committed: never-committed changes do not enter the reflog."
+      },
+      "es": {
+        "question": "¿Cómo recuperar un commit perdido después de un reset o rebase equivocado?",
+        "answer": "Usa git reflog, el registro local de dónde han apuntado HEAD y las branches, para encontrar el hash del commit perdido. Después crea una branch desde él, por ejemplo git switch -c recuperado HEAD@{2}, mientras el objeto aún exista en el repositorio. Esto solo salva lo que fue commiteado: un cambio nunca commiteado no entra en el reflog."
+      }
+    },
+    {
+      "id": "git-08",
+      "level": "avançado",
+      "pt": {
+        "question": "Por que usar git push --force-with-lease em vez de --force puro?",
+        "answer": "O --force puro sobrescreve a branch remota sem olhar, podendo apagar commits que outra pessoa enviou e você não viu. O --force-with-lease só força se o remoto estiver exatamente onde você espera, e aborta se alguém pushou algo novo nesse meio-tempo. Ele é a forma segura de atualizar uma branch sua após um rebase local."
+      },
+      "en": {
+        "question": "Why use git push --force-with-lease instead of plain --force?",
+        "answer": "Plain --force overwrites the remote branch blindly and can erase commits someone else pushed that you have not seen. --force-with-lease only forces if the remote is exactly where you expect it, and aborts if someone pushed something new in the meantime. It is the safe way to update your own branch after a local rebase."
+      },
+      "es": {
+        "question": "¿Por qué usar git push --force-with-lease en vez de --force puro?",
+        "answer": "El --force puro sobrescribe la branch remota sin mirar y puede borrar commits que otra persona envió y tú no viste. --force-with-lease solo fuerza si el remoto está exactamente donde esperas, y aborta si alguien envió algo nuevo en el medio. Es la forma segura de actualizar una branch tuya después de un rebase local."
+      }
+    }
+  ]
+}

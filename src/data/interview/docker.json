@@ -1,0 +1,139 @@
+{
+  "slug": "docker",
+  "title": "Docker",
+  "category": {
+    "pt": "DevOps e cloud",
+    "en": "DevOps & Cloud",
+    "es": "DevOps y cloud"
+  },
+  "questions": [
+    {
+      "id": "docker-01",
+      "level": "iniciante",
+      "pt": {
+        "question": "Qual é a diferença entre imagem, contêiner e máquina virtual?",
+        "answer": "A imagem é o molde imutável em camadas com a aplicação e suas dependências; o contêiner é a instância rodando dela, com uma camada de escrita descartável. Diferente de uma máquina virtual, o contêiner compartilha o kernel do host, então é mais leve, mas não isola como uma VM nem roda outro sistema operacional."
+      },
+      "en": {
+        "question": "What is the difference between an image, a container, and a virtual machine?",
+        "answer": "An image is the immutable layered template with the application and its dependencies; a container is the running instance of it, with a disposable writable layer. Unlike a virtual machine, a container shares the host kernel, so it is lighter, but it does not isolate like a VM or run another operating system."
+      },
+      "es": {
+        "question": "¿Cuál es la diferencia entre imagen, contenedor y máquina virtual?",
+        "answer": "La imagen es el molde inmutable en capas con la aplicación y sus dependencias; el contenedor es la instancia en ejecución, con una capa de escritura descartable. A diferencia de una máquina virtual, el contenedor comparte el kernel del host, así que es más liviano, pero no aísla como una VM ni ejecuta otro sistema operativo."
+      }
+    },
+    {
+      "id": "docker-02",
+      "level": "iniciante",
+      "pt": {
+        "question": "O que faz a opção -p 8080:80 no docker run e o que acontece sem ela?",
+        "answer": "Ela publica a porta: mapeia a porta 8080 do host para a porta 80 dentro do contêiner, permitindo acesso de fora. Sem publicar, o serviço só é alcançável de dentro da rede do Docker, mesmo que a aplicação esteja escutando normalmente. Em servidor, limitar com -p 127.0.0.1:5432:5432 evita expor um banco para a internet inteira."
+      },
+      "en": {
+        "question": "What does the -p 8080:80 option do in docker run and what happens without it?",
+        "answer": "It publishes the port: it maps port 8080 on the host to port 80 inside the container, allowing access from outside. Without publishing, the service is only reachable from inside the Docker network, even if the application is listening normally. On a server, limiting it with -p 127.0.0.1:5432:5432 avoids exposing a database to the whole internet."
+      },
+      "es": {
+        "question": "¿Qué hace la opción -p 8080:80 en docker run y qué sucede sin ella?",
+        "answer": "Publica el puerto: mapea el puerto 8080 del host al puerto 80 dentro del contenedor, permitiendo el acceso desde fuera. Sin publicar, el servicio solo es alcanzable desde dentro de la red de Docker, aunque la aplicación esté escuchando normalmente. En un servidor, limitarlo con -p 127.0.0.1:5432:5432 evita exponer una base de datos a todo internet."
+      }
+    },
+    {
+      "id": "docker-03",
+      "level": "iniciante",
+      "pt": {
+        "question": "Qual é a diferença entre volume e bind mount e onde guardar os dados de um banco?",
+        "answer": "Volume é gerenciado pelo Docker e persiste além da vida do contêiner, ideal para dados de banco. Bind mount espelha uma pasta do host, ideal em desenvolvimento para ver o código mudar sem rebuild. Dado importante só na camada do contêiner se perde ao removê-lo, então banco sempre vai em volume, com backup testado."
+      },
+      "en": {
+        "question": "What is the difference between a volume and a bind mount, and where should database data live?",
+        "answer": "A volume is managed by Docker and persists beyond the container's life, ideal for database data. A bind mount mirrors a host folder, ideal in development to see code changes without a rebuild. Important data kept only in the container layer is lost when it is removed, so a database always goes on a volume, with tested backups."
+      },
+      "es": {
+        "question": "¿Cuál es la diferencia entre volume y bind mount y dónde guardar los datos de una base?",
+        "answer": "El volume es gestionado por Docker y persiste más allá de la vida del contenedor, ideal para datos de base de datos. El bind mount refleja una carpeta del host, ideal en desarrollo para ver los cambios de código sin rebuild. Un dato importante solo en la capa del contenedor se pierde al removerlo, así que la base siempre va en un volume, con backup probado."
+      }
+    },
+    {
+      "id": "docker-04",
+      "level": "intermediário",
+      "pt": {
+        "question": "Como as camadas e o cache do Dockerfile afetam a velocidade do build?",
+        "answer": "Cada instrução do Dockerfile vira uma camada reaproveitável: se nada mudou até ali, o Docker usa o cache em vez de executar de novo. Por isso, copie primeiro os arquivos de dependência e instale os pacotes antes de copiar o código-fonte, que muda toda hora. Na ordem inversa, qualquer alteração no código invalida o cache e reinstala tudo."
+      },
+      "en": {
+        "question": "How do Dockerfile layers and cache affect build speed?",
+        "answer": "Each Dockerfile instruction becomes a reusable layer: if nothing changed up to that point, Docker uses the cache instead of running it again. That is why you copy dependency files and install packages before copying the source code, which changes all the time. In the reverse order, any code change invalidates the cache and reinstalls everything."
+      },
+      "es": {
+        "question": "¿Cómo afectan las capas y el cache del Dockerfile a la velocidad del build?",
+        "answer": "Cada instrucción del Dockerfile se vuelve una capa reutilizable: si nada cambió hasta ahí, Docker usa el cache en vez de ejecutarla de nuevo. Por eso copias primero los archivos de dependencias e instalas los paquetes antes de copiar el código fuente, que cambia todo el tiempo. En el orden inverso, cualquier cambio en el código invalida el cache y reinstala todo."
+      }
+    },
+    {
+      "id": "docker-05",
+      "level": "intermediário",
+      "pt": {
+        "question": "Por que contêineres se encontram pelo nome numa rede definida pelo usuário, mas não na bridge padrão?",
+        "answer": "Uma rede bridge criada pelo usuário tem DNS interno que resolve o nome de cada contêiner, então a API alcança o banco como db:5432. A bridge padrão não oferece essa resolução por nome, só por IP, que muda a cada recriação. Por isso, em qualquer ambiente com mais de um serviço, crie uma rede própria e conecte os contêineres nela."
+      },
+      "en": {
+        "question": "Why do containers find each other by name on a user-defined network but not on the default bridge?",
+        "answer": "A user-created bridge network has internal DNS that resolves each container's name, so the API reaches the database as db:5432. The default bridge does not offer name resolution, only IPs, which change on every recreation. That is why, in any environment with more than one service, you create your own network and connect the containers to it."
+      },
+      "es": {
+        "question": "¿Por qué los contenedores se encuentran por nombre en una red definida por el usuario, pero no en la bridge predeterminada?",
+        "answer": "Una red bridge creada por el usuario tiene DNS interno que resuelve el nombre de cada contenedor, así que la API alcanza la base como db:5432. La bridge predeterminada no ofrece esa resolución por nombre, solo por IP, que cambia en cada recreación. Por eso, en cualquier entorno con más de un servicio, crea una red propia y conecta los contenedores en ella."
+      }
+    },
+    {
+      "id": "docker-06",
+      "level": "intermediário",
+      "pt": {
+        "question": "Por que não usar a tag latest em produção?",
+        "answer": "Porque latest é um ponteiro móvel: o deploy de hoje e o rollback de amanhã podem baixar imagens diferentes sem você saber, tornando o comportamento irreproduzível. Fixe uma tag de versão, como app:1.4.0, ou melhor ainda o digest imutável @sha256:..., que identifica exatamente aquela imagem. Assim, todo ambiente roda o mesmo artefato que foi testado."
+      },
+      "en": {
+        "question": "Why not use the latest tag in production?",
+        "answer": "Because latest is a moving pointer: today's deploy and tomorrow's rollback can pull different images without you knowing, making behavior irreproducible. Pin a version tag, such as app:1.4.0, or better yet the immutable digest @sha256:..., which identifies exactly that image. That way, every environment runs the same artifact that was tested."
+      },
+      "es": {
+        "question": "¿Por qué no usar la etiqueta latest en producción?",
+        "answer": "Porque latest es un puntero móvil: el deploy de hoy y el rollback de mañana pueden descargar imágenes distintas sin que lo sepas, volviendo el comportamiento irreproducible. Fija una etiqueta de versión, como app:1.4.0, o mejor aún el digest inmutable @sha256:..., que identifica exactamente esa imagen. Así, todo entorno ejecuta el mismo artefacto que fue probado."
+      }
+    },
+    {
+      "id": "docker-07",
+      "level": "avançado",
+      "pt": {
+        "question": "Quais cuidados de segurança básicos um contêiner em produção deve ter?",
+        "answer": "Rode como usuário não-root com USER na imagem, pois root aumenta o estrago de uma fuga do contêiner; some --cap-drop ALL, --read-only com tmpfs e --security-opt no-new-privileges quando possível. Nunca asse segredo com ENV ou ARG no build, pois ele fica visível no histórico da imagem para quem baixar. Configuração e segredo entram em tempo de execução, por variável de ambiente ou cofre de segredos."
+      },
+      "en": {
+        "question": "What basic security precautions should a production container have?",
+        "answer": "Run as a non-root user with USER in the image, since root increases the damage of a container escape; add --cap-drop ALL, --read-only with tmpfs, and --security-opt no-new-privileges when possible. Never bake a secret with ENV or ARG at build time, because it stays visible in the image history to anyone who pulls it. Configuration and secrets come in at runtime, via environment variables or a secrets vault."
+      },
+      "es": {
+        "question": "¿Qué cuidados básicos de seguridad debe tener un contenedor en producción?",
+        "answer": "Ejecuta como usuario no root con USER en la imagen, porque root aumenta el daño de una fuga del contenedor; suma --cap-drop ALL, --read-only con tmpfs y --security-opt no-new-privileges cuando sea posible. Nunca incrustes un secreto con ENV o ARG en el build, porque queda visible en el historial de la imagen para quien la descargue. La configuración y los secretos entran en tiempo de ejecución, por variable de entorno o bóveda de secretos."
+      }
+    },
+    {
+      "id": "docker-08",
+      "level": "avançado",
+      "pt": {
+        "question": "Um contêiner não sobe ou morre logo depois de iniciar. Como você investiga?",
+        "answer": "Comece com docker ps -a para ver o estado e o código de saída, depois docker logs --tail 100 para ler o erro da aplicação e docker inspect para conferir mounts, variáveis e o motivo da parada. Se precisar, suba a imagem com --entrypoint sh para explorar o ambiente por dentro. Para serviço que precisa ficar de pé, defina healthcheck e restart policy como --restart unless-stopped."
+      },
+      "en": {
+        "question": "A container will not start or dies right after starting. How do you investigate?",
+        "answer": "Start with docker ps -a to see the state and exit code, then docker logs --tail 100 to read the application error and docker inspect to check mounts, variables, and why it stopped. If needed, run the image with --entrypoint sh to explore the environment from inside. For a service that must stay up, define a healthcheck and a restart policy such as --restart unless-stopped."
+      },
+      "es": {
+        "question": "Un contenedor no arranca o muere justo después de iniciar. ¿Cómo lo investigas?",
+        "answer": "Empieza con docker ps -a para ver el estado y el código de salida, luego docker logs --tail 100 para leer el error de la aplicación y docker inspect para revisar mounts, variables y el motivo de la parada. Si hace falta, levanta la imagen con --entrypoint sh para explorar el entorno desde dentro. Para un servicio que debe mantenerse en pie, define healthcheck y una restart policy como --restart unless-stopped."
+      }
+    }
+  ]
+}

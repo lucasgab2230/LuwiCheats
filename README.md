@@ -45,6 +45,7 @@ E tem muito mais: C#, .NET, Java, Go, Rust, PHP, Laravel, MongoDB, Kubernetes, A
 ## Funcionalidades
 
 - **107 cheatsheets** organizados por tecnologia e área — **321 páginas** no total, nos três idiomas.
+- **[Treinar para entrevistas](https://lucasgab2230.github.io/LuwiCheats/entrevistas/)**: flashcards de perguntas de entrevista por categoria ou tecnologia, com autoavaliação, repetição espaçada e progresso salvo no navegador — sem cronômetro e sem cadastro.
 - Busca por título, categoria, descrição e tags, com pesquisa local via Pagefind.
 - Filtro por categoria (incluindo Backend JS/TS, Backend Java, Backend Python e Cibersegurança) e navegação rápida entre conceitos e exemplos.
 - Tema claro e tema escuro.

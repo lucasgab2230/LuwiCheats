@@ -1,0 +1,139 @@
+{
+  "slug": "postgresql",
+  "title": "PostgreSQL",
+  "category": {
+    "pt": "Banco de dados",
+    "en": "Databases",
+    "es": "Bases de datos"
+  },
+  "questions": [
+    {
+      "id": "postgresql-01",
+      "level": "iniciante",
+      "pt": {
+        "question": "Por que usar timestamptz para datas e numeric para dinheiro, em vez de timestamp e float?",
+        "answer": "timestamptz guarda o instante com fuso horário, evitando bug silencioso quando servidor, cliente e banco estão em fusos diferentes. numeric guarda decimal exato, enquanto float é binário aproximado e acumula erro em valores monetários. Tipo errado não gera erro na hora: gera dado errado depois."
+      },
+      "en": {
+        "question": "Why use timestamptz for dates and numeric for money instead of timestamp and float?",
+        "answer": "timestamptz stores the instant with a time zone, avoiding silent bugs when server, client, and database are in different zones. numeric stores exact decimals, while float is approximate binary and accumulates error in monetary values. The wrong type does not error right away: it produces wrong data later."
+      },
+      "es": {
+        "question": "¿Por qué usar timestamptz para fechas y numeric para dinero, en vez de timestamp y float?",
+        "answer": "timestamptz guarda el instante con zona horaria, evitando errores silenciosos cuando el servidor, el cliente y la base están en zonas distintas. numeric guarda decimales exactos, mientras que float es binario aproximado y acumula error en valores monetarios. El tipo equivocado no da error en el momento: genera datos incorrectos después."
+      }
+    },
+    {
+      "id": "postgresql-02",
+      "level": "iniciante",
+      "pt": {
+        "question": "Qual é a diferença entre INNER JOIN e LEFT JOIN?",
+        "answer": "O INNER JOIN retorna só as linhas que têm par nas duas tabelas. O LEFT JOIN mantém todas as linhas da tabela da esquerda e preenche com NULL as colunas da direita quando não há par, por exemplo clientes sem nenhum pedido. Cuidado: filtrar a tabela da direita no WHERE pode transformar o LEFT JOIN em INNER sem você perceber."
+      },
+      "en": {
+        "question": "What is the difference between INNER JOIN and LEFT JOIN?",
+        "answer": "INNER JOIN returns only rows that have a match in both tables. LEFT JOIN keeps every row from the left table and fills the right-side columns with NULL when there is no match, for example customers with no orders. Careful: filtering the right table in WHERE can silently turn a LEFT JOIN into an INNER JOIN."
+      },
+      "es": {
+        "question": "¿Cuál es la diferencia entre INNER JOIN y LEFT JOIN?",
+        "answer": "El INNER JOIN devuelve solo las filas que tienen par en ambas tablas. El LEFT JOIN mantiene todas las filas de la tabla de la izquierda y rellena con NULL las columnas de la derecha cuando no hay par, por ejemplo clientes sin ningún pedido. Cuidado: filtrar la tabla de la derecha en el WHERE puede convertir el LEFT JOIN en INNER sin que te des cuenta."
+      }
+    },
+    {
+      "id": "postgresql-03",
+      "level": "iniciante",
+      "pt": {
+        "question": "O que é um índice B-tree, quando ele ajuda e qual é o custo de criar índices demais?",
+        "answer": "É uma estrutura ordenada que acelera buscas por igualdade e faixa e também ordenações, evitando varrer a tabela inteira. Cada índice, porém, precisa ser atualizado em todo INSERT e UPDATE, ocupando espaço e custando escrita e vacuum. Índice em toda coluna paga esse custo sem ganho de leitura."
+      },
+      "en": {
+        "question": "What is a B-tree index, when does it help, and what is the cost of creating too many indexes?",
+        "answer": "It is an ordered structure that speeds up equality and range lookups and sorting, avoiding a full table scan. Every index, however, must be updated on each INSERT and UPDATE, taking space and costing writes and vacuum. An index on every column pays that cost with no read benefit."
+      },
+      "es": {
+        "question": "¿Qué es un índice B-tree, cuándo ayuda y cuál es el costo de crear demasiados índices?",
+        "answer": "Es una estructura ordenada que acelera búsquedas por igualdad y rango y también ordenaciones, evitando recorrer toda la tabla. Cada índice, sin embargo, debe actualizarse en cada INSERT y UPDATE, ocupando espacio y costando escritura y vacuum. Un índice en cada columna paga ese costo sin ganancia de lectura."
+      }
+    },
+    {
+      "id": "postgresql-04",
+      "level": "intermediário",
+      "pt": {
+        "question": "Como você diagnostica uma consulta lenta com EXPLAIN ANALYZE?",
+        "answer": "Rode EXPLAIN (ANALYZE, BUFFERS) para executar a consulta e ver tempo real, linhas estimadas versus reais e onde o plano gasta tempo: seq scan, sort ou hash join caros. Estimativa muito errada indica estatísticas desatualizadas ou filtro seletivo sem índice adequado. Em tabela grande, crie o índice com CREATE INDEX CONCURRENTLY para não travar a escrita."
+      },
+      "en": {
+        "question": "How do you diagnose a slow query with EXPLAIN ANALYZE?",
+        "answer": "Run EXPLAIN (ANALYZE, BUFFERS) to execute the query and see real time, estimated versus actual rows, and where the plan spends time: expensive seq scans, sorts, or hash joins. A badly wrong estimate points to stale statistics or a selective filter without a suitable index. On a large table, create the index with CREATE INDEX CONCURRENTLY so writes are not blocked."
+      },
+      "es": {
+        "question": "¿Cómo diagnosticas una consulta lenta con EXPLAIN ANALYZE?",
+        "answer": "Ejecuta EXPLAIN (ANALYZE, BUFFERS) para correr la consulta y ver el tiempo real, las filas estimadas frente a las reales y dónde gasta tiempo el plan: seq scan, sort o hash join caros. Una estimación muy errada indica estadísticas desactualizadas o un filtro selectivo sin un índice adecuado. En una tabla grande, crea el índice con CREATE INDEX CONCURRENTLY para no bloquear la escritura."
+      }
+    },
+    {
+      "id": "postgresql-05",
+      "level": "intermediário",
+      "pt": {
+        "question": "Quando usar JSONB e quando ele vira um problema de modelagem?",
+        "answer": "JSONB guarda documento binário consultável, ótimo para atributo variável ou dados vindos de fora, com índice GIN para operadores como @> de contenção. Vira problema quando você esconde nele campos que precisam de chave estrangeira, UNIQUE e JOIN frequente. Regra prática: o que é consultado e relacionado sempre vira coluna; o resto pode ficar no JSONB."
+      },
+      "en": {
+        "question": "When should you use JSONB and when does it become a modeling problem?",
+        "answer": "JSONB stores a queryable binary document, great for variable attributes or external data, with a GIN index for operators such as @> containment. It becomes a problem when you hide fields in it that need foreign keys, UNIQUE constraints, and frequent JOINs. Rule of thumb: whatever is always queried and related becomes a column; the rest can stay in JSONB."
+      },
+      "es": {
+        "question": "¿Cuándo usar JSONB y cuándo se convierte en un problema de modelado?",
+        "answer": "JSONB guarda un documento binario consultable, ideal para atributos variables o datos externos, con índice GIN para operadores como @> de contención. Se convierte en problema cuando escondes en él campos que necesitan clave foránea, UNIQUE y JOIN frecuente. Regla práctica: lo que siempre se consulta y se relaciona se vuelve columna; el resto puede quedar en el JSONB."
+      }
+    },
+    {
+      "id": "postgresql-06",
+      "level": "intermediário",
+      "pt": {
+        "question": "Como fazer um upsert seguro e por que SELECT seguido de INSERT tem problema de corrida?",
+        "answer": "Use INSERT ... ON CONFLICT (email) DO UPDATE, que exige um índice único alvo e resolve o conflito atomicamente no banco. Com SELECT depois INSERT, duas requisições simultâneas podem não encontrar a linha e tentar inserir ao mesmo tempo, gerando erro ou duplicidade. O RETURNING ainda devolve a linha final sem uma segunda consulta."
+      },
+      "en": {
+        "question": "How do you do a safe upsert and why does SELECT followed by INSERT have a race problem?",
+        "answer": "Use INSERT ... ON CONFLICT (email) DO UPDATE, which requires a target unique index and resolves the conflict atomically in the database. With SELECT then INSERT, two simultaneous requests can both miss the row and try to insert at the same time, causing an error or duplicates. RETURNING also gives back the final row without a second query."
+      },
+      "es": {
+        "question": "¿Cómo hacer un upsert seguro y por qué SELECT seguido de INSERT tiene un problema de carrera?",
+        "answer": "Usa INSERT ... ON CONFLICT (email) DO UPDATE, que exige un índice único objetivo y resuelve el conflicto atómicamente en la base. Con SELECT y después INSERT, dos peticiones simultáneas pueden no encontrar la fila e intentar insertar al mismo tiempo, generando error o duplicidad. RETURNING además devuelve la fila final sin una segunda consulta."
+      }
+    },
+    {
+      "id": "postgresql-07",
+      "level": "avançado",
+      "pt": {
+        "question": "O que é MVCC e por que vacuum e autovacuum são essenciais no PostgreSQL?",
+        "answer": "No MVCC, cada UPDATE cria uma nova versão da linha e leitores enxergam um snapshot consistente sem travar quem escreve. As versões antigas viram espaço morto que o vacuum e o autovacuum reaproveitam, evitando inchaço da tabela (bloat) e o wrap do contador de transações. Transação longa aberta segura o snapshot e impede essa limpeza."
+      },
+      "en": {
+        "question": "What is MVCC and why are vacuum and autovacuum essential in PostgreSQL?",
+        "answer": "With MVCC, each UPDATE creates a new version of the row and readers see a consistent snapshot without blocking writers. Old versions become dead space that vacuum and autovacuum reclaim, preventing table bloat and transaction ID wraparound. A long open transaction holds the snapshot and prevents that cleanup."
+      },
+      "es": {
+        "question": "¿Qué es MVCC y por qué vacuum y autovacuum son esenciales en PostgreSQL?",
+        "answer": "Con MVCC, cada UPDATE crea una nueva versión de la fila y los lectores ven un snapshot consistente sin bloquear a quienes escriben. Las versiones antiguas se vuelven espacio muerto que vacuum y autovacuum recuperan, evitando el bloat de la tabla y el wrap del contador de transacciones. Una transacción larga abierta retiene el snapshot e impide esa limpieza."
+      }
+    },
+    {
+      "id": "postgresql-08",
+      "level": "avançado",
+      "pt": {
+        "question": "Como implementar uma fila de jobs com vários workers usando SELECT FOR UPDATE SKIP LOCKED?",
+        "answer": "Cada worker busca o próximo job pendente com SELECT ... FOR UPDATE SKIP LOCKED LIMIT 1 dentro de uma transação, travando aquela linha. Os outros workers pulam as linhas travadas e pegam jobs diferentes, sem duplicar trabalho nem esperar. Ao concluir, o worker atualiza o status e faz COMMIT, liberando a trava."
+      },
+      "en": {
+        "question": "How do you implement a job queue with multiple workers using SELECT FOR UPDATE SKIP LOCKED?",
+        "answer": "Each worker fetches the next pending job with SELECT ... FOR UPDATE SKIP LOCKED LIMIT 1 inside a transaction, locking that row. Other workers skip locked rows and take different jobs, without duplicating work or waiting. When done, the worker updates the status and COMMITs, releasing the lock."
+      },
+      "es": {
+        "question": "¿Cómo implementar una cola de jobs con varios workers usando SELECT FOR UPDATE SKIP LOCKED?",
+        "answer": "Cada worker busca el próximo job pendiente con SELECT ... FOR UPDATE SKIP LOCKED LIMIT 1 dentro de una transacción, bloqueando esa fila. Los demás workers saltan las filas bloqueadas y toman jobs distintos, sin duplicar trabajo ni esperar. Al terminar, el worker actualiza el estado y hace COMMIT, liberando el bloqueo."
+      }
+    }
+  ]
+}

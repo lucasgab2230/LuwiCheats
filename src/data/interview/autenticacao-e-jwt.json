@@ -1,0 +1,139 @@
+{
+  "slug": "autenticacao-e-jwt",
+  "title": "Autenticação e JWT",
+  "category": {
+    "pt": "Cibersegurança",
+    "en": "Cybersecurity",
+    "es": "Ciberseguridad"
+  },
+  "questions": [
+    {
+      "id": "autenticacao-e-jwt-01",
+      "level": "iniciante",
+      "pt": {
+        "question": "Qual é a diferença entre autenticação e autorização?",
+        "answer": "Autenticação responde quem é você, por exemplo conferindo login e senha ou um token válido. Autorização responde o que você pode fazer, como acessar apenas os seus próprios recursos. Estar logado não autoriza acessar o dado de outro usuário: ignorar essa checagem é a falha conhecida como IDOR."
+      },
+      "en": {
+        "question": "What is the difference between authentication and authorization?",
+        "answer": "Authentication answers who you are, for example by checking a login and password or a valid token. Authorization answers what you are allowed to do, such as accessing only your own resources. Being logged in does not authorize accessing another user's data: skipping that check is the flaw known as IDOR."
+      },
+      "es": {
+        "question": "¿Cuál es la diferencia entre autenticación y autorización?",
+        "answer": "La autenticación responde quién eres, por ejemplo verificando login y contraseña o un token válido. La autorización responde qué puedes hacer, como acceder solo a tus propios recursos. Estar logueado no autoriza a acceder al dato de otro usuario: omitir esa verificación es la falla conocida como IDOR."
+      }
+    },
+    {
+      "id": "autenticacao-e-jwt-02",
+      "level": "iniciante",
+      "pt": {
+        "question": "Qual é a estrutura de um JWT e o payload dele é secreto?",
+        "answer": "Um JWT tem três partes separadas por ponto: header, payload e signature, todas em Base64URL. O payload não é criptografado, apenas codificado, então qualquer pessoa pode ler as claims como sub e exp. Por isso, nunca coloque senha ou dado sensível dentro do token; a assinatura garante integridade, não confidencialidade."
+      },
+      "en": {
+        "question": "What is the structure of a JWT and is its payload secret?",
+        "answer": "A JWT has three dot-separated parts: header, payload, and signature, all in Base64URL. The payload is not encrypted, only encoded, so anyone can read claims such as sub and exp. That is why you must never put a password or sensitive data inside the token; the signature guarantees integrity, not confidentiality."
+      },
+      "es": {
+        "question": "¿Cuál es la estructura de un JWT y su payload es secreto?",
+        "answer": "Un JWT tiene tres partes separadas por puntos: header, payload y signature, todas en Base64URL. El payload no está cifrado, solo codificado, así que cualquiera puede leer claims como sub y exp. Por eso nunca pongas una contraseña ni un dato sensible dentro del token; la firma garantiza integridad, no confidencialidad."
+      }
+    },
+    {
+      "id": "autenticacao-e-jwt-03",
+      "level": "iniciante",
+      "pt": {
+        "question": "Sessão no servidor ou JWT: quando cada um vence?",
+        "answer": "Sessão guarda o estado no servidor e manda só um id num cookie httpOnly: simples e revogável na hora, ótima para aplicação web tradicional. JWT carrega as claims assinadas no próprio token e vários serviços validam sem consultar um banco central, mas o preço é que o token emitido não se revoga sozinho antes de expirar."
+      },
+      "en": {
+        "question": "Server-side session or JWT: when does each one win?",
+        "answer": "A session keeps state on the server and sends only an id in an httpOnly cookie: simple and instantly revocable, great for a traditional web application. A JWT carries the signed claims in the token itself and multiple services can validate it without hitting a central database, but the price is that an issued token does not revoke itself before expiring."
+      },
+      "es": {
+        "question": "¿Sesión en el servidor o JWT: cuándo gana cada uno?",
+        "answer": "La sesión guarda el estado en el servidor y envía solo un id en una cookie httpOnly: simple y revocable al instante, ideal para una aplicación web tradicional. El JWT lleva las claims firmadas en el propio token y varios servicios lo validan sin consultar una base central, pero el precio es que el token emitido no se revoca solo antes de expirar."
+      }
+    },
+    {
+      "id": "autenticacao-e-jwt-04",
+      "level": "intermediário",
+      "pt": {
+        "question": "Qual é o papel do access token e do refresh token e por que rotacionar o refresh?",
+        "answer": "O access token tem vida curta, de minutos, e vai em toda requisição no cabeçalho Authorization: Bearer. O refresh token tem vida longa, de dias, serve só para renovar o access e deve ser rotacionado a cada uso, invalidando o anterior. Access com validade de dias é armadilha: se vazar, vale por dias; curto com refresh rotacionado e revogável limita o estrago."
+      },
+      "en": {
+        "question": "What are the roles of the access token and the refresh token, and why rotate the refresh token?",
+        "answer": "The access token is short-lived, lasting minutes, and goes on every request in the Authorization: Bearer header. The refresh token is long-lived, lasting days, is only used to renew the access token, and should be rotated on each use, invalidating the previous one. A days-long access token is a trap: if it leaks, it is valid for days; short-lived access with a rotated, revocable refresh limits the damage."
+      },
+      "es": {
+        "question": "¿Cuál es el papel del access token y del refresh token y por qué rotar el refresh?",
+        "answer": "El access token tiene vida corta, de minutos, y va en cada petición en el encabezado Authorization: Bearer. El refresh token tiene vida larga, de días, sirve solo para renovar el access y debe rotarse en cada uso, invalidando el anterior. Un access con validez de días es una trampa: si se filtra, vale por días; corto con refresh rotado y revocable limita el daño."
+      }
+    },
+    {
+      "id": "autenticacao-e-jwt-05",
+      "level": "intermediário",
+      "pt": {
+        "question": "Como guardar senhas no banco e por que MD5 ou SHA-256 puro não serve?",
+        "answer": "Guarde só o hash com Argon2id ou bcrypt, com salt único por usuário, e compare com a função de verificação da biblioteca. MD5 e SHA-256 são rápidos demais: foram feitos para velocidade, então uma GPU testa bilhões de senhas por segundo contra um banco vazado. Hash de senha precisa ser lento e custoso de propósito."
+      },
+      "en": {
+        "question": "How should passwords be stored in the database and why are plain MD5 or SHA-256 not enough?",
+        "answer": "Store only the hash with Argon2id or bcrypt, with a unique salt per user, and compare using the library's verify function. MD5 and SHA-256 are too fast: they were built for speed, so a GPU can test billions of passwords per second against a leaked database. Password hashing must be slow and expensive on purpose."
+      },
+      "es": {
+        "question": "¿Cómo guardar contraseñas en la base y por qué MD5 o SHA-256 puro no sirve?",
+        "answer": "Guarda solo el hash con Argon2id o bcrypt, con salt único por usuario, y compara con la función de verificación de la biblioteca. MD5 y SHA-256 son demasiado rápidos: fueron hechos para velocidad, así que una GPU prueba miles de millones de contraseñas por segundo contra una base filtrada. El hash de contraseña debe ser lento y costoso a propósito."
+      }
+    },
+    {
+      "id": "autenticacao-e-jwt-06",
+      "level": "intermediário",
+      "pt": {
+        "question": "Qual é a diferença entre OAuth 2.0 e OpenID Connect?",
+        "answer": "OAuth 2.0 é um protocolo de autorização delegada: ele concede acesso a recursos em nome do usuário, como o entrar com Google ou GitHub. OpenID Connect é a camada de identidade construída sobre o OAuth que entrega quem é o usuário, com um ID token. Usar só OAuth para login, sem OIDC, é tratar autorização como autenticação."
+      },
+      "en": {
+        "question": "What is the difference between OAuth 2.0 and OpenID Connect?",
+        "answer": "OAuth 2.0 is a delegated authorization protocol: it grants access to resources on the user's behalf, such as sign in with Google or GitHub. OpenID Connect is the identity layer built on top of OAuth that tells you who the user is, via an ID token. Using plain OAuth for login, without OIDC, is treating authorization as authentication."
+      },
+      "es": {
+        "question": "¿Cuál es la diferencia entre OAuth 2.0 y OpenID Connect?",
+        "answer": "OAuth 2.0 es un protocolo de autorización delegada: concede acceso a recursos en nombre del usuario, como entrar con Google o GitHub. OpenID Connect es la capa de identidad construida sobre OAuth que entrega quién es el usuario, con un ID token. Usar solo OAuth para login, sin OIDC, es tratar la autorización como autenticación."
+      }
+    },
+    {
+      "id": "autenticacao-e-jwt-07",
+      "level": "avançado",
+      "pt": {
+        "question": "O que a validação de um JWT precisa conferir além da assinatura?",
+        "answer": "Precisa conferir a expiração (exp), o emissor (iss), a audiência (aud) e fixar o algoritmo esperado, como RS256, em vez de aceitar o alg que o token pedir. Aceitar alg: none ou deixar o token escolher o algoritmo é a falha clássica de confusão de algoritmo. Conferir só a assinatura e esquecer exp, iss e aud deixa token vencido ou de outro sistema passar."
+      },
+      "en": {
+        "question": "What must JWT validation check besides the signature?",
+        "answer": "It must check expiration (exp), issuer (iss), and audience (aud), and pin the expected algorithm, such as RS256, instead of accepting whatever alg the token asks for. Accepting alg: none or letting the token choose the algorithm is the classic algorithm confusion flaw. Checking only the signature and forgetting exp, iss, and aud lets an expired token or one from another system through."
+      },
+      "es": {
+        "question": "¿Qué debe verificar la validación de un JWT además de la firma?",
+        "answer": "Debe verificar la expiración (exp), el emisor (iss) y la audiencia (aud), y fijar el algoritmo esperado, como RS256, en vez de aceptar el alg que pida el token. Aceptar alg: none o dejar que el token elija el algoritmo es la falla clásica de confusión de algoritmo. Verificar solo la firma y olvidar exp, iss y aud deja pasar un token vencido o de otro sistema."
+      }
+    },
+    {
+      "id": "autenticacao-e-jwt-08",
+      "level": "avançado",
+      "pt": {
+        "question": "Onde guardar o token no navegador: localStorage ou cookie httpOnly?",
+        "answer": "Prefira cookie httpOnly, com Secure e SameSite definidos, porque o JavaScript não consegue lê-lo e um XSS não rouba o token diretamente. No localStorage, qualquer script injetado lê e exfiltra o access token. O cookie exige atenção a CSRF, que o SameSite ajuda a mitigar, enquanto o localStorage troca esse risco pelo de roubo via XSS."
+      },
+      "en": {
+        "question": "Where should the token be stored in the browser: localStorage or an httpOnly cookie?",
+        "answer": "Prefer an httpOnly cookie, with Secure and SameSite set, because JavaScript cannot read it and an XSS cannot steal the token directly. In localStorage, any injected script can read and exfiltrate the access token. Cookies require attention to CSRF, which SameSite helps mitigate, while localStorage trades that risk for theft via XSS."
+      },
+      "es": {
+        "question": "¿Dónde guardar el token en el navegador: localStorage o cookie httpOnly?",
+        "answer": "Prefiere una cookie httpOnly, con Secure y SameSite definidos, porque JavaScript no puede leerla y un XSS no roba el token directamente. En localStorage, cualquier script inyectado lee y exfiltra el access token. La cookie exige atención al CSRF, que SameSite ayuda a mitigar, mientras que localStorage cambia ese riesgo por el de robo vía XSS."
+      }
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "slug": "fastapi",
+  "title": "FastAPI",
+  "category": {
+    "pt": "Backend Python",
+    "en": "Backend Python",
+    "es": "Backend Python"
+  },
+  "questions": [
+    {
+      "id": "fastapi-01",
+      "level": "iniciante",
+      "pt": {
+        "question": "O que é o FastAPI e o que ele gera automaticamente a partir dos type hints das rotas?",
+        "answer": "É um framework Python para APIs tipadas, com validação via Pydantic e injeção de dependências. Dos type hints e modelos ele gera a documentação OpenAPI em /docs e o contrato em /openapi.json. Não é full-stack: não traz admin, ORM nem autenticação prontos."
+      },
+      "en": {
+        "question": "What is FastAPI and what does it generate automatically from route type hints?",
+        "answer": "It is a Python framework for typed APIs, with Pydantic validation and dependency injection. From type hints and models it generates the OpenAPI documentation at /docs and the contract at /openapi.json. It is not full-stack: it does not ship a ready-made admin, ORM, or authentication."
+      },
+      "es": {
+        "question": "¿Qué es FastAPI y qué genera automáticamente a partir de los type hints de las rutas?",
+        "answer": "Es un framework de Python para APIs tipadas, con validación mediante Pydantic e inyección de dependencias. A partir de los type hints y los modelos genera la documentación OpenAPI en /docs y el contrato en /openapi.json. No es full-stack: no incluye admin, ORM ni autenticación listos."
+      }
+    },
+    {
+      "id": "fastapi-02",
+      "level": "iniciante",
+      "pt": {
+        "question": "Como o Pydantic valida o corpo da requisição e o que acontece quando o dado é inválido?",
+        "answer": "Um modelo BaseModel com Field declara tipos e restrições, como min_length e gt=0, e o FastAPI valida o JSON contra ele antes de chamar a rota. Se algo falhar, a resposta é 422 com os erros detalhados, sem executar seu código. O mesmo modelo gera o schema OpenAPI."
+      },
+      "en": {
+        "question": "How does Pydantic validate the request body and what happens when the data is invalid?",
+        "answer": "A BaseModel model with Field declares types and constraints, such as min_length and gt=0, and FastAPI validates the JSON against it before calling the route. If anything fails, the response is 422 with detailed errors, without running your code. The same model generates the OpenAPI schema."
+      },
+      "es": {
+        "question": "¿Cómo valida Pydantic el cuerpo de la petición y qué sucede cuando el dato es inválido?",
+        "answer": "Un modelo BaseModel con Field declara tipos y restricciones, como min_length y gt=0, y FastAPI valida el JSON contra él antes de llamar a la ruta. Si algo falla, la respuesta es 422 con los errores detallados, sin ejecutar tu código. El mismo modelo genera el schema OpenAPI."
+      }
+    },
+    {
+      "id": "fastapi-03",
+      "level": "iniciante",
+      "pt": {
+        "question": "Para que serve o response_model e por que separar os schemas de entrada e de saída?",
+        "answer": "O response_model filtra e valida o que sai, escondendo campos sensíveis como senha_hash. Separar entrada e saída também impede que o cliente envie campos que não deveria controlar, como is_admin. Reusar o mesmo schema nos dois sentidos é uma armadilha clássica de vazamento e de mass assignment."
+      },
+      "en": {
+        "question": "What is response_model for and why separate input and output schemas?",
+        "answer": "response_model filters and validates what goes out, hiding sensitive fields such as senha_hash. Separating input and output also prevents the client from sending fields it should not control, such as is_admin. Reusing the same schema in both directions is a classic trap for data leaks and mass assignment."
+      },
+      "es": {
+        "question": "¿Para qué sirve response_model y por qué separar los schemas de entrada y de salida?",
+        "answer": "response_model filtra y valida lo que sale, ocultando campos sensibles como senha_hash. Separar entrada y salida también impide que el cliente envíe campos que no debería controlar, como is_admin. Reutilizar el mismo schema en ambos sentidos es una trampa clásica de filtración de datos y de mass assignment."
+      }
+    },
+    {
+      "id": "fastapi-04",
+      "level": "intermediário",
+      "pt": {
+        "question": "Quando usar async def e quando usar def comum numa rota do FastAPI?",
+        "answer": "Use async def apenas com I/O assíncrono real, como driver async de banco ou httpx assíncrono. Um def comum roda numa threadpool, então é a escolha segura para bibliotecas bloqueantes. Chamar código síncrono bloqueante dentro de async def trava o event loop e derruba a concorrência de todas as requisições."
+      },
+      "en": {
+        "question": "When should you use async def and when a plain def in a FastAPI route?",
+        "answer": "Use async def only with truly asynchronous I/O, such as an async database driver or async httpx. A plain def runs in a threadpool, so it is the safe choice for blocking libraries. Calling blocking synchronous code inside async def stalls the event loop and kills concurrency for every request."
+      },
+      "es": {
+        "question": "¿Cuándo usar async def y cuándo un def común en una ruta de FastAPI?",
+        "answer": "Usa async def solo con I/O realmente asíncrono, como un driver async de base de datos o httpx asíncrono. Un def común se ejecuta en un threadpool, así que es la opción segura para bibliotecas bloqueantes. Llamar código síncrono bloqueante dentro de async def traba el event loop y arruina la concurrencia de todas las peticiones."
+      }
+    },
+    {
+      "id": "fastapi-05",
+      "level": "intermediário",
+      "pt": {
+        "question": "O que o Depends faz e como uma dependência com yield ajuda a gerenciar recursos?",
+        "answer": "O Depends injeta valores reutilizáveis na rota, como sessão de banco, usuário atual e paginação, sem repetir código em cada endpoint. Com yield, o código antes dele abre o recurso e o código depois fecha a sessão ao fim da requisição, mesmo com erro. Nos testes, app.dependency_overrides troca essas dependências por versões falsas."
+      },
+      "en": {
+        "question": "What does Depends do and how does a dependency with yield help manage resources?",
+        "answer": "Depends injects reusable values into the route, such as a database session, the current user, and pagination, without repeating code in every endpoint. With yield, the code before it opens the resource and the code after it closes the session at the end of the request, even on error. In tests, app.dependency_overrides swaps these dependencies for fakes."
+      },
+      "es": {
+        "question": "¿Qué hace Depends y cómo ayuda una dependencia con yield a gestionar recursos?",
+        "answer": "Depends inyecta valores reutilizables en la ruta, como la sesión de base de datos, el usuario actual y la paginación, sin repetir código en cada endpoint. Con yield, el código anterior abre el recurso y el posterior cierra la sesión al final de la petición, incluso si hay error. En los tests, app.dependency_overrides reemplaza esas dependencias por versiones falsas."
+      }
+    },
+    {
+      "id": "fastapi-06",
+      "level": "intermediário",
+      "pt": {
+        "question": "Para que serve o lifespan e por que ele substitui os eventos on_event de startup e shutdown?",
+        "answer": "O lifespan é um gerenciador de contexto assíncrono que roda na subida e na descida da aplicação: antes do yield você abre pool de conexões ou carrega um modelo de ML, depois do yield você fecha tudo. Ele concentra setup e teardown num lugar só, com garantia de limpeza. Os decoradores on_event são a forma antiga e estão depreciados."
+      },
+      "en": {
+        "question": "What is lifespan for and why does it replace the on_event startup and shutdown events?",
+        "answer": "lifespan is an async context manager that runs when the application starts up and shuts down: before the yield you open a connection pool or load an ML model, after the yield you close everything. It keeps setup and teardown in one place, with guaranteed cleanup. The on_event decorators are the old way and are deprecated."
+      },
+      "es": {
+        "question": "¿Para qué sirve lifespan y por qué reemplaza los eventos on_event de startup y shutdown?",
+        "answer": "lifespan es un gestor de contexto asíncrono que se ejecuta al arrancar y al apagar la aplicación: antes del yield abres el pool de conexiones o cargas un modelo de ML, después del yield cierras todo. Concentra el setup y el teardown en un solo lugar, con limpieza garantizada. Los decoradores on_event son la forma antigua y están deprecados."
+      }
+    },
+    {
+      "id": "fastapi-07",
+      "level": "avançado",
+      "pt": {
+        "question": "Quando BackgroundTasks basta e quando é preciso uma fila como Celery, RQ ou Arq?",
+        "answer": "BackgroundTasks serve para tarefa curta depois da resposta, como registrar um log ou enviar um e-mail simples, rodando no mesmo processo. Se o trabalho é longo, precisa de retry, agendamento ou sobreviver a um restart, use uma fila com worker separado. Tarefa em background sem fila se perde se o processo cair no meio."
+      },
+      "en": {
+        "question": "When is BackgroundTasks enough and when do you need a queue such as Celery, RQ, or Arq?",
+        "answer": "BackgroundTasks suits a short task after the response, such as writing a log or sending a simple email, running in the same process. If the work is long, needs retries or scheduling, or must survive a restart, use a queue with a separate worker. A background task without a queue is lost if the process dies midway."
+      },
+      "es": {
+        "question": "¿Cuándo basta BackgroundTasks y cuándo hace falta una cola como Celery, RQ o Arq?",
+        "answer": "BackgroundTasks sirve para una tarea corta después de la respuesta, como registrar un log o enviar un correo simple, ejecutándose en el mismo proceso. Si el trabajo es largo, necesita reintentos o programación, o debe sobrevivir a un reinicio, usa una cola con un worker separado. Una tarea en background sin cola se pierde si el proceso cae en el medio."
+      }
+    },
+    {
+      "id": "fastapi-08",
+      "level": "avançado",
+      "pt": {
+        "question": "Como proteger uma rota com JWT no FastAPI e o que a validação do token precisa conferir?",
+        "answer": "Use OAuth2PasswordBearer para extrair o token do cabeçalho Authorization e uma dependência com Depends que valida o JWT e retorna o usuário atual. A validação precisa conferir assinatura, expiração e emissor, nunca confiar só no payload decodificado. Teste também token expirado e acesso a recurso de outro dono, que deve ser negado mesmo com login válido."
+      },
+      "en": {
+        "question": "How do you protect a route with JWT in FastAPI and what must token validation check?",
+        "answer": "Use OAuth2PasswordBearer to extract the token from the Authorization header and a Depends dependency that validates the JWT and returns the current user. Validation must check the signature, expiration, and issuer, never trusting the decoded payload alone. Also test an expired token and access to another owner's resource, which must be denied even with a valid login."
+      },
+      "es": {
+        "question": "¿Cómo proteger una ruta con JWT en FastAPI y qué debe verificar la validación del token?",
+        "answer": "Usa OAuth2PasswordBearer para extraer el token del encabezado Authorization y una dependencia con Depends que valide el JWT y devuelva el usuario actual. La validación debe verificar la firma, la expiración y el emisor, sin confiar solo en el payload decodificado. Prueba también un token expirado y el acceso a un recurso de otro dueño, que debe denegarse incluso con un login válido."
+      }
+    }
+  ]
+}
